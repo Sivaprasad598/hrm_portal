@@ -81,12 +81,13 @@ class ExecutiveOverview
             'probation' => $probation, 'divisions' => $divisions, 'trend' => $trend];
     }
 
-    /** Office hours on the dashboard: the hour slots counted, [from, to] in company time. */
-    public const OFFICE_SLOTS = [['09:00', '10:00'], ['10:00', '11:00'], ['11:00', '12:00'], ['12:00', '13:00'], ['13:00', '14:00']];
+    /** Office hours on the dashboard: [from, to] in company time; null = open-ended (Before 9, After 2). */
+    public const OFFICE_SLOTS = [[null, '09:00'], ['09:00', '10:00'], ['10:00', '11:00'], ['11:00', '12:00'], ['12:00', '13:00'],
+        ['13:00', '14:00'], ['14:00', null]];
 
     /**
-     * Who was in office in each hour slot today, by branch: clocked in before the slot ended and not
-     * clocked out before it began (still clocked in counts). A slot not started yet has no count (null).
+     * Arrivals by hour today, by branch: each employee once, in the hour of their FIRST check-in of the day
+     * (later punches, coming back from lunch, do not count again). A slot not started yet has no count (null).
      *
      * @return array{slots: array<int, array{label: string, started: bool, total: ?int}>, branches: array<int, array{name: string, counts: array<int, ?int>}>}
      */
@@ -97,37 +98,42 @@ class ExecutiveOverview
         $now = now($tz);
         $day = $this->today->toDateString();
 
-        $rows = DB::table('attendances as a')->join('employee_details as e', 'e.user_id', '=', 'a.user_id')
+        // each employee's first check-in today (leave rows aside)
+        $firsts = DB::table('attendances as a')->join('employee_details as e', 'e.user_id', '=', 'a.user_id')
             ->leftJoin('branches as b', 'b.id', '=', 'e.branch_id')
             ->whereIn('a.user_id', $ids)
             ->whereBetween('a.clock_in_time', [$this->today->copy()->utc(), $this->today->copy()->endOfDay()->utc()])
             ->where(fn ($q) => $q->whereNull('a.leave_code')->orWhere('a.leave_code', ''))
-            ->get(['a.user_id', 'a.clock_in_time', 'a.clock_out_time', DB::raw("COALESCE(b.branch_name, 'No branch') as branch")]);
+            ->groupBy('a.user_id', 'b.branch_name')
+            ->get(['a.user_id', DB::raw('MIN(a.clock_in_time) as first_in'), DB::raw("COALESCE(b.branch_name, 'No branch') as branch")]);
 
         $slots = [];
         $byBranch = [];
 
         foreach (self::OFFICE_SLOTS as $i => [$from, $to]) {
-            $start = Carbon::parse("$day $from", $tz);
-            $end = Carbon::parse("$day $to", $tz);
+            $start = $from ? Carbon::parse("$day $from", $tz) : $this->today->copy();
+            $end = $to ? Carbon::parse("$day $to", $tz) : $this->today->copy()->endOfDay();
             $started = $now->gte($start);
             $in = [];
 
             if ($started) {
-                foreach ($rows as $r) {
-                    $clockIn = Carbon::parse($r->clock_in_time, 'UTC');
-                    $clockOut = $r->clock_out_time ? Carbon::parse($r->clock_out_time, 'UTC') : null;
+                foreach ($firsts as $r) {
+                    $first = Carbon::parse($r->first_in, 'UTC')->setTimezone($tz);
 
-                    if ($clockIn->lt($end) && ($clockOut === null || $clockOut->gt($start))) {
-                        $in[$r->branch][(int) $r->user_id] = true;
+                    if ($first->gte($start) && $first->lt($end)) {
+                        $in[$r->branch] = ($in[$r->branch] ?? 0) + 1;
                     }
                 }
             }
 
-            $slots[$i] = ['label' => $start->format('g') . '–' . $end->format('g A'), 'started' => $started,
-                'total' => $started ? array_sum(array_map('count', $in)) : null];
-            foreach ($in as $branch => $users) {
-                $byBranch[$branch][$i] = count($users);
+            $label = match (true) {
+                $from === null => 'Before ' . Carbon::parse("$day $to", $tz)->format('g'),
+                $to === null => 'After ' . Carbon::parse("$day $from", $tz)->format('g'),
+                default => $start->format('g') . '–' . $end->format('g A'),
+            };
+            $slots[$i] = ['label' => $label, 'started' => $started, 'total' => $started ? array_sum($in) : null];
+            foreach ($in as $branch => $n) {
+                $byBranch[$branch][$i] = $n;
             }
         }
 

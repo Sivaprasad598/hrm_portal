@@ -141,10 +141,10 @@
                 <a href="{{ $td['team'] && Route::has('my-team.attendance') ? route('my-team.attendance') : route('attendances.index') }}" class="ex-more">{{ $td['team'] ? 'Team attendance' : 'Attendance register' }} →</a>
             </div>
         </div>
-        {{-- Office hours: who was in each hour slot today, by branch --}}
+        {{-- Office hours: arrivals by hour today (each employee once, at their first check-in), by branch --}}
         <div class="col-xl-5 col-md-12 mb-3">
             <div class="pd-card h-100">
-                <div class="pd-head"><h5><i class="fa fa-clock mr-1"></i>Office hours</h5><span class="text-dark-grey f-12">in office, by hour</span></div>
+                <div class="pd-head"><h5><i class="fa fa-clock mr-1"></i>Office hours</h5><span class="text-dark-grey f-12">first check-in, by hour</span></div>
                 <div class="table-responsive">
                     <table class="ex-hours">
                         <thead><tr><th></th>@foreach ($officeHours['slots'] as $slot)<th>{{ $slot['label'] }}</th>@endforeach</tr></thead>
