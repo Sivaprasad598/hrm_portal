@@ -140,6 +140,8 @@ class PayslipWriter
         // rule or an instalment is applied once per period.
         $this->components->forPeriod($userId, $cycle->start);
 
+        $pay['days_source'] = 'system';
+        $pay['day_breakdown'] = self::dayBreakdown($count);
         $values = $this->values($employee, $cycle, $pay, $issuedBy);
 
         // The number is the highest so far plus one, so two runs at the same
@@ -301,7 +303,11 @@ class PayslipWriter
             'period_end' => $cycle->end->toDateString(),
             'user_id' => $employee->id, 'company_id' => $employee->company_id,
             'generated_by' => $issuedBy, 'generated_at' => now(), 'created_at' => now(),
-        ];
+        ] + (\App\Support\SchemaCache::hasColumn('payslips', 'days_source') ? [
+            // where the days came from (system attendance / an uploaded sheet) and how they split (2026-12-08)
+            'days_source' => $pay['days_source'] ?? null,
+            'day_breakdown' => isset($pay['day_breakdown']) ? json_encode($pay['day_breakdown']) : null,
+        ] : []);
 
     }
 
@@ -310,6 +316,27 @@ class PayslipWriter
      * SalaryCalculator result, or a sheet's own figures in the same shape), so
      * an imported payslip is stored exactly as one from Payroll Run.
      */
+    /**
+     * The days of a period as ERP attendance counted them (AttendanceDays::forRange), for the payslip:
+     * worked, paid leave, week offs, holidays, absent / unpaid; days in the period, days paid, LOP days.
+     */
+    public static function dayBreakdown(array $count): array
+    {
+        $b = $count['breakdown'] ?? [];
+        $days = (int) ($count['working_days'] ?? 0);
+        $paid = (float) ($count['days_present'] ?? 0);
+
+        return array_filter([
+            'days' => $days, 'paid' => round($paid, 2), 'lop' => round(max(0, $days - $paid), 2),
+            'worked' => round((float) ($b['worked'] ?? 0), 2), 'paid_leave' => round((float) ($b['paid_leave'] ?? 0), 2),
+            'week_off' => (int) ($b['week_off'] ?? 0), 'holiday' => (int) ($b['holiday'] ?? 0),
+            'absent' => round((float) ($b['absent'] ?? 0) + (float) ($b['lop_leave'] ?? 0), 2),
+            'late_deduction' => round((float) ($b['late_deduction'] ?? 0), 2),
+            'hr_lop' => isset($b['hr_lop_days']) ? (float) $b['hr_lop_days'] : null,
+            'basis' => $count['basis'] ?? null,
+        ], fn ($v) => $v !== null);
+    }
+
     public function rowFor(object $employee, PayPeriod $cycle, array $pay, ?int $issuedBy): array
     {
         return $this->values($employee, $cycle, $pay, $issuedBy);

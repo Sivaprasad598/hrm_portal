@@ -203,6 +203,11 @@ class TimelogController extends AccountBaseController
             return Reply::error(__('messages.enterAtLeastOneHour'));
         }
 
+        // Time is logged after it is worked: not for later today or a future date (QA WRK-031, 2026-12-09)
+        if ($endDateTime->gt(now('UTC')->addMinutes(5))) {
+            return Reply::error('Time can only be logged once it is worked: the end time is in the future.');
+        }
+
         // Check project time limits for time-based projects
         if ($request->has('project_id') && $request->project_id) {
             $project = Project::findOrFail($request->project_id);
@@ -363,6 +368,11 @@ class TimelogController extends AccountBaseController
 
         if(($startDateTime->diffInMinutes($endDateTime)) < 1){
             return Reply::error(__('messages.enterAtLeastOneHour'));
+        }
+
+        // Time is logged after it is worked: not for later today or a future date (QA WRK-031, 2026-12-09)
+        if ($endDateTime->gt(now('UTC')->addMinutes(5))) {
+            return Reply::error('Time can only be logged once it is worked: the end time is in the future.');
         }
 
         if ($request->has('project_id')) {

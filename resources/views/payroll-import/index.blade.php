@@ -157,14 +157,13 @@
                             <p class="f-13 text-lightest mb-0">Everyone with a salary and no payslip for the period yet. Pick the format you work in.</p>
                             <div class="pi-formats">
                                 <div class="pi-format">
-                                    <h6><i class="fa fa-magic text-primary mr-1"></i> Simple</h6>
-                                    <p>Code, CTC, TDS, other earnings and deductions. The payslip is worked out for you, as Payroll Run.</p>
+                                    {{-- (was "Simple") the company's own salary sheet, 2026-12-08 --}}
+                                    <h6><i class="fa fa-magic text-primary mr-1"></i> Arowana traditional format</h6>
+                                    <p>The company's salary sheet: Gross, Basic… PF / ESI (and after LOP), PT, Net Salary, LOP, No.of. Days,
+                                        Present Days, Per day, After LOP, Add On's, TDS, Net Salary. Used as you give it; every line is checked.</p>
                                     <div class="pi-actions">
-                                        <a href="{{ route('payroll-import.download', ['period' => $periodKey, 'format' => 'simple']) }}" class="btn btn-primary" download>
+                                        <a href="{{ route('payroll-import.download', ['period' => $periodKey, 'format' => 'traditional']) }}" class="btn btn-primary" download>
                                             <i class="fa fa-download mr-2"></i> Sheet
-                                        </a>
-                                        <a href="{{ route('payroll-import.sample-download', ['period' => $periodKey, 'format' => 'simple']) }}" class="btn btn-secondary" download>
-                                            <i class="fa fa-file-excel mr-2"></i> Sample
                                         </a>
                                     </div>
                                 </div>
@@ -215,13 +214,16 @@
                                 <li>Anyone who <strong>already has a payslip</strong> for the period is left out (revoke it first to issue again).</li>
                                 <li>Somebody settled before the period, or the Super Admin login, is never paid.</li>
                                 <li>Amounts must be numbers (commas and ₹ are fine), never negative.</li>
+                                <li>Arowana traditional sheets must add up (within a rupee or two): earnings = Gross; Net Salary = Gross − PF after LOP − ESI after LOP − PT;
+                                    Present Days + LOP = No.of. Days; Per day = Net Salary ÷ days; After LOP = LOP × Per day; last Net Salary = Net Salary − After LOP + Add On's − TDS.</li>
                                 <li>Detailed sheets must add up: earnings = Gross; Gross − deductions = Net Pay (within a rupee).</li>
                             </ul>
                         </div>
                         <div class="col-lg-6">
                             <h6 class="f-14 mb-2">How it is paid</h6>
                             <ul class="f-13 text-dark-grey pi-rules pl-3 mb-0">
-                                <li><strong>Simple:</strong> the salary formula of Payroll Run; blank CTC / TDS = on record; pay elements already entered for the period are included.</li>
+                                <li><strong>Arowana traditional format:</strong> your figures are the payslip. PF and ESI are both sides together, split into the employee and
+                                    employer share by the Payroll Settings rates; the payslip prints the days "as per uploaded sheet".</li>
                                 <li><strong>Detailed:</strong> your figures are the payslip.</li>
                                 <li><strong>Several earnings / deductions:</strong> best on the sheet's <strong>Earnings &amp; Deductions</strong> tab,
                                     one line per item (Employee Code, Type, Item, Amount), any number per employee. Or as columns on the Payroll tab,
@@ -247,7 +249,7 @@
                     <div class="d-flex flex-wrap align-items-center justify-content-between" style="gap: 12px">
                         <div>
                             <h6 class="f-15 mb-1"><i class="fa fa-file-excel text-success mr-1"></i> {{ $preview['file'] ?? 'Uploaded sheet' }}
-                                <span class="pi-badge fmt ml-1">{{ $preview['format'] === 'detailed' ? 'Detailed format' : 'Simple format' }}</span>
+                                <span class="pi-badge fmt ml-1">{{ ['detailed' => 'Detailed format', 'traditional' => 'Arowana traditional format'][$preview['format']] ?? 'Simple format' }}</span>
                                 <span class="pi-badge {{ $preview['attendance'] ? 'on' : 'off' }} ml-1">{{ $preview['attendance'] ? 'Attendance deductions on' : 'No attendance deductions' }}</span>
                             </h6>
                             <p class="f-13 text-lightest mb-0">
@@ -403,7 +405,7 @@
                                     <td>{{ \Carbon\Carbon::parse($h->created_at)->timezone(company()->timezone ?? 'Asia/Kolkata')->format('d M Y h:i A') }}</td>
                                     <td>{{ $h->period_label }}</td>
                                     <td class="text-lightest">{{ $h->file_name ?: '—' }}</td>
-                                    <td>{{ ucfirst((string) $h->format) }}</td>
+                                    <td>{{ $h->format === 'traditional' ? 'Arowana traditional' : ucfirst((string) $h->format) }}</td>
                                     <td>{{ $h->attendance ? 'deducted' : 'full month' }}</td>
                                     <td>{{ $h->by_name ?: '—' }}</td>
                                     <td class="text-right">{{ $h->payslips }}</td>

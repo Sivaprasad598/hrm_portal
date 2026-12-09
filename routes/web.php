@@ -934,6 +934,7 @@ Route::group(['middleware' => 'auth', 'prefix' => 'account'], function () {
     // What a month's payroll will cost, and issuing it in one run.
     Route::get('payroll-run', [App\Http\Controllers\PayrollRunController::class, 'index'])->name('payroll-run.index');
     Route::get('payroll-run/export', [App\Http\Controllers\PayrollRunController::class, 'export'])->name('payroll-run.export');
+    Route::get('payroll-run/rows', [App\Http\Controllers\PayrollRunController::class, 'rowsChunk'])->name('payroll-run.rows');
     Route::get('payroll-run/lop-days/export', [App\Http\Controllers\PayrollRunController::class, 'lopSheetExport'])->name('payroll-run.lop-sheet');
     Route::post('payroll-run/lop-days', [App\Http\Controllers\PayrollRunController::class, 'lopUpload'])->name('payroll-run.lop-upload');
     Route::post('payroll-run/generate', [App\Http\Controllers\PayrollRunController::class, 'generate'])->name('payroll-run.generate');

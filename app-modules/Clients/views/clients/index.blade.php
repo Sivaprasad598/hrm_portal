@@ -28,7 +28,7 @@
             <div class="col-md-3 mb-2">
                 <label class="f-13 text-dark-grey mb-1">@lang('modules.client.addedOn')</label>
                 <input type="text" class="form-control f-14" id="datatableRange" readonly
-                    placeholder="@lang('placeholders.dateRange')" style="background: #fff !important; cursor: pointer;">
+                    placeholder="@lang('placeholders.dateRange')" style="background: #fff !important; cursor: pointer; width: 100% !important; max-width: none !important; min-width: 0 !important;">
             </div>
             <div class="col-md-2 mb-2">
                 <label class="f-13 text-dark-grey mb-1">@lang('app.category')</label>

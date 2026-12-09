@@ -76,4 +76,11 @@ Route::group(['middleware' => 'auth', 'prefix' => 'account'], function () {
 Route::group(['middleware' => 'auth', 'prefix' => 'account'], function () {
     Route::resource('clientSubCategory', ClientSubCategoryController::class);
 });
+
+// Add / Edit Client: State -> City -> Postal code (2026-12-08)
+Route::group(['middleware' => 'auth', 'prefix' => 'account/clients/geo'], function () {
+    Route::get('states/{country}', [\AppModules\Clients\Http\Controllers\ClientGeoController::class, 'states'])->whereNumber('country')->name('clients.geo.states');
+    Route::get('cities/{state}', [\AppModules\Clients\Http\Controllers\ClientGeoController::class, 'cities'])->whereNumber('state')->name('clients.geo.cities');
+    Route::get('postcodes/{state}', [\AppModules\Clients\Http\Controllers\ClientGeoController::class, 'postcodes'])->whereNumber('state')->name('clients.geo.postcodes');
+});
 });

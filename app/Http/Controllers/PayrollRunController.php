@@ -41,6 +41,8 @@ class PayrollRunController extends AccountBaseController
 
     public function index(Request $request)
     {
+        // Every employee's month is worked out in this one request: give it room on hosting with low PHP limits.
+        self::roomToWork();
         [$month, $year] = $this->period($request);
 
         $this->month = $month;
@@ -96,6 +98,7 @@ class PayrollRunController extends AccountBaseController
      */
     public function export(Request $request)
     {
+        self::roomToWork();
         [$month, $year] = $this->period($request);
 
         $rows = $this->rows($month, $year, array_filter((array) $request->employees), $request->department, $request->boolean('include_unpaid'), $request->branch);
@@ -321,21 +324,7 @@ class PayrollRunController extends AccountBaseController
         // Approved salary revisions whose month has come are on the record first.
         (new \App\Services\Payroll\SalaryRevisions())->applyDue();
 
-        $employees = DB::table('users as u')
-            ->join('employee_details as ed', 'ed.user_id', '=', 'u.id')
-            ->leftJoin('designations as d', 'd.id', '=', 'ed.designation_id')
-            ->leftJoin('teams as t', 't.id', '=', 'ed.department_id')
-            ->leftJoin('branches as br', 'br.id', '=', 'ed.branch_id')
-            ->where('u.status', 'active')
-            ->whereNotIn('u.id', \App\Services\Access\SystemAccounts::hidden())   // not the Super Admin login
-            // People created from the biometric devices have no salary on record
-            // yet; payroll is about who is being paid, so they are left out
-            // unless they are asked for by name or "include everyone" is ticked.
-            ->when(!$includeUnpaid && $employeeIds === [], fn ($q) => $q->where('u.employee_ctc', '>', 0))
-            ->when($employeeIds !== [], fn ($q) => $q->whereIn('u.id', $employeeIds))
-            ->when($departmentId, fn ($q) => $q->where('ed.department_id', $departmentId))
-            ->when($branchId, fn ($q) => $q->where('ed.branch_id', $branchId))
-            ->orderBy('u.name')
+        $employees = $this->employeeQuery($employeeIds, $departmentId, $includeUnpaid, $branchId)
             ->get(['u.id', 'u.name', 'u.company_id', 'u.employee_ctc', 'u.basic_for_payroll', 'u.monthly_tds', 'ed.employee_card_id',
                 'ed.employee_id', 'd.name as designation', 't.team_name as department', 'br.branch_name as branch']);
         $overtime = new \App\Services\Payroll\OvertimeCalculator();
@@ -432,6 +421,61 @@ class PayrollRunController extends AccountBaseController
         }
 
         return $rows;
+    }
+
+    /** Who is on the run, in table order (the filters of the screen). */
+    protected function employeeQuery(array $employeeIds = [], $departmentId = null, bool $includeUnpaid = false, $branchId = null)
+    {
+        return DB::table('users as u')
+            ->join('employee_details as ed', 'ed.user_id', '=', 'u.id')
+            ->leftJoin('designations as d', 'd.id', '=', 'ed.designation_id')
+            ->leftJoin('teams as t', 't.id', '=', 'ed.department_id')
+            ->leftJoin('branches as br', 'br.id', '=', 'ed.branch_id')
+            ->where('u.status', 'active')
+            ->whereNotIn('u.id', \App\Services\Access\SystemAccounts::hidden())   // not the Super Admin login
+            // People created from the biometric devices have no salary on record
+            // yet; payroll is about who is being paid, so they are left out
+            // unless they are asked for by name or "include everyone" is ticked.
+            ->when(!$includeUnpaid && $employeeIds === [], fn ($q) => $q->where('u.employee_ctc', '>', 0))
+            ->when($employeeIds !== [], fn ($q) => $q->whereIn('u.id', $employeeIds))
+            ->when($departmentId, fn ($q) => $q->where('ed.department_id', $departmentId))
+            ->when($branchId, fn ($q) => $q->where('ed.branch_id', $branchId))
+            ->orderBy('u.name')->orderBy('u.id');
+    }
+
+    /** Rows sent per request: keeps every answer far below hosting response-size limits (~3.5 KB a row). */
+    public const ROWS_PER_CHUNK = 60;
+
+    /**
+     * The table's rows, a slice at a time. The page itself carries the totals, tiles and counts; its rows come
+     * through here so no single answer is large (hosting refused the whole 1.5 MB page with a bare 500).
+     */
+    public function rowsChunk(Request $request)
+    {
+        self::roomToWork();
+        [$month, $year] = $this->period($request);
+        $offset = max(0, (int) $request->offset);
+        $ids = $this->employeeQuery(array_filter((array) $request->employees), $request->department, $request->boolean('include_unpaid'), $request->branch)
+            ->pluck('u.id')->map(fn ($id) => (int) $id)->all();
+        $slice = array_slice($ids, $offset, self::ROWS_PER_CHUNK);
+        $rows = $slice ? $this->rows($month, $year, $slice) : [];
+        $cycle = PayPeriod::forMonth($month, $year);
+        $switches = $this->companySwitches();
+        $html = '';
+
+        foreach (array_values($rows) as $i => $row) {
+            $row['serial'] = $offset + $i + 1;
+            $html .= view('payroll-run.row', ['row' => $row, 'month' => $month, 'year' => $year, 'cycle' => $cycle,
+                'isCurrentMonth' => $cycle->end->gte(now()->startOfDay()), 'switches' => $switches])->render();
+        }
+
+        return Reply::dataOnly([
+            'status' => 'success',
+            'html' => preg_replace('/\s+/', ' ', $html),
+            'next' => $offset + count($slice) < count($ids) ? $offset + count($slice) : null,
+            'loaded' => $offset + count($slice),
+            'total' => count($ids),
+        ]);
     }
 
     /** @return array<string, float|int> */
@@ -590,6 +634,7 @@ class PayrollRunController extends AccountBaseController
      */
     public function rowSwitch(Request $request)
     {
+        self::roomToWork();
         $request->validate([
             'user_id' => 'required|integer',
             'switch' => 'required|in:' . implode(',', \App\Services\Payroll\PayrollSwitches::KEYS),
@@ -665,6 +710,27 @@ class PayrollRunController extends AccountBaseController
 
         if (!$result['ok']) {
             throw new \RuntimeException('The draft could not be made again: ' . $result['message']);
+        }
+    }
+
+    /**
+     * Raise this request's PHP memory and time limits (never lowers them). Hosting can refuse ini_set or cap
+     * a process below this; then the hosting's own PHP settings (Select PHP Version / .user.ini) decide.
+     */
+    protected static function roomToWork(string $memory = '1024M', int $seconds = 300): void
+    {
+        $current = trim((string) ini_get('memory_limit'));
+        $bytes = fn (string $v) => $v === '-1' ? PHP_INT_MAX : (int) $v * ([
+            'g' => 1073741824, 'm' => 1048576, 'k' => 1024][strtolower(substr($v, -1))] ?? 1);
+
+        if ($bytes($current) < $bytes($memory)) {
+            @ini_set('memory_limit', $memory);
+        }
+
+        $time = (int) ini_get('max_execution_time');
+
+        if ($time !== 0 && $time < $seconds) {
+            @set_time_limit($seconds);
         }
     }
 

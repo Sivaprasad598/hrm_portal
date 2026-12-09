@@ -93,7 +93,8 @@ $projectArchived = $project->trashed();
 
                     @if (Route::has('invoices.index') && in_array('invoices', user_modules()) && !is_null($project->client_id) && ($viewInvoicePermission == 'all' || ($viewInvoicePermission == 'added' && user()->id == $project->added_by) || ($viewInvoicePermission == 'owned' && user()->id == $project->client_id)))
                         <li>
-                            <x-tab :href="route('projects.show', $project->id).'?tab=invoices'" :text="__('app.menu.invoices')" class="invoices" ajax="false" />
+                            {{-- Finance -> Invoices, this project's (the old in-page invoice tab was removed with the old module) --}}
+                            <x-tab :href="route('invoices.index', ['project' => $project->id, 'fy' => 'all'])" :text="__('app.menu.invoices')" class="invoices" ajax="false" />
                         </li>
                     @endif
 

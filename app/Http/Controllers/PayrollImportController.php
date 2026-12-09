@@ -68,13 +68,13 @@ class PayrollImportController extends AccountBaseController
     public function download(Request $request, PayrollImport $import)
     {
         $cycle = $import->period($request->query('period'));
-        $format = $request->query('format') === 'detailed' ? 'detailed' : 'simple';
+        $format = in_array($request->query('format'), ['detailed', 'traditional'], true) ? $request->query('format') : 'simple';
         @set_time_limit(300);
 
         return Excel::download(
             new PayrollSheetExport($import->sheet($cycle, $format), $format, $cycle->describe(), $import->useAttendance(),
                 null, array_values($import->payElements())),
-            'payroll-' . $format . '-' . $cycle->start->format('d-M') . '-to-' . $cycle->end->format('d-M-Y') . '.xlsx'
+            ($format === 'traditional' ? 'Arowana traditional format' : 'payroll-' . $format) . '-' . $cycle->start->format('d-M') . '-to-' . $cycle->end->format('d-M-Y') . '.xlsx'
         );
     }
 
@@ -108,7 +108,8 @@ class PayrollImportController extends AccountBaseController
         }
 
         try {
-            $sheets = Excel::toArray(null, $request->file('sheet'));
+            // formulas (e.g. Basic "=C2*40%") are read as their values, not their text
+            $sheets = Excel::toArray(new class implements \Maatwebsite\Excel\Concerns\WithCalculatedFormulas {}, $request->file('sheet'));
             $rows = $sheets[0] ?? [];
             // the Earnings & Deductions tab, when the workbook has one (any tab after the first)
             $itemRows = $import->itemsSheet($sheets) ?? [];

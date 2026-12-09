@@ -19,7 +19,7 @@ class ClientCategoryController extends AccountBaseController
     public function create()
     {
         $this->categories = ClientCategory::all();
-        $this->deletePermission = user()->permission('manage_client_category');
+        $this->deletePermission = $this->canManage('manage_client_category') ? 'all' : 'none';
 
         return view('clients.create_category', $this->data);
     }
@@ -47,8 +47,7 @@ class ClientCategoryController extends AccountBaseController
      */
     public function update(Request $request, $id)
     {
-        $this->editPermission = user()->permission('manage_client_category');
-        abort_403($this->editPermission != 'all');
+        abort_403(!$this->canManage('manage_client_category'));
 
         $category = ClientCategory::findOrFail($id);
         $category->category_name = strip_tags($request->category_name);
@@ -67,14 +66,19 @@ class ClientCategoryController extends AccountBaseController
      */
     public function destroy($id)
     {
-        $this->deletePermission = user()->permission('manage_client_category');
-        abort_403($this->deletePermission != 'all');
+        abort_403(!$this->canManage('manage_client_category'));
 
         $category = ClientCategory::findOrFail($id);
         $category->delete();
         $categoryData = ClientCategory::all();
 
         return Reply::successWithData(__('messages.deleteSuccess'), ['data' => $categoryData]);
+    }
+
+    /** Client categories: whoever manages them, or anyone who can add clients (2026-12-08). */
+    private function canManage(string $permission): bool
+    {
+        return user()->permission($permission) == 'all' || in_array(user()->permission('add_clients'), ['all', 'added', 'owned', 'both'], true);
     }
 
 }

@@ -77,10 +77,144 @@ class PayrollImport
         ['Salary Advance', 'deduction'], ['Canteen', 'deduction'], ['Uniform', 'deduction'],
     ];
 
+    /**
+     * Arowana traditional format (2026-12-08): the company's own salary sheet, column for column.
+     * PF / ESI are both sides together (employee + employer), in full and after loss of pay; LOP, No.of. Days and
+     * Present Days are days; Per day = Net Salary / days; After LOP = LOP days x Per day; the last Net Salary is
+     * Net Salary - After LOP + Add On's - TDS. (The second "Net Salary " carries a space so the two stay apart.)
+     */
+    public const TRADITIONAL = ['EMP ID', 'Employee Name', 'Gross', 'Basic', 'HRA', 'CA', 'LTA', 'CEA', 'Special Allowance', 'PF',
+        'PF After LOP', 'ESI After Lop', 'ESI', 'PT', 'Net Salary', 'LOP', 'No.of. Days', 'Present Days', 'Per day', 'After LOP',
+        "Add On's", 'TDS', 'Net Salary '];
+
+    /** traditional heading (letters only) => field; the second "Net Salary" is final_net. */
+    protected const TRADITIONAL_FIELDS = [
+        'empid' => 'code', 'employeecode' => 'code', 'empcode' => 'code', 'employeeid' => 'code',
+        'gross' => 'gross', 'basic' => 'basic', 'hra' => 'hra', 'ca' => 'ca', 'conveyance' => 'ca', 'lta' => 'lta', 'cea' => 'cea',
+        'specialallowance' => 'special', 'pf' => 'pf_full', 'pfafterlop' => 'pf', 'esiafterlop' => 'esi', 'esi' => 'esi_full', 'pt' => 'pt',
+        'lop' => 'lop_days', 'lopdays' => 'lop_days', 'noofdays' => 'days', 'presentdays' => 'present', 'perday' => 'per_day',
+        'afterlop' => 'after_lop', 'addons' => 'addons', 'tds' => 'tds', 'remarks' => 'remarks',
+    ];
+
     /** The headings of a format's sheet. */
     public static function headings(string $format): array
     {
-        return $format === 'detailed' ? self::DETAILED : self::SIMPLE;
+        return match ($format) {
+            'traditional' => self::TRADITIONAL,
+            'detailed' => self::DETAILED,
+            default => self::SIMPLE,
+        };
+    }
+
+    /**
+     * The traditional format's columns (field => index), or null when the headings are not that format.
+     * Recognised by its own columns: PF After LOP / Present Days / No.of. Days / After LOP.
+     */
+    public function traditionalColumns(array $headings): ?array
+    {
+        $keys = array_map(fn ($h) => preg_replace('/[^a-z]/', '', mb_strtolower(trim((string) $h))), $headings);
+
+        if (count(array_intersect(['pfafterlop', 'presentdays', 'noofdays', 'afterlop'], $keys)) < 2) {
+            return null;
+        }
+
+        $out = [];
+        foreach ($keys as $index => $key) {
+            if ($key === 'netsalary') {
+                $out[isset($out['net']) ? 'final_net' : 'net'] = $index;
+            } elseif (isset(self::TRADITIONAL_FIELDS[$key]) && !isset($out[self::TRADITIONAL_FIELDS[$key]])) {
+                $out[self::TRADITIONAL_FIELDS[$key]] = $index;
+            }
+        }
+
+        return isset($out['code']) ? $out : null;
+    }
+
+    /**
+     * One traditional row, checked and turned into the payslip's figures (SalaryCalculator's shape).
+     *
+     * @return array{0: ?array, 1: ?string}  [pay, problem]
+     */
+    protected function traditionalPay(array $v, PayPeriod $cycle, float $pendE, float $pendD): array
+    {
+        $earn = ['basic', 'hra', 'ca', 'lta', 'cea', 'special'];
+        $gross = array_sum(array_map(fn ($k) => (float) ($v[$k] ?? 0), $earn));
+        $near = fn ($a, $b, $by = 1.0) => abs((float) $a - (float) $b) <= $by;
+
+        if ($gross <= 0) {
+            return [null, 'no earnings: give Basic and the allowances'];
+        }
+        if (isset($v['gross']) && !$near($v['gross'], $gross)) {
+            return [null, sprintf('Basic + HRA + CA + LTA + CEA + Special Allowance = %s, but Gross says %s', $this->money($gross), $this->money($v['gross']))];
+        }
+
+        // days: No.of. Days = Present Days + LOP (any two give the third)
+        $days = isset($v['days']) ? (float) $v['days'] : (isset($v['present'], $v['lop_days']) ? $v['present'] + $v['lop_days'] : (float) $cycle->days());
+        $lopDays = isset($v['lop_days']) ? (float) $v['lop_days'] : (isset($v['present']) ? $days - $v['present'] : 0.0);
+        $present = isset($v['present']) ? (float) $v['present'] : $days - $lopDays;
+
+        if ($days < 1 || $present < 0 || $lopDays < 0 || $present > $days) {
+            return [null, 'the days do not make sense: No.of. Days must be at least 1, Present Days between 0 and No.of. Days'];
+        }
+        if (!$near($present + $lopDays, $days, 0.01)) {
+            return [null, sprintf('Present Days (%s) + LOP (%s) should be No.of. Days (%s)', $present + 0, $lopDays + 0, $days + 0)];
+        }
+
+        // PF / ESI: both sides together; "after LOP" is what is deducted (blank = the full figure)
+        $pf = (float) ($v['pf'] ?? $v['pf_full'] ?? 0);
+        $esi = (float) ($v['esi'] ?? $v['esi_full'] ?? 0);
+        $pt = (float) ($v['pt'] ?? 0);
+        $tds = (float) ($v['tds'] ?? 0);
+        $addons = (float) ($v['addons'] ?? 0);
+        $net = $gross - $pf - $esi - $pt;
+
+        if (isset($v['net']) && !$near($v['net'], $net)) {
+            return [null, sprintf('Net Salary should be Gross - PF After LOP - ESI After Lop - PT = %s, but the sheet says %s', $this->money($net), $this->money($v['net']))];
+        }
+
+        $perDay = $net / $days;
+        if (isset($v['per_day']) && !$near($v['per_day'], $perDay, 1.0)) {
+            return [null, sprintf('Per day should be Net Salary / No.of. Days = %s, but the sheet says %s', $this->money($perDay), $this->money($v['per_day']))];
+        }
+
+        $afterLop = isset($v['after_lop']) ? (float) $v['after_lop'] : round($lopDays * $perDay);
+        if (!$near($afterLop, $lopDays * $perDay, max(2.0, $lopDays))) {
+            return [null, sprintf('After LOP should be LOP (%s) x Per day = %s, but the sheet says %s', $lopDays + 0, $this->money($lopDays * $perDay), $this->money($afterLop))];
+        }
+
+        $final = $net - $afterLop + $addons - $tds;
+        if (isset($v['final_net']) && !$near($v['final_net'], $final + $pendE - $pendD)) {
+            return [null, sprintf('the last Net Salary should be Net Salary - After LOP + Add On\'s - TDS = %s%s, but the sheet says %s',
+                $this->money($final + $pendE - $pendD),
+                $pendE || $pendD ? sprintf(' (with the pay elements entered for the period: +%s -%s)', $this->money($pendE), $this->money($pendD)) : '',
+                $this->money($v['final_net']))];
+        }
+        if ($final < 0) {
+            return [null, 'the deductions are more than the earnings'];
+        }
+
+        // each side's share, by the Payroll Settings rates (employee rounded, employer the rest)
+        $s = $this->calculator->settings();
+        $split = function (float $total, float $mine, float $theirs) {
+            $mineShare = ($mine + $theirs) > 0 ? round($total * $mine / ($mine + $theirs)) : $total;
+            return [$mineShare, round($total - $mineShare, 2)];
+        };
+        $pfEmployerPct = (float) ($s->pf_employer_pct ?? $s->pf_pct);
+        [$pfE, $pfR] = $split($pf, (float) $s->pf_pct, $pfEmployerPct);
+        [$esiE, $esiR] = $split($esi, (float) $s->esi_pct, (float) ($s->esi_employer_pct ?? $s->esi_pct));
+
+        return [[
+            'gross' => $gross, 'basic_pct' => round((float) ($v['basic'] ?? 0) / $gross * 100, 2),
+            'basic' => (float) ($v['basic'] ?? 0), 'hra' => (float) ($v['hra'] ?? 0), 'ca' => (float) ($v['ca'] ?? 0),
+            'lta' => (float) ($v['lta'] ?? 0), 'cea' => (float) ($v['cea'] ?? 0), 'other' => (float) ($v['special'] ?? 0),
+            'pf_full' => (float) ($v['pf_full'] ?? $pf), 'esi_full' => (float) ($v['esi_full'] ?? $esi),
+            'pf_employee' => $pfE, 'pf_employer' => $pfR, 'esi_employee' => $esiE, 'esi_employer' => $esiR,
+            'pt' => $pt, 'tds' => $tds, 'lop_amount' => $afterLop, 'lop_days' => $lopDays,
+            'working_days' => (int) round($days), 'days_present' => $present, 'per_day' => $perDay,
+            'prorated' => (bool) ($s->prorate_statutory ?? 1), 'pf_employer_pct' => $pfEmployerPct,
+            'final_net' => $net - $afterLop - $tds,   // Add On's and pay elements go on as lines, added after
+            'days_source' => 'import', 'day_breakdown' => ['days' => $days + 0, 'paid' => $present + 0, 'lop' => $lopDays + 0, 'sheet' => 'traditional'],
+        ], null];
     }
 
     protected const DETAILED_MARKERS = ['basic', 'hra', 'pf', 'net'];
@@ -274,6 +408,27 @@ class PayrollImport
         PayComponents::preload(array_map('intval', array_keys($byId)), $cycle->start);
         $rows = [];
 
+        if ($format === 'traditional') {
+            foreach ($employees as $e) {
+                $p = $calc[(int) $e->id]['pay'];
+                $onRecord = $components->forPeriod((int) $e->id, $cycle->start);
+                $net = $p['gross'] - $p['pf'] - $p['esi'] - $p['pt'];   // both sides of PF / ESI, after LOP
+                $rows[] = [
+                    'EMP ID' => (string) $e->employee_card_id, 'Employee Name' => $e->name, 'Gross' => round($p['gross']),
+                    'Basic' => round($p['basic']), 'HRA' => round($p['hra']), 'CA' => round($p['ca']), 'LTA' => round($p['lta']),
+                    'CEA' => round($p['cea']), 'Special Allowance' => round($p['other']),
+                    'PF' => round($p['pf_full']), 'PF After LOP' => round($p['pf']), 'ESI After Lop' => round($p['esi']), 'ESI' => round($p['esi_full']),
+                    'PT' => round($p['pt']), 'Net Salary' => round($net), 'LOP' => round($p['lop_days'], 2), 'No.of. Days' => $p['working_days'],
+                    'Present Days' => round($p['days_present'], 2), 'Per day' => round($p['per_day']), 'After LOP' => round($p['lop_amount']),
+                    "Add On's" => null, 'TDS' => round($p['tds']) ?: null,
+                    // pay elements entered for the period are added on the payslip too, so the last Net Salary includes them
+                    'Net Salary ' => round($p['final_net'] + (float) $onRecord['earning_total'] - (float) $onRecord['deduction_total']),
+                ];
+            }
+
+            return $rows;
+        }
+
         foreach ($employees as $e) {
             $p = $calc[(int) $e->id]['pay'];
             // pay elements entered for the period go on the payslip too (see preview), so Net Pay includes them
@@ -449,13 +604,21 @@ class PayrollImport
             'totals' => ['payslips' => 0, 'gross' => 0.0, 'earnings' => 0.0, 'statutory' => 0.0, 'tds' => 0.0, 'lop' => 0.0,
                 'other_deductions' => 0.0, 'deductions' => 0.0, 'net' => 0.0]];
 
-        [$columns, $format, $extraColumns, $ignored] = $this->columns($rows[0] ?? []);
+        // Arowana traditional format first (its own columns), else simple / detailed
+        if ($traditional = $this->traditionalColumns($rows[0] ?? [])) {
+            [$columns, $format, $extraColumns] = [$traditional, 'traditional', []];
+            $ignored = array_values(array_filter(array_map(fn ($i, $h) => in_array($i, $traditional, true) || trim((string) $h) === ''
+                || in_array(preg_replace('/[^a-z]/', '', mb_strtolower((string) $h)), ['employeename', 'name', 'perday'], true) ? null : trim((string) $h),
+                array_keys($rows[0]), $rows[0])));
+        } else {
+            [$columns, $format, $extraColumns, $ignored] = $this->columns($rows[0] ?? []);
+        }
         $result['extra_columns'] = array_values(array_map(fn ($c) => ($c['kind'] === 'earning' ? '+ ' : '− ') . $c['label'], $extraColumns));
         $result['ignored_columns'] = $ignored;
 
         if (!$columns) {
-            $result['error'] = 'The first row must have the headings: Employee Code, and either the simple columns (Annual CTC, TDS...) '
-                . 'or the detailed ones (Basic, HRA, PF, Net Pay...). Download a sheet or a sample on this page.';
+            $result['error'] = 'The first row must have the headings: Employee Code (EMP ID), and either the simple columns (Annual CTC, TDS...) '
+                . 'or the Arowana traditional ones (Gross, Basic, HRA... PF After LOP, LOP, No.of. Days, Present Days...). Download a sheet on this page.';
 
             return $result;
         }
@@ -555,6 +718,11 @@ class PayrollImport
                 continue;
             }
 
+            if ($format === 'traditional' && ($values['addons'] ?? 0) > 0) {
+                $sheetLines[] = ['kind' => 'earning', 'label' => "Add On's", 'amount' => $values['addons'],
+                    'type_id' => $this->payElements()['addons']['id'] ?? null, 'note' => $remarks ?: 'As per uploaded sheet'];
+            }
+
             if (($values['other_earnings'] ?? 0) > 0) {
                 $sheetLines[] = ['kind' => 'earning', 'label' => 'Other earnings', 'amount' => $values['other_earnings'], 'type_id' => null, 'note' => $remarks];
             }
@@ -639,7 +807,8 @@ class PayrollImport
 
             // Attendance on, either format: as Payroll Run, nobody is paid on a month with no attendance
             // at all in the system (almost always missing data, not a month away); "Attendance exempt" passes.
-            if ($useAttendance && ($blocked = $gate->blocker((int) $e->id, $cycle, (int) $e->company_id ?: null, $e->name))) {
+            // (not for the traditional format: its days are given in the sheet)
+            if ($useAttendance && $format !== 'traditional' && ($blocked = $gate->blocker((int) $e->id, $cycle, (int) $e->company_id ?: null, $e->name))) {
                 [$reason, $deviceLag] = $blocked;
 
                 if (!$deviceLag) {
@@ -659,6 +828,16 @@ class PayrollImport
                 }
 
                 $pay = $c['pay'];
+                // days from ERP attendance (or the full month when attendance is off)
+                $pay['days_source'] = 'system';
+                $pay['day_breakdown'] = PayslipWriter::dayBreakdown($c['count']);
+            } elseif ($format === 'traditional') {
+                [$pay, $err] = $this->traditionalPay($v, $cycle, $pendE, $pendD);
+
+                if ($err) {
+                    $problem($l['line'], $code, $err);
+                    continue;
+                }
             } else {
                 // the sheet is the payslip: it must add up
                 $earn = ['basic', 'hra', 'ca', 'lta', 'cea', 'special'];

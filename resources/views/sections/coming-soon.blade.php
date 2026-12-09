@@ -5,13 +5,12 @@
      Board, Timesheet, Weekly Timesheets - the project tracker builds on them). --}}
 @php
     $comingSoonRoutes = [
-        // Work
-        'contracts.*',
+        // (Contracts opened 2026-12-08 with Work, Finance and Clients)
     ];
     $comingSoonTab = false;
 @endphp
 
-@if ((request()->routeIs(...$comingSoonRoutes) || $comingSoonTab) && !isset($comingSoonModule))   {{-- (not over the Coming soon page of a module marked in Menu Access) --}}
+@if ((($comingSoonRoutes && request()->routeIs(...$comingSoonRoutes)) || $comingSoonTab) && !isset($comingSoonModule))   {{-- (not over the Coming soon page of a module marked in Menu Access) --}}
     <div class="coming-soon" role="dialog" aria-label="Coming soon">
         <div class="coming-soon__card">
             {{-- the illustration: a rocket rising over a gently pulsing ring --}}

@@ -162,7 +162,7 @@
                 :value="$client->clientDetails->postal_code ?? '--'" />
 
             <x-cards.data-row :label="__('app.language')"
-                :value="$clientLanguage->label. ' '. $clientLanguage->language_name ?? '--'" />
+                :value="$clientLanguage ? $clientLanguage->label . ' ' . $clientLanguage->language_name : '--'" />
 
             @if(!is_null($client->clientDetails->added_by))
                 <div class="col-12 px-0 pb-3 d-block d-lg-flex d-md-flex">

@@ -143,7 +143,7 @@ class PayrollSheetTab implements FromArray, WithHeadings, WithTitle, WithEvents,
 
                 // money as money
                 foreach ($headings as $h) {
-                    if (!in_array($h, ['Employee Code', 'Name', 'Remarks', 'Working Days', 'Days Paid'], true)) {
+                    if (!in_array($h, ['Employee Code', 'Name', 'Remarks', 'Working Days', 'Days Paid', 'EMP ID', 'Employee Name', 'LOP', 'No.of. Days', 'Present Days'], true)) {
                         $sheet->getStyle($col($h) . '2:' . $col($h) . $last)->getNumberFormat()->setFormatCode('#,##0.00');
                     }
                 }
@@ -160,6 +160,12 @@ class PayrollSheetTab implements FromArray, WithHeadings, WithTitle, WithEvents,
                 }
 
                 // the figures that are checked, not stored
+                if ($this->format === 'traditional') {
+                    foreach (['Net Salary', 'Per day', 'Net Salary '] as $h) {
+                        $sheet->getStyle($col($h) . '1:' . $col($h) . $last)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FFF7ED');
+                        $sheet->getStyle($col($h) . '1')->getFont()->getColor()->setRGB('B54708');
+                    }
+                }
                 if ($this->format === 'detailed') {
                     foreach (['Gross', 'Net Pay'] as $h) {
                         $sheet->getStyle($col($h) . '1:' . $col($h) . $last)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FFF7ED');
@@ -191,7 +197,7 @@ class PayrollHowToTab implements FromArray, WithTitle, WithEvents
             : 'OFF: no attendance deductions; the full month is paid.';
 
         $rows = [
-            ['Payroll upload: ' . $this->period . ' (' . ($this->format === 'simple' ? 'simple format' : 'detailed format') . ')'],
+            ['Payroll upload: ' . $this->period . ' (' . (['simple' => 'simple format', 'traditional' => 'Arowana traditional format'][$this->format] ?? 'detailed format') . ')'],
             ['Attendance for payroll (Payroll Settings): ' . $attendance],
             [''],
             ['Column', 'What to put in it'],
@@ -209,6 +215,25 @@ class PayrollHowToTab implements FromArray, WithTitle, WithEvents
                 [''],
                 ['How it is worked out', 'Exactly as Payroll Run: Basic, HRA, allowances, PF, ESI, PT from the salary formula; '
                     . 'days paid from attendance when it is on; pay elements already entered for the period are included.'],
+            ]);
+        } elseif ($this->format === 'traditional') {
+            $rows = array_merge($rows, [
+                ['EMP ID', 'Needed (the employee code). Employee Name is only to read.'],
+                ['Gross', 'Basic + HRA + CA + LTA + CEA + Special Allowance (checked).'],
+                ['PF, ESI', "The month's full PF / ESI, employee and employer together (to read)."],
+                ['PF After LOP, ESI After Lop', 'What is deducted: employee + employer together, after loss of pay. Blank = the full figure. '
+                    . 'Split on the payslip into the employee and employer share by the Payroll Settings rates.'],
+                ['PT', 'Professional tax.'],
+                ['Net Salary (first)', 'Gross - PF After LOP - ESI After Lop - PT (checked).'],
+                ['LOP, No.of. Days, Present Days', 'Days. Present Days + LOP = No.of. Days (checked). Any two are enough.'],
+                ['Per day', 'Net Salary / No.of. Days (checked).'],
+                ['After LOP', 'The loss of pay: LOP x Per day (checked; blank = worked out).'],
+                ["Add On's", 'Optional. Added to the payslip as its own earning line.'],
+                ['TDS', 'Optional. Income tax.'],
+                ['Net Salary (last)', "Net Salary - After LOP + Add On's - TDS (checked; with pay elements already entered for the period added)."],
+                [''],
+                ['How it is used', 'The figures are the payslip as you give them; its days are printed "as per uploaded sheet". '
+                    . 'Pay elements already entered for the period (Payroll -> Pay Elements) are added too.'],
             ]);
         } else {
             $rows = array_merge($rows, [

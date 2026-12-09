@@ -501,12 +501,40 @@ if ($dbConn) {
 
             $deductions = array_merge($deductions, $extraDeductions);
 
-            $attendance = [
-                'Working Days' => (string) $row['working_days'],
-                'Days Present' => (string) $row['days_present'],
-                'LOP Days' => (string) ($row['lop_days'] ?? 0),
-                'Per-day' => 'Rs. ' . indian_number($row['per_day']),
-            ];
+            // The days, as their source gave them (2026-12-08): ERP attendance split into worked / leave / off / absent,
+            // or an uploaded sheet's days as given. Payslips from before keep the plain three.
+            $dayNum = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
+            $breakdown = !empty($row['day_breakdown']) ? (json_decode((string) $row['day_breakdown'], true) ?: []) : [];
+            $source = $row['days_source'] ?? null;
+
+            if ($source === 'import') {
+                $attendance = [
+                    'Days in Month' => $dayNum($row['working_days']),
+                    'Present Days' => $dayNum($row['days_present']),
+                    'LOP Days' => $dayNum($row['lop_days'] ?? 0),
+                    'Per-day' => 'Rs. ' . indian_number($row['per_day']),
+                    'Days as per' => 'Uploaded sheet',
+                ];
+            } elseif ($source === 'system' && $breakdown) {
+                $attendance = array_filter([
+                    'Days in Period' => $dayNum($row['working_days']),
+                    'Days Worked' => $dayNum($breakdown['worked'] ?? 0),
+                    'Paid Leave' => ($breakdown['paid_leave'] ?? 0) > 0 ? $dayNum($breakdown['paid_leave']) : null,
+                    'Week Offs / Holidays' => (($breakdown['week_off'] ?? 0) + ($breakdown['holiday'] ?? 0)) > 0
+                        ? $dayNum(($breakdown['week_off'] ?? 0) + ($breakdown['holiday'] ?? 0)) : null,
+                    'Absent / LOP' => $dayNum($row['lop_days'] ?? 0),
+                    'Days Paid' => $dayNum($row['days_present']),
+                    'Per-day' => 'Rs. ' . indian_number($row['per_day']),
+                    'Days as per' => isset($breakdown['hr_lop']) ? 'HR LOP sheet' : 'Attendance (system)',
+                ], fn ($v) => $v !== null);
+            } else {
+                $attendance = [
+                    'Working Days' => (string) $row['working_days'],
+                    'Days Present' => (string) $row['days_present'],
+                    'LOP Days' => (string) ($row['lop_days'] ?? 0),
+                    'Per-day' => 'Rs. ' . indian_number($row['per_day']),
+                ];
+            }
 
             // What this employee has been paid so far in the financial year,
             // this payslip included — the figure people are asked for when they

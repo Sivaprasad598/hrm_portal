@@ -319,19 +319,22 @@
                             <th>Status</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        {{-- The rows' indentation was most of the page (2.4 MB for 345 people): sent with single spaces --}}
-                        @php ob_start(); @endphp
-                        @forelse ($rows as $row)
-                            @include('payroll-run.row')
-                        @empty
+                    {{-- The rows load in slices after the page (payroll-run.rows): the whole table in one answer was
+                         1.5 MB for 357 people and the hosting refused it with a bare 500. --}}
+                    <tbody id="pr-rows" data-url="{{ route('payroll-run.rows', request()->except(['offset', '_token'])) }}">
+                        @if ($rows === [])
                             <tr>
                                 <td colspan="24" class="text-center text-lightest p-4">
                                     No employees match these filters.
                                 </td>
                             </tr>
-                        @endforelse
-                        @php echo preg_replace('/\s+/', ' ', ob_get_clean()); @endphp
+                        @else
+                            <tr class="pr-rows-loading">
+                                <td colspan="24" class="text-center text-lightest p-4">
+                                    <i class="fa fa-circle-notch fa-spin mr-1"></i> Loading <span class="pr-rows-progress">{{ count($rows) }}</span> employees…
+                                </td>
+                            </tr>
+                        @endif
                     </tbody>
                     @if ($rows !== [])
                         <tfoot>
@@ -499,6 +502,32 @@
             }
             $('#division-filter').on('changed.bs.select change', filterEmployeesByDivision);
             filterEmployeesByDivision();
+
+            // ---- the table's rows, a slice at a time (each answer stays small) ----
+            (function loadRows() {
+                var body = $('#pr-rows'), url = body.data('url');
+                if (!body.find('.pr-rows-loading').length) { return; }
+                var sep = url.indexOf('?') === -1 ? '?' : '&';
+                function slice(offset) {
+                    $.ajax({ url: url + sep + 'offset=' + offset, type: 'GET', headers: { 'Accept': 'application/json' } })
+                        .done(function (r) {
+                            if (!r || r.status !== 'success') { return failed(offset); }
+                            body.find('.pr-rows-loading').before(r.html);
+                            body.find('.pr-rows-progress').text(r.loaded + ' of ' + r.total);
+                            if (r.next !== null && r.next !== undefined) { slice(r.next); } else { body.find('.pr-rows-loading').remove(); }
+                        })
+                        .fail(function () { failed(offset); });
+                }
+                function failed(offset) {
+                    body.find('.pr-rows-loading td').html('Some employees could not be loaded. <a href="#" class="pr-rows-retry">Try again</a>');
+                    body.find('.pr-rows-retry').one('click', function (e) {
+                        e.preventDefault();
+                        body.find('.pr-rows-loading td').html('<i class="fa fa-circle-notch fa-spin mr-1"></i> Loading <span class="pr-rows-progress"></span> employees…');
+                        slice(offset);
+                    });
+                }
+                slice(0);
+            })();
 
             var csrf = '{{ csrf_token() }}';
             var generateRoute = "{{ route('payroll-run.generate') }}";
