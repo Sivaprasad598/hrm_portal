@@ -89,6 +89,11 @@
     @endphp
     <div class="content-wrapper" data-swap-links>
 
+        {{-- every import, kept: who uploaded which sheet and the payslips it issued --}}
+        <div class="d-flex justify-content-end mb-3">
+            <a href="{{ route('payroll-import.history') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-history mr-1"></i>Import history</a>
+        </div>
+
         {{-- the period, and the one condition --}}
         <div class="card bg-white border-0 b-shadow-4 mb-3">
             <div class="card-body p-3">
@@ -394,22 +399,24 @@
             <div class="card bg-white border-0 b-shadow-4">
                 <div class="card-header bg-white border-bottom p-3 d-flex align-items-center">
                     <h6 class="mb-0 f-14 mr-auto">Recent imports</h6>
+                    <a href="{{ route('payroll-import.history') }}" class="f-13 mr-3"><i class="fa fa-history mr-1"></i>All imports</a>
                     <a href="{{ route('payslips.generated') }}" class="f-13">Payslips Issued <i class="fa fa-arrow-right f-11"></i></a>
                 </div>
                 <div class="table-responsive">
                     <table class="table mb-0 f-13">
-                        <thead><tr><th>When</th><th>Period</th><th>File</th><th>Format</th><th>Attendance</th><th>By</th><th class="text-right">Payslips</th><th class="text-right">Net pay</th></tr></thead>
+                        <thead><tr><th>When</th><th>Period</th><th>File</th><th>Format</th><th>Attendance</th><th>By</th><th class="text-right">Payslips</th><th class="text-right">Net pay</th><th class="text-right">Sheet</th></tr></thead>
                         <tbody>
                             @foreach ($history as $h)
                                 <tr>
                                     <td>{{ \Carbon\Carbon::parse($h->created_at)->timezone(company()->timezone ?? 'Asia/Kolkata')->format('d M Y h:i A') }}</td>
                                     <td>{{ $h->period_label }}</td>
-                                    <td class="text-lightest">{{ $h->file_name ?: '—' }}</td>
+                                    <td><a href="{{ route('payroll-import.history.show', $h->id) }}" class="openRightModal">{{ $h->file_name ?: 'upload' }}</a></td>
                                     <td>{{ $h->format === 'traditional' ? 'Arowana traditional' : ucfirst((string) $h->format) }}</td>
                                     <td>{{ $h->attendance ? 'deducted' : 'full month' }}</td>
                                     <td>{{ $h->by_name ?: '—' }}</td>
                                     <td class="text-right">{{ $h->payslips }}</td>
                                     <td class="text-right">{{ $inr($h->total_net) }}</td>
+                                    <td class="text-right"><a href="{{ route('payroll-import.history.download', $h->id) }}" class="btn btn-sm btn-outline-secondary" download title="Download the sheet"><i class="fa fa-download"></i></a></td>
                                 </tr>
                             @endforeach
                         </tbody>

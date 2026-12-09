@@ -1758,8 +1758,19 @@ $employeeDeptJson = json_encode(isset($employees) ? $employees->pluck('departmen
         //  month, so switching reloads this same page with new params
         //  instead of filtering client-side.
         // ============================================================
+        // The reload keeps the open tab and the chosen department / employee (Employee
+        // Summary stayed on the Monthly Dashboard after a month change).
+        function keepView(url) {
+            const tab = document.querySelector('.dashboard-tab.active');
+            url.searchParams.set('tab', tab ? tab.dataset.tab : 'monthly');
+            ['dept', 'emp'].forEach(k => url.searchParams.delete(k));
+            if (branchSelect.value && branchSelect.value !== 'all') { url.searchParams.set('dept', branchSelect.value); }
+            if (employeeSelect.value && employeeSelect.value !== 'all') { url.searchParams.set('emp', employeeSelect.value); }
+            return url;
+        }
+
         function reloadForMonthYear() {
-            const url = new URL(window.location.href);
+            const url = keepView(new URL(window.location.href));
 
             // Picking a month/year explicitly supersedes any specific date that was
             // pinning the page to a different month.
@@ -1788,7 +1799,7 @@ $employeeDeptJson = json_encode(isset($employees) ? $employees->pluck('departmen
         //  Without this, picking a date outside that month silently shows nothing.
         // ============================================================
         function reloadForDate() {
-            const url = new URL(window.location.href);
+            const url = keepView(new URL(window.location.href));
 
             if (datePicker.value === '') {
                 url.searchParams.delete('date');
@@ -1947,6 +1958,20 @@ $employeeDeptJson = json_encode(isset($employees) ? $employees->pluck('departmen
             });
 
             [monthSelect, yearSelect].forEach(el => new Choices(el, base));
+
+            // back from a month / date change: the department and employee chosen before it
+            const kept = new URLSearchParams(window.location.search);
+            if (kept.get('dept') && DEPT_TREE.some(d => String(d.id) === kept.get('dept'))) {
+                branchChoices.setChoiceByValue(kept.get('dept'));
+                branchSelect.dispatchEvent(new Event('change'));
+            }
+            if (kept.get('emp') && allEmployees.some(e => e.value === kept.get('emp'))) {
+                employeeChoices.setChoiceByValue(kept.get('emp'));
+            }
+        } else {
+            const kept = new URLSearchParams(window.location.search);
+            if (kept.get('dept')) { branchSelect.value = kept.get('dept'); }
+            if (kept.get('emp')) { employeeSelect.value = kept.get('emp'); }
         }
 
         searchQuery = '';
@@ -1977,6 +2002,11 @@ $employeeDeptJson = json_encode(isset($employees) ? $employees->pluck('departmen
             }
             [branchSelect, employeeSelect, datePicker].forEach(function (el) { el.addEventListener('change', markFilters); });
             markFilters();
+
+            // back on the tab that was open before a month / date change
+            var keptTab = new URLSearchParams(window.location.search).get('tab');
+            var keptBtn = keptTab && keptTab !== 'monthly' ? document.getElementById('tab-btn-' + keptTab) : null;
+            if (keptBtn) { keptBtn.click(); }
         })();
     </script>
 </body>

@@ -113,6 +113,8 @@ class AttendanceImportController extends AccountBaseController
         }
 
         $preview['file'] = $request->file('sheet')->getClientOriginalName();
+        // the sheet itself, kept so the upload history can hand it back (tied to the upload when saved)
+        $preview['stored_file'] = \App\Services\Imports\UploadedSheets::keep($request->file('sheet'), 'attendance');
         Session::put(self::SESSION, $preview);
 
         return Reply::success('Read. Nothing has been written yet.');
@@ -140,6 +142,7 @@ class AttendanceImportController extends AccountBaseController
         }
 
         $result = $import->apply($preview, $periods[$preview['period']], (int) user()->id, $preview['file'] ?? null);
+        \App\Services\Imports\UploadedSheets::attach('attendance_imports', $result['import_id'] ?? null, $preview['stored_file'] ?? null);
         Session::forget(self::SESSION);
 
         $message = sprintf('%d day(s) added, %d corrected, %d marked absent.', $result['created'], $result['replaced'], $result['removed']);

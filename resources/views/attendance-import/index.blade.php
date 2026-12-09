@@ -65,6 +65,8 @@
         .ai-grid .ai-name { position: sticky; left: 0; background: #fff; z-index: 1; min-width: 170px; }
         .ai-grid thead .ai-name { z-index: 3; background: #f1f1f3; }
         .ai-grid td, .ai-grid th { vertical-align: middle; }
+        .ai-grid tbody td { text-align: center; }
+        .ai-grid tbody td.ai-name { text-align: left; }
         html body .ai-grid td, html body .ai-grid th { padding: 4px 3px !important; height: auto !important; }
         html body .ai-grid .ai-name { padding: 4px 10px !important; }
         .ai-grid .ai-month { border-left: 2px solid #99a5b5 !important; }
@@ -84,6 +86,11 @@
         $allLocked = $employeeCount > 0 && $lockedCount >= $employeeCount;
     @endphp
     <div class="content-wrapper" data-swap-links>
+
+        {{-- every upload, kept: who saved which sheet and what it wrote --}}
+        <div class="d-flex justify-content-end mb-3">
+            <a href="{{ route('attendance-import.uploads') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-history mr-1"></i>Upload history</a>
+        </div>
 
         {{-- the period, and where it stands --}}
         <div class="card bg-white border-0 b-shadow-4 mb-3">
@@ -321,13 +328,9 @@
                                 @foreach ($gridRows as $r)
                                     <tr>
                                         <td class="ai-name text-nowrap">{{ $r['name'] }}<div class="f-10 text-lightest">{{ $r['code'] }}</div></td>
-                                        @foreach ($grid['dates'] as $date)
-                                            @php [$code, $changed, $tip] = $r['days'][$date]; @endphp
-                                            <td class="text-center px-1 {{ substr($date, 8, 2) === '01' ? 'ai-month' : '' }}"
-                                                title="{{ \Carbon\Carbon::parse($date)->format('D d M') }}{{ $tip ? ': ' . $tip : '' }}">
-                                                <b class="ai-c {{ $cellClass[$code] ?? '' }} {{ $changed ? 'ai-changed' : '' }}">{{ $code !== '' ? $code : '·' }}</b>
-                                            </td>
-                                        @endforeach
+                                        {{-- one cell per day, kept short: a full sheet is thousands of cells and the
+                                             live hosting refuses a page much over 1.5 MB (the review screen failed there) --}}
+                                        @foreach ($grid['dates'] as $date)@php [$code, $changed, $tip] = $r['days'][$date]; @endphp<td{!! substr($date, 8, 2) === '01' ? ' class="ai-month"' : '' !!}@if ($tip) title="{{ $tip }}"@endif><b class="ai-c {{ $cellClass[$code] ?? '' }}{{ $changed ? ' ai-changed' : '' }}">{{ $code !== '' ? $code : '·' }}</b></td>@endforeach
                                         <td class="text-right font-weight-bold text-success">{{ $r['totals']['P'] }}</td>
                                         <td class="text-right">{{ $r['totals']['HD'] ?: '' }}</td>
                                         <td class="text-right {{ $r['totals']['absent'] ? 'text-red' : 'text-lightest' }}">{{ $r['totals']['absent'] }}</td>
@@ -371,40 +374,15 @@
                                 <tr><th>Line</th><th>@lang('app.employee')</th><th>Date</th><th>Change</th><th class="text-right">Hours</th></tr>
                             </thead>
                             <tbody>
-                                @foreach (array_slice($preview['changes'], 0, 500) as $c)
-                                    <tr>
-                                        <td class="text-lightest">{{ $c['line'] }}</td>
-                                        <td>{{ $c['name'] }} <span class="f-11 text-lightest d-block">{{ $c['code'] }}</span></td>
-                                        <td>{{ \Carbon\Carbon::parse($c['date'])->format('D d M') }}</td>
-                                        <td>
-                                            @if ($c['state'] === 'absent')
-                                                <span class="ai-from">{{ $c['from'] }}</span>
-                                                <i class="fa fa-arrow-right f-10 mx-1 text-lightest"></i>
-                                                <b class="ai-c ai-c-a ai-changed">A</b> <span class="text-red f-12">attendance taken off</span>
-                                            @else
-                                                @if ($c['state'] === 'changed')
-                                                    <span class="ai-from">{{ $c['from'] }}</span>
-                                                    <i class="fa fa-arrow-right f-10 mx-1 text-lightest"></i>
-                                                @else
-                                                    <span class="badge badge-light mr-1">new</span>
-                                                @endif
-                                                <b class="ai-c {{ $c['half'] ? 'ai-c-hd' : 'ai-c-p' }} ai-changed px-1">{{ $c['mark'] }}</b>
-                                                @if ($c['half'])<span class="f-11 text-lightest">{{ ($c['session'] ?? 'first') === 'second' ? 'afternoon' : 'morning' }}</span>@endif
-                                                <span class="ai-to">{{ $c['in'] }}–{{ $c['out'] }}</span>
-                                                @if ($c['overnight'])<span class="f-11 text-lightest">(next day)</span>@endif
-                                                @if (!empty($c['filled']))<span class="f-11 text-lightest d-block">{{ $c['filled'] }}</span>@endif
-                                            @endif
-                                        </td>
-                                        <td class="text-right">
-                                            @if (isset($c['minutes'])){{ intdiv($c['minutes'], 60) }}h {{ str_pad($c['minutes'] % 60, 2, '0', STR_PAD_LEFT) }}m @else — @endif
-                                        </td>
-                                    </tr>
+                                {{-- kept short, one line a day: the whole review screen must stay well under the live hosting's ~1.5 MB --}}
+                                @foreach (array_slice($preview['changes'], 0, 300) as $c)
+                                    <tr><td class="text-lightest">{{ $c['line'] }}</td><td>{{ $c['name'] }} <span class="f-11 text-lightest d-block">{{ $c['code'] }}</span></td><td>{{ date('D d M', strtotime($c['date'])) }}</td><td>@if ($c['state'] === 'absent')<span class="ai-from">{{ $c['from'] }}</span><i class="fa fa-arrow-right f-10 mx-1 text-lightest"></i><b class="ai-c ai-c-a ai-changed">A</b> <span class="text-red f-12">attendance taken off</span>@else @if ($c['state'] === 'changed')<span class="ai-from">{{ $c['from'] }}</span><i class="fa fa-arrow-right f-10 mx-1 text-lightest"></i>@else<span class="badge badge-light mr-1">new</span>@endif<b class="ai-c {{ $c['half'] ? 'ai-c-hd' : 'ai-c-p' }} ai-changed px-1">{{ $c['mark'] }}</b>@if ($c['half'])<span class="f-11 text-lightest"> {{ ($c['session'] ?? 'first') === 'second' ? 'afternoon' : 'morning' }}</span>@endif <span class="ai-to">{{ $c['in'] }}–{{ $c['out'] }}</span>@if ($c['overnight'])<span class="f-11 text-lightest"> (next day)</span>@endif @if (!empty($c['filled']))<span class="f-11 text-lightest d-block">{{ $c['filled'] }}</span>@endif @endif</td><td class="text-right">@if (isset($c['minutes'])){{ intdiv($c['minutes'], 60) }}h {{ str_pad($c['minutes'] % 60, 2, '0', STR_PAD_LEFT) }}m @else — @endif</td></tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
-                    @if (count($preview['changes']) > 500)
-                        <p class="f-12 text-lightest p-3 mb-0 border-top">Showing the first 500 of {{ count($preview['changes']) }} days; all of them are saved.</p>
+                    @if (count($preview['changes']) > 300)
+                        <p class="f-12 text-lightest p-3 mb-0 border-top">Showing the first 300 of {{ count($preview['changes']) }} days; all of them are saved.</p>
                     @endif
                 </details>
             @endif
@@ -415,11 +393,12 @@
             <div class="card bg-white border-0 b-shadow-4">
                 <div class="card-header bg-white border-bottom p-3 d-flex align-items-center">
                     <h6 class="mb-0 f-14 mr-auto">Recent uploads</h6>
-                    <span class="f-12 text-lightest">Click an upload to see what it saved</span>
+                    <span class="f-12 text-lightest mr-3">Click an upload to see what it saved</span>
+                    <a href="{{ route('attendance-import.uploads') }}" class="f-13"><i class="fa fa-history mr-1"></i>All uploads</a>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover mb-0 f-13 ai-history">
-                        <thead><tr><th>When</th><th>Period</th><th>File</th><th>By</th><th class="text-right">Added</th><th class="text-right">Corrected / absent</th><th class="text-right">Left out</th></tr></thead>
+                        <thead><tr><th>When</th><th>Period</th><th>File</th><th>By</th><th class="text-right">Added</th><th class="text-right">Corrected / absent</th><th class="text-right">Left out</th><th class="text-right">Sheet</th></tr></thead>
                         <tbody>
                             @foreach ($history as $h)
                                 <tr class="ai-history-row" data-open="{{ route('attendance-import.show', $h->id) }}" title="See what this upload saved">
@@ -430,6 +409,7 @@
                                     <td class="text-right">{{ $h->days_created }}</td>
                                     <td class="text-right">{{ $h->days_replaced }}</td>
                                     <td class="text-right">{{ $h->days_skipped }}</td>
+                                    <td class="text-right"><a href="{{ route('attendance-import.uploads.download', $h->id) }}" class="btn btn-sm btn-outline-secondary" download title="Download the sheet"><i class="fa fa-download"></i></a></td>
                                 </tr>
                             @endforeach
                         </tbody>
