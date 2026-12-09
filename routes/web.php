@@ -908,6 +908,10 @@ Route::group(['middleware' => 'auth', 'prefix' => 'account'], function () {
     Route::post('letters/generate', [App\Http\Controllers\LetterGeneratorController::class, 'store'])->name('offer-letters.generate.store');
     Route::post('letters/generate/payslip', [App\Http\Controllers\LetterGeneratorController::class, 'payslipPdf'])->name('offer-letters.generate.payslip');
     Route::get('letters/payslips/{id}/pdf', [App\Http\Controllers\LetterGeneratorController::class, 'generatedPayslip'])->whereNumber('id')->name('offer-letters.generated-payslip');
+    // Issued letters: correct (Edit) or remove (Delete) after they were generated
+    Route::get('letters/issued/{kind}/{id}/edit', [App\Http\Controllers\IssuedLetterController::class, 'edit'])->where('kind', 'offer|relieving')->whereNumber('id')->name('issued-letters.edit');
+    Route::post('letters/issued/{kind}/{id}', [App\Http\Controllers\IssuedLetterController::class, 'update'])->where('kind', 'offer|relieving')->whereNumber('id')->name('issued-letters.update');
+    Route::delete('letters/issued/{kind}/{id}', [App\Http\Controllers\IssuedLetterController::class, 'destroy'])->where('kind', 'offer|relieving|payslip')->whereNumber('id')->name('issued-letters.destroy');
 
     // Relieving cum experience letters: exited employees only (Exited Employees list), after clearances.
     Route::get('relieving-letters/check/{userId}', [App\Http\Controllers\RelievingLetterController::class, 'check'])->name('relieving-letters.check');
@@ -1009,6 +1013,9 @@ Route::group(['middleware' => 'auth', 'prefix' => 'account'], function () {
     Route::get('payroll-import/sample-download', [App\Http\Controllers\PayrollImportController::class, 'sample'])->name('payroll-import.sample-download');
     Route::post('payroll-import/preview', [App\Http\Controllers\PayrollImportController::class, 'preview'])->name('payroll-import.preview');
     Route::post('payroll-import/apply', [App\Http\Controllers\PayrollImportController::class, 'apply'])->name('payroll-import.apply');
+    Route::get('payroll-import/history', [App\Http\Controllers\PayrollImportHistoryController::class, 'list'])->name('payroll-import.history');   // import history
+    Route::get('payroll-import/history/{id}', [App\Http\Controllers\PayrollImportHistoryController::class, 'show'])->whereNumber('id')->name('payroll-import.history.show');
+    Route::get('payroll-import/history/{id}/download', [App\Http\Controllers\PayrollImportHistoryController::class, 'uploadedSheet'])->whereNumber('id')->name('payroll-import.history.download');
     Route::post('payroll-import/discard', [App\Http\Controllers\PayrollImportController::class, 'discard'])->name('payroll-import.discard');
     // A pay period's attendance from a spreadsheet, until payroll for it is generated.
     Route::get('attendance-import', [App\Http\Controllers\AttendanceImportController::class, 'index'])->name('attendance-import.index');
@@ -1017,6 +1024,8 @@ Route::group(['middleware' => 'auth', 'prefix' => 'account'], function () {
     Route::post('attendance-import/preview', [App\Http\Controllers\AttendanceImportController::class, 'preview'])->name('attendance-import.preview');
     Route::post('attendance-import/apply', [App\Http\Controllers\AttendanceImportController::class, 'apply'])->name('attendance-import.apply');
     Route::post('attendance-import/discard', [App\Http\Controllers\AttendanceImportController::class, 'discard'])->name('attendance-import.discard');
+    Route::get('attendance-import/uploads', [App\Http\Controllers\AttendanceUploadHistoryController::class, 'list'])->name('attendance-import.uploads');   // upload history
+    Route::get('attendance-import/uploads/{id}/download', [App\Http\Controllers\AttendanceUploadHistoryController::class, 'uploadedSheet'])->whereNumber('id')->name('attendance-import.uploads.download');
     Route::get('attendance-import/uploads/{id}', [App\Http\Controllers\AttendanceImportController::class, 'show'])->whereNumber('id')->name('attendance-import.show');
     // Income tax: worked out rather than typed in, and Form 16.
     Route::get('income-tax', [App\Http\Controllers\IncomeTaxController::class, 'index'])->name('income-tax.index');

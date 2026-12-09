@@ -6,9 +6,15 @@
     $days = $upload['days'];
     $when = \Carbon\Carbon::parse($i->created_at)->timezone(company()->timezone ?? 'Asia/Kolkata');
     $cls = ['P' => 'au-p', 'HD1' => 'au-hd', 'HD2' => 'au-hd', 'A' => 'au-a'];
+    $listMax = 300;   // the day-by-day list; the register shows every day
 @endphp
 <div class="au-panel">
     <style>
+        /* a wide pop-up for this one: the register is a column per day of the period */
+        body.epic .task-detail-panel.in:has(.au-panel) { width: calc(100vw - 40px) !important; top: 16px !important; max-height: calc(100vh - 32px); }
+        .au-panel .au-grid-wrap { max-height: 58vh !important; }
+        .au-panel .au-list { max-height: 50vh !important; }
+        .au-panel .au-head-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
         .au-panel .au-head { padding: 20px; border-bottom: 1px solid #eaecf0; }
         .au-panel .au-tiles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
         .au-panel .au-tile { flex: 1 1 110px; border: 1px solid #eaecf0; border-radius: 10px; padding: 8px 12px; background: #f9fafb; }
@@ -20,6 +26,8 @@
         .au-panel .au-grid thead th { position: sticky; top: 0; background: #f1f1f3; z-index: 2; }
         .au-panel .au-grid .au-name { position: sticky; left: 0; background: #fff; z-index: 1; min-width: 160px; padding: 4px 10px !important; }
         .au-panel .au-grid thead .au-name { background: #f1f1f3; z-index: 3; }
+        .au-panel .au-grid tbody td { text-align: center; }
+        .au-panel .au-grid tbody td.au-name { text-align: left; }
         .au-panel .au-grid .au-month { border-left: 2px solid #99a5b5 !important; }
         .au-panel .au-c { display: inline-block; min-width: 24px; padding: 2px 4px; border-radius: 4px; font-size: 10px; font-weight: 700; color: #fff; text-align: center; }
         .au-panel .au-p { background: #12b76a; } .au-panel .au-hd { background: #f79009; } .au-panel .au-a { background: #f04438; }
@@ -31,10 +39,19 @@
     </style>
 
     <div class="au-head">
-        <h4 class="mb-1 f-19 font-weight-normal"><i class="fa fa-file-excel text-success mr-1"></i> {{ $i->file_name ?: 'Attendance upload' }}</h4>
-        <p class="f-13 text-lightest mb-0">
-            Pay period {{ $i->period_label }} · uploaded by {{ $i->by_name ?: '—' }} on {{ $when->format('d M Y, h:i A') }}
-        </p>
+        <div class="au-head-row">
+            <div>
+                <h4 class="mb-1 f-19 font-weight-normal"><i class="fa fa-file-excel text-success mr-1"></i> {{ $i->file_name ?: 'Attendance upload' }}</h4>
+                <p class="f-13 text-lightest mb-0">
+                    Pay period {{ $i->period_label }} · uploaded by {{ $i->by_name ?: '—' }} on {{ $when->format('d M Y, h:i A') }}
+                </p>
+            </div>
+            @php $kept = \App\Services\Imports\UploadedSheets::path($i->stored_file ?? null); @endphp
+            <a href="{{ route('attendance-import.uploads.download', $i->id) }}" class="btn btn-secondary rounded f-14" download
+               title="{{ $kept ? 'The sheet as it was uploaded' : "This upload was saved before sheets were kept: the days it saved, in the import sheet's layout" }}">
+                <i class="fa fa-download mr-1"></i>{{ $kept ? 'Download uploaded sheet' : 'Download as saved (Excel)' }}
+            </a>
+        </div>
         @if ($upload['rebuilt'])
             <p class="f-12 mt-2 mb-0" style="color: #b54708"><i class="fa fa-info-circle mr-1"></i>
                 This upload was saved before uploads kept their days, so they are shown from the attendance it wrote, as it stands now.</p>
@@ -72,13 +89,9 @@
                     @foreach ($grid['rows'] as $r)
                         <tr>
                             <td class="au-name">{{ $r['name'] }}<div class="f-10 text-lightest">{{ $r['code'] }}</div></td>
-                            @foreach ($grid['dates'] as $date)
-                                @php $day = $r['days'][$date] ?? null; @endphp
-                                <td class="text-center {{ substr($date, 8, 2) === '01' ? 'au-month' : '' }}"
-                                    @if ($day) title="{{ \Carbon\Carbon::parse($date)->format('D d M') }}: {{ $day['mark'] }}{{ $day['in'] ? ' ' . $day['in'] . '–' . $day['out'] : '' }}{{ $day['from'] ? ' (was ' . $day['from'] . ')' : '' }}" @endif>
-                                    @if ($day)<b class="au-c {{ $cls[$day['mark']] ?? 'au-p' }}">{{ $day['mark'] }}</b>@else<span class="au-none">·</span>@endif
-                                </td>
-                            @endforeach
+                            {{-- one short cell per day: a full period is thousands of cells and the live hosting refuses a
+                                 response much over 1.5 MB --}}
+                            @foreach ($grid['dates'] as $date)@php $day = $r['days'][$date] ?? null; @endphp<td{!! substr($date, 8, 2) === '01' ? ' class="au-month"' : '' !!}@if ($day) title="{{ date('d M', strtotime($date)) }}: {{ $day['mark'] }}{{ $day['in'] ? ' ' . $day['in'] . '–' . $day['out'] : '' }}{{ $day['from'] ? ' (was ' . $day['from'] . ')' : '' }}"@endif>@if ($day)<b class="au-c {{ $cls[$day['mark']] ?? 'au-p' }}">{{ $day['mark'] }}</b>@else<span class="au-none">·</span>@endif</td>@endforeach
                             <td class="text-right font-weight-bold text-success">{{ $r['totals']['P'] ?: '' }}</td>
                             <td class="text-right">{{ $r['totals']['HD'] ?: '' }}</td>
                             <td class="text-right text-red">{{ $r['totals']['A'] ?: '' }}</td>
@@ -94,24 +107,14 @@
             <table class="table table-hover mb-0 f-13">
                 <thead><tr><th>@lang('app.employee')</th><th>Date</th><th>Saved</th><th>Before</th></tr></thead>
                 <tbody>
-                    @foreach ($days as $day)
-                        <tr>
-                            <td>{{ $day['name'] }} <span class="f-11 text-lightest d-block">{{ $day['code'] }}</span></td>
-                            <td>{{ \Carbon\Carbon::parse($day['date'])->format('D d M Y') }}</td>
-                            <td>
-                                <b class="au-c {{ $cls[$day['mark']] ?? 'au-p' }}">{{ $day['mark'] }}</b>
-                                @if ($day['state'] === 'absent')
-                                    <span class="text-red f-12 ml-1">attendance taken off</span>
-                                @else
-                                    <span class="ml-1">{{ $day['in'] }}–{{ $day['out'] }}</span>
-                                    @if (!empty($day['overnight']))<span class="f-11 text-lightest">(next day)</span>@endif
-                                @endif
-                            </td>
-                            <td>@if ($day['from'])<span class="au-from">{{ $day['from'] }}</span>@else<span class="text-lightest f-12">nothing on record</span>@endif</td>
-                        </tr>
+                    @foreach (array_slice($days, 0, $listMax) as $day)
+                        <tr><td>{{ $day['name'] }} <span class="f-11 text-lightest d-block">{{ $day['code'] }}</span></td><td>{{ date('D d M Y', strtotime($day['date'])) }}</td><td><b class="au-c {{ $cls[$day['mark']] ?? 'au-p' }}">{{ $day['mark'] }}</b>@if ($day['state'] === 'absent')<span class="text-red f-12 ml-1">attendance taken off</span>@else<span class="ml-1">{{ $day['in'] }}–{{ $day['out'] }}</span>@if (!empty($day['overnight']))<span class="f-11 text-lightest"> (next day)</span>@endif @endif</td><td>@if ($day['from'])<span class="au-from">{{ $day['from'] }}</span>@else<span class="text-lightest f-12">nothing on record</span>@endif</td></tr>
                     @endforeach
                 </tbody>
             </table>
+            @if (count($days) > $listMax)
+                <p class="f-12 text-lightest p-3 mb-0 border-top">Showing the first {{ $listMax }} of {{ count($days) }} days; the register above has every one of them.</p>
+            @endif
         </div>
     @endif
 </div>
