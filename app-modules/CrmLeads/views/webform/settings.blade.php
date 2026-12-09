@@ -1,0 +1,35 @@
+@include('crm::partials.styles')
+@php $on = ($settings['webform.enabled'] ?? '0') === '1'; @endphp
+<div class="crm-panel" id="ld-webform">
+    <div class="crm-panel-head"><h4>Website enquiry form</h4><span class="crm-badge" data-v="{{ $on ? 'active' : '' }}">{{ $on ? 'On' : 'Off' }}</span></div>
+    <p class="crm-muted">A public form for the company website. Each enquiry becomes a New lead (source "Website enquiry") for the service line's default owner,
+        else the owner below, else a Sales Manager, who is told in the bell. An enquiry from an email already on an open lead is added to that lead.</p>
+
+    <form id="ld-webform-form" class="crm-form" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.leads.webform.save') }}', {panel: '{{ route('crm.leads.webform') }}'})">
+        @csrf
+        <label class="d-flex align-items-center mb-3" style="gap: 8px"><input type="checkbox" name="enabled" value="1" @checked($on)> Form switched on</label>
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label for="wf-title">Heading on the form</label>
+                <input type="text" name="title" id="wf-title" class="form-control" maxlength="120" value="{{ $settings['webform.title'] ?? '' }}">
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="wf-owner">Owner when the service line has none</label>
+                <select name="owner_id" id="wf-owner" class="form-control select-picker" data-live-search="true" data-size="8" data-dropup-auto="false">
+                    <option value="">-- a Sales Manager</option>
+                    @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((int) ($settings['webform.owner_id'] ?? 0) === (int) $o->id)>{{ $o->name }}</option>@endforeach
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Link</label>
+            <input type="text" class="form-control" readonly value="{{ $url }}" onclick="this.select()">
+            <span class="crm-help">Put it on the website as a link, or inside a page:
+                <code>&lt;iframe src="{{ $url }}" style="width:100%;height:760px;border:0"&gt;&lt;/iframe&gt;</code></span>
+        </div>
+        <label class="d-flex align-items-center mb-3" style="gap: 8px"><input type="checkbox" name="new_key" value="1"> Make a new link (the old one stops working)</label>
+        <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-check mr-1"></i>Save</button>
+            @if ($on)<a href="{{ $url }}" target="_blank" class="btn btn-outline-secondary rounded f-14">Open the form</a>@endif</div>
+    </form>
+</div>
+<script>$(function () { $('#ld-webform .select-picker').selectpicker(); });</script>

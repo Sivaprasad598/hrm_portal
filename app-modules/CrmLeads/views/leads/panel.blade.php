@@ -1,0 +1,172 @@
+@include('crm::partials.styles')
+@include('crmleads::leads.styles')
+@php
+    use AppModules\Crm\Support\Options;
+    use AppModules\CrmLeads\Services\Leads;
+    use AppModules\CrmLeads\Services\FitScore;
+    use AppModules\CrmLeads\Services\Questionnaire;
+    $l = $lead;
+    $fmt = company()->date_format;
+    $self = route('crm.leads.show', $l->id);
+    $tabUrl = fn ($t) => $self . '?tab=' . $t;
+    $today = now(company()->timezone)->toDateString();
+    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : '--';
+    [$done, $total] = Questionnaire::progress($answers, $lines);
+    $kv = function (array $pairs) { $out = '<dl class="ld-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '' && $v !== '--') { $out .= '<dt>' . e($k) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
+@endphp
+<div class="crm-panel" id="ld-panel">
+    <div class="crm-panel-head">
+        <h4>{{ $l->company_name }}</h4>
+        <span class="ld-status" style="--c: {{ Leads::STATUSES[$l->status][1] }}">{{ Leads::STATUSES[$l->status][0] }}</span>
+        <span class="ld-score {{ $l->fit_score >= $threshold ? 'is-ok' : '' }}" title="Fit score (needs {{ $threshold }} to qualify)">{{ $l->fit_score }}</span>
+        @if ($l->rating)<span class="ld-rating" data-v="{{ $l->rating }}">{{ Options::label('lead_rating', $l->rating) }}</span>@endif
+        @if ($canEdit)
+            <a href="{{ route('crm.leads.edit', $l->id) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>Edit</a>
+        @endif
+    </div>
+    <div class="crm-muted mb-3">{{ $l->number }} · {{ Leads::name($l) }}{{ $l->title ? ', ' . $l->title : '' }} · {{ Leads::lines()[$l->service_line] ?? $l->service_line }}
+        · Owner {{ $l->owner_name ?: '--' }}
+        @if ($account) · Account <a href="{{ route('crm.accounts.show', $account->user_id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $account->company_name }}{{ $account->client_code ? ' (' . $account->client_code . ')' : '' }}</a>@endif
+    </div>
+
+    @if ($flags)
+        <div class="ld-flags">@foreach ($flags as [$k, $text])<span>{{ $text }}</span>@endforeach</div>
+    @endif
+
+    {{-- hand-off: the sales person accepts or rejects --}}
+    @if ($l->handoff_status === 'pending')
+        <div class="ld-banner is-handoff">
+            <i class="fa fa-inbox"></i>
+            <span>Qualified and handed to <b>{{ $l->handoff_name ?: 'the Sales Manager queue' }}</b> to accept or reject
+                @if ($l->handoff_due_at) by {{ \Carbon\Carbon::parse($l->handoff_due_at)->timezone(company()->timezone)->format($fmt) }}@endif.</span>
+            @if ($canAnswerHandoff)
+                <span class="ml-auto d-inline-flex" style="gap: 8px">
+                    <button type="button" class="btn btn-success btn-sm" id="ld-accept"><i class="fa fa-check mr-1"></i>Accept</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" id="ld-reject">Reject</button>
+                </span>
+            @endif
+        </div>
+    @endif
+
+    @if (in_array($l->status, Leads::OPEN, true) && $l->next_action)
+        @php $late = $l->next_action_date && $l->next_action_date < $today; @endphp
+        <div class="ld-banner {{ $late ? 'is-late' : 'is-next' }}">
+            <i class="fa fa-flag"></i><span><b>Next:</b> {{ $l->next_action }} · {{ $d($l->next_action_date) }}{{ $late ? ' (overdue)' : '' }}</span>
+        </div>
+    @endif
+
+    @if ($l->status === 'converted')
+        <div class="ld-banner is-next"><i class="fa fa-check-circle text-success"></i>
+            <span>Converted {{ $d($l->converted_at) }}. The lead is read-only.{{ $l->pending_opportunity ? ' Its opportunity is made when Opportunities is switched on.' : '' }}</span></div>
+    @endif
+
+    @if ($next)
+        <div class="ld-moves">
+            @foreach ($next as $to)
+                @if ($to === 'converted')
+                    <a href="{{ route('crm.leads.convert.form', $l->id) }}" class="btn btn-primary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-exchange-alt mr-1"></i>Convert</a>
+                @else
+                    <a href="{{ route('crm.leads.move.form', [$l->id, $to]) }}" class="btn btn-outline-secondary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)">
+                        {{ $l->status === 'disqualified' ? 'Reopen' : ['qualified' => 'Qualify', 'disqualified' => 'Disqualify', 'nurture' => 'Nurture', 'returned' => 'Return to research'][$to] ?? 'Mark ' . Leads::STATUSES[$to][0] }}
+                    </a>
+                @endif
+            @endforeach
+        </div>
+    @endif
+
+    <div class="crm-tabs">
+        @foreach (['overview' => 'Overview', 'requirements' => 'Requirements', 'activities' => 'Activities', 'meetings' => 'Meetings', 'files' => 'Files', 'history' => 'History'] as $key => $label)
+            <a href="#" class="{{ $tab === $key ? 'is-active' : '' }}" onclick="event.preventDefault(); crmReloadPanel('{{ $tabUrl($key) }}')">{{ $label }}
+                @if ($key === 'requirements')<span class="crm-count">{{ $done }}/{{ $total }}</span>@endif
+                @if ($key === 'activities')<span class="crm-count">{{ $activities->count() }}</span>@endif
+                @if ($key === 'meetings')<span class="crm-count">{{ $meetings->where('status', 'planned')->count() }}</span>@endif
+                @if ($key === 'files')<span class="crm-count">{{ $files->count() }}</span>@endif
+            </a>
+        @endforeach
+    </div>
+
+    @if ($tab === 'overview')
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="crm-section">Contact</div>
+                {!! $kv(['Name' => trim(Options::label('salutation', $l->salutation) . ' ' . Leads::name($l)), 'Designation' => $l->title,
+                    'Role' => Options::label('contact_role', $l->contact_role), 'Email' => trim($l->email . ($l->email2 ? ', ' . $l->email2 : ''), ', '),
+                    'Mobile / phone' => trim($l->mobile . ($l->phone ? ' / ' . $l->phone : ''), ' /'), 'Prefers' => Options::label('preferred_contact', $l->preferred_contact)]) !!}
+                <div class="crm-section mt-3">Company</div>
+                {!! $kv(['Website' => $l->website, 'Industry' => Options::label('industry', $l->industry), 'Client type' => Options::label('client_type', $l->client_type),
+                    'Address' => implode(', ', array_filter([$l->street, $l->city, $l->state, $l->postcode])), 'Source' => Options::label('lead_source', $l->source),
+                    'Campaign' => $l->campaign]) !!}
+                <div class="crm-section mt-3">Decision</div>
+                {!! $kv(['Trigger' => $l->trigger, 'Decision maker' => trim($l->decision_maker_name . ($l->decision_maker_title ? ' (' . $l->decision_maker_title . ')' : '')),
+                    'Budget' => Options::label('budget_status', $l->budget_status), 'Procurement' => Options::label('procurement_type', $l->procurement_type),
+                    'Competitor' => $l->competitor, 'Expected decision' => $l->expected_decision_date ? $d($l->expected_decision_date) : null,
+                    'Estimated value' => $l->estimated_value !== null ? $l->currency . ' ' . number_format((float) $l->estimated_value, 2) : null,
+                    'Timeline' => Options::label('expected_timeline', $l->expected_timeline)]) !!}
+                @if ($l->status === 'disqualified' || $l->status === 'nurture' || $l->return_reason || $l->qualified_override)
+                    <div class="crm-section mt-3">Status notes</div>
+                    {!! $kv(['Disqualified for' => $l->status === 'disqualified' ? trim(Options::label('disqualify_reason', $l->disqualify_reason) . ' ' . $l->disqualify_note) : null,
+                        'Nurture' => $l->status === 'nurture' ? trim(Options::label('nurture_reason', $l->nurture_reason) . ' ' . $l->nurture_note) . ' · re-check ' . $d($l->recheck_date) . ' · cycle ' . $l->nurture_cycles : null,
+                        'Returned because' => $l->return_reason, 'Qualified below threshold' => $l->qualified_override]) !!}
+                @endif
+                @if ($l->description)
+                    <div class="crm-section mt-3">Description</div><div class="f-13" style="white-space: pre-line">{{ $l->description }}</div>
+                @endif
+            </div>
+            <div class="col-lg-5">
+                <div class="crm-section">Fit score {{ $l->fit_score }} / 100 <span class="crm-muted text-none">(needs {{ $threshold }})</span></div>
+                <div class="ld-fit">
+                    @foreach (FitScore::FACTORS as $k => [$label, $max])
+                        <span>{{ $label }}</span><b>{{ $breakdown[$k] ?? 0 }} / {{ $max }}</b>
+                        <div class="bar"><span style="width: {{ round(($breakdown[$k] ?? 0) / $max * 100) }}%"></span></div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($tab === 'requirements')
+        @forelse ($lines as $line)
+            <div class="crm-section">{{ Options::label('service_line', $line) }} requirements</div>
+            @php $pairs = []; foreach (Questionnaire::for($line) as $k => [$label, $type]) { if (isset($answers[$line][$k])) { $pairs[$label] = Questionnaire::show($answers[$line][$k], $type); } } @endphp
+            {!! $pairs ? $kv($pairs) : '<p class="crm-muted">Nothing answered yet.</p>' !!}
+        @empty
+            <p class="crm-muted">No service line chosen.</p>
+        @endforelse
+        @if ($canEdit)<a href="{{ route('crm.leads.edit', $l->id) }}" class="btn btn-outline-secondary btn-sm mt-2" onclick="event.preventDefault(); crmReloadPanel(this.href)">Answer / change</a>@endif
+    @endif
+
+    @if ($tab === 'activities')
+        @include('crm::partials.activities', ['activities' => $activities, 'canEdit' => $canEdit, 'subjectType' => $subjectType, 'subjectId' => $subjectId, 'panelUrl' => $tabUrl('activities')])
+    @endif
+    @if ($tab === 'meetings')
+        @include('crm::partials.meetings', ['meetings' => $meetings, 'canEdit' => $canEdit, 'subjectType' => $subjectType, 'subjectId' => $subjectId, 'panelUrl' => $tabUrl('meetings'), 'staffList' => $staffList])
+    @endif
+    @if ($tab === 'files')
+        @include('crm::partials.files', ['files' => $files, 'canEdit' => $canEdit, 'subjectType' => $subjectType, 'subjectId' => $subjectId, 'panelUrl' => $tabUrl('files')])
+    @endif
+    @if ($tab === 'history')
+        @include('crm::partials.history', ['history' => $history, 'labels' => ['status' => 'Status', 'owner_id' => 'Owner', 'sdr_id' => 'SDR', 'handoff_to_id' => 'Handed to',
+            'estimated_value' => 'Estimated value', 'currency' => 'Currency', 'expected_decision_date' => 'Expected decision', 'budget_status' => 'Budget',
+            'service_line' => 'Service line', 'rating' => 'Rating', 'next_action_date' => 'Next follow-up', 'client_id' => 'Account',
+            'disqualify_reason' => 'Disqualify reason', 'nurture_reason' => 'Nurture reason']])
+    @endif
+</div>
+<script>
+    $(function () {
+        @if (request()->ajax()) $(RIGHT_MODAL_TITLE).text(@json($l->number . ' · ' . $l->company_name)); @endif
+        $('#ld-accept').on('click', function () {
+            $.easyAjax({ url: '{{ route('crm.leads.accept', $l->id) }}', type: 'POST', blockUI: true, data: { _token: '{{ csrf_token() }}' },
+                success: function (r) { if (r.status === 'success') { crmReloadPanel('{{ $self }}'); } } });
+        });
+        $('#ld-reject').on('click', function () {
+            Swal.fire({ title: 'Reject this lead?', input: 'text', inputPlaceholder: 'Why? It goes back to the SDR.', showCancelButton: true, confirmButtonText: 'Reject',
+                customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false,
+                preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Give the reason'); return false; } return v; } })
+                .then(function (res) {
+                    if (!res.isConfirmed) { return; }
+                    $.easyAjax({ url: '{{ route('crm.leads.reject', $l->id) }}', type: 'POST', blockUI: true, data: { _token: '{{ csrf_token() }}', reason: res.value },
+                        success: function (r) { if (r.status === 'success') { crmReloadPanel('{{ $self }}'); } } });
+                });
+        });
+    });
+</script>
