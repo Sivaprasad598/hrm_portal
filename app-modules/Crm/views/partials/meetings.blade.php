@@ -1,0 +1,119 @@
+{{-- Meetings of a CRM record: schedule one, then each with its result / cancel. Needs $meetings, $canEdit, $subjectType, $subjectId, $panelUrl, $staffList. --}}
+@php
+    use AppModules\Crm\Support\Options;
+    $tz = company()->timezone;
+    $fmt = company()->date_format;
+    $formId = 'crm-meeting-form-' . $subjectType;
+    $start = now($tz)->addHour()->startOfHour();
+@endphp
+@if ($canEdit)
+    <details class="crm-card p-3 mb-4" {{ $meetings->where('status', 'planned')->isEmpty() ? 'open' : '' }}>
+        <summary class="f-14 font-weight-600" style="cursor: pointer">Schedule a meeting</summary>
+        <form id="{{ $formId }}" class="crm-form mt-3" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.meetings.store') }}', {panel: '{{ $panelUrl }}'})">
+            @csrf
+            <input type="hidden" name="subject_type" value="{{ $subjectType }}">
+            <input type="hidden" name="subject_id" value="{{ $subjectId }}">
+            <div class="row">
+                <div class="col-md-8 form-group"><label>Title <sup>*</sup></label><input type="text" name="title" class="form-control" maxlength="191" placeholder="e.g. Discovery call with Craig"></div>
+                <div class="col-md-4 form-group">
+                    <label>Purpose</label>
+                    <select name="purpose" class="form-control select-picker" data-dropup-auto="false"><option value="">--</option>
+                        @foreach (Options::pairs('meeting_purpose') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
+                </div>
+                <div class="col-md-4 col-12 form-group"><label>Date <sup>*</sup></label><input type="date" name="date" class="form-control" min="{{ now($tz)->toDateString() }}" value="{{ $start->toDateString() }}"></div>
+                <div class="col-md-4 col-6 form-group"><label>Start <sup>*</sup></label><input type="time" name="start" class="form-control" value="{{ $start->format('H:i') }}"></div>
+                <div class="col-md-4 col-6 form-group"><label>End <sup>*</sup></label><input type="time" name="end" class="form-control" value="{{ $start->copy()->addMinutes(45)->format('H:i') }}"></div>
+                <div class="col-md-4 form-group">
+                    <label>Where</label>
+                    <select name="mode" class="form-control crm-meeting-mode"><option value="online">Online</option><option value="offline">In person</option></select>
+                </div>
+                <div class="col-md-8 form-group crm-mode-online"><label>Meeting link</label><input type="url" name="meeting_link" class="form-control" maxlength="500" placeholder="https://meet.google.com/... / Teams / Zoom"></div>
+                <div class="col-md-8 form-group crm-mode-offline" style="display: none"><label>Place <sup>*</sup></label><input type="text" name="location" class="form-control" maxlength="255"></div>
+                <div class="col-md-6 form-group">
+                    <label>Invite colleagues</label>
+                    <select name="attendee_ids[]" class="form-control select-picker" multiple title="--" data-live-search="true" data-size="8" data-dropup-auto="false">
+                        @foreach ($staffList as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach
+                    </select>
+                </div>
+                <div class="col-md-6 form-group"><label>From the client</label><input type="text" name="client_attendees" class="form-control" maxlength="255" placeholder="Names / roles"></div>
+                <div class="col-12 form-group"><label>Agenda</label><textarea name="agenda" class="form-control" rows="2"></textarea></div>
+            </div>
+            <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-calendar-plus mr-1"></i>Schedule</button></div>
+        </form>
+    </details>
+@endif
+
+@if ($meetings->isEmpty())
+    <x-cards.no-record icon="calendar" message="No meetings yet." />
+@else
+    @foreach ($meetings as $m)
+        @php
+            $s = \Carbon\Carbon::parse($m->starts_at)->timezone($tz);
+            $e = \Carbon\Carbon::parse($m->ends_at)->timezone($tz);
+            $past = $s->isPast();
+        @endphp
+        <div class="crm-card p-3 mb-2">
+            <div class="d-flex flex-wrap align-items-center" style="gap: 8px">
+                <b class="f-14">{{ $m->title }}</b>
+                <span class="crm-badge {{ $m->status === 'cancelled' ? 'is-off' : '' }}" data-v="{{ $m->status === 'done' ? 'active' : ($m->status === 'planned' ? 'prospect' : '') }}">{{ ['planned' => 'Planned', 'done' => 'Done', 'cancelled' => 'Cancelled'][$m->status] }}</span>
+                @if ($m->purpose)<span class="crm-muted">{{ Options::label('meeting_purpose', $m->purpose) }}</span>@endif
+                @if ($m->subject_type !== $subjectType)<span class="crm-badge">{{ ucfirst($m->subject_type) }}</span>@endif
+            </div>
+            <div class="crm-muted mt-1">{{ $s->format($fmt . ' · H:i') }}–{{ $e->format('H:i') }} · {{ $m->organiser_name }}
+                · @if ($m->mode === 'online'){!! $m->meeting_link ? '<a href="' . e($m->meeting_link) . '" target="_blank" rel="noopener">Join link</a>' : 'Online (no link yet)' !!}@else{{ $m->location }}@endif
+                @if ($m->client_attendees) · Client: {{ $m->client_attendees }}@endif</div>
+            @if ($m->agenda)<div class="f-13 mt-1" style="white-space: pre-line">{{ $m->agenda }}</div>@endif
+            @if ($m->status === 'done')
+                <div class="f-13 mt-2"><b>Result{{ $m->outcome ? ' (' . Options::label('activity_outcome', $m->outcome) . ')' : '' }}:</b> {{ $m->result_notes }}</div>
+            @elseif ($m->status === 'cancelled')
+                <div class="f-13 mt-2 text-danger">Cancelled: {{ $m->cancel_reason }}</div>
+            @elseif ($canEdit)
+                <div class="mt-2 d-flex flex-wrap" style="gap: 8px">
+                    @if ($past)
+                        <button type="button" class="btn btn-primary btn-sm crm-meet-result" data-id="{{ $m->id }}">Record result</button>
+                    @endif
+                    <button type="button" class="btn btn-outline-secondary btn-sm crm-meet-cancel" data-id="{{ $m->id }}">Cancel</button>
+                </div>
+                @if ($past)
+                    <form class="crm-form crm-meet-result-form mt-3" id="crm-meet-result-{{ $m->id }}" style="display: none"
+                          onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.meetings.complete', $m->id) }}', {panel: '{{ $panelUrl }}'})">
+                        @csrf
+                        <div class="row">
+                            <div class="col-12 form-group"><label>What came out of it <sup>*</sup></label><textarea name="result_notes" class="form-control" rows="3"></textarea></div>
+                            <div class="col-md-4 form-group">
+                                <label>Outcome</label>
+                                <select name="outcome" class="form-control"><option value="">--</option>
+                                    @foreach (Options::pairs('activity_outcome') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
+                            </div>
+                            <div class="col-md-5 form-group"><label>Next action</label><input type="text" name="next_action" class="form-control" maxlength="191"></div>
+                            <div class="col-md-3 form-group"><label>Next date</label><input type="date" name="next_action_date" class="form-control" min="{{ now($tz)->toDateString() }}"></div>
+                        </div>
+                        <div class="crm-actions"><button type="submit" class="btn btn-primary btn-sm">Save result</button></div>
+                    </form>
+                @endif
+            @endif
+        </div>
+    @endforeach
+@endif
+<script>
+    $(function () {
+        $('#{{ $formId }} .select-picker').selectpicker();
+        $('#{{ $formId }} .crm-meeting-mode').on('change', function () {
+            var off = this.value === 'offline';
+            $('#{{ $formId }} .crm-mode-offline').toggle(off);
+            $('#{{ $formId }} .crm-mode-online').toggle(!off);
+        });
+        $('.crm-meet-result').off('click').on('click', function () { $('#crm-meet-result-' + $(this).data('id')).toggle(); });
+        $('.crm-meet-cancel').off('click').on('click', function () {
+            var id = $(this).data('id');
+            Swal.fire({ title: 'Cancel this meeting?', input: 'text', inputPlaceholder: 'Why? The invited people are told.', showCancelButton: true,
+                confirmButtonText: 'Cancel meeting', cancelButtonText: 'Keep it', customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false,
+                preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Give the reason'); return false; } return v; } })
+                .then(function (res) {
+                    if (!res.isConfirmed) { return; }
+                    $.easyAjax({ url: '{{ url('account/crm/meetings') }}/' + id + '/cancel', type: 'POST', blockUI: true, data: { _token: '{{ csrf_token() }}', reason: res.value },
+                        success: function (r) { if (r.status === 'success') { crmReloadPanel('{{ $panelUrl }}'); } } });
+                });
+        });
+    });
+</script>

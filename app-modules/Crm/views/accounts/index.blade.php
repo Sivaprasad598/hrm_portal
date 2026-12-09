@@ -1,0 +1,121 @@
+@extends('layouts.app')
+
+@section('content')
+@include('crm::partials.styles')
+@php
+    $fmt = company()->date_format;
+    $filtering = request()->anyFilled(['search', 'owner', 'type', 'lifecycle', 'currency']);
+    $chip = fn ($missing) => route('crm.accounts.index', array_filter(array_merge(request()->except(['missing', 'page']), ['missing' => $missing])));
+@endphp
+<div class="content-wrapper" data-swap-links>
+
+    <form method="GET" action="{{ route('crm.accounts.index') }}" id="crm-accounts-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
+        @if (request('missing'))<input type="hidden" name="missing" value="{{ request('missing') }}">@endif
+        <div class="row align-items-end">
+            <div class="col-md-3 col-6 mb-2">
+                <label class="f-13 text-dark-grey mb-1">Owner</label>
+                <select name="owner" class="form-control select-picker" data-live-search="true" data-size="8">
+                    <option value="">All</option>
+                    <option value="none" @selected(request('owner') === 'none')>No owner</option>
+                    @foreach ($owners as $o)
+                        <option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2 col-6 mb-2">
+                <label class="f-13 text-dark-grey mb-1">Organisation type</label>
+                <select name="type" class="form-control select-picker">
+                    <option value="">All</option>
+                    @foreach ($types as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach
+                </select>
+            </div>
+            <div class="col-md-2 col-6 mb-2">
+                <label class="f-13 text-dark-grey mb-1">Lifecycle</label>
+                <select name="lifecycle" class="form-control select-picker">
+                    <option value="">All</option>
+                    @foreach ($lifecycles as $k => $v)<option value="{{ $k }}" @selected(request('lifecycle') === $k)>{{ $v }}</option>@endforeach
+                </select>
+            </div>
+            <div class="col-md-2 col-6 mb-2">
+                <label class="f-13 text-dark-grey mb-1">Currency</label>
+                <select name="currency" class="form-control select-picker">
+                    <option value="">All</option>
+                    @foreach ($currencies as $k => $v)<option value="{{ $k }}" @selected(request('currency') === $k)>{{ $k }}</option>@endforeach
+                </select>
+            </div>
+            <div class="col-md-3 col-12 mb-2">
+                <label class="f-13 text-dark-grey mb-1">Search</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Company, Client Code, contact, email, GSTIN">
+            </div>
+        </div>
+    </form>
+
+    <div class="crm-chips">
+        <a href="{{ $chip(null) }}" class="crm-chip {{ !request('missing') ? 'is-active' : '' }}">All <b>{{ $counts['all'] }}</b></a>
+        <a href="{{ $chip('code') }}" class="crm-chip {{ request('missing') === 'code' ? 'is-active' : '' }}"><i class="fa fa-exclamation-circle text-danger"></i>No Client Code <b>{{ $counts['no_code'] }}</b></a>
+        <a href="{{ $chip('owner') }}" class="crm-chip {{ request('missing') === 'owner' ? 'is-active' : '' }}"><i class="fa fa-user-slash"></i>No owner <b>{{ $counts['no_owner'] }}</b></a>
+    </div>
+
+    <div class="crm-card rc-list-card">
+        <div class="table-responsive">
+            <table class="crm-table">
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th>Client Code</th>
+                        <th>Owner</th>
+                        <th>Type</th>
+                        <th>Currency · Terms</th>
+                        <th>GST</th>
+                        <th>Lifecycle</th>
+                        <th>Last activity · Next</th>
+                        <th class="text-right"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($accounts as $a)
+                        @php
+                            $act = $activity[$a->user_id] ?? null;
+                            $panel = route('crm.accounts.show', $a->user_id);
+                        @endphp
+                        <tr>
+                            <td>
+                                <a href="{{ $panel }}" class="openRightModal text-dark f-w-500">{{ $a->company_name ?: $a->name }}</a>
+                                <div class="crm-muted">{{ \AppModules\Crm\Services\Accounts::number($a) }} · {{ $a->name }}{{ $a->user_status !== 'active' ? ' · inactive' : '' }}</div>
+                            </td>
+                            <td>
+                                @if ($a->client_code)
+                                    <span class="crm-code">{{ $a->client_code }}</span>
+                                @else
+                                    <span class="crm-code is-missing">Not set</span>
+                                @endif
+                            </td>
+                            <td>{!! $a->owner_name ? e($a->owner_name) : '<span class="crm-muted">--</span>' !!}</td>
+                            <td>{{ \AppModules\Crm\Support\Options::label('organisation_type', $a->organisation_type) ?? '--' }}</td>
+                            <td>{{ $a->default_currency ?: '--' }}<span class="crm-muted"> · {{ \AppModules\Crm\Support\Options::label('payment_terms', $a->default_payment_terms) ?? '--' }}</span></td>
+                            <td>
+                                @if ($a->gst_number)
+                                    <span class="f-13">{{ $a->gst_number }}</span>
+                                @endif
+                                <div class="crm-muted">{{ \AppModules\Crm\Support\Options::label('gst_registration', $a->gst_registration_type) ?? 'Registration not set' }}</div>
+                            </td>
+                            <td><span class="crm-badge" data-v="{{ $a->lifecycle_status }}">{{ \AppModules\Crm\Support\Options::label('lifecycle', $a->lifecycle_status) ?? '--' }}</span></td>
+                            <td class="crm-muted">
+                                {{ $act && $act->last_at ? \Carbon\Carbon::parse($act->last_at)->timezone(company()->timezone)->format($fmt) : 'None yet' }}
+                                @if ($act && $act->next_at)
+                                    <div class="text-warning">Next {{ \Carbon\Carbon::parse($act->next_at)->format($fmt) }}</div>
+                                @endif
+                            </td>
+                            <td class="text-right"><a href="{{ $panel }}" class="btn btn-outline-secondary btn-sm openRightModal">Open</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="9"><x-cards.no-record icon="building" message="{{ $filtering || request('missing') ? 'No account matches these filters.' : 'No clients yet. Add clients in Clients; their CRM details are kept here.' }}" /></td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @include('recruitment.partials.list-footer', ['paginator' => $accounts])
+    </div>
+</div>
+@include('recruitment.partials.standard-bar', ['form' => '#crm-accounts-filter', 'active' => $filtering, 'searchLabel' => 'Search accounts'])
+@endsection

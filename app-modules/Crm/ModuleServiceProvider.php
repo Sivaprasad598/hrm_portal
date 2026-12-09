@@ -1,0 +1,46 @@
+<?php
+
+namespace AppModules\Crm;
+
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+/**
+ * CRM (Sales): phase 1 foundation - CRM settings and lists, numbering, accounts (the clients with their
+ * CRM details), activities, files, audit trail and approvals. Leads, Tenders, Opportunities, Quotes and
+ * Purchase Orders are added by their own phases. Spec: docs/crm/CRM_BUILD_SPEC.md.
+ * Loaded by App\Providers\AppModulesServiceProvider when this folder is present.
+ */
+class ModuleServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        $this->loadRoutesFrom(__DIR__ . '/routes.php');
+        View::addNamespace('crm', __DIR__ . '/views');
+        View::addLocation(__DIR__ . '/views-global');   // the bell: notifications/all/crm_notice
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\MeetingReminders::class]);
+        }
+
+        // meeting reminders every 5 minutes (runs only where the server's scheduler runs)
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule) {
+            $schedule->command('crm:meeting-reminders')->everyFiveMinutes()->withoutOverlapping();
+        });
+        Services\Subjects::register('account', Services\AccountSubject::class);
+        Support\Options::register('meeting_purpose', 'Meeting purposes', 'Why a meeting is held (Introduction, Discovery ...).');
+
+        // the "Sales" row in Settings -> Roles & Permissions (module "sales"), without touching the core language files
+        foreach (array_unique([app()->getLocale(), 'eng', 'en']) as $locale) {
+            app('translator')->addLines([
+                'modules.module.sales' => 'Sales',
+                'permissions.view_crm_accounts' => 'View CRM Accounts',
+                'permissions.edit_crm_accounts' => 'Edit CRM Accounts',
+                'permissions.manage_crm_settings' => 'CRM Settings',
+                'permissions.view_crm_leads' => 'View Leads',
+                'permissions.add_crm_leads' => 'Add Leads',
+                'permissions.edit_crm_leads' => 'Edit Leads (status, hand-off, convert)',
+            ], $locale);
+        }
+    }
+}

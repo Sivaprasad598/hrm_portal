@@ -1,0 +1,359 @@
+# Arowana CRM: Build Specification (ours)
+
+| | |
+|---|---|
+| Document | CRM-BUILD-001 |
+| Version | 0.1 draft, 09 Dec 2026 |
+| Source | ARO-CRM-SRS-001 v1.1 (`development_resourses/crm/crm_development_doc.pdf`) |
+| Status | **For review.** Becomes the locked requirement once every decision in section 9 is answered and section 11 is signed. |
+| Scope of this version | Leads, Tenders, Opportunities, Quotes, Purchase Orders (the five records the portal does not have), plus the shared foundation they need, and closing the Work module first. |
+
+The SRS describes the whole CRM. This document says **what we build, in what order, on which branch, and how
+each piece is accepted**. Where it differs from the SRS, the difference is stated and needs approval (section 9).
+Once locked, any change to it is a new version with a revision line, not an edit in passing.
+
+---
+
+## 1. What we build, in order
+
+| Phase | Branch | Delivers | Depends on |
+|---|---|---|---|
+| 0 | `hrm_v2_project_tracker` (current) | **Close the Work module**: test sheet run, bugs fixed, signed off, pushed | — |
+| 1 | `hrm_v2_crm_foundation` | Shared CRM base: settings, service lines, numbering, financial year, currencies, CRM roles and permissions, activities, files, audit trail, approvals, account fields needed by CRM (Client Code, GST, owner) | Phase 0 pushed |
+| 2 | `hrm_v2_crm_leads` | **Leads** (form, service questionnaires, statuses, fit score, duplicates, assignment and handoff, nurture, convert) | 1 |
+| 3 | `hrm_v2_crm_tenders` | **Tenders** (register, Go/No-Go approval, deadlines, documents, award → opportunity) | 2 |
+| 4 | `hrm_v2_crm_opportunities` | **Opportunities** (pipeline Kanban, stages and gates, technical review) and **Quotes** (versions, GST, margin, approval, PDF) | 2 |
+| 5 | `hrm_v2_crm_purchase_orders` | **Purchase Orders** (milestones, Finance verification, award → Closed Won → Work project + handoff checklist) | 4 |
+
+Later (not in this version, listed so nothing is lost): Client 360 and lifecycle, vendor empanelment,
+change orders and submissions, invoice upgrades (multi-project lines, PO check), payments, BD targets,
+dashboards, ERP / e-invoice / email / WhatsApp integrations, Tekla register migration.
+
+Each phase is finished (tested, signed off, pushed) before the next branch is cut, so a branch never has
+to carry another branch's unfinished work.
+
+---
+
+## 2. Ground rules (apply to every phase)
+
+1. **Codebase lock.** The code is locked at `1552063`. CRM code lives in **new folders**
+   (`app-modules/<Name>/`), new migrations and new views. An existing file is touched only when there is no
+   other way (for example one line to register a module), and that is listed in the session change log.
+2. **Every DB change is an idempotent migration**, including menus, permissions, roles and settings rows.
+3. **Pages follow `docs/PAGE_RULES.md`**: AJAX content swap, top-right buttons + Filters, auto-applying
+   filters, side panels for add / edit, JSON saves, phone width. Recruitment is the reference.
+4. **UI naming:** Division / Sub Division, never Department.
+5. **No real mail, no schedulers locally.** Reminders are built as scheduled commands but only tested
+   by calling them directly; mail stays on `log`.
+6. **Tests do not leave data behind**: rolled-back transactions or kernel requests; browser checks
+   never press real save buttons.
+7. **Change log** per session in `change-log/YYYY-MM-DD.md` (DB changes, existing files modified, new files).
+8. **Nothing is committed or pushed without the word "push".**
+
+---
+
+## 3. Branch and release plan
+
+```
+hrm_v2_project_tracker ── Phase 0: Work closed, pushed ──┐
+                                                          └─ hrm_v2_crm_foundation ─ merge ─┐
+                                                                                            └─ hrm_v2_crm_leads ─ merge ─┐
+                                                                         ┌──────────────────────────────────────────────┘
+                                                                         ├─ hrm_v2_crm_tenders ─ merge
+                                                                         └─ hrm_v2_crm_opportunities ─ merge ─ hrm_v2_crm_purchase_orders ─ merge
+```
+
+- Each module branch is cut from the base **after** the previous phase is merged and pushed.
+- A module = one folder `app-modules/<Name>/` (own ServiceProvider, routes, controllers, services, views)
+  + its migrations in `database/migrations/` named `2026_12_xx_2xxxxx_crm_<module>_*.php`.
+- Merge = fast-forward or a single merge commit into the base branch after the phase's test sheet is
+  fully passed; the base branch is what goes to the server.
+- Server roll-out per phase: upload files, `php artisan migrate --force`, `php artisan view:clear`,
+  `php artisan route:clear`. Every phase's migrations are additive (no drops, no renames), so a phase
+  can be rolled back by hiding its menus.
+- The old Worksuite `hrm_v1_module_leads` branch (leads / deals / proposals) is **not merged**; see D1.
+
+---
+
+## 4. Phase 0: close the Work module
+
+Work = Projects, Tasks, Task Board, Timesheet, Weekly Timesheets, Contracts, Project Dashboard,
+Resource Planner, Employee KPIs, My Work, project tabs (Tracker, Profitability), Settings → Project Tracker.
+
+1. Test sheet: `testing/Work_Module_Test_Cases_Dec_2026.xlsx`, same columns as the team's
+   ERP QA tracker (Test Case ID, Module, Sub Module, Scenario, Steps, Data, Expected, Actual, Result,
+   Tester, Bug ID …). Test cases `WRK-001` onward.
+2. QA runs the sheet on the local copy (or a staging copy), fills Actual / Result / Bug columns.
+3. Bugs are fixed on `hrm_v2_project_tracker` (Work is inside the agreed scope), retested, marked in the sheet.
+4. Exit: every case PASS or accepted as "later" by you; open Critical / Major bugs = 0.
+5. Push on your "push", then the Work module is frozen like the rest of the lock: new CRM work does not
+   change Work code except through the defined hand-off in phase 5.
+
+---
+
+## 5. Phase 1: CRM foundation
+
+Built once, used by every CRM module.
+
+| Piece | What it is |
+|---|---|
+| CRM settings page | Settings → CRM: service lines, sources, currencies, numbering series, fit-score threshold, SLA days, approval thresholds, GST rates, payment terms. Admin-editable lists, no code change to add an option. |
+| Service lines | GIS, Tekla, Revit (+ "Multiple"). Each line maps to one or more existing **project types** (Divisions) so that a won PO creates the right Work project type (see D3). |
+| Numbering service | One service gives the next number per series and financial year (April–March): `LD-26-0001`, `TN-26-0001`, `OPP-26-0001`, `QT-26-0001-v1`, `PO-26-0001`. Locked row per series so two users never get the same number. Reset each FY unless switched off. |
+| Currencies | INR, USD, EUR, NZD, AUD, GBP; amount stored with currency code, 2 decimals. Exchange rate entered manually per record where needed (no feed in this version). |
+| Accounts (minimum) | The CRM's "Account" **is the existing Client**. New columns via migration on client side: Client Code (unique, upper case 2–12), organisation type, account owner, default currency, default payment terms, GST registration type (GSTIN and state code already exist). Contacts = existing `client_contacts` + contact role and "reports to". |
+| Activities | One table for calls, meetings, emails, WhatsApp, site visits, notes; linked to account / contact / lead / tender / opportunity / quote / PO (polymorphic). Each can set the record's next action + date. |
+| Files | One table for documents on any CRM record, by category, 15 MB each, PDF / DOC / XLS / JPG / PNG / DWG / IFC / ZIP. |
+| Audit trail | Old value → new value, user, time, for stage, status, value, owner, dates, tax and amount fields on every CRM record. |
+| Approvals | One small approval engine (request → approve / reject with comment, approver and date stored) used by Tender Go/No-Go, Quote approval and later CORs. Approvers come from settings (BD Master, Management). |
+| Roles and permissions | New Worksuite-style permission module `crm` with entries per record (leads, tenders, opportunities, quotes, purchase_orders, crm_settings) and levels none / own / team / all; defaults per role set by migration (see section 8). |
+| Menus | New sidebar heading **Sales** (Leads, Tenders, Pipeline, Quotes, Purchase Orders), added per role by migration; items hidden until their phase is merged. |
+| Reminders | One scheduled command `crm:reminders` (follow-ups due, stale, SLA, deadlines, expiries). Not enabled locally. |
+
+**Accept:** settings save; numbers come out in sequence and reset at FY change (tested with a fixed date);
+a Client Code duplicate is refused; permissions hide menus and block URLs per role.
+
+### 5.1 Phase 1 as built (branch `hrm_v2_crm_foundation`, 09 Dec 2026)
+
+Built on the go-ahead "go with phase 1", using the recommendations for D1, D2, D3, D11, D13 (see section 9;
+all are settings or additive data, so they can still be changed).
+
+- Module `app-modules/Crm` (provider, routes, services, controllers, views); migration
+  `2026_12_09_200001_crm_foundation.php`. No existing file changed.
+- Screens: **Sales → Accounts** (list with filters and chips; side panel with Details, Activities, Files, History)
+  and **Sales → CRM Settings** (General, Lists, Service lines, Numbering, Approvals).
+- Permissions: `view_crm_accounts` (all / none; the sidebar reads it as on / off), `edit_crm_accounts`
+  (all / own accounts / none), `manage_crm_settings` (all / none). Roles `bd_sdr`, `bd_sales`, `bd_master`
+  added with the employee's access plus the CRM.
+- Shared services for later phases: numbering, audit trail, activities, files, approvals (multi-level, by role,
+  the approver decides themselves; a rejection needs a comment).
+- Not yet: the `crm:reminders` command (nothing to remind until Leads exist; comes with phase 2); the
+  Access screen (Settings → Access) shows the Sales pages under "Other modules" with one switch each, because
+  its action list is a core file (`AccessCatalog`) - adding the CRM actions there is a one-line change in a
+  locked file, to be done only on your say.
+- Tests: 49 rule / access checks and 30 save checks (rolled back), browser check at desktop and phone width.
+  QA sheet: `testing/CRM_Phase1_Foundation_Test_Cases.xlsx` (CF-001 … CF-040).
+
+---
+
+## 6. Module specifications
+
+Field lists follow the SRS sections named in brackets. Only the differences and the build decisions are
+written here; the SRS tables are the field reference.
+
+### 6.1 Leads (SRS 3.1–3.8, 3.10–3.13)
+
+**Records:** `crm_leads`, `crm_lead_answers` (questionnaire), activities, files.
+
+- **Form** (side panel, sections): Ownership, Contact, Company, Address, Interest, Decision, Qualification,
+  Follow-up, Notes. All SRS 3.2 fields. Company name is matched against existing clients as you type.
+- **Questionnaire tab** appears when Service line is chosen: GIS 32, Tekla 34, Revit 29 questions (SRS 3.3).
+  Questions are defined in one config file per line (field, type, options, gate flag), so options can be
+  changed without touching screens. Answers are stored as one row per question.
+  For "Multiple", every chosen line's tab is shown.
+- **Statuses and allowed moves** exactly as SRS 3.4, enforced on the server. Required-to-enter fields
+  are checked on each move; the error names what is missing.
+- **Fit score** (SRS 3.5) recalculated on every save; threshold from settings (default 60).
+  A manager (BD Master) can move to Qualified below the threshold with a reason (logged).
+- **Duplicates** (SRS 3.6): exact email → refused with a link to the existing record; phone last 10
+  digits / domain / normalised company name → warning, "Create anyway" needs a reason and flags the lead.
+- **Assignment** (SRS 3.7): rules in order: existing account owner → service line default owner →
+  BD Master queue. (Region round-robin: later, see D6.)
+- **Handoff:** marking Qualified creates an "Accept or reject" task for the sales owner, due in SLA days
+  (default 2 working days). Accept → owner changes, "Book discovery" task. Reject → reason required,
+  status Returned to research, SDR notified. Breach → BD Master notified.
+- **Nurture:** reason + re-check date required; re-check creates a task; third cycle without progress
+  asks "Disqualify or keep".
+- **Convert** (Qualified only): one screen that creates or links the Client (account) and Contact(s) and
+  creates the Opportunity at Discover (phase 4). **Until phase 4 is merged, Convert creates only the
+  account and contact** and the lead keeps a "pending opportunity" flag; phase 4 picks these up.
+- **Screens:** Lead list (filters: owner, status, service line, source, rating, budget status, follow-up due;
+  saved views; bulk assign; export), lead detail (timeline, next-action banner, Convert / Nurture /
+  Disqualify), import (XLSX template → preview with duplicates → import).
+- **Not in this version:** campaigns as records (Campaign stays a text field), bulk email, email opt-out
+  enforcement beyond a flag, Gmail / Outlook sync.
+
+**Acceptance:** SRS AC-3.01 to AC-3.06, plus: questionnaire answers survive conversion; an SDR sees only
+own leads; status moves not in the table are refused.
+
+**As built (09 Dec 2026, branch `hrm_v2_crm_leads`):** module `app-modules/CrmLeads`, migration
+`2026_12_09_300001_crm_leads.php`. Everything above is in, with these choices:
+- "Own" leads = the owner, the SDR who added it, or the sales person it is handed to. The Leads menu is shown by
+  role (the sidebar's permission rule cannot express "own"); the page checks the permission.
+- Duplicate warning on an edit only when company, website, phone or email changed.
+- Convert creates the client like Clients -> Add but with login disabled and no welcome email; the lead's activities
+  move to the account's timeline. No opportunity yet (phase 4): the lead is marked "opportunity pending".
+- Reminders are on screen (overdue / stale flags, "Waiting for me to accept", BD Master queue, SLA flag);
+  the scheduled `crm:reminders` with emails is left for when mail is switched on (no local mail).
+- QA sheet `testing/CRM_Phase2_Leads_Test_Cases.xlsx` (LD-001 … LD-037).
+
+### 6.2 Tenders (SRS 3.9)
+
+**Records:** `crm_tenders`, `crm_tender_progress` (status history), files, approvals.
+
+- Created from a lead with Procurement type = Tender, or directly from the Tender register.
+- Fields: identity, dates, money (estimated value, tender fee, EMD, EMD exemption), ownership,
+  progress, document checklist (SRS 3.9 groups).
+- Statuses: Identified → Go/No-Go Review → Documents in Preparation → Submitted → Under Evaluation →
+  Clarification Requested → Qualified / Technically Disqualified → Financial Bid → Awarded / Not Awarded;
+  Cancelled and On Hold from any open status.
+- **Go/No-Go:** "Save & Request Management Approval"; Documents in Preparation is blocked until approved.
+- Submitted needs actual submission date; Not Awarded needs loss reason + competitor.
+- Awarded → creates or links the opportunity at Closed Won and starts PO / handoff (phase 5). Before
+  phase 4–5 exist, Awarded only records the outcome.
+- Register: filters type / status / month, deadline colour bands (overdue, ≤3 days, 4–5, >5),
+  approval status.
+
+**Acceptance:** SRS AC-3.07; deadline bands correct around today; alert at ≤3 days not yet Submitted.
+
+### 6.3 Opportunities and technical review (SRS 5.1–5.3)
+
+**Records:** `crm_opportunities`, `crm_opportunity_answers` (copied from the lead, editable),
+`crm_technical_reviews`, activities, files.
+
+- All SRS 5.1 fields. Requirement answers copied on conversion.
+- Stages: Discover 20%, Solve 40%, Propose 60%, Negotiate 80%, Closed Won 100%, Closed Lost 0%
+  (probabilities from settings; owner may override within ±20 points).
+- Gates as SRS 5.2: hard blocks only for the essential evidence; softer gaps give a warning + task.
+- Entering **Solve** creates a technical review task for the line's reviewer; reviewer records
+  Feasible / Feasible with conditions / Not feasible, estimated man-hours, risks, assumptions.
+  Propose is blocked without a feasible review and a decision maker (AC-5.10).
+- Expected revenue = value × probability. Close-date changes are logged.
+- Closed Lost needs loss reason (+ competitor and re-engagement date where relevant).
+- Expansion / change-order opportunities link to a parent opportunity.
+- **Pipeline (Kanban)** by stage with value and weighted value per column; filters owner, service line,
+  close month; drag to move (gates still apply). Opportunity detail: requirement tab, documents,
+  technical review, quotes, activities, stage-gate checklist.
+
+### 6.4 Quotes (SRS 5.4)
+
+**Records:** `crm_quotes`, `crm_quote_lines`.
+
+- Quote No `QT-YY-####-v#`; a revision is a new version (earlier ones read-only), revision reason required
+  from v2 (AC-5.11).
+- Lines: service, description, HSN / SAC, unit, qty, rate, amount. Discount %, GST % (0 for export under
+  LUT), tax amount, final amount. Estimated cost (internal + outsource) required; margin % before tax.
+- **GST split** reuses the rule already in Finance → Invoices (same state → CGST + SGST, else IGST),
+  so quote and invoice always agree.
+- Statuses: Draft, Pending approval, Approved, Rejected, Sent, Revised, Accepted, Declined, Expired.
+- **Approval matrix** from settings: discount above X %, margin below Y %, or value above Z → BD Master;
+  above higher limits → Management (values: D9). Approved quotes are locked.
+- PDF from a template on the company letterhead (same letterhead / stamp source as invoices);
+  or upload the client-facing PDF.
+- Validity reminder 5 days before expiry.
+
+**Acceptance:** AC-5.11, AC-5.12; tax figures equal the invoice calculation for the same lines;
+the SRS worked example (₹1,50,000 − ₹10,000, 18 %) gives ₹1,65,200.
+
+### 6.5 Purchase Orders and award (SRS 5.5, 5.7)
+
+**Records:** `crm_purchase_orders`, `crm_po_milestones`, `crm_po_projects` (one PO may fund several
+projects), `crm_handoff_checklists`.
+
+- All SRS 5.5 fields; Client PO number unique per account; PO document or award-evidence file required.
+- Milestones: name, % of PO, amount (auto), trigger, due date; must total 100 % (AC-5.13).
+- **Finance verification:** Pending → Verified / Rejected, by CFO / Finance only.
+  Invoices can be raised only against Verified POs (enforced when the invoice upgrade is built; until then
+  the invoice form shows a warning).
+- **Saving a PO:** opportunity → Closed Won; account lifecycle → Active (customer since set);
+  a **Work project is created** (existing `projects` table) with the next number of its series
+  (`ARO-TK26-487`, `ARO-GS26-…`, `ARO-RV26-…`; D11), project type from the service line, client,
+  budget = PO value, start date; requirement answers linked; handoff checklist created
+  (SRS 5.7, AC-5.01 … 5.09). The project cannot move to In progress until the checklist is complete
+  and accepted by the PE.
+- This is the **only** place CRM writes into Work. It is done through a new service in the CRM module,
+  not by changing Work code. The project's extra CRM fields (PO, quote, priority, PE, delay reason …)
+  live in a new side table `crm_project_details` (1:1 with projects).
+
+**Acceptance:** AC-5.13, AC-5.15; PO validity reminder 30 days before expiry; a rejected verification
+needs a reason; one PO linked to two projects shows on both.
+
+---
+
+## 7. Data model (new tables)
+
+| Phase | Tables |
+|---|---|
+| 1 | `crm_settings`, `crm_options` (admin lists), `crm_number_series`, `crm_activities`, `crm_files`, `crm_audits`, `crm_approvals`; new columns on client details / client contacts |
+| 2 | `crm_leads`, `crm_lead_answers` |
+| 3 | `crm_tenders`, `crm_tender_progress` |
+| 4 | `crm_opportunities`, `crm_opportunity_answers`, `crm_technical_reviews`, `crm_quotes`, `crm_quote_lines` |
+| 5 | `crm_purchase_orders`, `crm_po_milestones`, `crm_po_projects`, `crm_handoff_checklists`, `crm_project_details` |
+
+All tables: `company_id`, soft deletes, `created_by` / `updated_by`, timestamps. Money: `decimal(15,2)`
++ `currency char(3)`. Hard delete only by Super Admin, with an audit row.
+
+---
+
+## 8. Roles and access (proposal, D12)
+
+| Role | Leads | Tenders | Opportunities / Quotes | Purchase Orders | CRM settings |
+|---|---|---|---|---|---|
+| Lead Gen / SDR (new) | add, edit own | view | view | — | — |
+| BD / Sales (new) | edit own + team | edit own | add, edit own; prepare quotes | view own | — |
+| Technical reviewer (Division heads) | view | view | edit technical review | — | — |
+| BD Master (new) | all | all | all + approve quotes | all | targets, assignment |
+| CFO / Finance | — | view | view value / margin / tax | verify, edit | GST, payment terms |
+| CEO / Management | view all | approve Go/No-Go | approve above limits | view all | — |
+| Admin | all | all | all | all | all |
+
+Cost, margin and tax fields are hidden from roles without Finance / Management / BD Master access.
+
+---
+
+## 9. Decisions to lock
+
+Each needs your answer (or "accept recommendation"). The document is locked when all are closed.
+
+| # | Topic | Recommendation |
+|---|---|---|
+| D1 | Reuse the old Worksuite leads / deals / proposals / estimates tables, or new `crm_*` tables? (They exist and are empty.) | **New `crm_*` tables**; old ones untouched and their menus stay hidden. The old structure has no gates, questionnaires or versions. |
+| D2 | Account = existing Client, extended? | **Yes**; no second client list. Client Code + GST fields added. |
+| D3 | Service lines GIS / Tekla / Revit vs our Divisions | **Decided 09 Dec (left to IT):** GIS → GIS, Field survey; Tekla → Steel detailing, Precast; Revit → Scan to BIM, Scan to CAD. Editable in CRM Settings → Service lines. |
+| D4 | One pipeline for all lines (SRS Q1) | **One pipeline**, filter by line. |
+| D5 | Lead acceptance SLA (Q2) | 2 working days. |
+| D6 | Assignment rules | Account owner → line default owner → BD Master queue. Region round-robin later. |
+| D7 | Fields required before an opportunity exists (Q3) | SRS "Qualified" gate: trigger, value, budget status, decision maker, timeline, score ≥ 60. |
+| D8 | Opportunity value (Q4) | Total contract value in the deal currency; INR shown alongside. |
+| D9 | Quote approval limits (Q5) | **Decided 09 Dec (left to IT, usual practice):** Sales Manager approves a quote with discount above 10 %, margin below 25 % or value above ₹10 lakh; the CEO also signs above ₹50 lakh. Editable in CRM Settings → Approvals. |
+| D10 | Probabilities (Q6) | Stage default, owner override ±20 points. |
+| D11 | Project numbering (Q11) | `ARO-TK26-###` continues from 487; `ARO-GS26-###`, `ARO-RV26-###` new. Existing Work projects keep their codes. |
+| D12 | Roles | **Decided 09 Dec:** two roles, **Sales Person** and **Sales Manager**; access per role is set by the admin in Settings → Roles & Permissions → Sales (module permissions). No separate SDR role (the lead keeps who added it). |
+| D13 | Who verifies POs and approves Go/No-Go | PO: CFO. Go/No-Go: CEO. |
+| D14 | Zoho (Q10) | Portal replaces Zoho CRM for these records; no sync. One-time import of open leads via the import screen if wanted. |
+| D15 | Exchange rates | Entered manually per PO / payment; no live feed in this version. |
+| D16 | Email / WhatsApp sync | Not in this version; activities logged by hand. |
+| D17 | Fit score weights | SRS 3.5 as is, editable in settings. |
+| D18 | Tender alerts | In-app + email to bid owner and BD Master at ≤3 days. |
+| D19 | Lead import | Yes, XLSX template with duplicate preview (phase 2). |
+| D20 | Quote PDF layout | Company letterhead, same as invoices; you supply a sample quote if a specific layout is needed. |
+
+---
+
+## 10. Test approach per phase
+
+- Every phase gets its own sheet in the team's QA tracker format
+  (`testing/<Module>_Test_Cases.xlsx`, IDs `LD-`, `TN-`, `OPP-`, `QT-`, `PO-`), written **before** the build
+  from sections 6.x and the SRS acceptance criteria, so the build is checked against the locked text.
+- Developer checks: rolled-back service tests for rules (gates, numbering, tax, duplicates, scores),
+  kernel requests for every route per role (200 / 403), headless page checks for layout and phone width.
+- QA run → bugs → fix → retest on the module branch → merge only when the sheet is clean.
+
+---
+
+## 11. Sign-off
+
+| Role | Name | Decision | Date |
+|---|---|---|---|
+| Owner / Management | | | |
+| Business Development Head | | | |
+| Finance | | | |
+| IT / Development | | | |
+
+### Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 09 Dec 2026 | First draft from ARO-CRM-SRS-001 v1.1 |
+| 0.2 | 09 Dec 2026 | Phase 1 built (5.1); D1, D2, D3, D11, D13 applied as recommended, pending sign-off |
+| 0.3 | 09 Dec 2026 | Phase 2 built (6.1); D3, D9, D12 decided (left to IT / two sales roles) |

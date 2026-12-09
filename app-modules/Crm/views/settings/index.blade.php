@@ -1,0 +1,24 @@
+@extends('layouts.app')
+
+@section('content')
+@include('crm::partials.styles')
+@php $url = fn ($t, $extra = []) => route('crm.settings.index', ['tab' => $t] + $extra); @endphp
+<div class="content-wrapper" data-swap-links>
+    <div class="crm-card">
+        <div class="crm-card-head">
+            <h5>CRM Settings</h5>
+            <p>Lists, service lines, numbering and approvers used by Leads, Tenders, Opportunities, Quotes and Purchase Orders.</p>
+        </div>
+        <div class="px-4 pt-2">
+            <div class="crm-tabs">
+                @foreach ($tabs as $key => $label)
+                    <a href="{{ $url($key) }}" class="{{ $tab === $key ? 'is-active' : '' }}">{{ $label }}</a>
+                @endforeach
+            </div>
+        </div>
+        <div class="crm-card-body pt-0">
+            @include('crm::settings.' . $tab)
+        </div>
+    </div>
+</div>
+@endsection
