@@ -165,7 +165,11 @@ class LetterGeneratorController extends AccountBaseController
         $ctc = (float) ($details['ctc'] ?? 0);
         $pay = $ctc > 0 ? OfferLetter::pay($ctc, ($details['basic_pct'] ?? '') !== '' ? (float) $details['basic_pct'] : null) : null;
 
-        return Reply::dataOnly(['status' => 'success', 'html' => OfferLetter::html(null, false, null, null, $details),
+        // The reference and date typed on the form (an edited letter shows its own number, not the next one)
+        $asTyped = trim((string) $request->reference) !== '' ? (object) ['company_id' => company()->id, 'user_id' => null, 'details' => null,
+            'generated_by' => user()->id, 'reference_no' => trim((string) $request->reference), 'letter_date' => $request->letter_date ?: now()->toDateString()] : null;
+
+        return Reply::dataOnly(['status' => 'success', 'html' => OfferLetter::html($asTyped, false, null, null, $details),
             'pay' => $pay ? [
                 'rows' => collect($pay['earnings'])->map(fn ($v, $k) => [$k, SalaryRevisionLetter::inr($v)])->values(),
                 'gross' => SalaryRevisionLetter::inr($pay['gross']),

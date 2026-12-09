@@ -7,6 +7,7 @@
 @section('content')
 @php
     $d = $details;
+    $editing = $editing ?? null;   // Edit (Issued Letters): the letter being corrected
     $v = fn ($key, $default = '') => old('d.' . $key, $d[$key] ?? $default);
     $noticeDefault = optional($noticeOptions->first(), fn ($n) => $settings['notice_unit'] === 'months'
         ? $n->months . ' ' . ((int) $n->months === 1 ? 'month' : 'months') : ($n->months * 30) . ' days') ?? '60 days';
@@ -18,7 +19,7 @@
         <form id="gen-form" class="lg-form" onsubmit="return false;">
             @csrf
             <input type="hidden" name="type" value="{{ $type }}">
-            <input type="hidden" name="user_id" id="gen-user" value="">
+            <input type="hidden" name="user_id" id="gen-user" value="{{ $editing->user_id ?? '' }}">
 
             <div class="lg-card">
                 <h5>Fill from an employee (optional)</h5>
@@ -129,12 +130,12 @@
                     <div class="row">
                         <div class="col-6 form-group">
                             <label>Reference No. *</label>
-                            <input type="text" name="reference" class="form-control" value="{{ $suggested }}">
-                            <div class="lg-hint">Next in the series; change it if needed.</div>
+                            <input type="text" name="reference" class="form-control" value="{{ $editing->reference ?? $suggested }}">
+                            <div class="lg-hint">{{ $editing ? "This letter's number; correct it if it was wrong." : 'Next in the series; change it if needed.' }}</div>
                         </div>
                         <div class="col-6 form-group">
                             <label>Letter date</label>
-                            <input type="date" name="letter_date" class="form-control" value="{{ now()->toDateString() }}">
+                            <input type="date" name="letter_date" class="form-control" value="{{ $editing->letter_date ?? now()->toDateString() }}">
                         </div>
                     </div>
                     <label class="mb-1 lg-check"><input type="checkbox" id="gen-own-wording" class="mr-1" @checked(!empty($d['paragraphs']))> Change the wording for this letter only</label>
@@ -172,19 +173,24 @@
                     <h5>Letter</h5>
                     <div class="form-group">
                         <label>Letter date</label>
-                        <input type="date" name="letter_date" class="form-control" value="{{ now()->toDateString() }}">
+                        <input type="date" name="letter_date" class="form-control" value="{{ $editing->letter_date ?? now()->toDateString() }}">
                     </div>
                     <label class="mb-1 lg-check"><input type="checkbox" id="gen-own-wording" class="mr-1" @checked(!empty($d['paragraphs']))> Change the wording for this letter only</label>
                     <textarea name="d[paragraphs]" id="gen-wording" class="form-control mt-1 {{ empty($d['paragraphs']) ? 'd-none' : '' }}" rows="12" @disabled(empty($d['paragraphs']))>{{ $d['paragraphs'] ?? $settings[$type . '_paragraphs'] }}</textarea>
+                    @unless ($editing)
                     <label class="mt-3 mb-0 lg-check"><input type="checkbox" name="with_pair" value="1" class="mr-1" checked>
                         Also generate the {{ $type === 'relieving' ? 'Experience' : 'Relieving' }} Letter (same details)</label>
                     <div class="lg-hint mt-1">For someone who left before the system; employees who left through it get both letters from Exited Employees (after clearances).</div>
+                    @endunless
                 </div>
             @endif
 
             <x-forms.button-primary id="gen-save" icon="file-signature" class="w-100 mb-4">
-                Generate {{ ['offer' => 'Offer', 'relieving' => 'Relieving', 'experience' => 'Experience'][$type] }} Letter
+                {{ $editing ? 'Save changes' : 'Generate ' . ['offer' => 'Offer', 'relieving' => 'Relieving', 'experience' => 'Experience'][$type] . ' Letter' }}
             </x-forms.button-primary>
+            @if ($editing)
+                <div class="lg-hint text-center mb-4">Saves over this letter. Its PDF in the employee's documents is replaced the next time it is opened.</div>
+            @endif
 
             <datalist id="gen-designations">@foreach ($designations as $x)<option value="{{ $x }}">@endforeach</datalist>
             <datalist id="gen-branches">@foreach ($branches as $x)<option value="{{ $x }}">@endforeach</datalist>
@@ -295,12 +301,12 @@
 
         $('#gen-save').on('click', function () {
             const button = $(this).prop('disabled', true);
-            $.ajax({url: "{{ route('offer-letters.generate.store') }}", type: 'POST', data: form.serialize()})
+            $.ajax({url: @json($editing->save_url ?? route('offer-letters.generate.store')), type: 'POST', data: form.serialize()})
                 .done(function (r) {
                     if (r.status === 'success' && r.redirect_url) { window.location.href = r.redirect_url; return; }
                     Swal.fire({icon: 'warning', title: 'Not yet', text: r.message});
                 })
-                .fail(function (xhr) { Swal.fire({icon: 'error', title: (xhr.responseJSON && xhr.responseJSON.message) || 'Could not generate the letter.'}); })
+                .fail(function (xhr) { Swal.fire({icon: 'error', title: (xhr.responseJSON && xhr.responseJSON.message) || 'Could not save the letter.'}); })
                 .always(function () { button.prop('disabled', false); });
         });
 

@@ -129,6 +129,8 @@ class PayrollImportController extends AccountBaseController
         }
 
         $preview['file'] = $request->file('sheet')->getClientOriginalName();
+        // the sheet itself, kept so the import history can hand it back (tied to the import when generated)
+        $preview['stored_file'] = \App\Services\Imports\UploadedSheets::keep($request->file('sheet'), 'payroll');
         Session::put(self::SESSION, $preview);
 
         return Reply::success('Read. Nothing has been generated yet.');
@@ -164,6 +166,11 @@ class PayrollImportController extends AccountBaseController
 
         @set_time_limit(600);
         $result = $import->apply($preview, $periods[$preview['period']], (int) user()->id, $preview['file'] ?? null);
+
+        if ($result['created'] > 0) {   // the import row apply() wrote: the one holding these payslips
+            \App\Services\Imports\UploadedSheets::attach('payroll_imports', \Illuminate\Support\Facades\DB::table('payroll_imports')
+                ->where('payslip_ids', json_encode($result['payslip_ids']))->orderByDesc('id')->value('id'), $preview['stored_file'] ?? null);
+        }
         Session::forget(self::SESSION);
 
         $message = sprintf('%d payslip(s) generated, net pay %s.', $result['created'], $import->money($result['net']));

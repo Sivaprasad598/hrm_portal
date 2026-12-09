@@ -27,6 +27,9 @@
     }
     $relations = ['Spouse', 'Father', 'Mother', 'Brother', 'Sister', 'Friend', 'Colleague', 'Other'];
 
+    // Employee ID / Card ID: set when the employee is added; afterwards only Super Admin and Admin change them
+    $lockIds = $isEdit && !array_intersect(['admin', 'manager_admin'], user_roles() ?? []);
+
     $canChangeRole = !$isEdit || (
         ((in_array('admin', $userRoles ?? []) && in_array('admin', user_roles())) || !in_array('admin', $userRoles ?? []))
         && $e->id != user()->id && ($changeEmployeeRolePermission ?? null) == 'all'
@@ -40,8 +43,9 @@
                 <x-forms.text fieldId="employee_id" :fieldLabel="__('modules.employees.employeeId')" fieldName="employee_id"
                     :fieldValue="$isEdit ? $detail->employee_id : ((!$checkifExistEmployeeId) ? ($lastEmployeeID + 1) : '')"
                     fieldRequired="true" :fieldPlaceholder="__('modules.employees.employeeIdInfo')"
-                    :popover="__('modules.employees.employeeIdHelp')">
+                    :popover="__('modules.employees.employeeIdHelp')" :fieldReadOnly="$lockIds ? 'true' : 'false'">
                 </x-forms.text>
+                @if ($lockIds)<div class="f-11 text-lightest mt-n2 mb-2">Only Super Admin / Admin can change the IDs.</div>@endif
             </div>
             <div class="col-md-4 col-sm-6">
                 <x-forms.select fieldId="salutation" fieldName="salutation" :fieldLabel="__('modules.client.salutation')">
@@ -55,7 +59,7 @@
                 <x-forms.text fieldId="employee_card_id" fieldName="employee_card_id"
                     :fieldLabel="__('modules.employees.employeeCardId')" fieldRequired="true"
                     :fieldValue="$detail->employee_card_id ?? ''"
-                    :fieldPlaceholder="__('placeholders.employeeCardId')" maxlength="50"
+                    :fieldPlaceholder="__('placeholders.employeeCardId')" maxlength="50" :fieldReadOnly="$lockIds ? 'true' : 'false'"
                     oninput="this.value = this.value.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 50)">
                 </x-forms.text>
             </div>

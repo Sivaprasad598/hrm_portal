@@ -56,7 +56,8 @@ class OfferLetterController extends AccountBaseController
             ->orderByDesc('o.id')
             ->limit(200)
             ->get(['o.id', 'o.reference_no', 'o.letter_date', 'o.source', 'o.designation', 'o.joining_date', 'o.cancelled_at',
-                DB::raw('COALESCE(u.name, o.person_name) as name'), 'ed.employee_id as code', 'g.name as generated_by']);
+                DB::raw('COALESCE(u.name, o.person_name) as name'), 'ed.employee_id as code', 'g.name as generated_by',
+                \App\Support\SchemaCache::hasColumn('offer_letters', 'edited_at') ? 'o.edited_at' : DB::raw('NULL as edited_at')]);
 
         $this->relievingLetters = RelievingLetterController::canUse() ? DB::table('relieving_letters as r')
             ->leftJoin('users as u', 'u.id', '=', 'r.user_id')

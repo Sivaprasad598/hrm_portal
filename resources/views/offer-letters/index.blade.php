@@ -46,7 +46,11 @@
                             <td>{{ $letter->generated_by ?: '—' }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('offer-letters.show', $letter->id) }}" class="btn btn-sm btn-outline-secondary mr-1"><i class="fa fa-eye mr-1"></i>Open</a>
-                                <a href="{{ route('offer-letters.pdf', $letter->id) }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-download mr-1"></i>PDF</a>
+                                <a href="{{ route('offer-letters.pdf', $letter->id) }}" class="btn btn-sm btn-outline-secondary mr-1"><i class="fa fa-download mr-1"></i>PDF</a>
+                                <a href="{{ route('issued-letters.edit', ['offer', $letter->id]) }}" class="btn btn-sm btn-outline-secondary mr-1" title="Correct this letter (its reference number too)"><i class="fa fa-edit mr-1"></i>Edit</a>
+                                <button type="button" class="btn btn-sm btn-outline-danger il-delete" data-url="{{ route('issued-letters.destroy', ['offer', $letter->id]) }}"
+                                        data-what="offer letter {{ $letter->reference_no }}" title="Delete this letter"><i class="fa fa-trash-alt"></i></button>
+                                @if (!empty($letter->edited_at))<div class="f-11 text-lightest mt-1">Edited {{ \Carbon\Carbon::parse($letter->edited_at)->format(company()->date_format) }}</div>@endif
                             </td>
                         </tr>
                     @empty
@@ -77,7 +81,11 @@
                                 <td>{{ $r->generated_by ?: '—' }}</td>
                                 <td class="text-right text-nowrap">
                                     <a href="{{ route('relieving-letters.show', $r->id) }}" class="btn btn-sm btn-outline-secondary mr-1"><i class="fa fa-eye mr-1"></i>Open</a>
-                                    <a href="{{ route('relieving-letters.pdf', $r->id) }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-download mr-1"></i>PDF</a>
+                                    <a href="{{ route('relieving-letters.pdf', $r->id) }}" class="btn btn-sm btn-outline-secondary mr-1"><i class="fa fa-download mr-1"></i>PDF</a>
+                                    <a href="{{ route('issued-letters.edit', ['relieving', $r->id]) }}" class="btn btn-sm btn-outline-secondary mr-1" title="Correct this letter"><i class="fa fa-edit mr-1"></i>Edit</a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger il-delete" data-url="{{ route('issued-letters.destroy', ['relieving', $r->id]) }}"
+                                            data-what="{{ strtolower(\App\Services\Employee\RelievingLetter::label($r)) }} of {{ $r->name }}" title="Delete this letter"><i class="fa fa-trash-alt"></i></button>
+                                    @if (!empty($r->edited_at))<div class="f-11 text-lightest mt-1">Edited {{ \Carbon\Carbon::parse($r->edited_at)->format(company()->date_format) }}</div>@endif
                                 </td>
                             </tr>
                         @empty
@@ -117,7 +125,9 @@
                                 <td>{{ $p->generated_by ?: '—' }}</td>
                                 <td class="text-right text-nowrap">
                                     <a href="{{ route('offer-letters.generated-payslip', [$p->id, 'inline' => 1]) }}" target="_blank" class="btn btn-sm btn-outline-secondary mr-1"><i class="fa fa-eye mr-1"></i>Open</a>
-                                    <a href="{{ route('offer-letters.generated-payslip', $p->id) }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-download mr-1"></i>PDF</a>
+                                    <a href="{{ route('offer-letters.generated-payslip', $p->id) }}" class="btn btn-sm btn-outline-secondary mr-1"><i class="fa fa-download mr-1"></i>PDF</a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger il-delete" data-url="{{ route('issued-letters.destroy', ['payslip', $p->id]) }}"
+                                            data-what="payslip of {{ $p->person_name }}" title="Delete this payslip"><i class="fa fa-trash-alt"></i></button>
                                 </td>
                             </tr>
                         @empty
@@ -128,4 +138,20 @@
             </div>
         @endif
     </div>
+    <script>
+        // Delete an issued letter / payslip: asked first, then the list shows again without it
+        $(function () {
+            $('.il-delete').on('click', function () {
+                var url = $(this).data('url'), what = $(this).data('what');
+                Swal.fire({ title: 'Delete the ' + what + '?', text: "It is removed for good, with its copy in the employee's documents.", icon: 'warning',
+                    showCancelButton: true, confirmButtonText: 'Delete', cancelButtonText: 'Cancel',
+                    customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
+                    .then(function (res) {
+                        if (!res.isConfirmed) { return; }
+                        $.easyAjax({ url: url, type: 'POST', blockUI: true, data: { _token: '{{ csrf_token() }}', _method: 'DELETE' },
+                            success: function (r) { if (r.status === 'success') { PageSwap.reload(); } } });
+                    });
+            });
+        });
+    </script>
 @endsection
