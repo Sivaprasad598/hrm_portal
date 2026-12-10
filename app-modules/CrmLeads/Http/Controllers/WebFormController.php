@@ -60,6 +60,17 @@ class WebFormController extends CrmBaseController
         $values = ['webform.enabled' => $request->boolean('enabled') ? '1' : '0', 'webform.owner_id' => $owner ?: '',
             'webform.title' => mb_substr(trim((string) $request->title), 0, 120) ?: 'Tell us about your project'];
 
+        // the automatic thank-you (CRM engage); off unless switched on here
+        if ($request->has('ack_subject') || $request->has('ack_body')) {
+            $values['webform.ack_enabled'] = $request->boolean('ack_enabled') ? '1' : '0';
+            $values['webform.ack_subject'] = mb_substr(trim((string) $request->ack_subject), 0, 191) ?: 'Thank you for your enquiry';
+            $values['webform.ack_body'] = mb_substr(trim((string) $request->ack_body), 0, 4000);
+
+            if ($values['webform.ack_enabled'] === '1' && $values['webform.ack_body'] === '') {
+                return $this->fieldErrors(['ack_body' => 'Write the thank-you message, or switch the email off.']);
+            }
+        }
+
         if ($request->boolean('new_key')) {
             $values['webform.key'] = Str::random(32);
         }

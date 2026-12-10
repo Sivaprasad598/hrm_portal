@@ -30,6 +30,9 @@ class WebEnquiryController extends Controller
             'key' => $key, 'title' => CrmSettings::get('webform.title', 'Tell us about your project', $companyId),
             'lines' => Options::pairs('service_line'), 'stamp' => Crypt::encryptString((string) time()),
             'company' => DB::table('companies')->where('id', $companyId)->first(['company_name', 'logo']), 'done' => false,
+            // where the visitor came from: the ad / campaign tags on the link, and the page that sent them
+            'track' => array_map(fn ($v) => mb_substr((string) $v, 0, 150), array_filter(request()->only(['utm_source', 'utm_medium', 'utm_campaign']), 'is_scalar')),
+            'referrer' => mb_substr((string) request()->headers->get('referer'), 0, 255),
         ]));
     }
 
@@ -55,6 +58,8 @@ class WebEnquiryController extends Controller
                 'email' => mb_strtolower(trim((string) $request->email)), 'phone' => mb_substr(trim((string) $request->phone), 0, 30),
                 'line' => (string) $request->service_line, 'message' => mb_substr(trim((string) $request->message), 0, 3000),
                 'country' => mb_substr(trim((string) $request->country), 0, 120),
+                'utm_source' => mb_substr(trim((string) $request->utm_source), 0, 100), 'utm_medium' => mb_substr(trim((string) $request->utm_medium), 0, 100),
+                'utm_campaign' => mb_substr(trim((string) $request->utm_campaign), 0, 150), 'referrer' => mb_substr(trim((string) $request->referrer), 0, 255),
             ];
             $errors = [];
             if ($in['name'] === '') { $errors['name'] = 'Your name, please.'; }
@@ -66,10 +71,13 @@ class WebEnquiryController extends Controller
             if ($errors) {
                 return view('crmleads::webform.form', ['key' => $key, 'title' => CrmSettings::get('webform.title', 'Tell us about your project', $companyId),
                     'lines' => Options::pairs('service_line'), 'stamp' => Crypt::encryptString((string) (time() - 3)), 'errors_list' => $errors, 'old' => $in,
-                    'company' => DB::table('companies')->where('id', $companyId)->first(['company_name', 'logo']), 'done' => false]);
+                    'company' => DB::table('companies')->where('id', $companyId)->first(['company_name', 'logo']), 'done' => false,
+                    'track' => array_filter(['utm_source' => $in['utm_source'], 'utm_medium' => $in['utm_medium'], 'utm_campaign' => $in['utm_campaign']]),
+                    'referrer' => $in['referrer']]);
             }
 
             $this->receive($companyId, $in);
+            $this->acknowledge($companyId, $in);
 
             return $this->thanks($companyId, $key);
         });
@@ -103,12 +111,51 @@ class WebEnquiryController extends Controller
             'owner_id' => $owner, 'sdr_id' => null, 'description' => $in['message'] . ($in['country'] ? "\nCountry: " . $in['country'] : ''),
             'next_action' => 'Reply to the website enquiry', 'next_action_date' => now(company()->timezone)->addWeekday()->toDateString(),
         ];
+
+        // the ad / campaign the visitor came from (CRM engage adds these columns)
+        if (\App\Support\SchemaCache::hasColumn('crm_leads', 'utm_source')) {
+            $v += array_filter(['utm_source' => $in['utm_source'] ?? '', 'utm_medium' => $in['utm_medium'] ?? '', 'utm_campaign' => $in['utm_campaign'] ?? '',
+                'referrer' => $in['referrer'] ?? ''], fn ($x) => $x !== '');
+
+            if (!empty($in['utm_campaign'])) {
+                $v['campaign'] = mb_substr($in['utm_campaign'], 0, 191);
+            }
+        }
         $dup = Duplicates::check($v);
         $id = Leads::save(null, $v, [], $dup['account']->user_id ?? null, $dup['warnings'] ? 'Website enquiry: ' . implode(' ', $dup['warnings']) : null);
         Activities::add('lead', $id, $dup['account']->user_id ?? null, ['type' => Options::valid('activity_type', 'email') ? 'email' : 'note',
             'summary' => $summary, 'outcome' => null, 'outcome_note' => null, 'next_action' => null, 'next_action_date' => null, 'happened_at' => now(), 'contact_ids' => []]);
         $lead = DB::table('crm_leads')->find($id);
         Notices::send([$owner], 'lead_web_enquiry', 'New web enquiry: ' . $lead->number, $in['company'] . ' - ' . Str::limit($in['message'], 120), route('crm.leads.show', $id));
+    }
+
+    /**
+     * The automatic thank-you email to the person who wrote in (Website form settings; off unless switched on).
+     * Sent through the portal's own mail settings; a failure never loses the enquiry.
+     */
+    protected function acknowledge(int $companyId, array $in): void
+    {
+        if (CrmSettings::get('webform.ack_enabled', '0', $companyId) !== '1' || !filter_var($in['email'], FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+
+        $first = explode(' ', trim($in['name']))[0] ?: $in['name'];
+        $fields = ['first_name' => $first, 'name' => $in['name'], 'company' => $in['company'],
+            'service_line' => Options::label('service_line', $in['line']) ?: $in['line'],
+            'my_company' => (string) DB::table('companies')->where('id', $companyId)->value('company_name')];
+        $fill = fn ($t) => preg_replace_callback('/\{([a-z_]+)\}/', fn ($m) => $fields[$m[1]] ?? $m[0], (string) $t);
+        $subject = $fill(CrmSettings::get('webform.ack_subject', 'Thank you for your enquiry', $companyId));
+        $body = $fill(CrmSettings::get('webform.ack_body', '', $companyId));
+
+        if (trim($body) === '') {
+            return;
+        }
+
+        try {
+            \Illuminate\Support\Facades\Mail::raw($body, fn ($m) => $m->to($in['email'], $in['name'])->subject($subject));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Web enquiry thank-you not sent: ' . $e->getMessage());
+        }
     }
 
     protected function thanks(int $companyId, string $key)

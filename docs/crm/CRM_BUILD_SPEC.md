@@ -301,9 +301,54 @@ Cost, margin and tax fields are hidden from roles without Finance / Management /
 
 ---
 
+## 8a. Engage: the workspace and the SRS gaps (branch `hrm_v2_crm_engage`, 10 Dec 2026)
+
+Built on the go-ahead "implement both" after the 10 Dec review: the SRS pieces still missing around Leads and the
+foundation, and what makes the CRM a daily workspace. Module `app-modules/CrmEngage`, migration
+`2026_12_10_400001_crm_engage.php`. Sales menu: **My Day**, **Dashboard**, **Vendor Empanelment** (by role).
+
+**SRS gaps closed**
+
+| SRS | What | Where |
+|---|---|---|
+| 6.3 | Sales dashboards: overview (funnel, leads per month, best sources, my quarter), lead source quality (by source / procurement type / service line / campaign / website ad source), team | Sales → Dashboard. Permission `view_crm_dashboards`: all = team, owned = own figures |
+| 5.14 | Quarterly targets per sales person (FY April-March), revision reason, achieved % and balance; currency rates for foreign values | Dashboard → Targets. `manage_crm_targets`. Achieved = converted lead value until POs (phase 5) |
+| 4.7 | Company 360: header, health, group and sibling accounts, contacts with "reports to", leads, projects and invoices by currency, vendor registration, meetings, timeline, files | Accounts → 360 |
+| 4.6 | Lifecycle rules: Prospect → Active (first project), Active → Dormant (no new / running project for 6 months, owner told), Dormant → Reactivated (new project), Active → At risk (invoice unpaid 60+ days past due) and back | `crm:engage-automations`, daily from 06:00; history shows "Automatic:" |
+| 4.1 | Parent groups of accounts | Accounts → Account groups; set from the 360 |
+| 4.4 / 4.8 / 4.9 | Vendor empanelment register: status steps with their required fields, progress entry per update, documents, compliance, certificate expiry and renewal (reminder 30 days before), rejection to the Sales Manager | Sales → Vendor Empanelment |
+| 3.12 | Lead automations: decision date passed → owner asked; preferred meeting date → a meeting placed at 11:00; stale follow-up → the owner's manager (reporting to, else Sales Managers), weekly | `crm:engage-automations`, hourly |
+| 3.11 | Saved views on the lead list (own, or shared by a Sales Manager) | Leads → Views |
+
+**Workspace**
+
+- **My Day**: today's work for one person - hand-offs to accept (and the Sales Manager queue), overdue and today's
+  follow-ups, nurture re-checks, meetings today and meetings without a result, account follow-ups, vendor
+  registrations due; each with Contact / Done (log) / Tomorrow / pick a date.
+- **One-click contact** on leads and accounts: call (tel:), WhatsApp (wa.me with a template filled in), email
+  (mailto: with a template); then **"How did it go?"** logs the activity and sets the lead's next step in one save.
+- **Message templates** (CRM Settings): WhatsApp / email texts with `{first_name}`, `{company}`, `{service_line}` ...
+- **Qualify checklist** on the lead: the fields Qualify needs and how the fit score can reach the threshold.
+- **Lead ageing**: green / amber / red by days since the last touch (CRM settings `ageing.*`), on the list, board and panel.
+- **Merge duplicate leads** (Sales Manager): activities, meetings, files and answers move; the duplicate is closed.
+- **Account health** 0-100 (recent contact, engagement, pipeline, meetings, projects, payments) on the list and the 360.
+- **Daily digest** in the bell from 09:00 (`crm:daily-digest`); the old follow-up summary steps aside while it is on.
+- **Website form**: keeps the ad / campaign tags (utm_*) and the referring page; optional automatic thank-you
+  email (off by default; sent through the portal's mail settings).
+- **Mobile API** for field sales: `/api/mobile/v1/crm/` my-day, leads, quick-add, log (a site visit keeps its
+  GPS position as a map link), snooze - the app's sign-in and answer shape, the person's lead permissions.
+
+Tests: 79 rolled-back checks through the routes per role (sales person, Sales Manager, admin, employee), the
+commands and the API; earlier CRM suites unchanged; every new page at desktop and phone width without console errors.
+
+---
+
 ## 9. Decisions to lock
 
-Each needs your answer (or "accept recommendation"). The document is locked when all are closed.
+**10 Dec 2026 - all decided:** the owner asked to go with the real-time best approach for every open question
+(D1-D20 below, and the SRS 6.9 questions not covered by them, in 9.1) and to change them later where the team
+decides otherwise. Each recommendation below is therefore the decision in force; most are settings, so a later
+change is a setting or a small change, not a rebuild.
 
 | # | Topic | Recommendation |
 |---|---|---|
@@ -327,6 +372,19 @@ Each needs your answer (or "accept recommendation"). The document is locked when
 | D18 | Tender alerts | In-app + email to bid owner and BD Master at ≤3 days. |
 | D19 | Lead import | Yes, XLSX template with duplicate preview (phase 2). |
 | D20 | Quote PDF layout | Company letterhead, same as invoices; you supply a sample quote if a specific layout is needed. |
+
+### 9.1 The other SRS 6.9 questions (decided 10 Dec 2026, best approach; change later as needed)
+
+| SRS | Topic | Decision in force |
+|---|---|---|
+| Q7 | Which system owns PO, project, invoice, cost, revenue, margin | **The portal is the one system, no external ERP sync.** CRM owns lead → tender → opportunity → quote → PO; Work owns projects, tasks and time logs; Finance (GST invoices) owns invoices and payments. Margin = PO value − (time-log hours × cost rate, Q16) − direct expenses. |
+| Q8 | Lifecycle triggers | **As built (8a):** Prospect → Active at the first project (the first won PO once phase 5 is in); Active → Dormant after 6 months with no new or running project; Active → At risk when an invoice is unpaid more than 60 days past due, or set by hand; Dormant → Reactivated at a new project. Both numbers are settings (`lifecycle.dormant_months`, `lifecycle.at_risk_overdue_days`). |
+| Q9 | KPIs and success per team | **As on the Sales Dashboard:** Lead generation - leads added, qualified rate, source quality (qualified % and converted value per source); Sales - converted (later: won PO) value against the quarterly target, activities and meetings per person, follow-ups overdue; Management - funnel by stage and month trend. Delivery and finance KPIs (on-time delivery, margin, receivables ageing) come with phases 5-6. |
+| Q12 | The 58 migrated Tekla projects' missing quote / PO / amount / payment data | **BD and Finance fill one import sheet** at phase 5 (project code, quote no., PO no., amount, currency, payments); anything not known is left empty and the project is flagged "data incomplete" until filled. |
+| Q13 | SAC codes, GST rates, LUT, billing entities | **Settings per service line** (SAC code and GST rate) and per billing entity (GSTIN, state); exports under LUT invoiced zero-rated with the LUT reference. Finance supplies the actual codes, rates and LUT number; the invoice module already applies CGST/SGST vs IGST by state. |
+| Q14 | E-invoicing (IRN / QR) | **Only if the turnover makes it mandatory:** start with the IRN and QR entered by hand from the GST portal onto the invoice; GSP integration later if volume needs it. |
+| Q15 | TDS deducted by clients | **A separate TDS field on each payment** (amount and section), so receipts reconcile with Form 26AS; remarks are not used for it. |
+| Q16 | Cost rate for actual project cost | **Each employee's own hourly cost from payroll** (monthly CTC ÷ working hours of the month), applied to their time logs; a cost rate per role only as the fallback for anyone without a salary on record. |
 
 ---
 
@@ -357,3 +415,5 @@ Each needs your answer (or "accept recommendation"). The document is locked when
 | 0.1 | 09 Dec 2026 | First draft from ARO-CRM-SRS-001 v1.1 |
 | 0.2 | 09 Dec 2026 | Phase 1 built (5.1); D1, D2, D3, D11, D13 applied as recommended, pending sign-off |
 | 0.3 | 09 Dec 2026 | Phase 2 built (6.1); D3, D9, D12 decided (left to IT / two sales roles) |
+| 0.4 | 10 Dec 2026 | Engage built (8a): SRS gaps 3.11-3.12, 4.1, 4.4, 4.6-4.7, 5.14, 6.3, and the daily workspace |
+| 0.5 | 10 Dec 2026 | All decisions closed (owner: "go with real time and the best approach, change later"): D1-D20 as recommended, SRS Q7-Q16 in 9.1 |

@@ -14,6 +14,9 @@
                 @foreach ($tabs as $key => $label)
                     <a href="{{ $url($key) }}" class="{{ $tab === $key ? 'is-active' : '' }}">{{ $label }}</a>
                 @endforeach
+                @if (Route::has('crm.templates.index'))
+                    <a href="{{ route('crm.templates.index') }}">Message templates</a>
+                @endif
             </div>
         </div>
         <div class="crm-card-body pt-0">

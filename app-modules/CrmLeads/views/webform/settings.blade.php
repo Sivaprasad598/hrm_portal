@@ -28,6 +28,23 @@
                 <code>&lt;iframe src="{{ $url }}" style="width:100%;height:760px;border:0"&gt;&lt;/iframe&gt;</code></span>
         </div>
         <label class="d-flex align-items-center mb-3" style="gap: 8px"><input type="checkbox" name="new_key" value="1"> Make a new link (the old one stops working)</label>
+        @if (\App\Support\SchemaCache::hasColumn('crm_leads', 'utm_source'))
+            <div class="crm-section">Tracking</div>
+            <p class="crm-help mb-3">Ads and campaigns: add <code>?utm_source=google&amp;utm_campaign=gis-dec</code> to the link and each enquiry keeps where it came from
+                (Sales Dashboard -> Lead source quality -> Website ad source).</p>
+            <div class="crm-section">Automatic thank-you email</div>
+            <label class="d-flex align-items-center mb-2" style="gap: 8px"><input type="checkbox" name="ack_enabled" value="1" @checked(($settings['webform.ack_enabled'] ?? '0') === '1')>
+                Send the person who writes in a thank-you email (through the portal's mail settings)</label>
+            <div class="form-group">
+                <label for="wf-ack-subject">Subject</label>
+                <input type="text" name="ack_subject" id="wf-ack-subject" class="form-control" maxlength="191" value="{{ $settings['webform.ack_subject'] ?? '' }}">
+            </div>
+            <div class="form-group">
+                <label for="wf-ack-body">Message</label>
+                <textarea name="ack_body" id="wf-ack-body" class="form-control" rows="6">{{ $settings['webform.ack_body'] ?? '' }}</textarea>
+                <span class="crm-help">Fields: {first_name}, {name}, {company}, {service_line}, {my_company}</span>
+            </div>
+        @endif
         <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-check mr-1"></i>Save</button>
             @if ($on)<a href="{{ $url }}" target="_blank" class="btn btn-outline-secondary rounded f-14">Open the form</a>@endif</div>
     </form>

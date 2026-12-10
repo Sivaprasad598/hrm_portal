@@ -42,6 +42,11 @@ class LeadReminders extends Command
                 ->whereNotNull('owner_id')->where('next_action_date', '<=', $today)->get(['id', 'owner_id', 'number', 'company_name', 'next_action', 'next_action_date'])
                 ->groupBy('owner_id');
 
+            // the CRM daily digest (crm:daily-digest) carries the follow-ups while it is on
+            if (class_exists(\AppModules\CrmEngage\Console\DailyDigest::class) && CrmSettings::get('digest.enabled', '0', (int) $company->id) === '1') {
+                $byOwner = collect();
+            }
+
             foreach ($byOwner as $owner => $leads) {
                 $todayN = $leads->where('next_action_date', $today)->count();
                 $late = $leads->where('next_action_date', '<', $today);

@@ -11,7 +11,13 @@
     $q = fn (array $extra) => route('crm.leads.index', array_filter(array_merge(request()->except(['page', 'status', 'queue', 'due']), $extra), fn ($v) => $v !== null && $v !== ''));
     $status = request('status', 'open');
     $filtering = request()->anyFilled(['owner', 'line', 'source', 'rating', 'budget', 'search']);
+    // CRM engage: saved views and how fresh each lead is (when that module is here)
+    $engage = class_exists(\AppModules\CrmEngage\Services\Engage::class);
+    $savedViews = $engage ? \AppModules\CrmEngage\Http\Controllers\LeadToolsController::viewsFor((int) user()->id) : collect();
+    $touch = $engage ? \AppModules\CrmEngage\Services\Engage::lastTouch($leads->getCollection()->pluck('id')->all()) : [];
+    $currentQuery = http_build_query(array_filter(request()->only(['status', 'owner', 'line', 'source', 'rating', 'budget', 'search', 'due', 'queue', 'per_page']), fn ($v) => $v !== null && $v !== ''));
 @endphp
+@if ($engage) @include('crmengage::styles') @endif
 <div class="content-wrapper" data-swap-links>
 
     <form method="GET" action="{{ route('crm.leads.index') }}" id="crm-leads-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
@@ -85,6 +91,26 @@
         @if ($canAssign)<a href="{{ route('crm.leads.webform') }}" class="crm-chip openRightModal"><i class="fa fa-globe"></i>Website form</a>@endif
         <a href="{{ route('crm.leads.export') }}" class="crm-chip" download><i class="fa fa-file-excel"></i>Export</a>
     </div>
+    @if ($engage)
+        <div class="crm-chips align-items-center">
+            <span class="crm-muted"><i class="fa fa-bookmark mr-1"></i>Views:</span>
+            @foreach ($savedViews as $v)
+                @php $vq = http_build_query($v->params); @endphp
+                <span class="crm-chip {{ $vq === $currentQuery ? 'is-active' : '' }}" style="padding-right: 6px">
+                    <a href="{{ route('crm.leads.index') . '?' . $vq }}" class="text-reset">{{ $v->name }}</a>
+                    @if ($v->is_shared)<i class="fa fa-users crm-muted" title="Shared with the team"></i>@endif
+                    @if ((int) $v->user_id === (int) user()->id || $canAssign)
+                        <a href="#" class="crm-muted ld-view-del" data-url="{{ route('crm.views.destroy', $v->id) }}" title="Remove the view"><i class="fa fa-times"></i></a>
+                    @endif
+                </span>
+            @endforeach
+            @if ($currentQuery !== '')
+                <a href="#" class="crm-chip" id="ld-view-save"><i class="fa fa-plus"></i>Save these filters as a view</a>
+            @elseif ($savedViews->isEmpty())
+                <span class="crm-muted">choose filters, then save them here for one click next time</span>
+            @endif
+        </div>
+    @endif
 
     <div class="crm-card rc-list-card">
         @if ($canAssign)
@@ -117,8 +143,9 @@
                         @php
                             $panel = route('crm.leads.show', $l->id);
                             $late = $l->next_action_date && $l->next_action_date < $today && in_array($l->status, Leads::OPEN, true);
+                            [$band, $days] = $engage && in_array($l->status, Leads::OPEN, true) ? \AppModules\CrmEngage\Services\Engage::band($touch[$l->id] ?? null, $l->created_at) : [null, 0];
                         @endphp
-                        <tr>
+                        <tr class="{{ $band && $band !== 'fresh' ? 'eg-' . $band : '' }}">
                             @if ($canAssign)<td><input type="checkbox" class="ld-pick" value="{{ $l->id }}" @disabled(!in_array($l->status, Leads::OPEN, true))></td>@endif
                             <td>
                                 <a href="{{ $panel }}" class="openRightModal text-dark f-w-500">{{ $l->company_name }}</a>
@@ -139,6 +166,7 @@
                             <td class="{{ $late ? 'text-danger' : '' }}">
                                 {{ $l->next_action ?: '--' }}
                                 <div class="crm-muted {{ $late ? 'text-danger' : '' }}">{{ $l->next_action_date ? \Carbon\Carbon::parse($l->next_action_date)->format($fmt) : '' }}</div>
+                                @if ($band)<span class="eg-age" data-v="{{ $band }}" title="{{ \AppModules\CrmEngage\Services\Engage::bandLabel($band, $days) }}">{{ $days === 0 ? 'today' : $days . 'd' }}</span>@endif
                             </td>
                         </tr>
                     @empty
@@ -151,6 +179,26 @@
     </div>
 </div>
 @include('recruitment.partials.standard-bar', ['form' => '#crm-leads-filter', 'active' => $filtering, 'searchLabel' => 'Search leads'])
+@if ($engage)
+<script>
+    $(function () {
+        $('#ld-view-save').on('click', function (e) {
+            e.preventDefault();
+            Swal.fire({ title: 'Save this view', input: 'text', inputPlaceholder: 'e.g. My hot GIS leads', inputAttributes: { maxlength: 60 },
+                @if ($canAssign) html: '<label class="f-13 mt-2"><input type="checkbox" id="ld-view-shared"> Share with the team</label>', @endif
+                showCancelButton: true, confirmButtonText: 'Save', customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false,
+                preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Name the view'); return false; } return v; } })
+                .then(function (res) {
+                    if (!res.isConfirmed) { return; }
+                    $.easyAjax({ url: '{{ route('crm.views.store') }}', type: 'POST', blockUI: true,
+                        data: { _token: '{{ csrf_token() }}', name: res.value, query_string: @json($currentQuery), shared: $('#ld-view-shared').is(':checked') ? 1 : 0 },
+                        success: function (r) { if (r.status === 'success') { PageSwap.reload(); } } });
+                });
+        });
+        $('.ld-view-del').on('click', function (e) { e.preventDefault(); crmDelete($(this).data('url'), 'The saved view is removed (the leads stay).'); });
+    });
+</script>
+@endif
 @if ($canAssign)
 <script>
     $(function () {

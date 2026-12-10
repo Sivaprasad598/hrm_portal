@@ -54,7 +54,17 @@
         <a href="{{ $chip(null) }}" class="crm-chip {{ !request('missing') ? 'is-active' : '' }}">All <b>{{ $counts['all'] }}</b></a>
         <a href="{{ $chip('code') }}" class="crm-chip {{ request('missing') === 'code' ? 'is-active' : '' }}"><i class="fa fa-exclamation-circle text-danger"></i>No Client Code <b>{{ $counts['no_code'] }}</b></a>
         <a href="{{ $chip('owner') }}" class="crm-chip {{ request('missing') === 'owner' ? 'is-active' : '' }}"><i class="fa fa-user-slash"></i>No owner <b>{{ $counts['no_owner'] }}</b></a>
+        @if (Route::has('crm.groups.index'))
+            <a href="{{ route('crm.groups.index') }}" class="crm-chip ml-auto"><i class="fa fa-sitemap"></i>Account groups</a>
+            <a href="{{ route('crm.empanelment.index') }}" class="crm-chip"><i class="fa fa-id-card"></i>Vendor empanelment</a>
+        @endif
     </div>
+    @php
+        // CRM engage: account health for the accounts on this page
+        $health = class_exists(\AppModules\CrmEngage\Services\AccountInsights::class)
+            ? \AppModules\CrmEngage\Services\AccountInsights::healthMany($accounts->getCollection()->pluck('user_id')->all()) : [];
+    @endphp
+    @if ($health) @include('crmengage::styles') @endif
 
     <div class="crm-card rc-list-card">
         <div class="table-responsive">
@@ -68,6 +78,7 @@
                         <th>Currency · Terms</th>
                         <th>GST</th>
                         <th>Lifecycle</th>
+                        @if ($health)<th>Health</th>@endif
                         <th>Last activity · Next</th>
                         <th class="text-right"></th>
                     </tr>
@@ -100,16 +111,22 @@
                                 <div class="crm-muted">{{ \AppModules\Crm\Support\Options::label('gst_registration', $a->gst_registration_type) ?? 'Registration not set' }}</div>
                             </td>
                             <td><span class="crm-badge" data-v="{{ $a->lifecycle_status }}">{{ \AppModules\Crm\Support\Options::label('lifecycle', $a->lifecycle_status) ?? '--' }}</span></td>
+                            @if ($health)
+                                @php $hh = $health[(int) $a->user_id] ?? null; @endphp
+                                <td>@if ($hh)<span class="eg-health" data-v="{{ $hh['label'] }}" title="{{ collect($hh['parts'])->map(fn ($p) => $p[2])->implode(' · ') }}">{{ $hh['score'] }}</span>@endif</td>
+                            @endif
                             <td class="crm-muted">
                                 {{ $act && $act->last_at ? \Carbon\Carbon::parse($act->last_at)->timezone(company()->timezone)->format($fmt) : 'None yet' }}
                                 @if ($act && $act->next_at)
                                     <div class="text-warning">Next {{ \Carbon\Carbon::parse($act->next_at)->format($fmt) }}</div>
                                 @endif
                             </td>
-                            <td class="text-right"><a href="{{ $panel }}" class="btn btn-outline-secondary btn-sm openRightModal">Open</a></td>
+                            <td class="text-right text-nowrap">
+                                @if (Route::has('crm.accounts.360'))<a href="{{ route('crm.accounts.360', $a->user_id) }}" class="btn btn-outline-secondary btn-sm" title="Company 360">360</a>@endif
+                                <a href="{{ $panel }}" class="btn btn-outline-secondary btn-sm openRightModal">Open</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="9"><x-cards.no-record icon="building" message="{{ $filtering || request('missing') ? 'No account matches these filters.' : 'No clients yet. Add clients in Clients; their CRM details are kept here.' }}" /></td></tr>
+                        <tr><td colspan="{{ $health ? 10 : 9 }}"><x-cards.no-record icon="building" message="{{ $filtering || request('missing') ? 'No account matches these filters.' : 'No clients yet. Add clients in Clients; their CRM details are kept here.' }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

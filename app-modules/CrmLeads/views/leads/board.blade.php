@@ -60,6 +60,15 @@
         <span class="crm-muted ml-2 align-self-center">Drag a card to move it. Closed columns show the last 90 days.</span>
     </div>
 
+    @php
+        // CRM engage: how fresh each open card is (green / amber / red edge)
+        $engage = class_exists(\AppModules\CrmEngage\Services\Engage::class);
+        $touch = $engage ? \AppModules\CrmEngage\Services\Engage::lastTouch(collect($columns)->pluck('cards')->flatten(1)->pluck('id')->all()) : [];
+    @endphp
+    @if ($engage)
+        @include('crmengage::styles')
+        <style>.ld-board .rc-card.eg-ageing { border-left: 3px solid #f79009; } .ld-board .rc-card.eg-cold { border-left: 3px solid #f04438; }</style>
+    @endif
     <div class="rc-board ld-board">
         @foreach ($columns as $status => $col)
             <div class="rc-col {{ $col['count'] ? '' : 'rc-col--empty' }}" data-status="{{ $status }}" style="--c: {{ $col['colour'] }}">
@@ -69,8 +78,11 @@
                 </div>
                 <div class="rc-col-body">
                     @forelse ($col['cards'] as $l)
-                        @php $late = $l->next_action_date && $l->next_action_date < $today && in_array($l->status, Leads::OPEN, true); @endphp
-                        <div class="rc-card" draggable="{{ in_array($l->status, Leads::OPEN, true) ? 'true' : 'false' }}" data-id="{{ $l->id }}" data-status="{{ $l->status }}"
+                        @php
+                            $late = $l->next_action_date && $l->next_action_date < $today && in_array($l->status, Leads::OPEN, true);
+                            [$band, $days] = $engage && in_array($l->status, Leads::OPEN, true) ? \AppModules\CrmEngage\Services\Engage::band($touch[$l->id] ?? null, $l->created_at) : [null, 0];
+                        @endphp
+                        <div class="rc-card {{ $band && $band !== 'fresh' ? 'eg-' . $band : '' }}" title="{{ $band ? \AppModules\CrmEngage\Services\Engage::bandLabel($band, $days) : '' }}" draggable="{{ in_array($l->status, Leads::OPEN, true) ? 'true' : 'false' }}" data-id="{{ $l->id }}" data-status="{{ $l->status }}"
                              data-url="{{ route('crm.leads.show', $l->id) }}">
                             <div class="ld-card-top">
                                 <span class="ld-card-name">{{ $l->company_name }}</span>

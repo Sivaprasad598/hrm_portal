@@ -41,6 +41,9 @@
             <p class="lead">Share a few details and our team will contact you.</p>
             <form method="POST" action="{{ route('crm.enquiry.submit', $key) }}" novalidate>
                 <input type="hidden" name="stamp" value="{{ $stamp }}">
+                @foreach (($track ?? []) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
+                <input type="hidden" name="referrer" id="wf-referrer" value="{{ $referrer ?? '' }}">
+                <script>(function () { var r = document.getElementById('wf-referrer'); if (r && !r.value && document.referrer) { r.value = document.referrer.slice(0, 255); } })();</script>
                 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website_url" tabindex="-1" autocomplete="off"></label></div>
                 <div class="row">
                     <div class="f"><label for="w-name">Your name *</label><input id="w-name" name="name" value="{{ $old['name'] ?? '' }}" maxlength="150" autocomplete="name">

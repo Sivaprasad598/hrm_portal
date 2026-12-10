@@ -9,9 +9,15 @@
         <h4>{{ $account->company_name ?: $account->name }}</h4>
         @if ($account->client_code)<span class="crm-code">{{ $account->client_code }}</span>@else<span class="crm-code is-missing">No Client Code</span>@endif
         <span class="crm-badge" data-v="{{ $account->lifecycle_status }}">{{ Options::label('lifecycle', $account->lifecycle_status) }}</span>
-        @if (Route::has('clients.show'))
-            <a href="{{ route('clients.show', $account->user_id) }}" class="ml-auto f-13 no-swap" target="_blank">Open in Clients <i class="fa fa-external-link-alt"></i></a>
-        @endif
+        <span class="ml-auto d-inline-flex flex-wrap align-items-center" style="gap: 8px">
+            @if (Route::has('crm.accounts.360'))
+                <a href="{{ route('crm.contact', ['account', $account->user_id]) }}" class="btn btn-primary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-phone-alt mr-1"></i>Contact</a>
+                <a href="{{ route('crm.accounts.360', $account->user_id) }}" class="btn btn-outline-secondary btn-sm no-swap" title="Everything about this account on one page">Company 360</a>
+            @endif
+            @if (Route::has('clients.show'))
+                <a href="{{ route('clients.show', $account->user_id) }}" class="f-13 no-swap" target="_blank">Open in Clients <i class="fa fa-external-link-alt"></i></a>
+            @endif
+        </span>
     </div>
     <div class="crm-muted mb-3">{{ \AppModules\Crm\Services\Accounts::number($account) }} · {{ $account->name }}{{ $account->email ? ' · ' . $account->email : '' }}{{ $account->owner_name ? ' · Owner ' . $account->owner_name : '' }}</div>
 

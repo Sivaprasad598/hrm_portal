@@ -20,13 +20,30 @@
         <span class="ld-status" style="--c: {{ Leads::STATUSES[$l->status][1] }}">{{ Leads::STATUSES[$l->status][0] }}</span>
         <span class="ld-score {{ $l->fit_score >= $threshold ? 'is-ok' : '' }}" title="Fit score (needs {{ $threshold }} to qualify)">{{ $l->fit_score }}</span>
         @if ($l->rating)<span class="ld-rating" data-v="{{ $l->rating }}">{{ Options::label('lead_rating', $l->rating) }}</span>@endif
-        @if ($canEdit)
-            <a href="{{ route('crm.leads.edit', $l->id) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>Edit</a>
-        @endif
+        <span class="ml-auto d-inline-flex flex-wrap" style="gap: 6px">
+            @if (Route::has('crm.contact'))
+                <a href="{{ route('crm.contact', ['lead', $l->id]) }}" class="btn btn-primary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)" title="Call, WhatsApp or email"><i class="fa fa-phone-alt mr-1"></i>Contact</a>
+                @if ($canEdit && $l->status !== 'converted')
+                    <a href="{{ route('crm.quick-log', ['lead', $l->id]) }}" class="btn btn-outline-secondary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)" title="Log what happened and set the next step"><i class="fa fa-check mr-1"></i>Log</a>
+                @endif
+            @endif
+            @if ($canEdit)
+                <a href="{{ route('crm.leads.edit', $l->id) }}" class="btn btn-outline-secondary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>Edit</a>
+            @endif
+            @if (Route::has('crm.leads.merge.form') && \AppModules\CrmLeads\Services\LeadAccess::isManager() && $l->status !== 'converted')
+                <a href="{{ route('crm.leads.merge.form', $l->id) }}" class="btn btn-outline-secondary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)" title="Merge a duplicate into this lead"><i class="fa fa-compress-alt"></i></a>
+            @endif
+        </span>
     </div>
     <div class="crm-muted mb-3">{{ $l->number }} · {{ Leads::name($l) }}{{ $l->title ? ', ' . $l->title : '' }} · {{ Leads::lines()[$l->service_line] ?? $l->service_line }}
         · Owner {{ $l->owner_name ?: '--' }}
         @if ($account) · Account <a href="{{ route('crm.accounts.show', $account->user_id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $account->company_name }}{{ $account->client_code ? ' (' . $account->client_code . ')' : '' }}</a>@endif
+        @if (class_exists(\AppModules\CrmEngage\Services\Engage::class) && in_array($l->status, Leads::OPEN, true))
+            @php [$egBand, $egDays] = \AppModules\CrmEngage\Services\Engage::band(\AppModules\CrmEngage\Services\Engage::lastTouch([$l->id])[$l->id] ?? null, $l->created_at); @endphp
+            @include('crmengage::styles')
+            · <span class="eg-age" data-v="{{ $egBand }}">{{ \AppModules\CrmEngage\Services\Engage::bandLabel($egBand, $egDays) }}</span>
+        @endif
+        @if ($l->utm_source ?? null) · from {{ $l->utm_source }}{{ $l->utm_campaign ? ' / ' . $l->utm_campaign : '' }}@endif
     </div>
 
     @if ($flags)
@@ -120,6 +137,24 @@
                         <div class="bar"><span style="width: {{ round(($breakdown[$k] ?? 0) / $max * 100) }}%"></span></div>
                     @endforeach
                 </div>
+                @if (class_exists(\AppModules\CrmEngage\Services\Checklist::class) && in_array($l->status, ['new', 'researching', 'contacted', 'nurture', 'returned'], true))
+                    @php $chk = \AppModules\CrmEngage\Services\Checklist::for($l); @endphp
+                    @include('crmengage::styles')
+                    <div class="crm-section mt-3">{{ $chk['ready'] ? 'Ready to qualify' : 'To qualify' }}</div>
+                    <ul class="eg-check">
+                        @foreach ($chk['items'] as $it)
+                            <li class="{{ $it['done'] ? 'ok' : 'no' }}"><i class="fa {{ $it['done'] ? 'fa-check-circle' : 'fa-circle' }}"></i>
+                                <span>{{ $it['label'] }}@if (!$it['done'] && $it['tip'])<span class="tip">{{ $it['tip'] }}
+                                    @if ($canEdit) <a href="{{ $it['tab'] === 'activities' ? $tabUrl('activities') : route('crm.leads.edit', $l->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $it['tab'] === 'activities' ? 'Log it' : 'Fill it' }}</a>@endif</span>@endif</span></li>
+                        @endforeach
+                        @if ($chk['score'] < $chk['threshold'])
+                            <li class="no"><i class="fa fa-circle"></i><span>Fit score {{ $chk['score'] }} - {{ $chk['threshold'] }} needed
+                                @foreach (array_slice($chk['gaps'], 0, 3) as $g)<span class="tip">+{{ $g['gain'] }} {{ $g['label'] }}: {{ $g['tip'] }}</span>@endforeach</span></li>
+                        @else
+                            <li class="ok"><i class="fa fa-check-circle"></i><span>Fit score {{ $chk['score'] }} (needs {{ $chk['threshold'] }})</span></li>
+                        @endif
+                    </ul>
+                @endif
             </div>
         </div>
     @endif
