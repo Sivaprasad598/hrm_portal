@@ -292,7 +292,25 @@ if ($companyId > 0) {
 
 $employeeOptions = isset($employees) ? $employees->sortBy('name')->values() : collect();
 
-$recordsJson = json_encode($records);
+// Sent packed: each employee once, each day as [employee, status, day]. As plain objects a full month for
+// 350 employees came to over 1.5 MB, which the live hosting refuses (a cPanel 500 on any month change).
+// The page unpacks them into the same {userId, name, branch, deptId, status, date} records as before.
+$packPeople = [];
+$packIndex = [];
+$packStatuses = [];
+$packRows = [];
+
+foreach ($records as $r) {
+    $pi = $packIndex[$r['userId']] ??= array_push($packPeople, [$r['userId'], $r['name'], $r['branch'], $r['deptId']]) - 1;
+    $si = array_search($r['status'], $packStatuses, true);
+    if ($si === false) {
+        $packStatuses[] = $r['status'];
+        $si = count($packStatuses) - 1;
+    }
+    $packRows[] = [$pi, $si, (int) substr($r['date'], 8, 2)];
+}
+
+$recordsJson = json_encode(['p' => $packPeople, 's' => $packStatuses, 'r' => $packRows, 'ym' => sprintf('%04d-%02d', $year ?? 0, $month ?? 0)]);
 $departmentsJson = json_encode(array_values($departments));
 $deptTreeJson = json_encode(isset($deptTree) ? $deptTree->map(fn ($d) => [
     'id' => (int) $d->id, 'name' => $d->name, 'depth' => $d->depth, 'division' => $d->division, 'path' => $d->path,
@@ -1313,7 +1331,13 @@ $employeeDeptJson = json_encode(isset($employees) ? $employees->pluck('departmen
         //  REAL DATA — computed server-side from the attendances,
         //  leaves, holidays and shift roster tables for the selected month.
         // ============================================================
-        const ALL_RECORDS = <?php echo $recordsJson; ?>;
+        const ALL_RECORDS = (function (pack) {
+            // unpacked into the records the dashboard works on (see $recordsJson)
+            return pack.r.map(function (x) {
+                var p = pack.p[x[0]];
+                return { userId: p[0], name: p[1], branch: p[2], deptId: p[3], status: pack.s[x[1]], date: pack.ym + '-' + (x[2] < 10 ? '0' : '') + x[2] };
+            });
+        })(<?php echo $recordsJson; ?>);
 
         // ============================================================
         //  DASHBOARD STATE
