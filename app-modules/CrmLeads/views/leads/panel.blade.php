@@ -72,6 +72,23 @@
         </div>
     @endif
 
+    {{-- a lead whose procurement type is Tender has its tender record (SRS 3.9 / 3.12) --}}
+    @if ($l->procurement_type === 'tender' && Route::has('crm.tenders.show'))
+        @php $lTenders = DB::table('crm_tenders')->where('lead_id', $l->id)->whereNull('deleted_at')->orderByDesc('id')->get(['id', 'number', 'status', 'deadline_at']); @endphp
+        <div class="ld-banner is-next"><i class="fa fa-file-contract"></i>
+            @if ($lTenders->isNotEmpty())
+                <span>Tender:
+                    @foreach ($lTenders as $lt)<a href="{{ route('crm.tenders.show', $lt->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)" class="f-w-500">{{ $lt->number }}</a>
+                        ({{ \AppModules\CrmTenders\Services\Tenders::STATUSES[$lt->status][0] ?? $lt->status }}, due {{ \Carbon\Carbon::parse($lt->deadline_at)->timezone(company()->timezone)->format('d M') }}){{ !$loop->last ? ',' : '' }} @endforeach</span>
+            @else
+                <span>This lead is a tender: register it to track the deadline, EMD, documents and the Go/No-Go.</span>
+                @if (\AppModules\CrmTenders\Services\TenderAccess::canAdd())
+                    <a href="{{ route('crm.tenders.create', ['lead' => $l->id]) }}" class="btn btn-primary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-plus mr-1"></i>Register the tender</a>
+                @endif
+            @endif
+        </div>
+    @endif
+
     @if ($l->status === 'converted')
         <div class="ld-banner is-next"><i class="fa fa-check-circle text-success"></i>
             <span>Converted {{ $d($l->converted_at) }}. The lead is read-only.{{ $l->pending_opportunity ? ' Its opportunity is made when Opportunities is switched on.' : '' }}</span></div>

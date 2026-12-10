@@ -68,7 +68,25 @@ class MyDay
 
         $touch = Engage::lastTouch(collect([$overdue, $dueToday, $waiting, $queue])->flatten(1)->pluck('id')->unique()->values()->all());
 
-        return compact('waiting', 'queue', 'overdue', 'dueToday', 'upcoming', 'meetingsToday', 'resultsDue', 'accountFollowUps', 'vendor', 'touch', 'today');
+        // approvals waiting for me (Go/No-Go, quotes ...), with what they are about
+        $approvals = \AppModules\Crm\Services\Approvals::waitingFor()->map(function ($a) {
+            $handler = \AppModules\Crm\Services\Subjects::type($a->subject_type);
+            $record = $handler ? $handler->find((int) $a->subject_id) : null;
+            $a->label = $record ? $handler->label($record) : ucfirst($a->subject_type) . ' #' . $a->subject_id;
+            $a->url = $record ? $handler->url($record) : null;
+
+            return $a;
+        })->filter(fn ($a) => $a->url)->values();
+
+        // my tenders before submission, deadline within 5 days (or passed)
+        $tenders = class_exists(\AppModules\CrmTenders\Services\Tenders::class)
+            ? DB::table('crm_tenders')->where('company_id', company()->id)->whereNull('deleted_at')->where('bid_owner_id', $userId)
+                ->whereIn('status', \AppModules\CrmTenders\Services\Tenders::PRE_SUBMISSION)->where('deadline_at', '<=', now()->addDays(5))
+                ->orderBy('deadline_at')->get(['id', 'number', 'title', 'status', 'deadline_at', 'next_action'])
+            : collect();
+
+        return compact('waiting', 'queue', 'overdue', 'dueToday', 'upcoming', 'meetingsToday', 'resultsDue', 'accountFollowUps', 'vendor', 'touch', 'today',
+            'approvals', 'tenders');
     }
 
     /** The counts the daily digest and the header use. */
@@ -78,7 +96,8 @@ class MyDay
 
         return ['overdue' => $d['overdue']->count(), 'today' => $d['dueToday']->count(), 'meetings' => $d['meetingsToday']->count(),
             'waiting' => $d['waiting']->count() + $d['queue']->count(), 'results' => $d['resultsDue']->count(),
-            'accounts' => $d['accountFollowUps']->count(), 'vendor' => $d['vendor']->count()];
+            'accounts' => $d['accountFollowUps']->count(), 'vendor' => $d['vendor']->count(),
+            'approvals' => $d['approvals']->count(), 'tenders' => $d['tenders']->count()];
     }
 
     /** The next working day (Saturdays are worked; a Sunday moves to Monday), as Y-m-d, for "Snooze to tomorrow". */

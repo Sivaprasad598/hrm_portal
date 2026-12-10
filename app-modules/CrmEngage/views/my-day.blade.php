@@ -35,6 +35,35 @@
         <div class="eg-stat"><b>{{ $d['upcoming']->count() }}</b><span>Next 7 days</span></div>
     </div>
 
+    @if ($d['approvals']->isNotEmpty())
+        <div class="eg-sec">
+            <h6><i class="fa fa-gavel text-warning"></i>Approvals waiting for you <span class="crm-count">{{ $d['approvals']->count() }}</span></h6>
+            @foreach ($d['approvals'] as $a)
+                <div class="eg-item is-wait">
+                    <div class="eg-main"><a href="{{ $a->url }}" class="eg-title openRightModal">{{ $a->label }}</a>
+                        <div class="crm-muted">{{ $a->kind === 'tender_go' ? 'Go/No-Go' : ucfirst(str_replace('_', ' ', $a->kind)) }}{{ $a->reason ? ' · ' . $a->reason : '' }}
+                            · asked {{ \Carbon\Carbon::parse($a->requested_at)->timezone($tz)->diffForHumans() }}</div></div>
+                    <div class="eg-acts"><a href="{{ $a->url }}" class="btn btn-primary btn-sm openRightModal">Decide</a></div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    @if ($d['tenders']->isNotEmpty())
+        <div class="eg-sec">
+            <h6><i class="fa fa-file-contract text-danger"></i>Tender deadlines <span class="crm-count">{{ $d['tenders']->count() }}</span></h6>
+            @foreach ($d['tenders'] as $t)
+                @php $dl = \Carbon\Carbon::parse($t->deadline_at)->timezone($tz); @endphp
+                <div class="eg-item {{ $dl->isPast() || $dl->diffInDays(now($tz)) <= 3 ? 'is-late' : 'is-wait' }}">
+                    <div class="eg-main"><a href="{{ route('crm.tenders.show', $t->id) }}" class="eg-title openRightModal">{{ $t->title }}</a>
+                        <div class="crm-muted">{{ $t->number }} · {{ \AppModules\CrmTenders\Services\Tenders::STATUSES[$t->status][0] ?? $t->status }} ·
+                            <b class="{{ $dl->isPast() ? 'text-danger' : '' }}">{{ $dl->isPast() ? 'deadline passed ' : 'due ' }}{{ $dl->format('d M, H:i') }}</b>{{ $t->next_action ? ' · ' . $t->next_action : '' }}</div></div>
+                    <div class="eg-acts"><a href="{{ route('crm.tenders.show', $t->id) }}" class="btn btn-outline-secondary btn-sm openRightModal">Open</a></div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     @if ($d['waiting']->isNotEmpty() || $d['queue']->isNotEmpty())
         <div class="eg-sec">
             <h6><i class="fa fa-inbox text-warning"></i>Waiting for you to accept <span class="crm-count">{{ $d['waiting']->count() + $d['queue']->count() }}</span></h6>

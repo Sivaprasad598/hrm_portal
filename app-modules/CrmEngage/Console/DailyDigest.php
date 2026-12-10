@@ -60,6 +60,8 @@ class DailyDigest extends Command
                     $c['results'] ? $c['results'] . ' meeting result' . ($c['results'] === 1 ? '' : 's') . ' to record' : null,
                     $c['accounts'] ? $c['accounts'] . ' account follow-up' . ($c['accounts'] === 1 ? '' : 's') : null,
                     $c['vendor'] ? $c['vendor'] . ' vendor registration' . ($c['vendor'] === 1 ? '' : 's') : null,
+                    ($c['approvals'] ?? 0) ? $c['approvals'] . ' approval' . ($c['approvals'] === 1 ? '' : 's') . ' waiting' : null,
+                    ($c['tenders'] ?? 0) ? $c['tenders'] . ' tender deadline' . ($c['tenders'] === 1 ? '' : 's') : null,
                 ]);
 
                 if (!$parts) {

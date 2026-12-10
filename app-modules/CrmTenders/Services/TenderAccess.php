@@ -1,0 +1,81 @@
+<?php
+
+namespace AppModules\CrmTenders\Services;
+
+use AppModules\Crm\Services\CrmAccess;
+
+/**
+ * Who may see / change a tender: view_crm_tenders and edit_crm_tenders are "all" or "owned" (owned = the bid owner or
+ * the person who registered it); add_crm_tenders (all / none). Approvers of a Go/No-Go may always open the tender.
+ */
+class TenderAccess
+{
+    public static function view(): string
+    {
+        return self::norm(CrmAccess::level('view_crm_tenders'));
+    }
+
+    public static function edit(): string
+    {
+        return self::norm(CrmAccess::level('edit_crm_tenders'));
+    }
+
+    public static function canSee(): bool
+    {
+        return self::view() !== 'none' || self::isApprover();
+    }
+
+    public static function canAdd(): bool
+    {
+        return CrmAccess::level('add_crm_tenders') === 'all';
+    }
+
+    public static function canView(object $t): bool
+    {
+        return self::view() === 'all' || (self::view() === 'owned' && self::isMine($t)) || self::isApprover();
+    }
+
+    public static function canEdit(object $t): bool
+    {
+        return self::edit() === 'all' || (self::edit() === 'owned' && self::isMine($t));
+    }
+
+    public static function isManager(): bool
+    {
+        return self::edit() === 'all';
+    }
+
+    public static function isMine(object $t): bool
+    {
+        return in_array((int) user()->id, [(int) $t->bid_owner_id, (int) $t->created_by], true);
+    }
+
+    /** Holds a role that approves Go/No-Go decisions (the CEO by default). */
+    public static function isApprover(): bool
+    {
+        return (bool) array_intersect(Tenders::approvers(), user_roles() ?: []);
+    }
+
+    /** Restrict a query (alias t) to what this user may see. */
+    public static function scope($query)
+    {
+        if (self::view() === 'all') {
+            return $query;
+        }
+
+        $me = (int) user()->id;
+
+        return $query->where(function ($q) use ($me) {
+            $q->where('t.bid_owner_id', $me)->orWhere('t.created_by', $me);
+
+            if (self::isApprover()) {
+                $q->orWhere('t.status', 'go_no_go');
+            }
+        });
+    }
+
+    protected static function norm(string $level): string
+    {
+        return in_array($level, ['all', 'owned'], true) ? $level : (in_array($level, ['both', 'added'], true) ? 'owned' : 'none');
+    }
+}

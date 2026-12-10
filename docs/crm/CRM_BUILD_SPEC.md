@@ -206,6 +206,36 @@ own leads; status moves not in the table are refused.
 
 **Acceptance:** SRS AC-3.07; deadline bands correct around today; alert at ≤3 days not yet Submitted.
 
+**As built (10 Dec 2026, branch `hrm_v2_crm_tenders`, cut from `hrm_v2_crm_integration_phase2_final`):** module `app-modules/CrmTenders`,
+migration `2026_12_10_500001_crm_tenders.php`. No branch had tender code to reuse; built on the Leads module's patterns
+and the foundation services (numbering, approvals, audit, activities, files, meetings).
+- **Register** (Sales → Tenders): KPIs (active, submitted, awaiting Go/No-Go, government / private, award rate), deadline
+  bands (overdue, ≤3 days, 4-5, >5) as chips and row colours, status chips, filters (type, deadline month, bid owner,
+  service line, search), Go/No-Go status per row, Excel export.
+- **Form**: identity, dates (publication, pre-bid with link, deadline, submission), money (estimate, fee, EMD or
+  exemption with its reason), bid owner, pending action, document checklist (CRM list `tender_document`); duplicate
+  check (same reference no., or same title and authority / account) with "it is a different tender".
+  **Save & Request Management Approval** registers and sends it to Go/No-Go Review in one step.
+- **Moves**: as SRS 3.9, Cancelled and On Hold from any open status (On Hold resumes where it was). Go/No-Go Review asks
+  the approvers (CRM setting `approval.tender_go.roles`, the CEO - D13); Documents in Preparation waits for the approval
+  (AC-3.07); the approver decides on the tender or from My Day, never an admin on their behalf; a No-Go needs a reason;
+  leaving Go/No-Go withdraws the open request. Submitted needs the actual date (not future); Not Awarded needs the loss
+  reason and competitor; Cancelled a reason; Disqualified a note; Awarded keeps the LOA reference and value and is marked
+  "opportunity pending" for phase 4.
+- **Panel**: overview, documents (checklist + uploads), activities, meetings, progress (every status change), history.
+- **From a lead** with procurement type Tender: "Register the tender" on the lead, the form filled from it; the lead
+  shows its tender(s) and the tender's outcome lands on the lead's history.
+- **Alerts** (`crm:tender-alerts`, hourly): deadline within 3 days (setting `tender.alert_days`) or passed and not
+  submitted → bid owner and Sales Managers, in the bell and by email (setting `tender.alert_email`, D18), once a day;
+  a Go/No-Go waiting more than a day → reminder to the approvers.
+- **Elsewhere**: My Day shows approvals waiting for me and my tender deadlines; the daily digest counts them; Company 360
+  lists the account's tenders (with Register).
+- **Import**: template, preview (rule checks, duplicates in the sheet and on file), run; the sheet is kept in private
+  storage until imported.
+- Permissions `view_crm_tenders` / `edit_crm_tenders` (all / owned = bid owner or registrant), `add_crm_tenders`;
+  approvers may always open a tender waiting for them. Lists: tender documents, loss reasons, cancel reasons.
+- Tests: 53 rolled-back checks (rules, Go/No-Go, roles, register, import, alerts, lead link, My Day, 360).
+
 ### 6.3 Opportunities and technical review (SRS 5.1–5.3)
 
 **Records:** `crm_opportunities`, `crm_opportunity_answers` (copied from the lead, editable),
@@ -417,3 +447,4 @@ change is a setting or a small change, not a rebuild.
 | 0.3 | 09 Dec 2026 | Phase 2 built (6.1); D3, D9, D12 decided (left to IT / two sales roles) |
 | 0.4 | 10 Dec 2026 | Engage built (8a): SRS gaps 3.11-3.12, 4.1, 4.4, 4.6-4.7, 5.14, 6.3, and the daily workspace |
 | 0.5 | 10 Dec 2026 | All decisions closed (owner: "go with real time and the best approach, change later"): D1-D20 as recommended, SRS Q7-Q16 in 9.1 |
+| 0.6 | 10 Dec 2026 | Phase 3 Tenders built (6.2 as built) |

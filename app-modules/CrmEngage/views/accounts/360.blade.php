@@ -98,6 +98,27 @@
             </div>
         </div>
 
+        {{-- tenders (phase 3) --}}
+        @if (class_exists(\AppModules\CrmTenders\Services\Tenders::class))
+            @php $acTenders = \AppModules\CrmTenders\Services\Tenders::query()->where('t.client_id', $a->user_id)->orderByDesc('t.deadline_at')->limit(10)->get(); @endphp
+            <div class="crm-card"><div class="crm-card-head d-flex align-items-center"><div class="mr-auto"><h5>Tenders</h5>
+                    <p>{{ $acTenders->whereIn('status', \AppModules\CrmTenders\Services\Tenders::OPEN)->count() }} open · {{ $acTenders->where('status', 'awarded')->count() }} awarded</p></div>
+                    @if ($canEdit && \AppModules\CrmTenders\Services\TenderAccess::canAdd())<a href="{{ route('crm.tenders.create', ['client' => $a->user_id]) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-plus mr-1"></i>Register</a>@endif</div>
+                <div class="crm-card-body">
+                    @forelse ($acTenders as $tn)
+                        <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px">
+                            <a href="{{ route('crm.tenders.show', $tn->id) }}" class="openRightModal f-w-500">{{ $tn->number }}</a>
+                            <span class="ld-status" style="--c: {{ \AppModules\CrmTenders\Services\Tenders::STATUSES[$tn->status][1] }}">{{ \AppModules\CrmTenders\Services\Tenders::STATUSES[$tn->status][0] }}</span>
+                            <span class="crm-muted text-truncate" style="max-width: 220px">{{ $tn->title }}</span>
+                            <span class="crm-muted ml-auto">due {{ \Carbon\Carbon::parse($tn->deadline_at)->timezone($tz)->format('d M Y') }}</span>
+                        </div>
+                    @empty
+                        <p class="crm-muted mb-0">No tenders with this account.</p>
+                    @endforelse
+                </div>
+            </div>
+        @endif
+
         {{-- money --}}
         <div class="crm-card"><div class="crm-card-head"><h5>Projects and invoices</h5><p>Delivery and money with this account.</p></div>
             <div class="crm-card-body">
