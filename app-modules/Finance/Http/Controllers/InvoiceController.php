@@ -282,6 +282,11 @@ class InvoiceController extends AccountBaseController
         if (!$problems && $in['due_date'] < $in['issue_date']) {
             $problems[] = 'The due date cannot be before the invoice date.';
         }
+        // CRM projects take invoices only against a PO Finance has verified (SRS AC-5.14)
+        if (!$problems && $issuing && class_exists(\AppModules\CrmPurchaseOrders\Services\PurchaseOrders::class) && \Illuminate\Support\Facades\Schema::hasTable('crm_po_projects')
+            && ($poProblem = \AppModules\CrmPurchaseOrders\Services\PurchaseOrders::invoiceProblem((int) ($in['project_id'] ?? 0) ?: null))) {
+            $problems[] = $poProblem;
+        }
         if ($problems) {
             $this->fail(implode(' ', $problems));
         }

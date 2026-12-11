@@ -133,7 +133,7 @@
                     <p class="crm-muted">No invoices yet.</p>
                 @endforelse
                 @foreach ($projects as $p)
-                    <div class="d-flex flex-wrap mb-1" style="gap: 8px"><span class="f-w-500">{{ $p->project_name }}</span><span class="crm-badge">{{ ucwords($p->status) }}</span>
+                    <div class="d-flex flex-wrap mb-1" style="gap: 8px"><span class="f-w-500">{{ $p->project_short_code ? $p->project_short_code . ' · ' : '' }}{{ $p->project_name }}</span><span class="crm-badge">{{ ucwords($p->status) }}</span>
                         <span class="crm-muted ml-auto">{{ $d($p->start_date) }}{{ $p->deadline ? ' - ' . $d($p->deadline) : '' }}</span></div>
                 @endforeach
                 @if ($projects->isEmpty())<p class="crm-muted mb-0">No projects yet.</p>@endif

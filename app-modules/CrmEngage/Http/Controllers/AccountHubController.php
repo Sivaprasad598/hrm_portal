@@ -66,7 +66,7 @@ class AccountHubController extends CrmBaseController
 
         $this->projects = Schema::hasTable('projects')
             ? DB::table('projects')->where('client_id', $client)->whereNull('deleted_at')->orderByDesc('start_date')->limit(15)
-                ->get(['id', 'project_name', 'status', 'start_date', 'deadline'])
+                ->get(['id', 'project_name', 'project_short_code', 'status', 'start_date', 'deadline'])
             : collect();
 
         $this->money = collect();

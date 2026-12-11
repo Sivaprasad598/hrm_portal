@@ -1,0 +1,86 @@
+<?php
+
+namespace AppModules\CrmPurchaseOrders\Services;
+
+use AppModules\Crm\Services\CrmAccess;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Who may see / change a PO: view_crm_purchase_orders and edit_crm_purchase_orders are "all" or "owned" (owned = the BD
+ * member credited, whoever recorded it, or the opportunity's owner / follow-up owner); add_crm_purchase_orders (all / none).
+ * Finance (the roles in the CRM setting po.verify.roles) see every PO and verify it. A project engineer sees the handoff
+ * of their projects and answers it.
+ */
+class PoAccess
+{
+    public static function view(): string
+    {
+        return self::norm(CrmAccess::level('view_crm_purchase_orders'));
+    }
+
+    public static function edit(): string
+    {
+        return self::norm(CrmAccess::level('edit_crm_purchase_orders'));
+    }
+
+    public static function canSee(): bool
+    {
+        return self::view() !== 'none' || PurchaseOrders::canVerify() || self::isPeSomewhere();
+    }
+
+    public static function canAdd(): bool
+    {
+        return CrmAccess::level('add_crm_purchase_orders') === 'all';
+    }
+
+    public static function isManager(): bool
+    {
+        return self::edit() === 'all';
+    }
+
+    public static function isMine(object $po): bool
+    {
+        return in_array((int) user()->id, array_map('intval', [$po->bd_member_id, $po->created_by, $po->owner_id ?? 0, $po->followup_owner_id ?? 0]), true);
+    }
+
+    public static function canView(object $po): bool
+    {
+        return self::view() === 'all' || (self::view() === 'owned' && self::isMine($po)) || PurchaseOrders::canVerify()
+            || DB::table('crm_po_projects as pp')->join('crm_project_details as d', 'd.project_id', '=', 'pp.project_id')
+                ->where('pp.po_id', $po->id)->where('d.pe_id', user()->id)->exists();
+    }
+
+    public static function canEdit(object $po): bool
+    {
+        return $po->status !== 'cancelled' && (self::edit() === 'all' || (self::edit() === 'owned' && self::isMine($po)));
+    }
+
+    public static function isPeSomewhere(): bool
+    {
+        return DB::table('crm_project_details')->where('company_id', company()->id)->where('pe_id', user()->id)->exists();
+    }
+
+    /** Restrict a PO query (alias p, opportunity o) to what this user may see. */
+    public static function scope($query)
+    {
+        if (self::view() === 'all' || PurchaseOrders::canVerify()) {
+            return $query;
+        }
+
+        $me = (int) user()->id;
+
+        return $query->where(function ($q) use ($me) {
+            if (self::view() === 'owned') {
+                $q->where('p.bd_member_id', $me)->orWhere('p.created_by', $me)->orWhere('o.owner_id', $me)->orWhere('o.followup_owner_id', $me);
+            }
+
+            $q->orWhereIn('p.id', DB::table('crm_po_projects as pp')->join('crm_project_details as d', 'd.project_id', '=', 'pp.project_id')
+                ->where('d.pe_id', $me)->select('pp.po_id'));
+        });
+    }
+
+    protected static function norm(string $level): string
+    {
+        return in_array($level, ['all', 'owned'], true) ? $level : (in_array($level, ['both', 'added'], true) ? 'owned' : 'none');
+    }
+}

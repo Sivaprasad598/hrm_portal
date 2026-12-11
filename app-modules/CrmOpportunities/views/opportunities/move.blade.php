@@ -45,7 +45,7 @@
                     <select name="handoff_owner_id" id="mv-hand" class="form-control select-picker" data-live-search="true" data-size="8"><option value="">Choose</option>
                         @foreach ($staffList as $u)<option value="{{ $u->id }}" @selected((int) $o->handoff_owner_id === (int) $u->id)>{{ $u->name }}</option>@endforeach</select></div>
             </div>
-            <p class="crm-muted">The purchase order and the project are set up when Purchase Orders (phase 5) is switched on; until then it is marked "PO pending".</p>
+            <p class="crm-muted">{{ Route::has('crm.pos.create') ? 'Next, record the PO (Sales → Purchase Orders): it makes the project and its handoff. Until then the deal shows as waiting for its PO.' : 'The purchase order and the project are set up when Purchase Orders is switched on; until then it is marked "PO pending".' }}</p>
         @elseif ($to === 'closed_lost')
             <div class="row">
                 <div class="col-md-6 form-group"><label for="mv-loss">Loss reason <sup>*</sup></label>

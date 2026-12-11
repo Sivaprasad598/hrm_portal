@@ -405,7 +405,8 @@ class Tenders
             if (class_exists(\AppModules\CrmOpportunities\Services\Opportunities::class) && \Illuminate\Support\Facades\Schema::hasTable('crm_opportunities')) {
                 if ($to === 'awarded') {
                     \AppModules\CrmOpportunities\Services\Opportunities::fromTender((int) $t->id);
-                    $message = 'Awarded. Its opportunity is Closed Won; the purchase order and project hand-off follow when Purchase Orders is switched on.';
+                    $message = \Illuminate\Support\Facades\Route::has('crm.pos.create') ? 'Awarded. Its opportunity is Closed Won; record the PO / award letter next (Sales → Purchase Orders).'
+                        : 'Awarded. Its opportunity is Closed Won; the purchase order and project hand-off follow when Purchase Orders is switched on.';
                 } elseif (in_array($to, ['not_awarded', 'cancelled', 'disqualified'], true)) {
                     \AppModules\CrmOpportunities\Services\Opportunities::tenderLost((int) $t->id, $to, $set['competitor'] ?? null);
                 }

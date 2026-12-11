@@ -1,0 +1,82 @@
+@extends('layouts.app')
+
+@section('content')
+@include('crm::partials.styles')
+@include('crmopportunities::opportunities.styles')
+@php
+    use AppModules\CrmPurchaseOrders\Services\PurchaseOrders;
+    use AppModules\Crm\Support\Options;
+    $fmt = company()->date_format;
+    $tz = company()->timezone;
+    $q = fn (array $extra) => route('crm.pos.index', array_filter(array_merge(request()->except(['page', 'show']), $extra), fn ($v) => $v !== null && $v !== ''));
+    $show = request('show', 'open');
+    $filtering = request()->anyFilled(['bd', 'line', 'search']);
+    $today = now($tz)->toDateString();
+    $soon = now($tz)->addDays(\AppModules\Crm\Support\CrmSettings::int('po.expiry_days', 30))->toDateString();
+@endphp
+<div class="content-wrapper" data-swap-links>
+    @if ($canAdd)<a href="{{ route('crm.pos.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>Record PO</a>@endif
+    <form method="GET" action="{{ route('crm.pos.index') }}" id="po-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
+        @if (request('show'))<input type="hidden" name="show" value="{{ request('show') }}">@endif
+        <div class="row align-items-end">
+            <div class="col-md-3 col-12 mb-2"><label class="f-13 text-dark-grey mb-1">BD member</label>
+                <select name="bd" class="form-control select-picker" data-live-search="true" data-size="8"><option value="">All</option>
+                    @foreach ($staffList as $u)<option value="{{ $u->id }}" @selected((string) request('bd') === (string) $u->id)>{{ $u->name }}</option>@endforeach</select></div>
+            <div class="col-md-3 col-12 mb-2"><label class="f-13 text-dark-grey mb-1">Service line</label>
+                <select name="line" class="form-control select-picker"><option value="">All</option>
+                    @foreach (Options::pairs('service_line') + ['multiple' => 'Multiple'] as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach</select></div>
+            <div class="col-md-6 col-12 mb-2"><label class="f-13 text-dark-grey mb-1">Search</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="PO-, client PO no., opportunity, account"></div>
+        </div>
+    </form>
+
+    @if ($waiting->count())
+        <div class="op-banner is-warn"><i class="fa fa-file-signature"></i>
+            <span><b>{{ $waiting->count() }} won {{ $waiting->count() === 1 ? 'deal waits' : 'deals wait' }} for the PO:</b>
+                @foreach ($waiting->take(6) as $w)
+                    @if ($canAdd)<a href="{{ route('crm.pos.create', ['opportunity' => $w->id]) }}" class="openRightModal">{{ $w->number }}</a>@else{{ $w->number }}@endif
+                    <span class="crm-muted">({{ $w->client_name ?: $w->name }})</span>{{ !$loop->last ? ',' : '' }}
+                @endforeach
+                {{ $waiting->count() > 6 ? '…' : '' }}</span></div>
+    @endif
+
+    <div class="crm-chips">
+        <a href="{{ $q(['show' => 'open']) }}" class="crm-chip {{ $show === 'open' ? 'is-active' : '' }}">Open <b>{{ $counts['open'] }}</b></a>
+        <a href="{{ $q(['show' => 'pending']) }}" class="crm-chip {{ $show === 'pending' ? 'is-active' : '' }}"><i class="fa fa-hourglass-half text-warning"></i>{{ $canVerify ? 'To verify' : 'Verification pending' }} <b>{{ $counts['pending'] }}</b></a>
+        @if ($counts['rejected'])<a href="{{ $q(['show' => 'rejected']) }}" class="crm-chip {{ $show === 'rejected' ? 'is-active' : '' }}"><i class="fa fa-times-circle text-danger"></i>Rejected <b>{{ $counts['rejected'] }}</b></a>@endif
+        @foreach (PurchaseOrders::STATUSES as $key => [$label, $colour])
+            <a href="{{ $q(['show' => $key]) }}" class="crm-chip {{ $show === $key ? 'is-active' : '' }}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background: {{ $colour }}"></span>{{ $label }} <b>{{ $counts[$key] ?? 0 }}</b></a>
+        @endforeach
+        <a href="{{ $q(['show' => 'expiring']) }}" class="crm-chip {{ $show === 'expiring' ? 'is-active' : '' }}"><i class="fa fa-clock"></i>Expiring soon</a>
+        <a href="{{ $q(['show' => 'all']) }}" class="crm-chip {{ $show === 'all' ? 'is-active' : '' }}">All</a>
+    </div>
+    <div class="crm-card rc-list-card">
+        <div class="table-responsive">
+            <table class="crm-table">
+                <thead><tr><th>PO</th><th>Account · opportunity</th><th>Verification</th><th>Status</th><th class="text-right">Value · invoiced</th><th>Dates</th><th>BD member</th></tr></thead>
+                <tbody>
+                    @forelse ($pos as $r)
+                        @php $inv = $invoiced[$r->id] ?? 0; $valueInr = PurchaseOrders::inr($r); @endphp
+                        <tr>
+                            <td><a href="{{ route('crm.pos.show', $r->id) }}" class="openRightModal text-dark f-w-500">{{ $r->number }}</a>
+                                <div class="crm-muted">{{ $r->award_evidence ? 'Award ref.' : 'Client PO' }} {{ $r->client_po_number }}</div></td>
+                            <td>{{ $r->client_name ?: '--' }}<div class="crm-muted">{{ $r->opp_number }} · {{ \Illuminate\Support\Str::limit($r->opp_name, 40) }}</div></td>
+                            <td><span class="op-stage" style="--c: {{ PurchaseOrders::VERIFICATION[$r->verification][1] }}">{{ PurchaseOrders::VERIFICATION[$r->verification][0] }}</span></td>
+                            <td><span class="op-stage" style="--c: {{ PurchaseOrders::STATUSES[$r->status][1] }}">{{ PurchaseOrders::label($r->status) }}</span></td>
+                            <td class="text-right text-nowrap">{{ $r->currency }} {{ number_format((float) $r->value, 2) }}
+                                <div class="crm-muted">{{ $valueInr > 0 ? round($inv / $valueInr * 100) : 0 }}% · ₹{{ number_format($inv, 0) }}</div></td>
+                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($r->po_date)->format($fmt) }}
+                                @if ($r->expiry_date)<div class="crm-muted {{ $r->expiry_date < $today ? 'text-danger' : ($r->expiry_date <= $soon && !in_array($r->status, ['closed', 'cancelled', 'fully_invoiced'], true) ? 'text-warning' : '') }}">expires {{ \Carbon\Carbon::parse($r->expiry_date)->format($fmt) }}</div>@endif</td>
+                            <td>{{ $r->bd_name ?: '--' }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="7"><x-cards.no-record icon="file-signature" message="{{ $filtering ? 'No PO matches these filters.' : 'No purchase orders here yet.' }}" /></td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @include('recruitment.partials.list-footer', ['paginator' => $pos])
+    </div>
+</div>
+@include('recruitment.partials.standard-bar', ['form' => '#po-filter', 'active' => $filtering, 'searchLabel' => 'Search purchase orders'])
+@endsection

@@ -38,10 +38,19 @@
     @if ($o->stage === 'closed_won')
         <div class="op-banner is-ok"><i class="fa fa-trophy"></i><span>Won {{ $o->closed_at ? \Carbon\Carbon::parse($o->closed_at)->timezone($tz)->format('d M Y') : '' }}
             · {{ $money($o->estimated_value) }}{{ $o->award_reference ? ' · ' . $o->award_reference : '' }}.
-            @if ($o->pending_po) The purchase order and project hand-off follow when Purchase Orders is switched on.@endif</span></div>
+            @if ($o->pending_po && !Route::has('crm.pos.create')) The purchase order and project hand-off follow when Purchase Orders is switched on.@endif</span>
+            @if ($o->pending_po && Route::has('crm.pos.create') && \AppModules\CrmPurchaseOrders\Services\PoAccess::canAdd())
+                <a href="{{ route('crm.pos.create', ['opportunity' => $o->id]) }}" class="btn btn-primary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-file-signature mr-1"></i>Record PO</a>
+            @elseif ($o->pending_po && Route::has('crm.pos.create'))<span class="crm-muted">Waiting for the PO.</span>@endif</div>
     @elseif ($o->stage === 'closed_lost')
         <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>Lost: {{ Options::label('opportunity_loss_reason', $o->loss_reason) }}{{ $o->competitor ? ' · to ' . $o->competitor : '' }}{{ $o->loss_note ? ' · ' . $o->loss_note : '' }}
             {{ $o->reengage_date ? ' · re-engage ' . $d($o->reengage_date) : '' }}</span></div>
+    @endif
+    @if (Route::has('crm.pos.show') && ($pos = \AppModules\CrmPurchaseOrders\Services\PurchaseOrders::forOpportunity((int) $o->id))->count())
+        <div class="op-banner is-info"><i class="fa fa-file-signature"></i><span>{{ $pos->count() === 1 ? 'PO' : 'POs' }}:
+            @foreach ($pos as $x)<a href="{{ route('crm.pos.show', $x->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $x->number }}</a>
+                ({{ $x->client_po_number }}, {{ \AppModules\CrmPurchaseOrders\Services\PurchaseOrders::VERIFICATION[$x->verification][0] }}){{ !$loop->last ? ',' : '' }}@endforeach</span>
+            @if (\AppModules\CrmPurchaseOrders\Services\PoAccess::canAdd() && $o->stage === 'closed_won')<a href="{{ route('crm.pos.create', ['opportunity' => $o->id]) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)">Another PO</a>@endif</div>
     @endif
 
     @if ($next)

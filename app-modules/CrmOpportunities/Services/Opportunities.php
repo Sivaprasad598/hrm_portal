@@ -497,7 +497,8 @@ class Opportunities
                     $set['pending_po'] = 1;
                     $set['next_step'] = null;
                     $set['next_step_date'] = null;
-                    $message = 'Closed Won. The purchase order and project hand-off follow when Purchase Orders is switched on.';
+                    $message = \Illuminate\Support\Facades\Route::has('crm.pos.create') ? 'Closed Won. Record the PO next (it makes the project and its handoff).'
+                        : 'Closed Won. The purchase order and project hand-off follow when Purchase Orders is switched on.';
                     break;
                 case 'closed_lost':
                     $set['loss_reason'] = (string) $in['loss_reason'];

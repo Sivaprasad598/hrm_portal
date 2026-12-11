@@ -367,8 +367,7 @@ projects), `crm_handoff_checklists`.
 - All SRS 5.5 fields; Client PO number unique per account; PO document or award-evidence file required.
 - Milestones: name, % of PO, amount (auto), trigger, due date; must total 100 % (AC-5.13).
 - **Finance verification:** Pending → Verified / Rejected, by CFO / Finance only.
-  Invoices can be raised only against Verified POs (enforced when the invoice upgrade is built; until then
-  the invoice form shows a warning).
+  Invoices can be raised only against Verified POs (enforced in Finance → Invoices; see 6.5 as built).
 - **Saving a PO:** opportunity → Closed Won; account lifecycle → Active (customer since set);
   a **Work project is created** (existing `projects` table) with the next number of its series
   (`ARO-TK26-487`, `ARO-GS26-…`, `ARO-RV26-…`; D11), project type from the service line, client,
@@ -381,6 +380,69 @@ projects), `crm_handoff_checklists`.
 
 **Acceptance:** AC-5.13, AC-5.15; PO validity reminder 30 days before expiry; a rejected verification
 needs a reason; one PO linked to two projects shows on both.
+
+
+### 6.5 as built (branch `hrm_v2_crm_purchase_orders`, 11 Dec 2026)
+
+Module `app-modules/CrmPurchaseOrders`, migration `2026_12_12_100001_crm_purchase_orders.php` (tables
+`crm_purchase_orders`, `crm_po_milestones`, `crm_po_projects`, `crm_project_details`, `crm_handoff_checklists`;
+lists milestone triggers and project priorities; setting `po.expiry_days` 30; permissions view / add / edit
+Purchase Orders; menu Sales → Purchase Orders). Safe to run more than once.
+
+- **PO** `PO-YY-####`: the SRS 5.5 fields. The client PO number is unique per account. A foreign currency needs
+  its rate to INR. The PO document is required; with "no formal PO" it is the award evidence instead, and the
+  client's reference stands as the number. Payment terms default from the accepted quote. The BD member credited
+  defaults to the opportunity owner.
+- **Milestones**: each has a name, % of the PO, the amount (worked out), a trigger and a due date. They must total
+  100 % (AC-5.13). "Invoiced" is worked out, not typed. It comes from the invoices issued on the PO's projects
+  (Finance → Invoices), filling the milestones in order. A project funded by several POs fills the oldest first.
+  The PO status follows from this: Received → Partially → Fully invoiced. Closed and Cancelled are set by hand. A
+  PO with invoices cannot be cancelled.
+- **A PO can be recorded** from an opportunity at Propose, Negotiate or Closed Won.
+  - The register lists the won deals still waiting for their PO.
+  - The opportunity panel offers "Record PO".
+- **Saving a new PO**:
+  - The opportunity becomes Closed Won (if it was not already) and stops waiting for a PO.
+  - The account becomes Active.
+  - Finance (`po.verify.roles`) and the PE are told.
+  - Then either:
+    - A **Work project is made**, numbered by its service line (`ARO-TK26-487`, AC-5.15). It is Not started,
+      with the PE as project admin and member, the client, budget = PO value, the project type and currency from
+      the PO, and the review's man-hours.
+    - Or the PO **funds an existing project** of the account.
+- **The project is written directly, not through the Project model**, so Work's "new project" mail does not go
+  to the client. Its CRM fields (PO, quote, opportunity, line, priority, PE, client PM, awarded amount, handoff
+  state) are in `crm_project_details`. No Work code was changed.
+- **Finance verification**: Pending → Verified / Rejected. A rejection needs a reason.
+  - Only the roles in `po.verify.roles` (default CFO) and admin can verify.
+  - Changing a verified PO's value or currency sends it back to Pending.
+  - **AC-5.14**: Finance → Invoices refuses to *issue* an invoice on a CRM project unless one of its POs is
+    Verified. Projects with no CRM link are not affected. (This is a small check in the Finance invoice save.)
+- **Handoff checklist** (SRS 5.7, AC-5.01 … 5.09): made with the project.
+  - AC-5.06 follows the PO verification and cannot be ticked by hand.
+  - The sales side (who may edit the PO) ticks the other items, then sends the checklist to the PE.
+  - While it is with the PE the items are locked. The PE accepts it, or returns it with a note.
+  - **Until it is accepted, the project cannot leave Not started** (except to be cancelled). A `Project::updating`
+    listener in the CRM module enforces this, so Work's screens show the message.
+- **One PO, several projects**: a PO can be linked to more projects of the account, and a project can have
+  several POs. Each shows on both. A not-started project from outside the CRM gets its CRM record and handoff
+  when first linked.
+- **Access**:
+  - View / edit: all, or "owned" (the BD member, whoever recorded it, the opportunity owner / follow-up owner).
+  - Add: all / none.
+  - The Finance verifier roles see every PO.
+  - The PE sees the handoff of their projects and the POs funding them.
+- **Alerts** (`crm:po-alerts`, daily 08:40, in the bell, once a day each):
+  - A PO expiring within 30 days (at the start of the window and 7 days before).
+  - Verification waiting more than a day.
+  - A handoff with the PE more than 2 days.
+
+**Tests** (rolled back): 70 checks, covering AC-5.13, AC-5.14, AC-5.15, verification and its roles setting, the
+handoff gate, multi-project links, invoiced status, alerts, pages and access. The earlier phases' suites all pass.
+
+**Not in this phase**: SRS 5.6's other project fields (software version, environment, office, outsourcing,
+delay reason, CORs, actual cost) and project statuses 5.8 beyond the handoff gate. Those belong to the Work
+module's project upgrade.
 
 ---
 
@@ -534,3 +596,4 @@ change is a setting or a small change, not a rebuild.
 | 0.6 | 10 Dec 2026 | Phase 3 Tenders built (6.2 as built) |
 | 0.7 | 10 Dec 2026 | Phase 3 add-ons: scorecard, library, EMD tracker, corrigenda, queries, bid tasks, bidders / L1, board, calendar, portals, dashboard tab, mobile API |
 | 0.8 | 11 Dec 2026 | Phase 4 Opportunities, technical review and Quotes built (6.3 / 6.4 as built) |
+| 0.9 | 11 Dec 2026 | Phase 5 Purchase Orders, verification, project + delivery handoff built (6.5 as built) |
