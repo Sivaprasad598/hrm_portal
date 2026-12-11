@@ -49,6 +49,14 @@
             <input type="number" step="1" name="quote_level2_value" class="form-control" value="{{ $s['approval.quote.level2_value'] ?? '' }}">
             <span class="crm-help">Empty = the second approver signs every quote that needs approval.</span>
         </div>
+        <div class="col-md-8 form-group">
+            <label>The quote preparer sees the margin</label>
+            <select name="quote_margin_to_preparer" class="form-control">
+                <option value="0" @selected(($s['quote.margin_to_preparer'] ?? '0') !== '1')>No - they enter the estimated cost; the margin shows only to roles with "See cost &amp; margin"</option>
+                <option value="1" @selected(($s['quote.margin_to_preparer'] ?? '0') === '1')>Yes - whoever prepares the quote sees its margin too</option>
+            </select>
+            <span class="crm-help">Which roles always see cost and margin: Roles &amp; Permissions → Sales → "See cost &amp; margin".</span>
+        </div>
     </div>
 
     <div class="crm-section">Purchase orders</div>

@@ -80,6 +80,11 @@ class Converter
             Audit::changes('lead', (int) $lead->id, $lead, $set, Leads::WATCHED, 'Converted');
             Audit::event('account', $clientId, 'lead_converted', $lead->number);
 
+            // phase 4: its opportunity is made at once (Discover); without Opportunities it stays "opportunity pending"
+            if (class_exists(\AppModules\CrmOpportunities\Services\Opportunities::class) && \Illuminate\Support\Facades\Schema::hasTable('crm_opportunities')) {
+                \AppModules\CrmOpportunities\Services\Opportunities::fromLead((int) $lead->id);
+            }
+
             return $clientId;
         });
     }

@@ -45,7 +45,8 @@
                 <div class="col-md-6 form-group"><label for="mv-ref">Award / LOA reference</label><input type="text" name="award_reference" id="mv-ref" class="form-control" maxlength="120"></div>
                 <div class="col-md-6 form-group"><label for="mv-val">Award value ({{ $t->currency }})</label><input type="text" name="award_value" id="mv-val" class="form-control" value="{{ $t->estimated_value }}"></div>
             </div>
-            <p class="crm-muted">The opportunity (Closed Won) and the project hand-off follow once Opportunities and Purchase Orders are switched on.</p>
+            <p class="crm-muted">{{ Route::has('crm.opportunities.make') ? 'Its opportunity moves to Closed Won (made if there is none); the purchase order and project hand-off follow once Purchase Orders is switched on.'
+                : 'The opportunity (Closed Won) and the project hand-off follow once Opportunities and Purchase Orders are switched on.' }}</p>
         @elseif ($to === 'on_hold')
             <p class="crm-note">On hold: it can be resumed where it was ({{ Tenders::STATUSES[$t->status][0] }}).</p>
         @endif

@@ -283,6 +283,7 @@ class SettingsController extends CrmBaseController
             'approval.quote.level1' => in_array($request->quote_level1, $roles, true) ? $request->quote_level1 : '',
             'approval.quote.level2' => in_array($request->quote_level2, $roles, true) ? $request->quote_level2 : '',
             'po.verify.roles' => $pick($request->po_verify),
+            'quote.margin_to_preparer' => $request->quote_margin_to_preparer === '1' ? '1' : '0',
         ];
 
         foreach (['discount_pct' => [0, 100], 'margin_pct' => [-100, 100], 'value' => [0, null], 'level2_value' => [0, null]] as $key => [$min, $max]) {

@@ -253,7 +253,10 @@ class LeadController extends CrmBaseController
 
         $clientId = Converter::convert($row, $v);
 
-        return Reply::successWithData('Converted: the account and contact are ready. The opportunity is made when Opportunities is switched on.',
+        $opp = \Illuminate\Support\Facades\Schema::hasTable('crm_opportunities')
+            ? DB::table('crm_opportunities')->where('lead_id', $row->id)->whereNull('deleted_at')->first(['id', 'number']) : null;
+
+        return Reply::successWithData('Converted: the account and contact are ready. ' . ($opp ? 'Opportunity ' . $opp->number . ' is in the pipeline (Discover).' : 'The opportunity is made when Opportunities is switched on.'),
             ['redirectUrl' => route('crm.accounts.show', $clientId), 'client_id' => $clientId]);
     }
 

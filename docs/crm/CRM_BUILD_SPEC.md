@@ -299,6 +299,66 @@ and the foundation services (numbering, approvals, audit, activities, files, mee
 **Acceptance:** AC-5.11, AC-5.12; tax figures equal the invoice calculation for the same lines;
 the SRS worked example (₹1,50,000 − ₹10,000, 18 %) gives ₹1,65,200.
 
+### 6.3 / 6.4 as built (branch `hrm_v2_crm_opportunities`, 11 Dec 2026)
+
+Module `app-modules/CrmOpportunities`, migration `2026_12_11_600001_crm_opportunities.php` (tables
+`crm_opportunities`, `crm_opportunity_answers`, `crm_opportunity_progress`, `crm_technical_reviews`, `crm_quotes`,
+`crm_quote_lines`; lists opportunity types / loss reasons / delivery terms; settings `stage.*`,
+`opportunity.stale_days` 14, `quote.validity_days` 30, `quote.reminder_days` 5, `quote.sac` 998313; menus
+Sales → Pipeline and Sales → Quotes). Safe to run more than once.
+
+- **Opportunity** `OPP-YY-####`: the SRS 5.1 fields; probability = stage default (settings), owner may move it ±20;
+  a foreign currency needs its rate to INR (pipeline figures are in INR); expansion / change order needs a parent.
+  Every change of stage, owner, value, probability and the close / start dates is in History; each stage move in Progress.
+- **Gates** (block = essential evidence; the rest are warnings listed on the move, kept on the progress row and sent
+  to the owner and follow-up owner):
+
+  | Move to | Blocks without | Warns about |
+  |---|---|---|
+  | Solve | description, value, close date, technical reviewer, questionnaire answers marked "needed" | location, competitor, requirement document, primary contact, decision maker |
+  | Propose | feasible technical review **and** decision maker (AC-5.10) | assumptions, risks, input data on the review |
+  | Negotiate | latest quote approved / sent / accepted, follow-up date | quote not marked sent, no validity |
+  | Closed Won | PO / award reference or a PO document, start date, hand-off owner, final value | — |
+  | Closed Lost | loss reason (+ competitor when lost to one); re-engage date optional → becomes the next step | — |
+  | Back a stage | the reason | — |
+
+  Closed Won marks "PO pending" (phase 5 adds the PO) and turns a Prospect / Dormant account Active / Reactivated.
+  A Sales Manager may reopen a lost opportunity.
+- **Technical review** (tab): created on entering Solve for the chosen reviewer (bell notice); the reviewer, or a
+  Sales Manager, records scope, input data, accuracy / LOD, software, line notes (Tekla / Revit / GIS hints),
+  man-hours, capacity, outsourcing, risks, assumptions, conditions and the outcome. The reviewer may open the opportunity.
+- **Quote** `QT-YY-####-v#` from the opportunity: lines (service, description, SAC, unit, qty, rate), discount as % or
+  amount, GST 0/5/12/18/28 or export under LUT (0 %, LUT reference), place of supply from the account's billing
+  state → CGST + SGST or IGST exactly as the invoice computes it; estimated internal + outsourcing cost (required);
+  margin = (value − cost) / value before tax. Live totals in the builder.
+- **Approval (AC-5.12)**: on submit, discount > 10 %, margin < 25 % or value > ₹10 L → Sales Manager; above ₹50 L the
+  CEO as level 2 (CRM Settings → Approvals). Within every limit it is approved on submit. Approvers decide themselves
+  (not an admin for them), from the quote or My Day; rejecting needs a reason and sends it back as editable.
+  Only the latest approved quote can be marked Sent; a quote is not approved without a feasible technical review.
+- **Versions (AC-5.11)**: Revise (reason required) copies the latest approved / sent / rejected / declined / expired
+  version to a new draft; the earlier one becomes Revised and read-only.
+- **Cost and margin**: the preparer always enters the estimated cost. The margin shows to roles with `view_crm_margins`
+  (Admin, CEO, VP, CFO, Sales Manager; changeable in Roles & Permissions) and, when CRM Settings → Approvals →
+  "The quote preparer sees the margin" is Yes, to whoever may edit the opportunity (default No: the preparer sees only
+  "Margin below the floor"). With no level-2 value set, the second approver signs every quote that needs approval.
+- **PDF / preview** on the letterhead footer (company, address, contacts), watermark until approved; files tab for the
+  signed / client copy.
+- **Lead / tender links**: converting a lead makes its opportunity (Discover; account, contacts, line, value, competitor,
+  answers and documents copied). An awarded tender moves its opportunity to Closed Won (or makes one); not awarded /
+  cancelled / disqualified closes it as Lost. Leads and tenders from before this phase show "Make the opportunity".
+- **Screens**: Pipeline board (value and weighted value per column, stale / overdue flags, drag opens the gate form),
+  list (KPIs: open, value, weighted, overdue, won this year, win rate), Quotes register (latest versions, waiting for
+  my approval, validity ending soon), opportunity panel tabs: overview, requirements, documents, technical review, quotes,
+  activities, meetings, stage gates, progress, history. Excel export.
+- **Alerts** `crm:opportunity-alerts` (daily 08:30, bell, once a day per person): stale deal (no activity 14 days) or next
+  step overdue → owner and follow-up owner; quote validity ending in 5 days; approved / sent quotes past validity →
+  Expired; technical review pending > 2 days; quote approval waiting > 1 day.
+- Permissions `view_crm_opportunities` / `edit_crm_opportunities` (all / owned = owner, follow-up owner or creator),
+  `add_crm_opportunities`, `view_crm_margins`.
+- Tests: 78 rolled-back checks (rules, gates, AC-5.10/11/12, worked example, GST = invoice, two-level approval, margins
+  hidden, lead / tender hooks, alerts, 40 pages per role, PDF); earlier CRM suites still pass (leads and tenders checks
+  updated: the opportunity is now made instead of "pending").
+
 ### 6.5 Purchase Orders and award (SRS 5.5, 5.7)
 
 **Records:** `crm_purchase_orders`, `crm_po_milestones`, `crm_po_projects` (one PO may fund several
@@ -473,3 +533,4 @@ change is a setting or a small change, not a rebuild.
 | 0.5 | 10 Dec 2026 | All decisions closed (owner: "go with real time and the best approach, change later"): D1-D20 as recommended, SRS Q7-Q16 in 9.1 |
 | 0.6 | 10 Dec 2026 | Phase 3 Tenders built (6.2 as built) |
 | 0.7 | 10 Dec 2026 | Phase 3 add-ons: scorecard, library, EMD tracker, corrigenda, queries, bid tasks, bidders / L1, board, calendar, portals, dashboard tab, mobile API |
+| 0.8 | 11 Dec 2026 | Phase 4 Opportunities, technical review and Quotes built (6.3 / 6.4 as built) |

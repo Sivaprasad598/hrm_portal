@@ -98,7 +98,10 @@
                     'Award reference' => $t->award_reference, 'Award value' => $money($t->award_value),
                     'Loss / cancel reason' => Options::label('tender_loss_reason', $t->loss_reason) ?: Options::label('tender_cancel_reason', $t->loss_reason),
                     'Competitor' => $t->competitor, 'Note' => $t->close_note,
-                    'Opportunity' => $t->pending_opportunity ? 'Made when Opportunities is switched on' : null]) !!}
+                    'Opportunity' => $t->pending_opportunity && !Route::has('crm.opportunities.make') ? 'Made when Opportunities is switched on' : null]) !!}
+                @if (Route::has('crm.opportunities.make') && ($t->status === 'awarded' || $t->lead_id))
+                    <div class="f-13 mt-1">@include('crmopportunities::opportunities.link', ['kind' => 'tender', 'id' => $t->id, 'pending' => $t->pending_opportunity && $t->status === 'awarded'])</div>
+                @endif
                 @if ($t->portal_url)<a href="{{ $t->portal_url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm mt-2"><i class="fa fa-external-link-alt mr-1"></i>Open the portal</a>@endif
                 @if ($canEdit && \AppModules\CrmTenders\Services\TenderAccess::isManager())
                     <button type="button" class="btn btn-outline-danger btn-sm mt-2" onclick="crmDelete('{{ route('crm.tenders.destroy', $t->id) }}', 'The tender is removed from the register.')">Remove</button>

@@ -401,6 +401,16 @@ class Tenders
                 BidWork::setRefundDue($t);
             }
 
+            // phase 4: an awarded tender's opportunity goes to Closed Won (made if there is none); a lost / cancelled one closes it as Lost
+            if (class_exists(\AppModules\CrmOpportunities\Services\Opportunities::class) && \Illuminate\Support\Facades\Schema::hasTable('crm_opportunities')) {
+                if ($to === 'awarded') {
+                    \AppModules\CrmOpportunities\Services\Opportunities::fromTender((int) $t->id);
+                    $message = 'Awarded. Its opportunity is Closed Won; the purchase order and project hand-off follow when Purchase Orders is switched on.';
+                } elseif (in_array($to, ['not_awarded', 'cancelled', 'disqualified'], true)) {
+                    \AppModules\CrmOpportunities\Services\Opportunities::tenderLost((int) $t->id, $to, $set['competitor'] ?? null);
+                }
+            }
+
             // a lead that was this tender: it follows the outcome on its timeline
             if ($t->lead_id && in_array($to, ['awarded', 'not_awarded', 'cancelled'], true)) {
                 Audit::event('lead', (int) $t->lead_id, 'tender_' . $to, $t->number . ' ' . self::STATUSES[$to][0]);

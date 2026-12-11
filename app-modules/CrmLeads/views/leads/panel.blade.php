@@ -91,7 +91,10 @@
 
     @if ($l->status === 'converted')
         <div class="ld-banner is-next"><i class="fa fa-check-circle text-success"></i>
-            <span>Converted {{ $d($l->converted_at) }}. The lead is read-only.{{ $l->pending_opportunity ? ' Its opportunity is made when Opportunities is switched on.' : '' }}</span></div>
+            <span>Converted {{ $d($l->converted_at) }}. The lead is read-only.
+                @if (View::exists('crmopportunities::opportunities.link') && Route::has('crm.opportunities.make'))
+                    @include('crmopportunities::opportunities.link', ['kind' => 'lead', 'id' => $l->id, 'pending' => $l->pending_opportunity])
+                @else{{ $l->pending_opportunity ? ' Its opportunity is made when Opportunities is switched on.' : '' }}@endif</span></div>
     @endif
 
     @if ($next)
