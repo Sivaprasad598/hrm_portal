@@ -85,8 +85,16 @@ class MyDay
                 ->orderBy('deadline_at')->get(['id', 'number', 'title', 'status', 'deadline_at', 'next_action'])
             : collect();
 
+        // bid team tasks given to me, due within 3 days or overdue
+        $tenderTasks = DB::getSchemaBuilder()->hasTable('crm_tender_tasks')
+            ? DB::table('crm_tender_tasks as k')->join('crm_tenders as t', 't.id', '=', 'k.tender_id')->whereNull('t.deleted_at')
+                ->where('t.company_id', company()->id)->where('k.assignee_id', $userId)->where('k.status', 'open')
+                ->where(fn ($q) => $q->whereNull('k.due_date')->orWhere('k.due_date', '<=', now($tz)->addDays(3)->toDateString()))
+                ->orderByRaw('k.due_date IS NULL')->orderBy('k.due_date')->get(['k.id', 'k.title', 'k.due_date', 't.id as tender_id', 't.number', 't.title as tender_title'])
+            : collect();
+
         return compact('waiting', 'queue', 'overdue', 'dueToday', 'upcoming', 'meetingsToday', 'resultsDue', 'accountFollowUps', 'vendor', 'touch', 'today',
-            'approvals', 'tenders');
+            'approvals', 'tenders', 'tenderTasks');
     }
 
     /** The counts the daily digest and the header use. */
@@ -97,7 +105,7 @@ class MyDay
         return ['overdue' => $d['overdue']->count(), 'today' => $d['dueToday']->count(), 'meetings' => $d['meetingsToday']->count(),
             'waiting' => $d['waiting']->count() + $d['queue']->count(), 'results' => $d['resultsDue']->count(),
             'accounts' => $d['accountFollowUps']->count(), 'vendor' => $d['vendor']->count(),
-            'approvals' => $d['approvals']->count(), 'tenders' => $d['tenders']->count()];
+            'approvals' => $d['approvals']->count(), 'tenders' => $d['tenders']->count() + $d['tenderTasks']->count()];
     }
 
     /** The next working day (Saturdays are worked; a Sunday moves to Monday), as Y-m-d, for "Snooze to tomorrow". */

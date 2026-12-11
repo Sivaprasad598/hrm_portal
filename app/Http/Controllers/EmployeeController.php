@@ -1722,9 +1722,9 @@ class EmployeeController extends AccountBaseController
      */
     public function employeeData($request, $employee): void
     {
-        // Employee ID / Card ID: given when the employee is added; afterwards only Super Admin and Admin change them
-        // (the edit form shows them read-only to everyone else; a changed value from anyone else is ignored)
-        if (!$employee->exists || array_intersect(['admin', 'manager_admin'], user_roles() ?? [])) {
+        // Employee ID / Card ID: given when the employee is added; afterwards only Super Admin, Admin and HR change them
+        // (the edit form shows them read-only to everyone else; a changed value from anyone else is ignored). HR added 2026-12-11.
+        if (!$employee->exists || array_intersect(['admin', 'manager_admin', 'hr'], user_roles() ?? [])) {
             $employee->employee_id = $request->employee_id;
             $employee->employee_card_id = $request->employee_card_id;
         }

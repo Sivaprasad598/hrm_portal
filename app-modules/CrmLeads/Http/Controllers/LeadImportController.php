@@ -80,7 +80,7 @@ class LeadImportController extends CrmBaseController
         }
 
         $token = Str::random(32);
-        $file->storeAs('crm/imports', $token . '.' . strtolower($file->getClientOriginalExtension()), 'local');
+        \AppModules\Crm\Services\Files::disk()->putFileAs('crm/imports', $file, $token . '.' . strtolower($file->getClientOriginalExtension()));   // private (storage/app)
         $rows = $this->rows($token);
 
         if (is_string($rows)) {
@@ -115,9 +115,9 @@ class LeadImportController extends CrmBaseController
             $flagged += $note ? 1 : 0;
         }
 
-        foreach (Storage::disk('local')->files('crm/imports') as $f) {
+        foreach (\AppModules\Crm\Services\Files::disk()->files('crm/imports') as $f) {
             if (str_starts_with(basename($f), $token . '.')) {
-                Storage::disk('local')->delete($f);
+                \AppModules\Crm\Services\Files::disk()->delete($f);
             }
         }
 
@@ -128,14 +128,14 @@ class LeadImportController extends CrmBaseController
     /** Read and check the stored sheet. @return array|string rows, or what is wrong with the file */
     protected function rows(string $token)
     {
-        $path = collect(Storage::disk('local')->files('crm/imports'))->first(fn ($f) => $token !== '' && str_starts_with(basename($f), $token . '.'));
+        $path = collect(\AppModules\Crm\Services\Files::disk()->files('crm/imports'))->first(fn ($f) => $token !== '' && str_starts_with(basename($f), $token . '.'));
 
         if (!$path) {
             return 'The uploaded sheet was not found; upload it again.';
         }
 
         try {
-            $data = \PhpOffice\PhpSpreadsheet\IOFactory::load(Storage::disk('local')->path($path))->getSheet(0)->toArray(null, true, false, false);
+            $data = \PhpOffice\PhpSpreadsheet\IOFactory::load(\AppModules\Crm\Services\Files::disk()->path($path))->getSheet(0)->toArray(null, true, false, false);
         } catch (\Throwable $e) {
             return 'The file could not be read as a spreadsheet.';
         }

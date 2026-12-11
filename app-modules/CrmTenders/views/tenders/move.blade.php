@@ -19,6 +19,14 @@
         @elseif ($to === 'submitted')
             <div class="form-group"><label for="mv-sub">Actual submission date and time <sup>*</sup></label>
                 <input type="datetime-local" name="submitted_at" id="mv-sub" class="form-control" value="{{ now(company()->timezone)->format('Y-m-d\TH:i') }}" max="{{ now(company()->timezone)->format('Y-m-d\TH:i') }}"></div>
+            @php $missingDocs = Tenders::missingDocuments($t); @endphp
+            @if ($missingDocs)
+                <div class="crm-warn mb-2">Not ticked on the checklist: {{ implode(', ', $missingDocs) }}.</div>
+                <div class="form-group"><label for="mv-missing">Why they are not in the bid {!! \AppModules\Crm\Support\CrmSettings::get('tender.require_checklist', '1') === '1' ? '<sup>*</sup>' : '' !!}</label>
+                    <input type="text" name="missing_docs_note" id="mv-missing" class="form-control" maxlength="500" placeholder="e.g. Not required by this tender; financial bid sent offline"></div>
+            @else
+                <p class="crm-note">Every checklist document is ticked.</p>
+            @endif
         @elseif ($to === 'not_awarded')
             <div class="row">
                 <div class="col-md-6 form-group"><label for="mv-loss">Loss reason <sup>*</sup></label>

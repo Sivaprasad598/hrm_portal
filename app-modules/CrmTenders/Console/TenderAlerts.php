@@ -61,6 +61,8 @@ class TenderAlerts extends Command
                 }
             }
 
+            $sent += $this->addOns($cid, $tz, $today, $managers);
+
             // Go/No-Go waiting more than a day: remind the approvers
             $waiting = DB::table('crm_approvals as a')->join('crm_tenders as t', 't.id', '=', 'a.subject_id')
                 ->where('a.company_id', $cid)->where('a.kind', 'tender_go')->where('a.subject_type', 'tender')->where('a.status', 'pending')
@@ -80,5 +82,72 @@ class TenderAlerts extends Command
         $this->info("Tender alerts sent: $sent");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The add-on reminders, each once per day / record (crm_notices_sent):
+     *  - pre-bid meeting tomorrow (the meeting itself reminds 15 minutes before) - bid owner;
+     *  - library document expiring within tender.doc_expiry_days (30) or expired - Sales Managers and whoever uploaded it;
+     *  - EMD / bid security refund due and not back - bid owner and the CFO;
+     *  - bid validity ending within tender.validity_alert_days (15) while the result is awaited - bid owner;
+     *  - bid team tasks due today or overdue - the person it is for.
+     */
+    protected function addOns(int $cid, string $tz, string $today, array $managers): int
+    {
+        $sent = 0;
+        $local = now($tz);
+        $tenders = fn () => DB::table('crm_tenders')->where('company_id', $cid)->whereNull('deleted_at');
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('crm_tenders', 'bid_validity_until')) {
+            foreach ($tenders()->whereIn('status', Tenders::PRE_SUBMISSION)->whereNotNull('prebid_at')
+                ->whereBetween('prebid_at', [$local->copy()->addDay()->startOfDay()->utc(), $local->copy()->addDay()->endOfDay()->utc()])->whereNotNull('bid_owner_id')
+                ->get(['id', 'number', 'title', 'prebid_at', 'bid_owner_id']) as $t) {
+                $sent += (int) Notices::once((int) $t->bid_owner_id, 'tender_prebid', (string) $t->id, 'Pre-bid tomorrow: ' . $t->number,
+                    $t->title . ' - ' . Carbon::parse($t->prebid_at)->timezone($tz)->format('d M, H:i') . '. Prepare the queries.', route('crm.tenders.show', $t->id) . '?tab=amendments', $today);
+            }
+
+            $days = (int) CrmSettings::get('tender.validity_alert_days', 15, $cid);
+
+            foreach ($tenders()->whereIn('status', ['submitted', 'under_evaluation', 'clarification', 'qualified', 'financial_bid'])->whereNotNull('bid_validity_until')
+                ->where('bid_validity_until', '<=', $local->copy()->addDays($days)->toDateString())->whereNotNull('bid_owner_id')
+                ->get(['id', 'number', 'title', 'bid_validity_until', 'bid_owner_id']) as $t) {
+                $sent += (int) Notices::once((int) $t->bid_owner_id, 'tender_validity', (string) $t->id, 'Bid validity ends ' . Carbon::parse($t->bid_validity_until)->format('d M') . ': ' . $t->number,
+                    $t->title . ' - still awaiting the result; ask the authority or extend the validity.', route('crm.tenders.show', $t->id), (string) $t->bid_validity_until);
+            }
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('crm_company_documents')) {
+            $docDays = (int) CrmSettings::get('tender.doc_expiry_days', 30, $cid);
+
+            foreach (DB::table('crm_company_documents')->where('company_id', $cid)->where('is_active', 1)->whereNotNull('expires_on')
+                ->where('expires_on', '<=', $local->copy()->addDays($docDays)->toDateString())->get(['id', 'name', 'expires_on', 'uploaded_by']) as $d) {
+                $past = $d->expires_on < $today;
+
+                foreach (array_unique(array_filter(array_merge($managers, [(int) $d->uploaded_by]))) as $userId) {
+                    $sent += (int) Notices::once((int) $userId, 'tender_doc_expiry', (string) $d->id, ($past ? 'Expired: ' : 'Expires ' . Carbon::parse($d->expires_on)->format('d M') . ': ') . $d->name,
+                        'Company document in the tender library - upload the renewed one before the next bid.', route('crm.tenders.library'), $past ? $today : (string) $d->expires_on);
+                }
+            }
+
+            $cfo = Notices::roleHolders('cfo', $cid);
+
+            foreach (DB::table('crm_tender_securities as s')->join('crm_tenders as t', 't.id', '=', 's.tender_id')->where('t.company_id', $cid)->whereNull('t.deleted_at')
+                ->whereIn('s.status', ['held', 'refund_requested'])->whereNotNull('s.refund_due')->where('s.refund_due', '<=', $today)
+                ->get(['s.id', 's.amount', 's.kind', 't.id as tender_id', 't.number', 't.title', 't.bid_owner_id']) as $s) {
+                foreach (array_unique(array_filter(array_merge([(int) $s->bid_owner_id], $cfo))) as $userId) {
+                    $sent += (int) Notices::once((int) $userId, 'tender_refund_due', (string) $s->id, 'EMD refund due: ' . $s->number,
+                        $s->title . ($s->amount !== null ? ' - ' . number_format((float) $s->amount) : '') . ' is still with the client.', route('crm.tenders.show', $s->tender_id) . '?tab=emd', $today);
+                }
+            }
+
+            foreach (DB::table('crm_tender_tasks as k')->join('crm_tenders as t', 't.id', '=', 'k.tender_id')->where('t.company_id', $cid)->whereNull('t.deleted_at')
+                ->where('k.status', 'open')->whereNotNull('k.assignee_id')->whereNotNull('k.due_date')->where('k.due_date', '<=', $today)
+                ->get(['k.id', 'k.title', 'k.due_date', 'k.assignee_id', 't.id as tender_id', 't.number']) as $k) {
+                $sent += (int) Notices::once((int) $k->assignee_id, 'tender_task_due', (string) $k->id, ($k->due_date < $today ? 'Overdue: ' : 'Due today: ') . $k->title,
+                    'Bid task on ' . $k->number, route('crm.tenders.show', $k->tender_id) . '?tab=team', $today);
+            }
+        }
+
+        return $sent;
     }
 }

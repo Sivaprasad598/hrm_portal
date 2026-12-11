@@ -64,6 +64,19 @@
         </div>
     @endif
 
+    @if ($d['tenderTasks']->isNotEmpty())
+        <div class="eg-sec">
+            <h6><i class="fa fa-tasks"></i>Bid tasks for you <span class="crm-count">{{ $d['tenderTasks']->count() }}</span></h6>
+            @foreach ($d['tenderTasks'] as $k)
+                <div class="eg-item {{ $k->due_date && $k->due_date < $d['today'] ? 'is-late' : '' }}">
+                    <div class="eg-main"><a href="{{ route('crm.tenders.show', $k->tender_id) }}?tab=team" class="eg-title openRightModal">{{ $k->title }}</a>
+                        <div class="crm-muted">{{ $k->number }} · {{ $k->tender_title }}{{ $k->due_date ? ' · by ' . \Carbon\Carbon::parse($k->due_date)->format('d M') : '' }}</div></div>
+                    <div class="eg-acts"><a href="{{ route('crm.tenders.show', $k->tender_id) }}?tab=team" class="btn btn-outline-secondary btn-sm openRightModal">Open</a></div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
     @if ($d['waiting']->isNotEmpty() || $d['queue']->isNotEmpty())
         <div class="eg-sec">
             <h6><i class="fa fa-inbox text-warning"></i>Waiting for you to accept <span class="crm-count">{{ $d['waiting']->count() + $d['queue']->count() }}</span></h6>

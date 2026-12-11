@@ -66,7 +66,12 @@
             <a href="{{ $q(['status' => 'open', 'band' => $b]) }}" class="crm-chip {{ request('band') === $b ? 'is-active' : '' }}">
                 <span class="tn-band" style="--c: {{ Tenders::BANDS[$b][1] }}">{{ Tenders::BANDS[$b][0] }}</span> <b>{{ $s['bands'][$b] }}</b></a>
         @endforeach
-        <a href="{{ route('crm.tenders.export') }}" class="crm-chip ml-auto" download><i class="fa fa-file-excel"></i>Export</a>
+        <a href="{{ route('crm.tenders.board') }}" class="crm-chip ml-auto"><i class="fa fa-columns"></i>Board</a>
+        <a href="{{ route('crm.tenders.calendar') }}" class="crm-chip"><i class="fa fa-calendar-alt"></i>Calendar</a>
+        <a href="{{ route('crm.tenders.securities') }}" class="crm-chip"><i class="fa fa-rupee-sign"></i>EMD &amp; guarantees</a>
+        <a href="{{ route('crm.tenders.library') }}" class="crm-chip"><i class="fa fa-folder-open"></i>Document library</a>
+        <a href="{{ route('crm.tenders.portals') }}" class="crm-chip"><i class="fa fa-globe"></i>Portals</a>
+        <a href="{{ route('crm.tenders.export') }}" class="crm-chip" download><i class="fa fa-file-excel"></i>Export</a>
     </div>
     <div class="crm-chips">
         <a href="{{ $q(['status' => 'open']) }}" class="crm-chip {{ $status === 'open' && !request('band') && !request('approval') ? 'is-active' : '' }}">Open <b>{{ collect($counts)->only(Tenders::OPEN)->sum() }}</b></a>

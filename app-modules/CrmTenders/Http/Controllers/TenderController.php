@@ -99,6 +99,11 @@ class TenderController extends CrmBaseController
             $tender['client_id'] = (int) $request->client;
         }
 
+        // "New tender seen" on a watched portal
+        if ($request->portal && filter_var($request->portal, FILTER_VALIDATE_URL)) {
+            $tender['portal_url'] = mb_substr($request->portal, 0, 500);
+        }
+
         $this->tender = (object) $tender;
 
         return $this->form('Register tender');
@@ -127,7 +132,20 @@ class TenderController extends CrmBaseController
     {
         $t = $this->record($tender, false);
         $this->tender = $t;
-        $this->tab = in_array($request->tab, ['overview', 'documents', 'activities', 'meetings', 'progress', 'history'], true) ? $request->tab : 'overview';
+        $this->tab = in_array($request->tab, ['overview', 'scorecard', 'documents', 'team', 'emd', 'amendments', 'result', 'activities', 'meetings', 'progress', 'history'], true)
+            ? $request->tab : 'overview';
+        $this->scorecard = \AppModules\CrmTenders\Services\Scorecard::of($t);
+        $this->libraryDocs = \AppModules\CrmTenders\Services\Library::forTender($tender);
+        $this->library = \AppModules\CrmTenders\Services\Library::query()->where('d.is_active', 1)->orderBy('d.name')->get();
+        $this->securities = DB::table('crm_tender_securities')->where('tender_id', $tender)->orderBy('id')->get();
+        $this->corrigenda = DB::table('crm_tender_corrigenda as c')->leftJoin('users as u', 'u.id', '=', 'c.created_by')->where('c.tender_id', $tender)
+            ->orderByDesc('c.issued_on')->orderByDesc('c.id')->get(['c.*', 'u.name as by_name']);
+        $this->queries = DB::table('crm_tender_queries')->where('tender_id', $tender)->orderBy('asked_on')->orderBy('id')->get();
+        $this->tasks = DB::table('crm_tender_tasks as k')->leftJoin('users as u', 'u.id', '=', 'k.assignee_id')->where('k.tender_id', $tender)
+            ->orderByRaw("k.status = 'done'")->orderBy('k.due_date')->get(['k.*', 'u.name as assignee_name']);
+        $this->bidders = DB::table('crm_tender_bidders')->where('tender_id', $tender)->orderByRaw('`rank` IS NULL')->orderBy('rank')->orderBy('bidder')->get();
+        $this->l1 = \AppModules\CrmTenders\Services\BidWork::l1($tender);
+        $this->missing = Tenders::missingDocuments($t);
         $this->canEdit = TenderAccess::canEdit($t);
         $this->next = $this->canEdit ? Tenders::next($t) : [];
         $this->approvalRows = Approvals::latest('tender_go', 'tender', $tender);

@@ -22,7 +22,8 @@ class TenderAccess
 
     public static function canSee(): bool
     {
-        return self::view() !== 'none' || self::isApprover();
+        return self::view() !== 'none' || self::isApprover()
+            || (\Illuminate\Support\Facades\Schema::hasTable('crm_tender_tasks') && \Illuminate\Support\Facades\DB::table('crm_tender_tasks')->where('assignee_id', user()->id)->exists());
     }
 
     public static function canAdd(): bool
@@ -32,7 +33,14 @@ class TenderAccess
 
     public static function canView(object $t): bool
     {
-        return self::view() === 'all' || (self::view() === 'owned' && self::isMine($t)) || self::isApprover();
+        return self::view() === 'all' || (self::view() === 'owned' && self::isMine($t)) || self::isApprover() || self::isTeam($t);
+    }
+
+    /** Given a bid task on this tender: may open it (to see and tick their task). */
+    public static function isTeam(object $t): bool
+    {
+        return \Illuminate\Support\Facades\Schema::hasTable('crm_tender_tasks')
+            && \Illuminate\Support\Facades\DB::table('crm_tender_tasks')->where('tender_id', $t->id)->where('assignee_id', user()->id)->exists();
     }
 
     public static function canEdit(object $t): bool
@@ -67,6 +75,10 @@ class TenderAccess
 
         return $query->where(function ($q) use ($me) {
             $q->where('t.bid_owner_id', $me)->orWhere('t.created_by', $me);
+
+            if (\Illuminate\Support\Facades\Schema::hasTable('crm_tender_tasks')) {
+                $q->orWhereIn('t.id', \Illuminate\Support\Facades\DB::table('crm_tender_tasks')->where('assignee_id', $me)->select('tender_id'));
+            }
 
             if (self::isApprover()) {
                 $q->orWhere('t.status', 'go_no_go');

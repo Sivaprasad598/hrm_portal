@@ -236,6 +236,30 @@ and the foundation services (numbering, approvals, audit, activities, files, mee
   approvers may always open a tender waiting for them. Lists: tender documents, loss reasons, cancel reasons.
 - Tests: 53 rolled-back checks (rules, Go/No-Go, roles, register, import, alerts, lead link, My Day, 360).
 
+**Add-ons (10 Dec 2026, same branch, migration `2026_12_10_500002_crm_tender_addons.php`):**
+- **Rules**: Submitted with an incomplete checklist needs a "missing documents" note (setting `tender.require_checklist`);
+  a result sets the EMD refund due date (30 days on); leaving Go/No-Go cancels the open approval.
+- **Bid / No-Bid scorecard** (tab): 7 weighted criteria (25/20/15/15/10/10/5) → score and a recommendation
+  (≥70 Bid, ≥50 Review, else No-Bid), shown to the Go/No-Go approver.
+- **Company document library** (Sales → Tenders → Library): GST, PAN, ISO, experience certificates, balance sheets...
+  with validity; private storage; expired documents cannot be attached; attaching ticks the checklist; expiry alert
+  (`tender.doc_expiry_days`, 30).
+- **EMD / security tracker**: EMD, PBG, tender fee per tender (mode, reference, bank, dates, refund state); a register of
+  all securities with refund due / overdue; alert to bid owner and CFO when refund is due.
+- **Corrigenda / amendments**: each one recorded; a new deadline moves the tender and notifies the bid team.
+- **Pre-bid queries**: questions raised and answers received.
+- **Bid team tasks**: assignee, due date, checklist item; done ticks the item; assignees may open the tender and see
+  their tasks in My Day; due alert.
+- **Result / bidders**: competitor bids, ranks, L1 and our gap to L1 %.
+- **Dates**: technical and financial opening, bid validity (alert `tender.validity_alert_days`, 15); pre-bid date
+  creates one planned meeting (purpose "Pre-bid").
+- **Views**: Kanban board (drag to move; moves that need details open the form), calendar (deadlines, pre-bids,
+  openings), portals list (4 seeded; "new tender from portal").
+- **Sales Dashboard → Tenders tab**: totals, award rate, won value, average gap to L1, by authority, service line,
+  value band, loss reasons, month.
+- **Mobile API** `api/mobile/v1/crm/tenders`: list, approvals waiting, decide.
+- Tests: 42 more rolled-back checks (tenders suite now 54).
+
 ### 6.3 Opportunities and technical review (SRS 5.1–5.3)
 
 **Records:** `crm_opportunities`, `crm_opportunity_answers` (copied from the lead, editable),
@@ -448,3 +472,4 @@ change is a setting or a small change, not a rebuild.
 | 0.4 | 10 Dec 2026 | Engage built (8a): SRS gaps 3.11-3.12, 4.1, 4.4, 4.6-4.7, 5.14, 6.3, and the daily workspace |
 | 0.5 | 10 Dec 2026 | All decisions closed (owner: "go with real time and the best approach, change later"): D1-D20 as recommended, SRS Q7-Q16 in 9.1 |
 | 0.6 | 10 Dec 2026 | Phase 3 Tenders built (6.2 as built) |
+| 0.7 | 10 Dec 2026 | Phase 3 add-ons: scorecard, library, EMD tracker, corrigenda, queries, bid tasks, bidders / L1, board, calendar, portals, dashboard tab, mobile API |

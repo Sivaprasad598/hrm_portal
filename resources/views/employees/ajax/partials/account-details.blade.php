@@ -27,8 +27,8 @@
     }
     $relations = ['Spouse', 'Father', 'Mother', 'Brother', 'Sister', 'Friend', 'Colleague', 'Other'];
 
-    // Employee ID / Card ID: set when the employee is added; afterwards only Super Admin and Admin change them
-    $lockIds = $isEdit && !array_intersect(['admin', 'manager_admin'], user_roles() ?? []);
+    // Employee ID / Card ID: set when the employee is added; afterwards only Super Admin, Admin and HR change them (HR added 2026-12-11)
+    $lockIds = $isEdit && !array_intersect(['admin', 'manager_admin', 'hr'], user_roles() ?? []);
 
     $canChangeRole = !$isEdit || (
         ((in_array('admin', $userRoles ?? []) && in_array('admin', user_roles())) || !in_array('admin', $userRoles ?? []))
@@ -45,7 +45,7 @@
                     fieldRequired="true" :fieldPlaceholder="__('modules.employees.employeeIdInfo')"
                     :popover="__('modules.employees.employeeIdHelp')" :fieldReadOnly="$lockIds ? 'true' : 'false'">
                 </x-forms.text>
-                @if ($lockIds)<div class="f-11 text-lightest mt-n2 mb-2">Only Super Admin / Admin can change the IDs.</div>@endif
+                @if ($lockIds)<div class="f-11 text-lightest mt-n2 mb-2">Only Super Admin / Admin / HR can change the IDs.</div>@endif
             </div>
             <div class="col-md-4 col-sm-6">
                 <x-forms.select fieldId="salutation" fieldName="salutation" :fieldLabel="__('modules.client.salutation')">

@@ -41,7 +41,11 @@
                 <input type="datetime-local" name="deadline_at" id="tn-deadline" class="form-control" value="{{ $local($t->deadline_at ?? null) }}"></div>
             <div class="col-md-4 form-group"><label for="tn-pub">Publication date</label><input type="date" name="publication_date" id="tn-pub" class="form-control" value="{{ $t->publication_date ?? '' }}"></div>
             <div class="col-md-4 form-group"><label for="tn-prebid">Pre-bid meeting</label><input type="datetime-local" name="prebid_at" id="tn-prebid" class="form-control" value="{{ $local($t->prebid_at ?? null) }}"></div>
-            <div class="col-md-12 form-group"><label for="tn-prebid-link">Pre-bid meeting link</label><input type="url" name="prebid_link" id="tn-prebid-link" class="form-control" maxlength="500" value="{{ $t->prebid_link ?? '' }}" placeholder="https://"></div>
+            <div class="col-md-12 form-group"><label for="tn-prebid-link">Pre-bid meeting link</label><input type="url" name="prebid_link" id="tn-prebid-link" class="form-control" maxlength="500" value="{{ $t->prebid_link ?? '' }}" placeholder="https://">
+                <span class="crm-help">The pre-bid is placed in the meetings calendar for the bid owner, with a reminder.</span></div>
+            <div class="col-md-4 form-group"><label for="tn-topen">Technical bid opening</label><input type="datetime-local" name="tech_opening_at" id="tn-topen" class="form-control" value="{{ $local($t->tech_opening_at ?? null) }}"></div>
+            <div class="col-md-4 form-group"><label for="tn-fopen">Financial bid opening</label><input type="datetime-local" name="fin_opening_at" id="tn-fopen" class="form-control" value="{{ $local($t->fin_opening_at ?? null) }}"></div>
+            <div class="col-md-4 form-group"><label for="tn-valid">Bid valid until</label><input type="date" name="bid_validity_until" id="tn-valid" class="form-control" value="{{ $t->bid_validity_until ?? '' }}"></div>
         </div>
         <div class="crm-section">Money</div>
         <div class="row">

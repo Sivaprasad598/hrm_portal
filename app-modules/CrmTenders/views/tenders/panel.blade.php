@@ -36,6 +36,9 @@
         <div class="tn-banner is-{{ $approval }}">
             <i class="fa {{ $approval === 'approved' ? 'fa-check-circle' : ($approval === 'rejected' ? 'fa-times-circle' : 'fa-hourglass-half') }}"></i>
             <span>
+                @if ($scorecard['score'] !== null)<b>Bid / No-Bid score {{ $scorecard['score'] }} ({{ \AppModules\CrmTenders\Services\Scorecard::recommendation($scorecard['score']) }})</b> ·
+                @elseif ($approval === 'pending')<b>No scorecard yet</b> ·
+                @endif
                 @if ($approval === 'pending') Go/No-Go waiting for {{ $approvalRows->where('status', 'pending')->map(fn ($r) => $r->approver_id ? DB::table('users')->where('id', $r->approver_id)->value('name') : (DB::table('roles')->where('name', $r->approver_role)->value('display_name') ?: $r->approver_role))->implode(', ') }}.
                 @elseif ($approval === 'approved') Go approved - the bid can be prepared.
                 @else No-Go: {{ $approvalRows->firstWhere('status', 'rejected')->comment ?? '' }} @endif
@@ -60,9 +63,15 @@
     @endif
 
     <div class="crm-tabs">
-        @foreach (['overview' => 'Overview', 'documents' => 'Documents', 'activities' => 'Activities', 'meetings' => 'Meetings', 'progress' => 'Progress', 'history' => 'History'] as $key => $label)
+        @foreach (['overview' => 'Overview', 'scorecard' => 'Bid / No-Bid', 'documents' => 'Documents', 'team' => 'Team tasks', 'emd' => 'EMD & guarantees',
+            'amendments' => 'Corrigenda & queries', 'result' => 'Bidders & result', 'activities' => 'Activities', 'meetings' => 'Meetings', 'progress' => 'Progress', 'history' => 'History'] as $key => $label)
             <a href="#" class="{{ $tab === $key ? 'is-active' : '' }}" onclick="event.preventDefault(); crmReloadPanel('{{ $tabUrl($key) }}')">{{ $label }}
-                @if ($key === 'documents')<span class="crm-count">{{ count($ticked) }}/{{ count($docs) }} · {{ $files->count() }}</span>@endif
+                @if ($key === 'scorecard' && $scorecard['score'] !== null)<span class="crm-count">{{ $scorecard['score'] }}</span>@endif
+                @if ($key === 'team')<span class="crm-count">{{ $tasks->where('status', 'open')->count() }}</span>@endif
+                @if ($key === 'emd')<span class="crm-count">{{ $securities->count() }}</span>@endif
+                @if ($key === 'amendments')<span class="crm-count">{{ $corrigenda->count() + $queries->count() }}</span>@endif
+                @if ($key === 'result' && $bidders->count())<span class="crm-count">{{ $bidders->count() }}</span>@endif
+                @if ($key === 'documents')<span class="crm-count">{{ count($ticked) }}/{{ count($docs) }} · {{ $files->count() + $libraryDocs->count() }}</span>@endif
                 @if ($key === 'activities')<span class="crm-count">{{ $activities->count() }}</span>@endif
                 @if ($key === 'meetings')<span class="crm-count">{{ $meetings->where('status', 'planned')->count() }}</span>@endif</a>
         @endforeach
@@ -76,7 +85,8 @@
                     'Service line' => Options::label('service_line', $t->service_line), 'Portal' => $t->portal_url]) !!}
                 <div class="crm-section mt-3">Dates</div>
                 {!! $kv(['Published' => $d($t->publication_date), 'Pre-bid meeting' => $dt($t->prebid_at), 'Pre-bid link' => $t->prebid_link,
-                    'Submission deadline' => $dt($t->deadline_at), 'Submitted' => $dt($t->submitted_at)]) !!}
+                    'Submission deadline' => $dt($t->deadline_at), 'Submitted' => $dt($t->submitted_at), 'Technical opening' => $dt($t->tech_opening_at),
+                    'Financial opening' => $dt($t->fin_opening_at), 'Bid valid until' => $d($t->bid_validity_until)]) !!}
                 @if ($t->description)<div class="crm-section mt-3">Notes</div><div class="f-13" style="white-space: pre-line">{{ $t->description }}</div>@endif
             </div>
             <div class="col-lg-5">
@@ -103,9 +113,16 @@
             @foreach ($docs as $k => $v)<li class="f-13 mb-1"><i class="fa {{ in_array($k, $ticked, true) ? 'fa-check-circle text-success' : 'fa-circle text-lightest' }} mr-1"></i>{{ $v }}</li>@endforeach
         </ul>
         @if ($canEdit)<a href="{{ route('crm.tenders.edit', $t->id) }}" class="f-13" onclick="event.preventDefault(); crmReloadPanel(this.href)">Tick documents</a>@endif
-        <div class="crm-section mt-3">Uploads</div>
+        @if ($t->missing_docs_note)<div class="crm-warn mt-2">Submitted without: {{ $t->missing_docs_note }}</div>@endif
+        @include('crmtenders::tenders.tabs.library')
+        <div class="crm-section mt-3">Uploads for this tender</div>
         @include('crm::partials.files', ['files' => $files, 'canEdit' => $canEdit, 'subjectType' => $subjectType, 'subjectId' => $subjectId, 'panelUrl' => $tabUrl('documents')])
     @endif
+    @if ($tab === 'scorecard') @include('crmtenders::tenders.tabs.scorecard') @endif
+    @if ($tab === 'team') @include('crmtenders::tenders.tabs.team') @endif
+    @if ($tab === 'emd') @include('crmtenders::tenders.tabs.emd') @endif
+    @if ($tab === 'amendments') @include('crmtenders::tenders.tabs.amendments') @endif
+    @if ($tab === 'result') @include('crmtenders::tenders.tabs.result') @endif
     @if ($tab === 'activities')
         @include('crm::partials.activities', ['activities' => $activities, 'canEdit' => $canEdit, 'subjectType' => $subjectType, 'subjectId' => $subjectId, 'panelUrl' => $tabUrl('activities')])
     @endif

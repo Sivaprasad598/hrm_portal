@@ -14,6 +14,18 @@ class Files
 {
     public const EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'jpg', 'jpeg', 'png', 'dwg', 'dxf', 'ifc', 'zip', 'kml', 'kmz', 'txt'];
 
+    /**
+     * The private disk: storage/app (not web-reachable). The app's 'local' disk is public/user-uploads, so it is not used
+     * for new files; files stored there before 2026-12-11 are moved by migration 2026_12_11_100001 and still read from
+     * there as a fallback until moved.
+     */
+    public static function disk(): \Illuminate\Filesystem\FilesystemAdapter
+    {
+        static $disk = null;
+
+        return $disk ??= Storage::build(['driver' => 'local', 'root' => storage_path('app')]);
+    }
+
     public static function maxMb(): int
     {
         return max(1, CrmSettings::int('file_max_mb', 15));
@@ -44,7 +56,7 @@ class Files
     public static function store(string $subjectType, int $subjectId, UploadedFile $file, string $category): int
     {
         $name = mb_substr($file->getClientOriginalName(), 0, 191);
-        $stored = $file->storeAs('crm/' . $subjectType . '/' . $subjectId, Str::random(24) . '.' . strtolower($file->getClientOriginalExtension()), 'local');
+        $stored = self::disk()->putFileAs('crm/' . $subjectType . '/' . $subjectId, $file, Str::random(24) . '.' . strtolower($file->getClientOriginalExtension()));
 
         $id = (int) DB::table('crm_files')->insertGetId([
             'company_id' => company()->id, 'subject_type' => $subjectType, 'subject_id' => $subjectId, 'category' => $category,
@@ -77,9 +89,10 @@ class Files
 
     public static function download(object $file)
     {
-        abort_if(!Storage::disk('local')->exists($file->path), 404);
+        $disk = self::disk()->exists($file->path) ? self::disk() : Storage::disk('local');   // the public disk: files not yet moved
+        abort_if(!$disk->exists($file->path), 404);
 
-        return Storage::disk('local')->download($file->path, $file->name);
+        return $disk->download($file->path, $file->name);
     }
 
     public static function size(int $bytes): string

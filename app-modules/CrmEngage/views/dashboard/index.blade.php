@@ -16,6 +16,7 @@
             <a href="{{ $url(['tab' => 'overview']) }}" class="{{ $tab === 'overview' ? 'is-active' : '' }}">Overview</a>
             <a href="{{ $url(['tab' => 'sources']) }}" class="{{ $tab === 'sources' ? 'is-active' : '' }}">Lead source quality</a>
             @if ($scope === 'all')<a href="{{ $url(['tab' => 'team']) }}" class="{{ $tab === 'team' ? 'is-active' : '' }}">Team</a>@endif
+            @if ($hasTenders)<a href="{{ $url(['tab' => 'tenders']) }}" class="{{ $tab === 'tenders' ? 'is-active' : '' }}">Tenders</a>@endif
         </div>
         <a href="{{ route('crm.targets') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-bullseye mr-1"></i>Targets</a>
     </div>
@@ -46,6 +47,9 @@
         <div class="crm-muted ml-auto pb-2">{{ $from->format('d M Y') }} - {{ $to->format('d M Y') }}{{ $scope === 'owned' ? ' · your own figures' : '' }}</div>
     </form>
 
+    @if ($tab === 'tenders')
+        @include('crmengage::dashboard.tenders')
+    @else
     <div class="eg-kpi">
         <div class="eg-stat"><b>{{ $h['leads'] }}</b><span>Leads added</span></div>
         <div class="eg-stat is-green"><b>{{ $h['rate'] }}%</b><span>Qualified ({{ $h['qualified'] }})</span></div>
@@ -53,6 +57,7 @@
         <div class="eg-stat"><b>{{ $h['open'] }}</b><span>Open now · {{ $money($h['open_value']) }}</span></div>
         <div class="eg-stat {{ $h['overdue'] ? 'is-red' : '' }}"><b>{{ $h['overdue'] }}</b><span>Follow-ups overdue · {{ $h['stale'] }} stale</span></div>
     </div>
+    @endif
 
     @if ($tab === 'overview')
         <div class="eg-grid2">

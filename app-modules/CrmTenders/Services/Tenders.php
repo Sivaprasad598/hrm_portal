@@ -137,6 +137,8 @@ class Tenders
             'lead_id' => (int) ($in['lead_id'] ?? 0) ?: null,
             'publication_date' => $when('publication_date'), 'prebid_at' => $when('prebid_at', true), 'prebid_link' => $s('prebid_link', 500),
             'deadline_at' => $when('deadline_at', true),
+            'tech_opening_at' => $when('tech_opening_at', true), 'fin_opening_at' => $when('fin_opening_at', true),
+            'bid_validity_until' => $when('bid_validity_until'),
             'estimated_value' => $num('estimated_value'), 'currency' => Options::valid('currency', $in['currency'] ?? '') ? $in['currency'] : CrmSettings::get('default_currency', 'INR'),
             'tender_fee' => $num('tender_fee'), 'emd_amount' => $num('emd_amount'), 'emd_exempt' => !empty($in['emd_exempt']) ? 1 : 0,
             'emd_exempt_details' => $s('emd_exempt_details', 255),
@@ -212,6 +214,14 @@ class Tenders
 
     public static function save(?object $current, array $v): int
     {
+        $id = self::write($current, $v);
+        BidWork::syncPrebid($id);   // the pre-bid meeting in the calendar, with its reminder
+
+        return $id;
+    }
+
+    protected static function write(?object $current, array $v): int
+    {
         return DB::transaction(function () use ($current, $v) {
             if ($current) {
                 DB::table('crm_tenders')->where('id', $current->id)->update($v + ['updated_by' => user()->id, 'updated_at' => now()]);
@@ -279,6 +289,13 @@ class Tenders
                 } elseif ($at->isFuture()) {
                     $e['submitted_at'] = 'The submission date cannot be in the future.';
                 }
+
+                // every checklist document in the bid, or a note on what is missing and why
+                $missing = self::missingDocuments($t);
+
+                if ($missing && CrmSettings::get('tender.require_checklist', '1') === '1' && trim((string) ($in['missing_docs_note'] ?? '')) === '') {
+                    $e['missing_docs_note'] = 'Not ticked on the checklist: ' . implode(', ', $missing) . '. Tick them, or say why they are not in the bid.';
+                }
                 break;
 
             case 'not_awarded':
@@ -330,6 +347,8 @@ class Tenders
             switch ($to) {
                 case 'submitted':
                     $set['submitted_at'] = Carbon::parse($in['submitted_at'], company()->timezone)->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s');
+                    $note = mb_substr(trim((string) ($in['missing_docs_note'] ?? '')), 0, 500);
+                    $set['missing_docs_note'] = self::missingDocuments($t) && $note !== '' ? $note : null;
                     break;
                 case 'not_awarded':
                     $set['loss_reason'] = $in['loss_reason'];
@@ -377,6 +396,11 @@ class Tenders
                 $message = 'Sent to management for Go/No-Go approval.';
             }
 
+            // the result is out: a held EMD / bid security is due back
+            if (in_array($to, ['awarded', 'not_awarded', 'disqualified', 'cancelled'], true)) {
+                BidWork::setRefundDue($t);
+            }
+
             // a lead that was this tender: it follows the outcome on its timeline
             if ($t->lead_id && in_array($to, ['awarded', 'not_awarded', 'cancelled'], true)) {
                 Audit::event('lead', (int) $t->lead_id, 'tender_' . $to, $t->number . ' ' . self::STATUSES[$to][0]);
@@ -384,6 +408,14 @@ class Tenders
 
             return $message;
         });
+    }
+
+    /** Checklist documents not ticked (labels). */
+    public static function missingDocuments(object $t): array
+    {
+        $ticked = array_filter(explode(',', (string) DB::table('crm_tenders')->where('id', $t->id)->value('checklist')));
+
+        return array_values(array_diff_key(Options::pairs('tender_document'), array_flip($ticked)));
     }
 
     /** The roles that approve a Go/No-Go (CRM Settings -> Approvals; the CEO by default, D13). */

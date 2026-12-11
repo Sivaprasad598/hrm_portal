@@ -81,7 +81,12 @@ class DashboardController extends CrmBaseController
         $only = $scope === 'all' ? ($request->filled('person') ? (int) $request->person : null) : (int) user()->id;
         [$from, $to, $period] = $this->period($request);
 
-        $this->tab = in_array($request->tab, ['overview', 'sources', 'team'], true) ? $request->tab : 'overview';
+        $this->hasTenders = class_exists(\AppModules\CrmTenders\Services\TenderAnalytics::class) && \AppModules\CrmTenders\Services\TenderAccess::canSee();
+        $this->tab = in_array($request->tab, ['overview', 'sources', 'team', 'tenders'], true) ? $request->tab : 'overview';
+
+        if ($this->tab === 'tenders' && !$this->hasTenders) {
+            $this->tab = 'overview';
+        }
 
         if ($this->tab === 'team' && $scope !== 'all') {
             $this->tab = 'overview';
@@ -112,6 +117,11 @@ class DashboardController extends CrmBaseController
 
         if ($this->tab === 'team') {
             $this->team = Dashboards::team();
+        }
+
+        // Tenders (phase 3): SRS 6.3 Tenders and win / loss; a sales person sees their own bids
+        if ($this->tab === 'tenders') {
+            $this->tn = \AppModules\CrmTenders\Services\TenderAnalytics::overview(\AppModules\CrmTenders\Services\TenderAccess::view() === 'all' ? $only : (int) user()->id, $from, $to);
         }
 
         $this->canTargets = CrmAccess::level('manage_crm_targets') === 'all';
