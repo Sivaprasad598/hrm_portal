@@ -35,7 +35,7 @@
                 return 'late';
             }
 
-            if (!empty($attendance->work_from_type)) {
+            if (($attendance->work_from_type ?? null) === 'home') {
                 return 'wfh';
             }
 

@@ -683,15 +683,22 @@ class AttendanceImport
             $baseOut = $session === 'first' ? ($shift['half'] ?? null) : ($shift['end'] ?? null);
 
             if ($in === null && $out === null) {
-                if ($current && !$half && !$current['half'] && $current['out'] !== null) {
-                    return ['state' => 'unchanged'];   // present on record already, with its own times
+                if ($current && !$half && !$current['half'] && $current['out'] !== null
+                    && (!$shift || ($current['in'] <= $shift['start'] && $this->minutesBetween($current['in'], $current['out']) >= $shift['full_minutes']))) {
+                    return ['state' => 'unchanged'];   // present on record already: a full day by its own times, or no shift to pay it against
                 }
 
                 if (!$shift && !$current) {
                     return ['state' => 'problem', 'message' => 'no shift with timings for this employee and day: give In and Out'];
                 }
 
-                if ($current && !$half && !$current['half']) {
+                if ($current && !$half && !$current['half'] && $shift) {
+                    // P over punches that are late, short or never clocked out: HR's P pays the full day, as the shift's times
+                    // (the punches stay in the remark: "Uploaded by HR (was ...)")
+                    $newIn = $baseIn;
+                    $newOut = $baseOut;
+                    $filled = ['In', 'Out'];
+                } elseif ($current && !$half && !$current['half']) {
                     // present, clocked in but never out: out at the shift's end
                     $newIn = $current['in'];
                     $newOut = $shift['end'] ?? null;
