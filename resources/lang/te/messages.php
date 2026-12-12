@@ -1,6 +1,6 @@
 <?php
 
-// Telugu (te). Missing texts fall back to English (resources/lang/eng). Built for the EN | తెలుగు switch.
+// Telugu (te). Missing texts fall back to English (resources/lang/eng).
 return array (
   '404Title' => 'లోపం 404 (కనుగొనబడలేదు)',
   'SelectaDesignation' => 'ప్రస్తుత హోదాను ఎంచుకోండి.',
@@ -162,6 +162,9 @@ return array (
     'updatedSuccess' => 'Google క్యాలెండర్ సెట్టింగ్‌లు విజయవంతంగా అప్‌డేట్ చేయబడ్డాయి.',
     'verifiedSuccess' => 'Google క్యాలెండర్ సెట్టింగ్‌లు విజయవంతంగా ధృవీకరించబడ్డాయి.',
     'yesRemove' => 'అవును, తీసివేయండి!',
+    'AuthorizedRedirectURI' => 'అధీకృత రీడైరెక్ట్ URIలు',
+    'AuthorizedRedirectURIInfoMessage' => 'Google తో ధృవీకరించిన తర్వాత వినియోగదారులు ఈ పాత్‌కు రీడైరెక్ట్ అవుతారు. యాక్సెస్ కోసం ఆథరైజేషన్ కోడ్ పాత్‌కు జోడించబడుతుంది, దానికి ప్రోటోకాల్ ఉండాలి. అందులో URL fragments, relative paths లేదా wildcards ఉండకూడదు, పబ్లిక్ IP చిరునామా కాకూడదు.',
+    'addGoogleCalendarUrl' => 'ఈ రీడైరెక్ట్ URI ని మీ Google Console లో జోడించండి',
   ),
   'googleMapRemove' => 'Google మ్యాప్ కీని తీసివేయడానికి ఖాళీగా వదలండి',
   'halfDayAlreadyApplied' => 'ఈ తేదీకి అర్ధ దిన సెలవు ఇప్పటికే దరఖాస్తు చేయబడింది, దాన్ని తిరస్కరించాలనుకుంటున్నారా?',
@@ -413,4 +416,20 @@ return array (
   'willMarkHalfDay' => 'మీరు మొత్తం షిఫ్ట్ గంటలు ఇంకా పూర్తి చేయలేదు. ఇప్పుడు క్లాక్ అవుట్ చేస్తే అర్ధ దినంగా నమోదవుతుంది.',
   'youAreOnLeave' => 'మీరు ఈరోజు సెలవులో ఉన్నారు.',
   'youCannotMoveTask' => 'ఈ టాస్క్‌ను ఎంచుకున్న స్థితికి మార్చలేరు.',
+  'googleMapTooltip' => 'google map సెట్టింగ్ కాన్ఫిగర్ అయిన తర్వాత <b>:route</b> లో మ్యాప్‌పై లొకేషన్ జోడించవచ్చు',
+  'googleMapMessage' => 'ఇక్కడ మ్యాప్‌లు చూడటానికి, మీ లొకేషన్‌ను నేరుగా మ్యాప్‌లో గుర్తించడానికి google map Key జోడించాలి. సందర్శించండి',
+  'downloadFilefromCodecanyon' => 'codecanyon నుండి zip ఫైల్ డౌన్‌లోడ్ చేసి ఇక్కడ అప్‌లోడ్ చేయండి. .zip ఫైల్ రకం మాత్రమే అప్‌లోడ్‌కు అనుమతి.',
+  'pusherError' => 'మీ Pusher వివరాలు సరిగా లేవు. దయచేసి సరైనవాటికి నవీకరించండి',
+  'pusherSuccess' => 'మీ Pusher వివరాలు సరిగా ఉన్నాయి',
+  'addFlutterwaveWebhookUrl' => 'ఈ వెబ్‌హుక్ url ను మీ flutterwave యాప్ సెట్టింగ్స్‌లో జోడించండి.',
+  'addPaypalWebhookUrl' => 'ఈ వెబ్‌హుక్ url ను మీ paypal యాప్ సెట్టింగ్స్‌లో జోడించండి.',
+  'addPaystackWebhookUrl' => 'ఈ వెబ్‌హుక్ url ను మీ paystack యాప్ సెట్టింగ్స్‌లో జోడించండి.',
+  'addRazorpayWebhookUrl' => 'ఈ వెబ్‌హుక్ url ను మీ razorpay యాప్ సెట్టింగ్స్‌లో జోడించండి.',
+  'addSquareWebhookUrl' => 'ఈ వెబ్‌హుక్ url ను మీ square యాప్ సెట్టింగ్స్‌లో జోడించండి.',
+  'addStripeWebhookUrlHelpVisit1' => '<a href="https://dashboard.stripe.com/account/webhooks" target="_blank">Generate</a> సందర్శించండి, పై url ను endpoint గా జోడించి, జనరేట్ అయిన వెబ్‌హుక్ కీ నమోదు చేయండి',
+  'addStripeWebhookUrlHelpVisit2' => 'వెబ్‌హుక్ సృష్టించేటప్పుడు <b>invoice.payment_failed, invoice.payment_succeeded , payment_intent.succeeded</b> మరియు <b>payment_intent.payment_failed</b> ఈవెంట్‌లను ఎంచుకోండి.',
+  'addFacebookCallback' => 'ఈ callback url ను మీ facebook యాప్ సెట్టింగ్స్‌లో జోడించండి.',
+  'addGoogleCallback' => 'ఈ callback url ను మీ google యాప్ సెట్టింగ్స్‌లో జోడించండి.',
+  'addLinkedinCallback' => 'ఈ callback url ను మీ linkedin యాప్ సెట్టింగ్స్‌లో జోడించండి.',
+  'addTwitterCallback' => 'ఈ callback url ను మీ twitter యాప్ సెట్టింగ్స్‌లో జోడించండి.',
 );

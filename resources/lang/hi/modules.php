@@ -1,6 +1,6 @@
 <?php
 
-// Hindi (hi). Missing texts fall back to English (resources/lang/eng). Built from testing/i18n-hi.
+// Hindi (hi). Missing texts fall back to English (resources/lang/eng).
 return array (
   'accountSettings' => 
   array (
@@ -73,6 +73,12 @@ return array (
     'timeFormat' => 'समय फ़ॉर्मेट',
     'updateEnableDisable' => 'ऐप अपडेट',
     'yearStartsFrom' => 'वर्ष शुरू होता है',
+    'iosAppUrl' => 'iOS App Store / TestFlight URL',
+    'sessionInfo' => 'यह विकल्प अनुरोधों पर उपयोग होने वाले सत्र "driver" को नियंत्रित करता है। Database driver आपको अधिक नियंत्रण देता है। <br><em>* driver बदलने से आप लॉगआउट हो जाएँगे।</em>',
+    'updateEnableDisableTest' => 'यह डैशबोर्ड पर नए अपडेट संदेश को छिपाता या दिखाता है और सेटिंग्स से <b>Update Log</b> मेनू को छिपाता/दिखाता है',
+    'dedicatedSubDomain' => 'समर्पित सब डोमेन',
+    'dedicatedSubDomainTooltip' => 'API URL: https://your-custom-subdomain.currconv.com. समर्पित संस्करण के लिए, कृपया \'your-custom-subdomain\' यहाँ दर्ज करें',
+    'googleRecaptcha' => 'Google Recaptcha',
   ),
   'addIpAddress' => 'IP पता जोड़ें',
   'appreciations' => 
@@ -446,6 +452,8 @@ return array (
     'mailUsername' => 'मेल उपयोगकर्ता नाम',
     'notificationTitle' => 'ईमेल सूचना सेटिंग्स',
     'sendTestEmail' => 'टेस्ट ईमेल भेजें',
+    'mailConnectionInfo' => '<p>ईमेल प्रक्रिया तेज़ करने के लिए, सिस्टम ईमेल को कतार में डालेगा और cron job से भेजेगा।</p>  <p> ईमेल तुरंत भेजने के लिए <u>No</u> चुनें <strong>(धीमा)</strong>।</p><p>पृष्ठभूमि में भेजने के लिए <u>Yes</u> चुनें <strong>(तेज़)</strong>।</p><p><em>*ईमेल कतार उपयोग करने के लिए सुनिश्चित करें कि cron job ठीक से कॉन्फ़िगर है।</em></p>',
+    'emailVerifiedInfo' => 'कंपनियों के ईमेल कंपनी के ईमेल पते से भेजे जाते हैं। <strong>AWS SES, ZOHO, और OFFICE365</strong> के मामले में, असत्यापित प्रेषकों से ईमेल नहीं भेजे जाते। इसलिए Mail From Email पते से सीधे भेजने के लिए, यहाँ <strong>Yes</strong> चुनना होगा।',
   ),
   'emergencyContact' => 
   array (
@@ -558,6 +566,7 @@ return array (
     'visaDetails' => 'वीज़ा विवरण',
     'visaNumber' => 'वीज़ा नंबर',
     'workAnniversary' => 'कार्य वर्षगांठ',
+    'slackUsername' => 'Slack सदस्य ID',
   ),
   'estimateRequest' => 
   array (
@@ -773,6 +782,7 @@ return array (
     'fixTranslationSuccess' => 'अनुवाद सफलतापूर्वक ठीक हुआ।',
     'googleTranslationAPI' => 'Google अनुवाद API कुंजी',
     'translate' => 'अनुवाद करें',
+    'googleTranslationAPIMessage' => 'Google Cloud Console से Cloud Translation API सक्षम करें और API कुंजी बनाएँ।',
   ),
   'lead' => 
   array (
@@ -910,6 +920,34 @@ return array (
   array (
     'addPayment' => 'भुगतान जोड़ें',
     'amount' => 'राशि',
+    'authorizeStatus' => 'Authorize स्थिति',
+    'authorizeApiLoginId' => 'Authorize Api लॉगिन Id',
+    'authorizeTransactionKey' => 'Authorize लेनदेन कुंजी',
+    'flutterwaveStatus' => 'Flutterwave स्थिति',
+    'flutterwaveKey' => 'Flutterwave सार्वजनिक कुंजी',
+    'flutterwaveSecretKey' => 'Flutterwave सीक्रेट कुंजी',
+    'flutterwaveSecretHash' => 'Flutterwave सीक्रेट हैश',
+    'flutterwaveWebhookSecretHash' => 'Flutterwave वेबहुक सीक्रेट हैश',
+    'mollieStatus' => 'Mollie स्थिति',
+    'mollieKey' => 'Mollie कुंजी',
+    'payfastStatus' => 'Payfast स्थिति',
+    'testMerchantId' => 'टेस्ट Payfast मर्चेंट ID',
+    'testMerchantKey' => 'टेस्ट Payfast मर्चेंट कुंजी',
+    'testMerchantPassphrase' => 'टेस्ट Payfast पासफ़्रेज़',
+    'merchantId' => 'Payfast मर्चेंट ID',
+    'merchantKey' => 'Payfast मर्चेंट कुंजी',
+    'merchantPassphrase' => 'Payfast पासफ़्रेज़',
+    'paypalStatus' => 'Paypal स्थिति',
+    'paystackStatus' => 'Paystack स्थिति',
+    'paystackKey' => 'Paystack सार्वजनिक कुंजी',
+    'PaystackSecretKey' => 'Paystack सीक्रेट कुंजी',
+    'paystackMerchantEmail' => 'Paystack मर्चेंट ईमेल',
+    'razorpayStatus' => 'Razorpay स्थिति',
+    'squareStatus' => 'Square स्थिति',
+    'squareApplicationId' => 'Square एप्लिकेशन Id',
+    'squareAccessToken' => 'Square एक्सेस टोकन',
+    'squareLocationId' => 'Square लोकेशन Id',
+    'stripeStatus' => 'Stripe स्थिति',
   ),
   'payslipSettings' => 
   array (
@@ -1059,6 +1097,7 @@ return array (
     'viewGanttChart' => 'गैंट चार्ट',
     'viewPublicGanttChart' => 'सार्वजनिक गैंट चार्ट',
     'withoutDeadline' => 'प्रोजेक्ट की कोई अंतिम तिथि नहीं है',
+    'miroBoardId' => 'Miro बोर्ड ID',
   ),
   'proposal' => 
   array (
@@ -1068,6 +1107,10 @@ return array (
   array (
     'activeNotificationInfo' => 'एक समय में केवल एक पुश नोटिफ़िकेशन सेवा सक्रिय हो सकती है।',
     'notificationTitle' => 'पुश नोटिफ़िकेशन सेटिंग्स',
+    'oneSignalAppId' => 'One Signal ऐप ID',
+    'oneSignalRestApiKey' => 'One Signal Rest API कुंजी',
+    'pusherInstanceId' => 'Pusher इंस्टेंस ID',
+    'beamsSecret' => 'Beams सीक्रेट',
   ),
   'pusher' => 
   array (
@@ -1083,6 +1126,7 @@ return array (
     'sendTestNotification' => 'टेस्ट नोटिफ़िकेशन भेजें',
     'slackNotificationLogo' => 'नोटिफ़िकेशन लोगो',
     'uploadSlackLogo' => 'नोटिफ़िकेशन लोगो अपलोड करें',
+    'slackWebhook' => 'Slack वेबहुक',
   ),
   'statusFields' => 
   array (
@@ -1350,6 +1394,7 @@ return array (
     'twoFaInfo' => 'दो-चरणीय प्रमाणीकरण (2FA) सक्षम करके अपने खाते की सुरक्षा बढ़ाएँ',
     'validate2FA' => '2FA सत्यापित करें',
     'verifySmtp' => 'ईमेल SMTP सेटिंग्स कॉन्फ़िगर नहीं हैं।',
+    '2faAppWarning' => 'आगे बढ़ने से पहले आपको अपना <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank">Android के लिए Google Authenticator ऐप <i class="fa fa-external-link-alt"></i></a> या <a href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_blank">iOS के लिए Google Authenticator ऐप <i class="fa fa-external-link-alt"></i></a> सेट करना होगा। अन्यथा आप लॉगिन नहीं कर पाएँगे।',
   ),
   'unitType' => 
   array (
@@ -1361,5 +1406,11 @@ return array (
     'newUpdate' => 'नया अपडेट उपलब्ध',
     'systemDetails' => 'सिस्टम विवरण',
     'updateNow' => 'अभी अपडेट करें',
+    'moduleFile' => 'zip फ़ाइल अपलोड होने के बाद, इंस्टॉलेशन या अपडेट के लिए उपलब्ध मॉड्यूल की सूची दिखेगी। आगे बढ़ने के लिए, संबंधित मॉड्यूल के "install" बटन पर क्लिक करें। "install" क्लिक करने के बाद आप लॉगआउट हो जाएँगे। इंस्टॉलेशन पूरा होने पर मॉड्यूल सूची में मॉड्यूल दिखेगा। आप सूची से कभी भी मॉड्यूल को सक्रिय या निष्क्रिय कर सकते हैं।',
+  ),
+  'googleCalendar' => 
+  array (
+    'clientId' => 'क्लाइंट ID',
+    'clientSecret' => 'क्लाइंट सीक्रेट',
   ),
 );

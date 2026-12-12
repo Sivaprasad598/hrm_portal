@@ -1,6 +1,6 @@
 <?php
 
-// Telugu (te). Missing texts fall back to English (resources/lang/eng). Built for the EN | తెలుగు switch.
+// Telugu (te). Missing texts fall back to English (resources/lang/eng).
 return array (
   'accountSettings' => 
   array (
@@ -73,6 +73,12 @@ return array (
     'timeFormat' => 'సమయ ఫార్మాట్',
     'updateEnableDisable' => 'యాప్ అప్‌డేట్',
     'yearStartsFrom' => 'సంవత్సరం ప్రారంభం',
+    'iosAppUrl' => 'iOS App Store / TestFlight URL',
+    'sessionInfo' => 'అభ్యర్థనలపై వాడే సెషన్ "driver" ను ఈ ఎంపిక నియంత్రిస్తుంది. Database driver మీకు ఎక్కువ నియంత్రణ ఇస్తుంది. <br><em>* driver మారిస్తే మీరు లాగ్అవుట్ అవుతారు.</em>',
+    'updateEnableDisableTest' => 'ఇది డాష్‌బోర్డ్‌పై కొత్త అప్‌డేట్ సందేశాన్ని దాచుతుంది లేదా చూపుతుంది, సెట్టింగ్స్ నుండి <b>Update Log</b> మెనూను దాచుతుంది/చూపుతుంది',
+    'dedicatedSubDomain' => 'ప్రత్యేక సబ్ డొమైన్',
+    'dedicatedSubDomainTooltip' => 'API URL: https://your-custom-subdomain.currconv.com. ప్రత్యేక వెర్షన్ కోసం, దయచేసి \'your-custom-subdomain\' ఇక్కడ నమోదు చేయండి',
+    'googleRecaptcha' => 'Google Recaptcha',
   ),
   'addIpAddress' => 'IP చిరునామా జోడించండి',
   'appreciations' => 
@@ -446,6 +452,8 @@ return array (
     'mailUsername' => 'మెయిల్ యూజర్‌నేమ్',
     'notificationTitle' => 'ఇమెయిల్ నోటిఫికేషన్ సెట్టింగ్‌లు',
     'sendTestEmail' => 'టెస్ట్ ఇమెయిల్ పంపండి',
+    'mailConnectionInfo' => '<p>ఈమెయిల్ ప్రక్రియ వేగవంతం చేయడానికి, సిస్టమ్ ఈమెయిల్‌లను క్యూలో పెట్టి cron job ద్వారా పంపుతుంది.</p>  <p> ఈమెయిల్ వెంటనే పంపడానికి <u>No</u> ఎంచుకోండి <strong>(నెమ్మదిగా)</strong>.</p><p>బ్యాక్‌గ్రౌండ్‌లో పంపడానికి <u>Yes</u> ఎంచుకోండి <strong>(వేగంగా)</strong>.</p><p><em>*ఈమెయిల్ క్యూ వాడటానికి cron job సరిగా కాన్ఫిగర్ అయిందని నిర్ధారించుకోండి.</em></p>',
+    'emailVerifiedInfo' => 'కంపెనీల ఈమెయిల్‌లు కంపెనీ ఈమెయిల్ చిరునామా నుండి పంపబడతాయి. <strong>AWS SES, ZOHO, మరియు OFFICE365</strong> విషయంలో, ధృవీకరించని పంపేవారి నుండి ఈమెయిల్‌లు పంపబడవు. కాబట్టి Mail From Email చిరునామా నుండి నేరుగా పంపడానికి, ఇక్కడ <strong>Yes</strong> ఎంచుకోవాలి.',
   ),
   'emergencyContact' => 
   array (
@@ -558,6 +566,7 @@ return array (
     'visaDetails' => 'వీసా వివరాలు',
     'visaNumber' => 'వీసా నంబర్',
     'workAnniversary' => 'ఉద్యోగ వార్షికోత్సవం',
+    'slackUsername' => 'Slack సభ్యుని ID',
   ),
   'estimateRequest' => 
   array (
@@ -773,6 +782,7 @@ return array (
     'fixTranslationSuccess' => 'అనువాదం విజయవంతంగా సరిచేయబడింది.',
     'googleTranslationAPI' => 'Google అనువాద API కీ',
     'translate' => 'అనువదించండి',
+    'googleTranslationAPIMessage' => 'Google Cloud Console నుండి Cloud Translation API ఎనేబుల్ చేసి API కీ సృష్టించండి.',
   ),
   'lead' => 
   array (
@@ -910,6 +920,34 @@ return array (
   array (
     'addPayment' => 'చెల్లింపు జోడించండి',
     'amount' => 'మొత్తం',
+    'authorizeStatus' => 'Authorize స్థితి',
+    'authorizeApiLoginId' => 'Authorize Api లాగిన్ Id',
+    'authorizeTransactionKey' => 'Authorize లావాదేవీ కీ',
+    'flutterwaveStatus' => 'Flutterwave స్థితి',
+    'flutterwaveKey' => 'Flutterwave పబ్లిక్ కీ',
+    'flutterwaveSecretKey' => 'Flutterwave సీక్రెట్ కీ',
+    'flutterwaveSecretHash' => 'Flutterwave సీక్రెట్ హాష్',
+    'flutterwaveWebhookSecretHash' => 'Flutterwave వెబ్‌హుక్ సీక్రెట్ హాష్',
+    'mollieStatus' => 'Mollie స్థితి',
+    'mollieKey' => 'Mollie కీ',
+    'payfastStatus' => 'Payfast స్థితి',
+    'testMerchantId' => 'టెస్ట్ Payfast మర్చంట్ ID',
+    'testMerchantKey' => 'టెస్ట్ Payfast మర్చంట్ కీ',
+    'testMerchantPassphrase' => 'టెస్ట్ Payfast పాస్‌ఫ్రేజ్',
+    'merchantId' => 'Payfast మర్చంట్ ID',
+    'merchantKey' => 'Payfast మర్చంట్ కీ',
+    'merchantPassphrase' => 'Payfast పాస్‌ఫ్రేజ్',
+    'paypalStatus' => 'Paypal స్థితి',
+    'paystackStatus' => 'Paystack స్థితి',
+    'paystackKey' => 'Paystack పబ్లిక్ కీ',
+    'PaystackSecretKey' => 'Paystack సీక్రెట్ కీ',
+    'paystackMerchantEmail' => 'Paystack మర్చంట్ ఈమెయిల్',
+    'razorpayStatus' => 'Razorpay స్థితి',
+    'squareStatus' => 'Square స్థితి',
+    'squareApplicationId' => 'Square అప్లికేషన్ Id',
+    'squareAccessToken' => 'Square యాక్సెస్ టోకెన్',
+    'squareLocationId' => 'Square లొకేషన్ Id',
+    'stripeStatus' => 'Stripe స్థితి',
   ),
   'payslipSettings' => 
   array (
@@ -1059,6 +1097,7 @@ return array (
     'viewGanttChart' => 'గాంట్ చార్ట్',
     'viewPublicGanttChart' => 'పబ్లిక్ గాంట్ చార్ట్',
     'withoutDeadline' => 'ప్రాజెక్ట్‌కు గడువు లేదు',
+    'miroBoardId' => 'Miro బోర్డ్ ID',
   ),
   'proposal' => 
   array (
@@ -1068,6 +1107,10 @@ return array (
   array (
     'activeNotificationInfo' => 'ఒకేసారి ఒక పుష్ నోటిఫికేషన్ సేవ మాత్రమే యాక్టివ్‌గా ఉండగలదు.',
     'notificationTitle' => 'పుష్ నోటిఫికేషన్ సెట్టింగ్‌లు',
+    'oneSignalAppId' => 'One Signal యాప్ ID',
+    'oneSignalRestApiKey' => 'One Signal Rest API కీ',
+    'pusherInstanceId' => 'Pusher ఇన్‌స్టెన్స్ ID',
+    'beamsSecret' => 'Beams సీక్రెట్',
   ),
   'pusher' => 
   array (
@@ -1083,6 +1126,7 @@ return array (
     'sendTestNotification' => 'టెస్ట్ నోటిఫికేషన్ పంపండి',
     'slackNotificationLogo' => 'నోటిఫికేషన్ లోగో',
     'uploadSlackLogo' => 'నోటిఫికేషన్ లోగో అప్‌లోడ్ చేయండి',
+    'slackWebhook' => 'Slack వెబ్‌హుక్',
   ),
   'statusFields' => 
   array (
@@ -1350,6 +1394,7 @@ return array (
     'twoFaInfo' => 'రెండు-దశల ధృవీకరణ (2FA) ప్రారంభించి మీ ఖాతా భద్రతను పెంచుకోండి',
     'validate2FA' => '2FA ధృవీకరించండి',
     'verifySmtp' => 'ఇమెయిల్ SMTP సెట్టింగ్‌లు కాన్ఫిగర్ చేయలేదు.',
+    '2faAppWarning' => 'కొనసాగే ముందు మీ <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank">Android కోసం Google Authenticator యాప్ <i class="fa fa-external-link-alt"></i></a> లేదా <a href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_blank">iOS కోసం Google Authenticator యాప్ <i class="fa fa-external-link-alt"></i></a> సెటప్ చేయాలి. లేకపోతే మీరు లాగిన్ కాలేరు.',
   ),
   'unitType' => 
   array (
@@ -1361,5 +1406,11 @@ return array (
     'newUpdate' => 'కొత్త అప్‌డేట్ అందుబాటులో ఉంది',
     'systemDetails' => 'సిస్టమ్ వివరాలు',
     'updateNow' => 'ఇప్పుడే అప్‌డేట్ చేయండి',
+    'moduleFile' => 'zip ఫైల్ అప్‌లోడ్ అయిన తర్వాత, ఇన్‌స్టాలేషన్ లేదా అప్‌డేట్‌కు అందుబాటులో ఉన్న మాడ్యూల్స్ జాబితా కనిపిస్తుంది. కొనసాగడానికి, సంబంధిత మాడ్యూల్ "install" బటన్‌పై క్లిక్ చేయండి. "install" క్లిక్ చేసిన తర్వాత మీరు లాగ్అవుట్ అవుతారు. ఇన్‌స్టాలేషన్ పూర్తయిన తర్వాత మాడ్యూల్ జాబితాలో మాడ్యూల్ కనిపిస్తుంది. జాబితా నుండి ఎప్పుడైనా మాడ్యూల్‌ను యాక్టివేట్ లేదా డీయాక్టివేట్ చేయవచ్చు.',
+  ),
+  'googleCalendar' => 
+  array (
+    'clientId' => 'క్లయింట్ ID',
+    'clientSecret' => 'క్లయింట్ సీక్రెట్',
   ),
 );

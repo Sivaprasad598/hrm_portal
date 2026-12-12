@@ -1,6 +1,6 @@
 <?php
 
-// Hindi (hi). Missing texts fall back to English (resources/lang/eng). Built from testing/i18n-hi.
+// Hindi (hi). Missing texts fall back to English (resources/lang/eng).
 return array (
   '404Title' => 'त्रुटि 404 (नहीं मिला)',
   'SelectaDesignation' => 'वर्तमान पदनाम चुनें।',
@@ -162,6 +162,9 @@ return array (
     'updatedSuccess' => 'Google कैलेंडर सेटिंग्स सफलतापूर्वक अपडेट हुईं।',
     'verifiedSuccess' => 'Google कैलेंडर सेटिंग्स सफलतापूर्वक सत्यापित हुईं।',
     'yesRemove' => 'हाँ, हटाएँ!',
+    'AuthorizedRedirectURI' => 'अधिकृत रीडायरेक्ट URI',
+    'AuthorizedRedirectURIInfoMessage' => 'Google से प्रमाणित होने के बाद उपयोगकर्ता इस पथ पर रीडायरेक्ट होंगे। एक्सेस के लिए ऑथराइज़ेशन कोड पथ में जोड़ा जाएगा, और इसमें प्रोटोकॉल होना चाहिए। इसमें URL fragments, relative paths या wildcards नहीं हो सकते, और यह सार्वजनिक IP पता नहीं हो सकता।',
+    'addGoogleCalendarUrl' => 'यह रीडायरेक्ट URI अपने Google Console में जोड़ें',
   ),
   'googleMapRemove' => 'Google मैप कुंजी हटाने के लिए खाली छोड़ें',
   'halfDayAlreadyApplied' => 'इस तारीख पर आधे दिन की छुट्टी पहले से लागू है, क्या आप इसे अस्वीकार करना चाहते हैं?',
@@ -413,4 +416,20 @@ return array (
   'willMarkHalfDay' => 'आपने अभी तक शिफ्ट के कुल घंटे पूरे नहीं किए हैं। अभी क्लॉक आउट करने पर आधा दिन दर्ज होगा।',
   'youAreOnLeave' => 'आज आप छुट्टी पर हैं।',
   'youCannotMoveTask' => 'आप इस टास्क को चुनी गई स्थिति में नहीं ले जा सकते।',
+  'googleMapTooltip' => 'google map सेटिंग कॉन्फ़िगर होने के बाद आप <b>:route</b> में मानचित्र पर स्थान जोड़ सकते हैं',
+  'googleMapMessage' => 'यहाँ मानचित्र देखने और अपना स्थान सीधे मानचित्र पर खोजने के लिए google map Key जोड़नी होगी। देखें',
+  'downloadFilefromCodecanyon' => 'codecanyon से zip फ़ाइल डाउनलोड करें और यहाँ अपलोड करें। केवल .zip फ़ाइल प्रकार अपलोड की अनुमति है।',
+  'pusherError' => 'आपके Pusher विवरण सही नहीं हैं। कृपया सही विवरण से अपडेट करें',
+  'pusherSuccess' => 'आपके Pusher विवरण सही हैं',
+  'addFlutterwaveWebhookUrl' => 'यह वेबहुक url अपनी flutterwave ऐप सेटिंग्स में जोड़ें।',
+  'addPaypalWebhookUrl' => 'यह वेबहुक url अपनी paypal ऐप सेटिंग्स में जोड़ें।',
+  'addPaystackWebhookUrl' => 'यह वेबहुक url अपनी paystack ऐप सेटिंग्स में जोड़ें।',
+  'addRazorpayWebhookUrl' => 'यह वेबहुक url अपनी razorpay ऐप सेटिंग्स में जोड़ें।',
+  'addSquareWebhookUrl' => 'यह वेबहुक url अपनी square ऐप सेटिंग्स में जोड़ें।',
+  'addStripeWebhookUrlHelpVisit1' => '<a href="https://dashboard.stripe.com/account/webhooks" target="_blank">Generate</a> पर जाएँ, ऊपर दिए url को endpoint के रूप में जोड़ें और बनी वेबहुक कुंजी दर्ज करें',
+  'addStripeWebhookUrlHelpVisit2' => 'वेबहुक बनाते समय <b>invoice.payment_failed, invoice.payment_succeeded , payment_intent.succeeded</b> और <b>payment_intent.payment_failed</b> इवेंट चुनें।',
+  'addFacebookCallback' => 'यह callback url अपनी facebook ऐप सेटिंग्स में जोड़ें।',
+  'addGoogleCallback' => 'यह callback url अपनी google ऐप सेटिंग्स में जोड़ें।',
+  'addLinkedinCallback' => 'यह callback url अपनी linkedin ऐप सेटिंग्स में जोड़ें।',
+  'addTwitterCallback' => 'यह callback url अपनी twitter ऐप सेटिंग्स में जोड़ें।',
 );

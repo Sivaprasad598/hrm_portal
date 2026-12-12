@@ -28,6 +28,7 @@ class AccessCatalog
         'work' => 'Work',
         'finance' => 'Finance',
         'clients-index' => 'Clients',
+        'sales' => 'Sales',
         'settings' => 'Settings',
     ];
 
@@ -101,6 +102,34 @@ class AccessCatalog
         // Clients
         'clients-index' => ['view_clients' => 'See', 'add_clients' => 'Add', 'edit_clients' => 'Edit', 'delete_clients' => 'Delete',
             'view_client_contacts' => 'See contacts', 'view_client_document' => 'See documents', 'view_client_note' => 'See notes'],
+        // Pages that only had their opening permission (2026-12-12): the switches their code really checks.
+        'attendance-dashboard' => ['view_attendance' => 'See attendance'],
+        'letter-generator' => ['edit_employees' => 'Generate letters (edit employees)'],
+        'payroll-dashboard-index' => ['payroll_prepare' => 'Prepare', 'payroll_approve' => 'Approve', 'payroll_revoke' => 'Revoke', 'payroll_settings' => 'Settings'],
+        'payroll-register-index' => ['payroll_prepare' => 'Prepare', 'payroll_approve' => 'Approve', 'payroll_revoke' => 'Revoke', 'payroll_settings' => 'Settings'],
+        'payroll-import' => ['payroll_prepare' => 'Prepare: import payslips'],
+        'biometric-review' => ['view_biometric' => 'See biometric', 'manage_biometric_exceptions' => 'Resolve exceptions'],
+        'biometric-exceptions' => ['view_biometric' => 'See biometric', 'manage_biometric_exceptions' => 'Resolve exceptions'],
+        'biometric-punch-log' => ['view_biometric' => 'See biometric'],
+        'biometric-profile' => ['view_biometric' => 'See biometric'],
+        'biometric-calendar' => ['view_biometric' => 'See biometric', 'manage_biometric_system' => 'Technical setup'],
+        'biometric-devices' => ['view_biometric' => 'See biometric', 'manage_biometric_mapping' => 'Map employees', 'manage_biometric_system' => 'Technical setup'],
+        'weekly-timesheets' => ['view_timelogs' => 'See', 'add_timelogs' => 'Add', 'edit_timelogs' => 'Edit', 'approve_timelogs' => 'Approve'],
+        'taskboards' => ['view_tasks' => 'See', 'edit_tasks' => 'Move / edit', 'view_unassigned_tasks' => 'See unassigned', 'add_status' => 'Add columns'],
+        'products-index' => ['view_product' => 'See', 'add_product' => 'Add', 'edit_product' => 'Edit', 'delete_product' => 'Delete'],
+        'orders-index' => ['view_order' => 'See', 'add_order' => 'Add', 'edit_order' => 'Edit', 'delete_order' => 'Delete'],
+        // Sales (CRM). "Only their own" = records they own or are named on.
+        'crm-my-day' => ['view_crm_leads' => 'Leads', 'view_crm_accounts' => 'Accounts'],
+        'crm-dashboard' => ['view_crm_dashboards' => 'See (everyone = whole team, own = only their figures)', 'manage_crm_targets' => 'Set targets'],
+        'crm-accounts-index' => ['view_crm_accounts' => 'See', 'edit_crm_accounts' => 'Edit'],
+        'crm-empanelment' => ['view_crm_accounts' => 'See accounts', 'edit_crm_accounts' => 'Edit accounts'],
+        'crm-leads-index' => ['view_crm_leads' => 'See', 'add_crm_leads' => 'Add / import', 'edit_crm_leads' => 'Edit'],
+        'crm-tenders-index' => ['view_crm_tenders' => 'See', 'add_crm_tenders' => 'Add / import', 'edit_crm_tenders' => 'Edit'],
+        'crm-pipeline' => ['view_crm_opportunities' => 'See', 'add_crm_opportunities' => 'Add', 'edit_crm_opportunities' => 'Edit'],
+        'crm-quotes' => ['view_crm_opportunities' => 'See', 'edit_crm_opportunities' => 'Edit quotes', 'view_crm_margins' => 'See cost & margin'],
+        'crm-purchase-orders' => ['view_crm_purchase_orders' => 'See', 'add_crm_purchase_orders' => 'Add', 'edit_crm_purchase_orders' => 'Edit'],
+        'crm-meetings-index' => ['view_crm_accounts' => 'Accounts', 'view_crm_leads' => 'Leads'],
+        'crm-settings-index' => ['manage_crm_settings' => 'Change (lists, numbering, approvals)'],
     ];
 
     /** The words for a permission level (permission_types). */

@@ -2,13 +2,13 @@
 @php $onCount = collect($area['pages'])->where('on', true)->count(); @endphp
 <div class="acc-area">
     <div class="acc-area-head">
-        <h5>{{ $area['label'] }}</h5>
+        <h5>{{ __t($area['label']) }}</h5>
         <span>{{ __(':v1 of :v2 page:v3 on', ['v1' => $onCount, 'v2' => count($area['pages']), 'v3' => count($area['pages']) === 1 ? '' : 's']) }}</span>
     </div>
 
     @foreach ($area['pages'] as $page)
         <div class="acc-row {{ $page['on'] || $locked ? '' : 'off' }}">
-            <div class="acc-name">{{ $page['name'] }}</div>
+            <div class="acc-name">{{ __t($page['name']) }}</div>
 
             <div class="custom-control custom-switch" title="{{ $page['on'] ? 'In the sidebar' : 'Not in the sidebar' }}">
                 <input type="checkbox" class="custom-control-input acc-page" id="page-{{ $page['id'] }}"
@@ -24,12 +24,12 @@
                         @if ($action['switch'])
                             <input type="checkbox" class="acc-perm" data-role="{{ $role->id }}" data-permission="{{ $action['id'] }}"
                                    data-on="{{ $allId }}" data-off="{{ $noneId }}" @checked($isOn) @disabled($locked)>
-                            <span>{{ $action['label'] }}</span>
+                            <span>{{ __t($action['label']) }}</span>
                         @else
-                            <span>{{ $action['label'] }}</span>
+                            <span>{{ __t($action['label']) }}</span>
                             <select class="acc-perm" data-role="{{ $role->id }}" data-permission="{{ $action['id'] }}" @disabled($locked)>
                                 @foreach ($action['options'] as $id => $words)
-                                    <option value="{{ $id }}" @selected($locked ? $id == $allId : $id == $action['level_id'])>{{ $words }}</option>
+                                    <option value="{{ $id }}" @selected($locked ? $id == $allId : $id == $action['level_id'])>{{ __t($words) }}</option>
                                 @endforeach
                             </select>
                         @endif

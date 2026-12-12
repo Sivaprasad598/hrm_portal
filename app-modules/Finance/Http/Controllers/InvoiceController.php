@@ -296,8 +296,8 @@ class InvoiceController extends AccountBaseController
         }
 
         $issueDate = Carbon::parse($in['issue_date']);
-        $clientId = $in['client_id'] && DB::table('users')->where('company_id', company()->id)->where('id', $in['client_id'])->exists() ? (int) $in['client_id'] : null;
-        $projectId = $in['project_id'] && DB::table('projects')->where('company_id', company()->id)->where('id', $in['project_id'])->exists() ? (int) $in['project_id'] : null;
+        $clientId = ($in['client_id'] ?? null) && DB::table('users')->where('company_id', company()->id)->where('id', $in['client_id'])->exists() ? (int) $in['client_id'] : null;
+        $projectId = ($in['project_id'] ?? null) && DB::table('projects')->where('company_id', company()->id)->where('id', $in['project_id'])->exists() ? (int) $in['project_id'] : null;
         $currency = DB::table('currencies')->where('company_id', company()->id)->where('currency_code', 'INR')->value('id') ?? company()->currency_id;
 
         $row = [
