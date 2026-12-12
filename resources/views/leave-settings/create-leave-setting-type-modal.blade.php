@@ -12,7 +12,7 @@
                     <a class="nav-item nav-link f-15 type active" data-toggle="tab" href="#personal" role="tab" aria-controls="nav-type" aria-selected="true">@lang('app.general')</a>
                     <a class="nav-item nav-link f-15 type" data-toggle="tab" href="#promotion" role="tab" aria-controls="nav-type" aria-selected="true">@lang('modules.leaves.entitlement')</a>
                     <a class="nav-item nav-link f-15 type" data-toggle="tab" href="#vacation" role="tab" aria-controls="nav-type" aria-selected="true">@lang('modules.leaves.applicability')</a>
-                    <a class="nav-item nav-link f-15 type" data-toggle="tab" href="#leave-rules" role="tab" aria-controls="nav-type" aria-selected="true">Rules</a>
+                    <a class="nav-item nav-link f-15 type" data-toggle="tab" href="#leave-rules" role="tab" aria-controls="nav-type" aria-selected="true">{{ __('Rules') }}</a>
                 </div>
             </div>
 
@@ -152,8 +152,8 @@
                             <x-forms.select fieldId="carry_forward_excess" fieldLabel="Days above the maximum"
                                 fieldName="carry_forward_excess"
                                 popover="At year end, days above the maximum are either discarded or paid out on the next payslip.">
-                                <option value="discard" selected>Discard</option>
-                                <option value="encash" >Encash (pay on payslip)</option>
+                                <option value="discard" selected>{{ __('Discard') }}</option>
+                                <option value="encash" >{{ __('Encash (pay on payslip)') }}</option>
                             </x-forms.select>
                         </div>
                         <div class="col-lg-4 col-md-6 d-none" id="carry-forward-expiry-field">

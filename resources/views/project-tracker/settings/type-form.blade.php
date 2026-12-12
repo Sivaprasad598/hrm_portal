@@ -19,7 +19,7 @@
                         </div>
                         <div class="col-md-6">
                             <x-forms.select fieldId="team_id" fieldLabel="Division" fieldName="team_id" search="true">
-                                <option value="">Any Division</option>
+                                <option value="">{{ __('Any Division') }}</option>
                                 @foreach ($divisions as $division)
                                     <option value="{{ $division->id }}" @selected((int) $type->team_id === (int) $division->id)>{{ $division->team_name }}</option>
                                 @endforeach
@@ -53,58 +53,58 @@
 
                     {{-- The steps --}}
                     <div class="pt-block">
-                        <div class="pt-block-head"><b>Steps</b><span>In order. A task moves through them; the last one means the work is done.</span></div>
+                        <div class="pt-block-head"><b>{{ __('Steps') }}</b><span>In order. A task moves through them; the last one means the work is done.</span></div>
                         <div id="stage-rows">
                             @foreach ($stages as $i => $stage)
                                 @php $used = $stage->id && in_array($stage->id, $usedStageIds); @endphp
                                 <div class="pt-row stage-row">
                                     <span class="pt-handle"><i class="fa fa-grip-vertical"></i></span>
                                     <input type="hidden" name="stage_id[]" value="{{ $stage->id }}">
-                                    <input type="color" class="form-control pt-color pt-color--sm" name="stage_color[]" value="{{ $stage->colour($i) }}" title="Colour">
-                                    <input type="text" class="form-control f-14" name="stage_name[]" value="{{ $stage->name }}" placeholder="Step name">
+                                    <input type="color" class="form-control pt-color pt-color--sm" name="stage_color[]" value="{{ $stage->colour($i) }}" title="{{ __('Colour') }}">
+                                    <input type="text" class="form-control f-14" name="stage_name[]" value="{{ $stage->name }}" placeholder="{{ __('Step name') }}">
                                     <span class="pt-done">{{ $loop->last ? 'done' : '' }}</span>
-                                    <button type="button" class="btn pt-icon stage-up" title="Move up"><i class="fa fa-arrow-up"></i></button>
+                                    <button type="button" class="btn pt-icon stage-up" title="{{ __('Move up') }}"><i class="fa fa-arrow-up"></i></button>
                                     <button type="button" class="btn pt-icon stage-remove" title="{{ $used ? 'Tasks are at this step' : 'Remove' }}" @disabled($used)><i class="fa fa-times"></i></button>
                                 </div>
                             @endforeach
                         </div>
-                        <a href="javascript:;" id="stage-add" class="f-13"><i class="fa fa-plus mr-1"></i>Add a step</a>
+                        <a href="javascript:;" id="stage-add" class="f-13"><i class="fa fa-plus mr-1"></i>{{ __('Add a step') }}</a>
                     </div>
 
                     {{-- Daily rates --}}
                     <div class="pt-block">
-                        <div class="pt-block-head"><b>Daily rates</b><span>How much one person of a designation does in a working day — used to estimate how long the work takes.</span></div>
+                        <div class="pt-block-head"><b>{{ __('Daily rates') }}</b><span>{{ __('How much one person of a designation does in a working day — used to estimate how long the work takes.') }}</span></div>
                         <div id="rate-rows">
                             @foreach ($rates->isEmpty() ? collect([new \App\Models\ProjectTypeRate()]) : $rates as $rate)
                                 <div class="pt-row rate-row">
                                     <select name="rate_designation[]" class="form-control f-14">
-                                        <option value="">Designation</option>
+                                        <option value="">{{ __('Designation') }}</option>
                                         @foreach ($designations as $designation)
                                             <option value="{{ $designation->id }}" @selected((int) $rate->designation_id === (int) $designation->id)>{{ $designation->name }}</option>
                                         @endforeach
                                     </select>
                                     <select name="rate_stage[]" class="form-control f-14">
-                                        <option value="">Whole job</option>
+                                        <option value="">{{ __('Whole job') }}</option>
                                         @foreach ($stages->filter(fn ($s) => $s->id) as $stage)
                                             <option value="{{ $stage->id }}" @selected((int) $rate->stage_id === (int) $stage->id)>{{ $stage->name }}</option>
                                         @endforeach
                                     </select>
                                     <div class="input-group pt-units">
                                         <input type="number" step="0.01" min="0" class="form-control f-14" name="rate_units[]" value="{{ $rate->units_per_day }}" placeholder="0">
-                                        <div class="input-group-append"><span class="input-group-text f-13 unit-text">{{ $type->unitText() }}/day</span></div>
+                                        <div class="input-group-append"><span class="input-group-text f-13 unit-text">{{ $type->unitText() }}/{{ __('day') }}</span></div>
                                     </div>
-                                    <button type="button" class="btn pt-icon rate-remove" title="Remove"><i class="fa fa-times"></i></button>
+                                    <button type="button" class="btn pt-icon rate-remove" title="{{ __('Remove') }}"><i class="fa fa-times"></i></button>
                                 </div>
                             @endforeach
                         </div>
-                        <a href="javascript:;" id="rate-add" class="f-13"><i class="fa fa-plus mr-1"></i>Add a rate</a>
-                        @unless ($editing)<p class="rc-help mb-0">Rates for one step can be added once the type is saved.</p>@endunless
+                        <a href="javascript:;" id="rate-add" class="f-13"><i class="fa fa-plus mr-1"></i>{{ __('Add a rate') }}</a>
+                        @unless ($editing)<p class="rc-help mb-0">{{ __('Rates for one step can be added once the type is saved.') }}</p>@endunless
                     </div>
 
                     {{-- KPI weights: how much each measure counts in the score of people on this type's work --}}
                     @php $kpiWeights = \App\Services\Tracker\EmployeeKpi::weightsFor($type->exists ? $type : null); @endphp
                     <div class="pt-block">
-                        <div class="pt-block-head"><b>KPI weights</b><span>How much each measure counts in the KPI score of the people whose hours go mostly to this type. 0 leaves a measure out; they are shares, so they need not add up to 100.</span></div>
+                        <div class="pt-block-head"><b>{{ __('KPI weights') }}</b><span>How much each measure counts in the KPI score of the people whose hours go mostly to this type. 0 leaves a measure out; they are shares, so they need not add up to 100.</span></div>
                         <div class="pt-kpi">
                             @foreach (\App\Services\Tracker\EmployeeKpi::METRICS as $key => [$label, $hint])
                                 <label class="pt-kpi-item" title="{{ $hint }}">
@@ -128,7 +128,7 @@
                     <x-forms.button-primary id="save-type" class="mr-3" icon="check">@lang('app.save')</x-forms.button-primary>
                     <x-forms.button-secondary id="cancel-type">@lang('app.cancel')</x-forms.button-secondary>
                     @if ($editing && !$type->projects()->exists())
-                        <a href="javascript:;" id="delete-type" class="btn btn-link text-danger ml-auto f-14">Delete this type</a>
+                        <a href="javascript:;" id="delete-type" class="btn btn-link text-danger ml-auto f-14">{{ __('Delete this type') }}</a>
                     @endif
                 </x-form-actions>
             </div>

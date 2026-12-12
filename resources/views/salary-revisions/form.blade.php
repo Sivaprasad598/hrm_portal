@@ -8,11 +8,11 @@
             <p class="f-13 text-dark-grey mb-0">Enter the increment as a %, an amount or the new CTC (annual). Change the designation for a promotion.
                 Saved as a draft until you send it for approval (CFO, then CEO).</p>
         </div>
-        <a href="{{ $batch ? route('salary-revisions.show', $batch->id) : route('salary-revisions.index') }}" class="btn btn-outline-secondary rounded f-14">Back</a>
+        <a href="{{ $batch ? route('salary-revisions.show', $batch->id) : route('salary-revisions.index') }}" class="btn btn-outline-secondary rounded f-14">{{ __('Back') }}</a>
     </div>
 
     @if ($batch && $batch->status === 'rejected')
-        <div class="alert alert-danger f-13"><strong>Sent back:</strong> {{ $batch->reject_reason }}</div>
+        <div class="alert alert-danger f-13"><strong>{{ __('Sent back:') }}</strong> {{ $batch->reject_reason }}</div>
     @endif
 
     <form id="sr-form" class="bg-white rounded b-shadow-4 p-3 mb-3">
@@ -21,22 +21,22 @@
         <input type="hidden" name="kind" value="{{ $kind }}">
         <div class="row">
             <div class="col-md-5 form-group">
-                <label class="f-14 text-dark-grey">Name <span class="text-red">*</span></label>
+                <label class="f-14 text-dark-grey">{{ __('Name') }} <span class="text-red">*</span></label>
                 <input type="text" name="name" class="form-control" maxlength="150" value="{{ $defaultName }}">
             </div>
             <div class="col-md-3 form-group">
-                <label class="f-14 text-dark-grey">Effective date <span class="text-red">*</span></label>
+                <label class="f-14 text-dark-grey">{{ __('Effective date') }} <span class="text-red">*</span></label>
                 <input type="date" name="effective_date" id="sr-effective" class="form-control"
                        value="{{ $batch ? $batch->effective_date : \App\Services\Payroll\SalaryRevisions::appliesFrom(now()->addDay())->toDateString() }}">
             </div>
             <div class="col-md-4 form-group">
-                <label class="f-14 text-dark-grey">Paid from</label>
+                <label class="f-14 text-dark-grey">{{ __('Paid from') }}</label>
                 <div class="form-control bg-light" id="sr-applies">…</div>
-                <small class="text-lightest">The first salary month starting on or after the effective date.</small>
+                <small class="text-lightest">{{ __('The first salary month starting on or after the effective date.') }}</small>
             </div>
             <div class="col-md-12 form-group mb-0">
-                <label class="f-14 text-dark-grey">Note for the approvers</label>
-                <input type="text" name="note" class="form-control" maxlength="1000" value="{{ $batch->note ?? '' }}" placeholder="Optional: the basis of this cycle, budget, etc.">
+                <label class="f-14 text-dark-grey">{{ __('Note for the approvers') }}</label>
+                <input type="text" name="note" class="form-control" maxlength="1000" value="{{ $batch->note ?? '' }}" placeholder="{{ __('Optional: the basis of this cycle, budget, etc.') }}">
             </div>
         </div>
     </form>
@@ -45,30 +45,30 @@
         <div class="bg-white rounded b-shadow-4 p-3 mb-3">
             <div class="row align-items-end">
                 <div class="col-lg-4 col-md-6 mb-2">
-                    <label class="f-13 text-dark-grey mb-1">Add employees</label>
-                    <select id="sr-pick" class="form-control select-picker" multiple data-live-search="true" data-actions-box="true" title="Choose employees" data-size="8">
+                    <label class="f-13 text-dark-grey mb-1">{{ __('Add employees') }}</label>
+                    <select id="sr-pick" class="form-control select-picker" multiple data-live-search="true" data-actions-box="true" title="{{ __('Choose employees') }}" data-size="8">
                         @foreach ($employees as $e)<option value="{{ $e->id }}" data-subtext="{{ $e->employee_id }}">{{ $e->name }}</option>@endforeach
                     </select>
                 </div>
-                <div class="col-lg-1 col-md-2 mb-2"><button type="button" class="btn btn-outline-primary btn-block" id="sr-add">Add</button></div>
+                <div class="col-lg-1 col-md-2 mb-2"><button type="button" class="btn btn-outline-primary btn-block" id="sr-add">{{ __('Add') }}</button></div>
                 <div class="col-lg-3 col-md-4 mb-2">
-                    <label class="f-13 text-dark-grey mb-1">Add a division</label>
+                    <label class="f-13 text-dark-grey mb-1">{{ __('Add a division') }}</label>
                     <div class="d-flex">
                         <select id="sr-dept" class="form-control select-picker mr-1" data-live-search="true">
-                            <option value="all">Everyone with a salary</option>
+                            <option value="all">{{ __('Everyone with a salary') }}</option>
                             @foreach ($departments as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach
                         </select>
-                        <button type="button" class="btn btn-outline-primary" id="sr-add-dept">Add</button>
+                        <button type="button" class="btn btn-outline-primary" id="sr-add-dept">{{ __('Add') }}</button>
                     </div>
                 </div>
                 <div class="col-lg-2 col-md-6 mb-2">
-                    <label class="f-13 text-dark-grey mb-1">Same % for everyone</label>
+                    <label class="f-13 text-dark-grey mb-1">{{ __('Same % for everyone') }}</label>
                     <div class="input-group"><input type="number" step="0.01" id="sr-all-pct" class="form-control" placeholder="10">
-                        <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="sr-apply-pct">Apply</button></div></div>
+                        <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" id="sr-apply-pct">{{ __('Apply') }}</button></div></div>
                 </div>
                 <div class="col-lg-2 col-md-6 mb-2 text-right">
-                    <a href="{{ route('salary-revisions.template') }}" class="btn btn-outline-secondary btn-sm mb-1" id="sr-template"><i class="fa fa-download mr-1"></i>Excel template</a>
-                    <label class="btn btn-outline-secondary btn-sm mb-1"><i class="fa fa-upload mr-1"></i>Import<input type="file" id="sr-file" accept=".xlsx,.xls,.csv" hidden></label>
+                    <a href="{{ route('salary-revisions.template') }}" class="btn btn-outline-secondary btn-sm mb-1" id="sr-template"><i class="fa fa-download mr-1"></i>{{ __('Excel template') }}</a>
+                    <label class="btn btn-outline-secondary btn-sm mb-1"><i class="fa fa-upload mr-1"></i>{{ __('Import') }}<input type="file" id="sr-file" accept=".xlsx,.xls,.csv" hidden></label>
                 </div>
             </div>
             <div id="sr-import-msg" class="f-12"></div>
@@ -80,9 +80,9 @@
             <table class="table table-sm mb-0 f-13 sr-grid" style="overflow: visible !important">
                 <thead class="bg-light">
                     <tr>
-                        <th class="sr-name">Employee</th><th class="text-right">Current CTC</th><th style="width:90px">Hike %</th><th style="width:120px">Hike (annual)</th>
-                        <th style="width:130px">New CTC</th><th class="text-right">New monthly gross</th><th style="width:140px">Type</th>
-                        <th style="width:190px">New designation</th><th style="width:170px">New division</th><th style="width:80px">Basic %</th><th style="width:200px">Reason</th><th></th>
+                        <th class="sr-name">{{ __('Employee') }}</th><th class="text-right">{{ __('Current CTC') }}</th><th style="width:90px">{{ __('Hike %') }}</th><th style="width:120px">{{ __('Hike (annual)') }}</th>
+                        <th style="width:130px">{{ __('New CTC') }}</th><th class="text-right">{{ __('New monthly gross') }}</th><th style="width:140px">{{ __('Type') }}</th>
+                        <th style="width:190px">{{ __('New designation') }}</th><th style="width:170px">{{ __('New division') }}</th><th style="width:80px">{{ __('Basic %') }}</th><th style="width:200px">{{ __('Reason') }}</th><th></th>
                     </tr>
                 </thead>
                 <tbody id="sr-rows"></tbody>
@@ -92,7 +92,7 @@
     </div>
 
     <div class="d-flex justify-content-end mb-4">
-        <button type="button" class="btn btn-secondary rounded f-14 mr-2 sr-save" data-submit="0"><i class="fa fa-save mr-1"></i>Save draft</button>
+        <button type="button" class="btn btn-secondary rounded f-14 mr-2 sr-save" data-submit="0"><i class="fa fa-save mr-1"></i>{{ __('Save draft') }}</button>
         <button type="button" class="btn btn-primary rounded f-14 sr-save" data-submit="1"><i class="fa fa-paper-plane mr-1"></i>Save &amp; send for approval</button>
     </div>
 </div>

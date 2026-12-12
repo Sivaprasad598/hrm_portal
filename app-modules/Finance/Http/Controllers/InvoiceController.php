@@ -65,7 +65,7 @@ class InvoiceController extends AccountBaseController
             'invoiced' => (float) (clone $issued)->sum('i.total'),
             'count' => (clone $issued)->count(),
             'tax' => (float) (clone $issued)->sum(DB::raw('i.cgst + i.sgst + i.igst')),
-            'overdue' => (float) (clone $year)->whereIn('i.status', ['unpaid', 'partial'])->where('i.due_date', '<', $today)->sum('i.total'),
+            'overdue' => (float) (clone $year)->whereIn('i.status', ['unpaid', 'partial'])->where('i.due_date', '<', $today)->sum('i.due_amount'),
             'overdue_count' => (clone $year)->whereIn('i.status', ['unpaid', 'partial'])->where('i.due_date', '<', $today)->count(),
             'drafts' => (clone $base)->where('i.status', 'draft')->count(),
         ];
@@ -186,6 +186,10 @@ class InvoiceController extends AccountBaseController
         if ($reason === '') {
             $this->fail('Say why it is cancelled.');
         }
+        if (class_exists(\AppModules\Finance\Services\Receivables::class) && \Illuminate\Support\Facades\Schema::hasTable('finance_notes')
+            && \AppModules\Finance\Services\Receivables::hasMoney((int) $invoice->id)) {
+            $this->fail('Payments or notes are recorded on this invoice: cancel them first, or issue a credit note instead.');
+        }
 
         DB::table('invoices')->where('id', $invoice->id)->update(['status' => 'canceled', 'cancel_reason' => mb_substr($reason, 0, 500),
             'last_updated_by' => user()->id, 'updated_at' => now()]);
@@ -230,7 +234,7 @@ class InvoiceController extends AccountBaseController
 
     public function saveSettings(Request $request)
     {
-        abort_403(!(array_intersect(['admin', 'manager_admin', 'cfo'], user_roles()) || user()->permission('manage_finance_setting') === 'all'));
+        abort_403(!\AppModules\Finance\Services\Receivables::canUndo());   // finance_manage (or manage_finance_setting)
         $gstin = strtoupper(trim((string) $request->gstin));
         if ($gstin !== '' && !preg_match(GstInvoice::GSTIN, $gstin)) {
             $this->fail('The GSTIN is not valid (15 characters, e.g. 37AAACA1234A1Z5).');
@@ -375,7 +379,8 @@ class InvoiceController extends AccountBaseController
     private function meta(object $invoice): array
     {
         return ['number' => $invoice->status === 'draft' ? null : $invoice->invoice_number, 'issue_date' => $invoice->issue_date,
-            'due_date' => $invoice->due_date, 'status' => $invoice->status, 'project' => $this->projectName($invoice->project_id)];
+            'due_date' => $invoice->due_date, 'status' => $invoice->status, 'project' => $this->projectName($invoice->project_id),
+            'irn' => class_exists(\AppModules\Finance\Services\RecurringInvoices::class) ? \AppModules\Finance\Services\RecurringInvoices::irn($invoice) : null];
     }
 
     private function projectName($id): ?string

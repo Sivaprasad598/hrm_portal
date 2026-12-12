@@ -16,7 +16,7 @@
                                 Current period: {{ $previous->starts_on?->format($fmt) ?? '--' }} to <strong>{{ $previous->expires_on->format($fmt) }}</strong>
                                 @if ($previous->provider) · {{ $previous->provider }}@endif
                                 @if ($previous->reference_no) · {{ $previous->reference_no }}@endif
-                                @if ($previous->cost !== null) · cost {{ number_format((float) $previous->cost, 2) }}@endif
+                                @if ($previous->cost !== null) · {{ __('cost') }} {{ number_format((float) $previous->cost, 2) }}@endif
                                 <br><span class="text-dark-grey">It stays in the history; the new period below becomes the current one.</span>
                             </div>
                         </div>

@@ -28,38 +28,38 @@
             </p>
         </div>
         <div class="mt-2 mt-md-0 text-right">
-            <a href="{{ route('salary-revisions.index') }}" class="btn btn-outline-secondary rounded f-14 mb-1">Back</a>
+            <a href="{{ route('salary-revisions.index') }}" class="btn btn-outline-secondary rounded f-14 mb-1">{{ __('Back') }}</a>
             @if ($canPrepare && in_array($batch->status, ['draft', 'rejected']))
-                <a href="{{ route('salary-revisions.edit', $batch->id) }}" class="btn btn-outline-primary rounded f-14 mb-1"><i class="fa fa-edit mr-1"></i>Edit</a>
-                <button class="btn btn-outline-danger rounded f-14 mb-1 sr-act" data-do="delete" data-confirm="Delete this draft?"><i class="fa fa-trash mr-1"></i>Delete</button>
-                <button class="btn btn-primary rounded f-14 mb-1 sr-act" data-do="submit" data-confirm="Send to the CFO for approval?"><i class="fa fa-paper-plane mr-1"></i>Send for approval</button>
+                <a href="{{ route('salary-revisions.edit', $batch->id) }}" class="btn btn-outline-primary rounded f-14 mb-1"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>
+                <button class="btn btn-outline-danger rounded f-14 mb-1 sr-act" data-do="delete" data-confirm="Delete this draft?"><i class="fa fa-trash mr-1"></i>{{ __('Delete') }}</button>
+                <button class="btn btn-primary rounded f-14 mb-1 sr-act" data-do="submit" data-confirm="Send to the CFO for approval?"><i class="fa fa-paper-plane mr-1"></i>{{ __('Send for approval') }}</button>
             @endif
             @if ($canPrepare && $batch->status === 'pending_cfo')
-                <button class="btn btn-outline-secondary rounded f-14 mb-1 sr-act" data-do="withdraw" data-confirm="Withdraw it and make it a draft again?">Withdraw</button>
+                <button class="btn btn-outline-secondary rounded f-14 mb-1 sr-act" data-do="withdraw" data-confirm="Withdraw it and make it a draft again?">{{ __('Withdraw') }}</button>
             @endif
             @if ($canAct)
-                <button class="btn btn-outline-danger rounded f-14 mb-1 sr-act" data-do="reject"><i class="fa fa-undo mr-1"></i>Send back</button>
-                <button class="btn btn-success rounded f-14 mb-1 sr-act" data-do="approve"><i class="fa fa-check mr-1"></i>Approve as {{ strtoupper($myLevel) }}</button>
+                <button class="btn btn-outline-danger rounded f-14 mb-1 sr-act" data-do="reject"><i class="fa fa-undo mr-1"></i>{{ __('Send back') }}</button>
+                <button class="btn btn-success rounded f-14 mb-1 sr-act" data-do="approve"><i class="fa fa-check mr-1"></i>{{ __('Approve as :v1', ['v1' => strtoupper($myLevel)]) }}</button>
             @endif
             @if ($batch->status === 'approved')
-                <a href="{{ route('salary-revisions.letters', $batch->id) }}" target="_blank" class="btn btn-outline-primary rounded f-14 mb-1"><i class="fa fa-file-pdf mr-1"></i>All letters</a>
+                <a href="{{ route('salary-revisions.letters', $batch->id) }}" target="_blank" class="btn btn-outline-primary rounded f-14 mb-1"><i class="fa fa-file-pdf mr-1"></i>{{ __('All letters') }}</a>
                 @if ($canPrepare && !$batch->released_at)
-                    <button class="btn btn-primary rounded f-14 mb-1 sr-act" data-do="release" data-confirm="Release the letters? Each employee will see theirs on their profile."><i class="fa fa-share mr-1"></i>Release letters</button>
+                    <button class="btn btn-primary rounded f-14 mb-1 sr-act" data-do="release" data-confirm="Release the letters? Each employee will see theirs on their profile."><i class="fa fa-share mr-1"></i>{{ __('Release letters') }}</button>
                 @endif
             @else
-                <a href="{{ route('salary-revisions.letters', $batch->id) }}" target="_blank" class="btn btn-outline-secondary rounded f-14 mb-1" title="Preview, marked DRAFT"><i class="fa fa-eye mr-1"></i>Preview letters</a>
+                <a href="{{ route('salary-revisions.letters', $batch->id) }}" target="_blank" class="btn btn-outline-secondary rounded f-14 mb-1" title="{{ __('Preview, marked DRAFT') }}"><i class="fa fa-eye mr-1"></i>{{ __('Preview letters') }}</a>
             @endif
         </div>
     </div>
 
     @if ($batch->status === 'rejected')
-        <div class="alert alert-danger f-13"><strong>Sent back by {{ $batch->rejected_name }}</strong> on {{ $when($batch->rejected_at) }}: {{ $batch->reject_reason }}</div>
+        <div class="alert alert-danger f-13"><strong>{{ __('Sent back by :v1', ['v1' => $batch->rejected_name]) }}</strong> on {{ $when($batch->rejected_at) }}: {{ $batch->reject_reason }}</div>
     @elseif ($myLevel && !$canAct && in_array($myLevel, $levels))
-        <div class="alert alert-info f-13">You prepared this revision, so somebody else has to approve it.</div>
+        <div class="alert alert-info f-13">{{ __('You prepared this revision, so somebody else has to approve it.') }}</div>
     @elseif ($myLevel)
-        <div class="alert alert-warning f-13">Waiting for the <strong>{{ strtoupper($myLevel) }}</strong>'s approval.</div>
+        <div class="alert alert-warning f-13">{{ __('Waiting for the') }} <strong>{{ strtoupper($myLevel) }}</strong>'s approval.</div>
     @elseif ($batch->status === 'approved')
-        <div class="alert alert-success f-13">Approved. The new salaries are paid from <strong>{{ $payMonth }}</strong> payroll; employee records are updated when that month starts.
+        <div class="alert alert-success f-13">{{ __('Approved. The new salaries are paid from') }} <strong>{{ $payMonth }}</strong> payroll; employee records are updated when that month starts.
             {{ $batch->released_at ? 'Letters released on ' . $when($batch->released_at) . '.' : 'Release the letters when you are ready to hand them over.' }}</div>
     @endif
 
@@ -99,8 +99,8 @@
         <div class="table-responsive">
             <table class="table table-hover mb-0 f-13">
                 <thead class="bg-light">
-                    <tr><th>Employee</th><th>Type</th><th>Designation</th><th class="text-right">CTC before</th><th class="text-right">CTC after</th>
-                        <th class="text-right">Hike</th><th class="text-right">Monthly gross</th><th>Arrears</th><th>Letter</th></tr>
+                    <tr><th>{{ __('Employee') }}</th><th>{{ __('Type') }}</th><th>{{ __('Designation') }}</th><th class="text-right">{{ __('CTC before') }}</th><th class="text-right">{{ __('CTC after') }}</th>
+                        <th class="text-right">{{ __('Hike') }}</th><th class="text-right">{{ __('Monthly gross') }}</th><th>{{ __('Arrears') }}</th><th>{{ __('Letter') }}</th></tr>
                 </thead>
                 <tbody>
                 @foreach ($revisions as $r)
@@ -120,7 +120,7 @@
                         <td class="f-12">{{ $r->arrears_amount ? $inr($r->arrears_amount) : '—' }}@if ($r->arrears_note)<br><span class="text-lightest">{{ $r->arrears_note }}</span>@endif</td>
                         <td class="text-nowrap">
                             <a href="{{ route('salary-revisions.letter', $r->id) }}" target="_blank" class="f-12"><i class="fa fa-file-pdf mr-1"></i>{{ $r->letter_no ?: 'Preview' }}</a>
-                            @if ($r->applied_at)<br><span class="badge badge-success f-10">On record</span>@elseif ($batch->status === 'approved')<br><span class="badge badge-light border f-10">From {{ $payMonth }}</span>@endif
+                            @if ($r->applied_at)<br><span class="badge badge-success f-10">{{ __('On record') }}</span>@elseif ($batch->status === 'approved')<br><span class="badge badge-light border f-10">{{ __('From :v1', ['v1' => $payMonth]) }}</span>@endif
                         </td>
                     </tr>
                 @endforeach
@@ -130,7 +130,7 @@
     </div>
 
     <div class="bg-white rounded b-shadow-4 p-3 mb-4">
-        <h5 class="f-14 font-weight-600 mb-2">History</h5>
+        <h5 class="f-14 font-weight-600 mb-2">{{ __('History') }}</h5>
         @foreach ($logs as $l)
             <div class="f-13 mb-1"><span class="text-lightest">{{ $when($l->created_at) }}</span> · <strong>{{ $actions[$l->action] ?? $l->action }}</strong>
                 {{ $l->user_name ? 'by ' . $l->user_name : '' }}@if ($l->note) — <span class="text-dark-grey">{{ $l->note }}</span>@endif</div>

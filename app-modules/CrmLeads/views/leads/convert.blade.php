@@ -7,8 +7,8 @@
 @endphp
 <div class="crm-panel" id="ld-convert">
     <div class="crm-panel-head">
-        <h4>Convert {{ $l->number }} · {{ $l->company_name }}</h4>
-        <a href="{{ $back }}" class="ml-auto f-13" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-arrow-left mr-1"></i>Back to the lead</a>
+        <h4>{{ __('Convert :v1 · :v2', ['v1' => $l->number, 'v2' => $l->company_name]) }}</h4>
+        <a href="{{ $back }}" class="ml-auto f-13" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-arrow-left mr-1"></i>{{ __('Back to the lead') }}</a>
     </div>
 
     @if ($problems)
@@ -20,13 +20,13 @@
         <form id="ld-convert-form" class="crm-form" onsubmit="event.preventDefault(); ldConvert()">
             @csrf
             <div class="form-group">
-                <label class="d-flex align-items-center" style="gap: 8px"><input type="radio" name="account_mode" value="existing" @checked($mode === 'existing')> Link an existing account</label>
-                <label class="d-flex align-items-center" style="gap: 8px"><input type="radio" name="account_mode" value="new" @checked($mode === 'new')> Create a new account</label>
+                <label class="d-flex align-items-center" style="gap: 8px"><input type="radio" name="account_mode" value="existing" @checked($mode === 'existing')> {{ __('Link an existing account') }}</label>
+                <label class="d-flex align-items-center" style="gap: 8px"><input type="radio" name="account_mode" value="new" @checked($mode === 'new')> {{ __('Create a new account') }}</label>
             </div>
 
             <div class="ld-mode" data-mode="existing">
                 <div class="form-group">
-                    <label for="c-client">Account <sup>*</sup></label>
+                    <label for="c-client">{{ __('Account') }} <sup>*</sup></label>
                     <select name="client_id" id="c-client" class="form-control select-picker" data-live-search="true" data-size="8" data-dropup-auto="false">
                         <option value="">--</option>
                         @foreach ($accounts as $a)<option value="{{ $a->user_id }}" @selected((int) $l->client_id === (int) $a->user_id)>{{ $a->company_name }}{{ $a->client_code ? ' (' . $a->client_code . ')' : '' }}</option>@endforeach
@@ -37,15 +37,15 @@
             <div class="ld-mode" data-mode="new">
                 <div class="row">
                     <div class="col-md-8 form-group">
-                        <label for="c-name">Account name (legal name) <sup>*</sup></label>
+                        <label for="c-name">{{ __('Account name (legal name)') }} <sup>*</sup></label>
                         <input type="text" name="company_name" id="c-name" class="form-control" value="{{ $l->company_name }}" maxlength="191">
                     </div>
                     <div class="col-md-4 form-group">
-                        <label for="c-code">Client Code <sup>*</sup></label>
+                        <label for="c-code">{{ __('Client Code') }} <sup>*</sup></label>
                         <input type="text" name="client_code" id="c-code" class="form-control text-uppercase" value="{{ $suggestedCode }}" maxlength="12">
                     </div>
                 </div>
-                <p class="crm-muted">The account gets the lead's address, website and currency, and {{ $l->owner_name ?: 'the lead owner' }} as its owner. No login or email is sent to the client.</p>
+                <p class="crm-muted">{{ __('The account gets the lead\'s address, website and currency, and :v1 as its owner. No login or email is sent to the client.', ['v1' => $l->owner_name ?: 'the lead owner']) }}</p>
             </div>
 
             @if ($l->decision_maker_name && mb_strtolower(trim($l->decision_maker_name)) !== mb_strtolower(\AppModules\CrmLeads\Services\Leads::name($l)))
@@ -53,7 +53,7 @@
                     Also add the decision maker, {{ $l->decision_maker_name }}, as a contact</label>
             @endif
 
-            <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14" id="ld-convert-go"><i class="fa fa-exchange-alt mr-1"></i>Convert</button></div>
+            <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14" id="ld-convert-go"><i class="fa fa-exchange-alt mr-1"></i>{{ __('Convert') }}</button></div>
         </form>
     @endif
 </div>

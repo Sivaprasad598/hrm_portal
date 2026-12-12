@@ -14,21 +14,21 @@
     [$band, $days] = Tenders::band($t);
     $ticked = array_filter(explode(',', (string) $t->checklist));
     $docs = Options::pairs('tender_document');
-    $kv = function (array $pairs) { $out = '<dl class="tn-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '') { $out .= '<dt>' . e($k) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
+    $kv = function (array $pairs) { $out = '<dl class="tn-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '') { $out .= '<dt>' . e(__t($k)) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
 @endphp
 <div class="crm-panel" id="tn-panel">
     <div class="crm-panel-head">
         <h4>{{ $t->title }}</h4>
-        <span class="tn-status" style="--c: {{ Tenders::STATUSES[$t->status][1] }}">{{ Tenders::STATUSES[$t->status][0] }}</span>
-        @if ($canEdit)<a href="{{ route('crm.tenders.edit', $t->id) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>Edit</a>@endif
+        <span class="tn-status" style="--c: {{ Tenders::STATUSES[$t->status][1] }}">{{ __t(Tenders::STATUSES[$t->status][0]) }}</span>
+        @if ($canEdit)<a href="{{ route('crm.tenders.edit', $t->id) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>@endif
     </div>
     <div class="crm-muted mb-3">{{ $t->number }} · {{ Tenders::TYPES[$t->type] ?? $t->type }} · {{ $t->client_name ?: $t->authority }} · Bid owner {{ $t->owner_name ?: '--' }}
         @if ($lead) · Lead <a href="{{ route('crm.leads.show', $lead->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $lead->number }}</a>@endif
-        @if ($t->client_id && Route::has('crm.accounts.360')) · <a href="{{ route('crm.accounts.360', $t->client_id) }}">Company 360</a>@endif</div>
+        @if ($t->client_id && Route::has('crm.accounts.360')) · <a href="{{ route('crm.accounts.360', $t->client_id) }}">{{ __('Company 360') }}</a>@endif</div>
 
     @if ($band === 'overdue' || $band === 'le3')
         <div class="tn-banner {{ $band === 'overdue' ? 'is-late' : 'is-soon' }}"><i class="fa fa-clock"></i>
-            <span>{{ $band === 'overdue' ? 'The submission deadline has passed' : 'Due in ' . ($days === 0 ? 'less than a day' : $days . ' day' . ($days === 1 ? '' : 's')) }} - {{ $dt($t->deadline_at) }}, not yet submitted.</span></div>
+            <span>{{ __(':v1 - :v2, not yet submitted.', ['v1' => $band === 'overdue' ? __('The submission deadline has passed') : 'Due in ' . ($days === 0 ? __('less than a day') : $days . ' day' . ($days === 1 ? '' : 's')), 'v2' => $dt($t->deadline_at)]) }}</span></div>
     @endif
 
     {{-- Go/No-Go: management decides (the approver themselves) --}}
@@ -36,17 +36,17 @@
         <div class="tn-banner is-{{ $approval }}">
             <i class="fa {{ $approval === 'approved' ? 'fa-check-circle' : ($approval === 'rejected' ? 'fa-times-circle' : 'fa-hourglass-half') }}"></i>
             <span>
-                @if ($scorecard['score'] !== null)<b>Bid / No-Bid score {{ $scorecard['score'] }} ({{ \AppModules\CrmTenders\Services\Scorecard::recommendation($scorecard['score']) }})</b> ·
-                @elseif ($approval === 'pending')<b>No scorecard yet</b> ·
+                @if ($scorecard['score'] !== null)<b>{{ __('Bid / No-Bid score :v1 (:v2)', ['v1' => $scorecard['score'], 'v2' => \AppModules\CrmTenders\Services\Scorecard::recommendation($scorecard['score'])]) }}</b> ·
+                @elseif ($approval === 'pending')<b>{{ __('No scorecard yet') }}</b> ·
                 @endif
-                @if ($approval === 'pending') Go/No-Go waiting for {{ $approvalRows->where('status', 'pending')->map(fn ($r) => $r->approver_id ? DB::table('users')->where('id', $r->approver_id)->value('name') : (DB::table('roles')->where('name', $r->approver_role)->value('display_name') ?: $r->approver_role))->implode(', ') }}.
-                @elseif ($approval === 'approved') Go approved - the bid can be prepared.
+                @if ($approval === 'pending') {{ __('Go/No-Go waiting for') }} {{ $approvalRows->where('status', 'pending')->map(fn ($r) => $r->approver_id ? DB::table('users')->where('id', $r->approver_id)->value('name') : (DB::table('roles')->where('name', $r->approver_role)->value('display_name') ?: $r->approver_role))->implode(', ') }}.
+                @elseif ($approval === 'approved') {{ __('Go approved - the bid can be prepared.') }}
                 @else No-Go: {{ $approvalRows->firstWhere('status', 'rejected')->comment ?? '' }} @endif
             </span>
             @if ($myApproval)
                 <span class="ml-auto d-inline-flex" style="gap: 8px">
-                    <button type="button" class="btn btn-success btn-sm" id="tn-go"><i class="fa fa-check mr-1"></i>Go</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" id="tn-nogo">No-Go</button>
+                    <button type="button" class="btn btn-success btn-sm" id="tn-go"><i class="fa fa-check mr-1"></i>{{ __('Go') }}</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" id="tn-nogo">{{ __('No-Go') }}</button>
                 </span>
             @endif
         </div>
@@ -57,7 +57,7 @@
             @foreach ($next as $to)
                 <a href="{{ route('crm.tenders.move.form', [$t->id, $to]) }}" class="btn btn-sm {{ in_array($to, ['cancelled', 'on_hold'], true) ? 'btn-outline-secondary' : 'btn-outline-primary' }}"
                    onclick="event.preventDefault(); crmReloadPanel(this.href)">
-                    {{ $to === 'go_no_go' ? 'Request Go/No-Go approval' : ($t->status === 'on_hold' && $to !== 'cancelled' ? 'Resume (' . Tenders::STATUSES[$to][0] . ')' : Tenders::STATUSES[$to][0]) }}</a>
+                    {{ $to === 'go_no_go' ? __('Request Go/No-Go approval') : ($t->status === 'on_hold' && $to !== 'cancelled' ? __('Resume (:stage)', ['stage' => __t(Tenders::STATUSES[$to][0])]) : __t(Tenders::STATUSES[$to][0])) }}</a>
             @endforeach
         </div>
     @endif
@@ -65,7 +65,7 @@
     <div class="crm-tabs">
         @foreach (['overview' => 'Overview', 'scorecard' => 'Bid / No-Bid', 'documents' => 'Documents', 'team' => 'Team tasks', 'emd' => 'EMD & guarantees',
             'amendments' => 'Corrigenda & queries', 'result' => 'Bidders & result', 'activities' => 'Activities', 'meetings' => 'Meetings', 'progress' => 'Progress', 'history' => 'History'] as $key => $label)
-            <a href="#" class="{{ $tab === $key ? 'is-active' : '' }}" onclick="event.preventDefault(); crmReloadPanel('{{ $tabUrl($key) }}')">{{ $label }}
+            <a href="#" class="{{ $tab === $key ? 'is-active' : '' }}" onclick="event.preventDefault(); crmReloadPanel('{{ $tabUrl($key) }}')">{{ __t($label) }}
                 @if ($key === 'scorecard' && $scorecard['score'] !== null)<span class="crm-count">{{ $scorecard['score'] }}</span>@endif
                 @if ($key === 'team')<span class="crm-count">{{ $tasks->where('status', 'open')->count() }}</span>@endif
                 @if ($key === 'emd')<span class="crm-count">{{ $securities->count() }}</span>@endif
@@ -80,20 +80,20 @@
     @if ($tab === 'overview')
         <div class="row">
             <div class="col-lg-7">
-                <div class="crm-section">Identity</div>
+                <div class="crm-section">{{ __('Identity') }}</div>
                 {!! $kv(['Reference no.' => $t->reference_no, 'Authority' => $t->authority, 'Account' => $t->client_name ? $t->client_name . ($t->client_code ? ' (' . $t->client_code . ')' : '') : null,
                     'Service line' => Options::label('service_line', $t->service_line), 'Portal' => $t->portal_url]) !!}
-                <div class="crm-section mt-3">Dates</div>
+                <div class="crm-section mt-3">{{ __('Dates') }}</div>
                 {!! $kv(['Published' => $d($t->publication_date), 'Pre-bid meeting' => $dt($t->prebid_at), 'Pre-bid link' => $t->prebid_link,
                     'Submission deadline' => $dt($t->deadline_at), 'Submitted' => $dt($t->submitted_at), 'Technical opening' => $dt($t->tech_opening_at),
                     'Financial opening' => $dt($t->fin_opening_at), 'Bid valid until' => $d($t->bid_validity_until)]) !!}
-                @if ($t->description)<div class="crm-section mt-3">Notes</div><div class="f-13" style="white-space: pre-line">{{ $t->description }}</div>@endif
+                @if ($t->description)<div class="crm-section mt-3">{{ __('Notes') }}</div><div class="f-13" style="white-space: pre-line">{{ $t->description }}</div>@endif
             </div>
             <div class="col-lg-5">
-                <div class="crm-section">Money</div>
+                <div class="crm-section">{{ __('Money') }}</div>
                 {!! $kv(['Estimated value' => $money($t->estimated_value), 'Tender fee' => $money($t->tender_fee),
                     'EMD' => $t->emd_exempt ? 'Exempt - ' . $t->emd_exempt_details : $money($t->emd_amount)]) !!}
-                <div class="crm-section mt-3">Progress</div>
+                <div class="crm-section mt-3">{{ __('Progress') }}</div>
                 {!! $kv(['Pending action' => $t->next_action ? $t->next_action . ($t->next_action_date ? ' · ' . $d($t->next_action_date) : '') : null,
                     'Award reference' => $t->award_reference, 'Award value' => $money($t->award_value),
                     'Loss / cancel reason' => Options::label('tender_loss_reason', $t->loss_reason) ?: Options::label('tender_cancel_reason', $t->loss_reason),
@@ -102,23 +102,23 @@
                 @if (Route::has('crm.opportunities.make') && ($t->status === 'awarded' || $t->lead_id))
                     <div class="f-13 mt-1">@include('crmopportunities::opportunities.link', ['kind' => 'tender', 'id' => $t->id, 'pending' => $t->pending_opportunity && $t->status === 'awarded'])</div>
                 @endif
-                @if ($t->portal_url)<a href="{{ $t->portal_url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm mt-2"><i class="fa fa-external-link-alt mr-1"></i>Open the portal</a>@endif
+                @if ($t->portal_url)<a href="{{ $t->portal_url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm mt-2"><i class="fa fa-external-link-alt mr-1"></i>{{ __('Open the portal') }}</a>@endif
                 @if ($canEdit && \AppModules\CrmTenders\Services\TenderAccess::isManager())
-                    <button type="button" class="btn btn-outline-danger btn-sm mt-2" onclick="crmDelete('{{ route('crm.tenders.destroy', $t->id) }}', 'The tender is removed from the register.')">Remove</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm mt-2" onclick="crmDelete('{{ route('crm.tenders.destroy', $t->id) }}', 'The tender is removed from the register.')">{{ __('Remove') }}</button>
                 @endif
             </div>
         </div>
     @endif
 
     @if ($tab === 'documents')
-        <div class="crm-section">Checklist ({{ count($ticked) }} of {{ count($docs) }})</div>
+        <div class="crm-section">{{ __('Checklist (:v1 of :v2)', ['v1' => count($ticked), 'v2' => count($docs)]) }}</div>
         <ul class="eg-check list-unstyled mb-3" style="columns: 2">
             @foreach ($docs as $k => $v)<li class="f-13 mb-1"><i class="fa {{ in_array($k, $ticked, true) ? 'fa-check-circle text-success' : 'fa-circle text-lightest' }} mr-1"></i>{{ $v }}</li>@endforeach
         </ul>
-        @if ($canEdit)<a href="{{ route('crm.tenders.edit', $t->id) }}" class="f-13" onclick="event.preventDefault(); crmReloadPanel(this.href)">Tick documents</a>@endif
-        @if ($t->missing_docs_note)<div class="crm-warn mt-2">Submitted without: {{ $t->missing_docs_note }}</div>@endif
+        @if ($canEdit)<a href="{{ route('crm.tenders.edit', $t->id) }}" class="f-13" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ __('Tick documents') }}</a>@endif
+        @if ($t->missing_docs_note)<div class="crm-warn mt-2">{{ __('Submitted without: :v1', ['v1' => $t->missing_docs_note]) }}</div>@endif
         @include('crmtenders::tenders.tabs.library')
-        <div class="crm-section mt-3">Uploads for this tender</div>
+        <div class="crm-section mt-3">{{ __('Uploads for this tender') }}</div>
         @include('crm::partials.files', ['files' => $files, 'canEdit' => $canEdit, 'subjectType' => $subjectType, 'subjectId' => $subjectId, 'panelUrl' => $tabUrl('documents')])
     @endif
     @if ($tab === 'scorecard') @include('crmtenders::tenders.tabs.scorecard') @endif
@@ -136,8 +136,8 @@
         <ul class="crm-timeline">
             @foreach ($progress as $p)
                 <li><span class="crm-dot"></span>
-                    <div class="crm-when">{{ \Carbon\Carbon::parse($p->created_at)->timezone($tz)->format('d M Y, H:i') }} · {{ $p->by_name ?: 'System' }}</div>
-                    <div class="crm-what">@if ($p->from_status && $p->from_status !== $p->to_status){{ Tenders::STATUSES[$p->from_status][0] ?? $p->from_status }} → @endif<b>{{ Tenders::STATUSES[$p->to_status][0] ?? $p->to_status }}</b>{{ $p->note ? ' · ' . $p->note : '' }}</div>
+                    <div class="crm-when">{{ \Carbon\Carbon::parse($p->created_at)->timezone($tz)->format('d M Y, H:i') }} · {{ $p->by_name ?: __('System') }}</div>
+                    <div class="crm-what">@if ($p->from_status && $p->from_status !== $p->to_status){{ __t(Tenders::STATUSES[$p->from_status][0] ?? $p->from_status) }} → @endif<b>{{ __t(Tenders::STATUSES[$p->to_status][0] ?? $p->to_status) }}</b>{{ $p->note ? ' · ' . $p->note : '' }}</div>
                 </li>
             @endforeach
         </ul>

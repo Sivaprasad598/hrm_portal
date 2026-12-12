@@ -1,6 +1,6 @@
 <div class="modal-header">
     <h5 class="modal-title" id="modelHeading">{{ !empty($override) ? 'Approve before the ' . ($waitingFor ?? 'manager') : __('app.leavesApproveReason') }}</h5>
-    <button type="button"  class="close" data-dismiss="modal" aria-label="Close"><span
+    <button type="button"  class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span
             aria-hidden="true">×</span></button>
 </div>
 <div class="modal-body">
@@ -11,7 +11,7 @@
                     <div class="col-md-12">
                         <div class="form-group my-3">
                             @if (!empty($override))
-                                <p class="f-13 text-dark-grey mb-2">It is still waiting for the {{ $waitingFor ?? 'manager' }}. Approving now ends the remaining steps; say why.</p>
+                                <p class="f-13 text-dark-grey mb-2">{{ __('It is still waiting for the :v1. Approving now ends the remaining steps; say why.', ['v1' => $waitingFor ?? 'manager']) }}</p>
                             @endif
                             <x-forms.textarea class="mr-0 mr-lg-2 mr-md-2" :fieldLabel="!empty($override) ? 'Note (required)' : __('app.reason')"
                                 fieldName="approve_reason" fieldId="approve_reason">

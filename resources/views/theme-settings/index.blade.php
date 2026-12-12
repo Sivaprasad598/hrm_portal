@@ -32,8 +32,8 @@
             {{-- The Epic HR look's colours: everywhere, the sign-in page included --}}
             @php($epicColors = \App\Services\Theme\EpicColors::current())
             <div class="col-lg-12 p-4 border-bottom-grey epic-colors-box">
-                <h4 class="f-16 mb-1">Epic colours</h4>
-                <p class="f-13 text-dark-grey mb-3">The colours of the whole portal and the sign-in page. Pick a set, or choose each colour.</p>
+                <h4 class="f-16 mb-1">{{ __('Epic colours') }}</h4>
+                <p class="f-13 text-dark-grey mb-3">{{ __('The colours of the whole portal and the sign-in page. Pick a set, or choose each colour.') }}</p>
 
                 <div class="d-flex flex-wrap mb-3" style="gap: 10px;">
                     @foreach (\App\Services\Theme\EpicColors::PRESETS as $key => $preset)

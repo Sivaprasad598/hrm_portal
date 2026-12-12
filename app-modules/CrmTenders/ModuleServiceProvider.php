@@ -37,6 +37,11 @@ class ModuleServiceProvider extends ServiceProvider
         Options::register('tender_cancel_reason', 'Tender cancel reasons', 'Needed when a tender is cancelled (No-Go included).');
 
         foreach (array_unique([app()->getLocale(), 'eng', 'en']) as $locale) {
+            // load the language files first: addLines alone marks the whole group as loaded and the files are then never read
+            foreach (['modules', 'permissions'] as $group) {
+                app('translator')->load('*', $group, $locale);
+            }
+
             app('translator')->addLines([
                 'permissions.view_crm_tenders' => 'View Tenders',
                 'permissions.add_crm_tenders' => 'Add Tenders',

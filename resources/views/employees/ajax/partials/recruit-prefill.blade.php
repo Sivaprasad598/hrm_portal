@@ -51,8 +51,8 @@
         who.append(chips);
         top.append(who);
         var links = $('<div class="rc-reg-links"></div>');
-        links.append($('<a href="javascript:;" class="rc-reg-more">All details <i class="fa fa-chevron-down ml-1"></i></a>'));
-        links.append($('<a target="_blank" class="rc-reg-link">Candidate record <i class="fa fa-external-link-alt ml-1"></i></a>').attr('href', prefill.candidate_url));
+        links.append($('<a href="javascript:;" class="rc-reg-more">{{ __('All details') }} <i class="fa fa-chevron-down ml-1"></i></a>'));
+        links.append($('<a target="_blank" class="rc-reg-link">{{ __('Candidate record') }} <i class="fa fa-external-link-alt ml-1"></i></a>').attr('href', prefill.candidate_url));
         top.append(links);
         card.append(top);
 

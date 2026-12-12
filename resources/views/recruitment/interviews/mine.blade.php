@@ -32,33 +32,33 @@
         <div>
             <div class="ms-stats">
                 <div class="ms-stat {{ $toDo->isNotEmpty() ? 'is-warn' : '' }}">
-                    <div class="lbl"><span class="ic" style="--ic-bg:#fff4e5;--ic-fg:#b45309"><i class="fa fa-clipboard-check"></i></span>To do</div>
+                    <div class="lbl"><span class="ic" style="--ic-bg:#fff4e5;--ic-fg:#b45309"><i class="fa fa-clipboard-check"></i></span>{{ __('To do') }}</div>
                     <div class="val">{{ $toDo->count() }}</div>
                     <div class="sub">{{ $toDo->isNotEmpty() ? 'waiting for your scorecard / marks' : 'nothing waiting on you' }}</div>
                 </div>
                 @if ($toConfirm->isNotEmpty())
                     <div class="ms-stat is-warn">
-                        <div class="lbl"><span class="ic" style="--ic-bg:#e0f2fe;--ic-fg:#0369a1"><i class="fa fa-hourglass-half"></i></span>Slots to confirm</div>
+                        <div class="lbl"><span class="ic" style="--ic-bg:#e0f2fe;--ic-fg:#0369a1"><i class="fa fa-hourglass-half"></i></span>{{ __('Slots to confirm') }}</div>
                         <div class="val">{{ $toConfirm->count() }}</div>
-                        <div class="sub">suggested by the system, waiting for HR</div>
+                        <div class="sub">{{ __('suggested by the system, waiting for HR') }}</div>
                     </div>
                 @endif
                 <div class="ms-stat">
-                    <div class="lbl"><span class="ic" style="--ic-bg:#e0f2fe;--ic-fg:#0369a1"><i class="fa fa-calendar-alt"></i></span>Upcoming</div>
+                    <div class="lbl"><span class="ic" style="--ic-bg:#e0f2fe;--ic-fg:#0369a1"><i class="fa fa-calendar-alt"></i></span>{{ __('Upcoming') }}</div>
                     <div class="val">{{ $upcoming->count() }}</div>
-                    <div class="sub">scheduled with you on the panel</div>
+                    <div class="sub">{{ __('scheduled with you on the panel') }}</div>
                 </div>
                 <div class="ms-stat">
-                    <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-check"></i></span>Done</div>
+                    <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-check"></i></span>{{ __('Done') }}</div>
                     <div class="val">{{ $done->count() }}</div>
-                    <div class="sub">your recent rounds</div>
+                    <div class="sub">{{ __('your recent rounds') }}</div>
                 </div>
             </div>
 
             {{-- HR: the slots the system suggested, confirmed (or changed) from here --}}
             @if ($toConfirm->isNotEmpty())
                 <div class="mi-card mi-card--confirm">
-                    <div class="mi-card-head"><h5>Slots to confirm</h5><span class="mi-count">{{ $toConfirm->count() }}</span></div>
+                    <div class="mi-card-head"><h5>{{ __('Slots to confirm') }}</h5><span class="mi-count">{{ $toConfirm->count() }}</span></div>
                     @foreach ($toConfirm as $i)
                         <div class="ms-item d-flex flex-wrap justify-content-between align-items-center f-13" style="gap: 10px">
                             <div class="mr-2">
@@ -96,7 +96,7 @@
                             <div class="text-dark-grey mt-1">
                                 <b>{{ $i->round }}</b> ({{ $i->isTest() ? 'Test' : 'Interview' }}) ·
                                 <i class="fa {{ \App\Models\RecruitInterview::MODES[$i->mode][1] ?? 'fa-circle' }} mx-1"></i>{{ $i->modeLabel() }} · {{ $i->whenText() }}
-                                @if ($i->meeting_link) · <a href="{{ $i->meeting_link }}" target="_blank">Join</a> @endif
+                                @if ($i->meeting_link) · <a href="{{ $i->meeting_link }}" target="_blank">{{ __('Join') }}</a> @endif
                                 @if ($i->location) · {{ $i->location }} @endif
                             </div>
                             @if ($kind === 'done')
@@ -104,7 +104,7 @@
                                     @if ($i->isTest())
                                         {{ $i->marks !== null ? 'Marks: ' . $automation->scoreText($i) : '' }}
                                     @elseif ($myCard)
-                                        Your score: {{ $myCard->overall }}/5 {!! $myCard->recommendationBadge() !!}
+                                        {{ __('Your score') }}: {{ $myCard->overall }}/5 {!! $myCard->recommendationBadge() !!}
                                     @endif
                                     {!! $i->resultBadge() !!}
                                 </div>
@@ -114,12 +114,12 @@
                             @if ($kind === 'todo')
                                 <i class="fa fa-clipboard-check mr-1"></i>{{ $i->isTest() ? 'Enter marks' : 'Give scorecard' }}
                             @else
-                                Open
+                                {{ __('Open') }}
                             @endif
                         </a>
                     </div>
                 @empty
-                    <div class="ms-empty py-3">Nothing here.</div>
+                    <div class="ms-empty py-3">{{ __('Nothing here.') }}</div>
                 @endforelse
                 </div>
             @endforeach

@@ -24,11 +24,11 @@
             <div class="pd-card">
                 <div class="pd-head">Waiting for you
                     @if ($leavesWaiting->count() + $correctionsWaiting->count())
-                        <span class="pd-pill pending">{{ $leavesWaiting->count() + $correctionsWaiting->count() }} to decide</span>
+                        <span class="pd-pill pending">{{ __(':v1 to decide', ['v1' => $leavesWaiting->count() + $correctionsWaiting->count()]) }}</span>
                     @endif
                 </div>
                 @if ($leavesWaiting->isEmpty() && $correctionsWaiting->isEmpty())
-                    <div class="pd-muted">No leave or attendance corrections are waiting for HR.</div>
+                    <div class="pd-muted">{{ __('No leave or attendance corrections are waiting for HR.') }}</div>
                 @else
                     <ul class="pd-list">
                         @foreach ($leavesWaiting->take(4) as $l)
@@ -36,19 +36,19 @@
                             <li>
                                 <span><strong>{{ $l->user?->name }}</strong> · {{ $l->type?->type_name ?: 'Leave' }} ·
                                     {{ $l->leave_date->format('d M') }}{{ $days > 1 ? ' (+' . ($days - 1) . ')' : '' }}</span>
-                                <a href="{{ route('leaves.show', $l->unique_id ?: $l->id) }}" class="pd-act">Review</a>
+                                <a href="{{ route('leaves.show', $l->unique_id ?: $l->id) }}" class="pd-act">{{ __('Review') }}</a>
                             </li>
                         @endforeach
                         @foreach ($correctionsWaiting->take(3) as $c)
                             <li>
-                                <span><strong>{{ $c->user?->name }}</strong> · attendance correction · {{ \Carbon\Carbon::parse($c->date)->format('d M') }}</span>
-                                <a href="{{ route('attendances.by_request') }}?waiting=me" class="pd-act">Review</a>
+                                <span><strong>{{ $c->user?->name }}</strong> {{ __('· attendance correction · :v1', ['v1' => \Carbon\Carbon::parse($c->date)->format('d M')]) }}</span>
+                                <a href="{{ route('attendances.by_request') }}?waiting=me" class="pd-act">{{ __('Review') }}</a>
                             </li>
                         @endforeach
                     </ul>
                     <div class="pd-links">
-                        @if ($leavesWaiting->isNotEmpty())<a href="{{ route('leaves.index') }}?waiting=me">All leave requests ({{ $leavesWaiting->count() }})</a>@endif
-                        @if ($correctionsWaiting->isNotEmpty())<a href="{{ route('attendances.by_request') }}?waiting=me">All corrections ({{ $correctionsWaiting->count() }})</a>@endif
+                        @if ($leavesWaiting->isNotEmpty())<a href="{{ route('leaves.index') }}?waiting=me">{{ __('All leave requests (:v1)', ['v1' => $leavesWaiting->count()]) }}</a>@endif
+                        @if ($correctionsWaiting->isNotEmpty())<a href="{{ route('attendances.by_request') }}?waiting=me">{{ __('All corrections (:v1)', ['v1' => $correctionsWaiting->count()]) }}</a>@endif
                     </div>
                 @endif
             </div>
@@ -59,16 +59,16 @@
     <div class="col-xl-{{ $hasTeam ? '4' : '3' }} col-md-6 mb-3">
         @php $a = $d['attendance']; @endphp
         <a href="{{ route('attendances.by_member') }}?user_id={{ $me->id }}" class="pd-card">
-            <div class="pd-label">My attendance <i class="bi bi-calendar-check"></i></div>
+            <div class="pd-label">{{ __('My attendance') }} <i class="bi bi-calendar-check"></i></div>
             @if ($a)
-                <div class="pd-big">{{ $fmt($a['paid']) }} <small>/ {{ $a['counted'] }} days paid</small></div>
+                <div class="pd-big">{{ $fmt($a['paid']) }} <small>{{ __('/ :v1 days paid', ['v1' => $a['counted']]) }}</small></div>
                 <div class="pd-sub">
                     <span class="{{ $a['lop'] > 0 ? 'bad' : '' }}">{{ $fmt($a['lop']) }} LOP</span> ·
-                    <span class="{{ $a['late'] > 0 ? 'bad' : '' }}">{{ $a['late'] }} late</span>
+                    <span class="{{ $a['late'] > 0 ? 'bad' : '' }}">{{ $a['late'] }} {{ __('late') }}</span>
                 </div>
                 <div class="pd-muted f-11 mt-1">{{ $a['cycle']->start->format('d M') }} – {{ $a['cycle']->end->format('d M') }}</div>
             @else
-                <div class="pd-muted">Not available</div>
+                <div class="pd-muted">{{ __('Not available') }}</div>
             @endif
         </a>
     </div>
@@ -76,7 +76,7 @@
     {{-- Their own leave --}}
     <div class="col-xl-{{ $hasTeam ? '4' : '3' }} col-md-6 mb-3">
         <div class="pd-card">
-            <div class="pd-label">My leave <a href="{{ route('leaves.personal') }}"><i class="bi bi-calendar2-heart"></i></a></div>
+            <div class="pd-label">{{ __('My leave') }} <a href="{{ route('leaves.personal') }}"><i class="bi bi-calendar2-heart"></i></a></div>
             @if ($d['leave'])
                 {{-- Each type by name: left of given, with a bar (as on the employee dashboard) --}}
                 <div class="pd-lbal">
@@ -90,11 +90,11 @@
                     @endforeach
                 </div>
             @else
-                <div class="pd-muted">No leave types assigned</div>
+                <div class="pd-muted">{{ __('No leave types assigned') }}</div>
             @endif
             @php $pending = collect($d['requests'] ?? [])->where('status', 'pending')->count(); @endphp
             @if ($pending)
-                <div class="pd-sub mt-1">{{ $pending }} request{{ $pending > 1 ? 's' : '' }} pending</div>
+                <div class="pd-sub mt-1">{{ __(':v1 request:v2 pending', ['v1' => $pending, 'v2' => $pending > 1 ? 's' : '']) }}</div>
             @endif
             <a href="{{ route('leaves.personal') }}" class="pd-apply">My leaves &amp; apply &rarr;</a>
         </div>
@@ -104,13 +104,13 @@
     <div class="col-xl-{{ $hasTeam ? '4' : '2' }} col-md-6 mb-3">
         @if ($d['otBank'] !== null)
             <a href="{{ route('employees.show', $me->id) }}?tab=ot-bank" class="pd-card">
-                <div class="pd-label">My overtime balance <i class="bi bi-hourglass-split"></i></div>
-                <div class="pd-big">{{ $fmt($d['otBank']) }} <small>hours</small></div>
-                <div class="pd-sub">available to use</div>
+                <div class="pd-label">{{ __('My overtime balance') }} <i class="bi bi-hourglass-split"></i></div>
+                <div class="pd-big">{{ $fmt($d['otBank']) }} <small>{{ __('hours') }}</small></div>
+                <div class="pd-sub">{{ __('available to use') }}</div>
             </a>
         @else
             <a href="{{ route('my-payslips.index') }}" class="pd-card">
-                <div class="pd-label">My payslips <i class="bi bi-receipt"></i></div>
+                <div class="pd-label">{{ __('My payslips') }} <i class="bi bi-receipt"></i></div>
                 <div class="pd-sub">{{ $d['payslip'] ? $d['payslip']['month'] : 'No payslip issued yet' }}</div>
             </a>
         @endif

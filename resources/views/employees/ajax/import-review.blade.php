@@ -37,7 +37,7 @@
     <div class="col-sm-12">
         <div class="add-client bg-white rounded">
             <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">
-                Review import — {{ $preview['file'] }} <span class="f-13 text-lightest">(sheet "{{ $preview['sheet'] }}")</span>
+                Review import — {{ $preview['file'] }} <span class="f-13 text-lightest">({{ __('sheet "') }}{{ $preview['sheet'] }}")</span>
             </h4>
 
             <div class="p-20">
@@ -58,17 +58,17 @@
                 </div>
 
                 <p class="f-13 text-dark-grey mt-2 mb-3">
-                    Will create <strong>{{ $newDepartments }}</strong> division(s), <strong>{{ $newDesignations }}</strong> designation(s)
+                    Will create <strong>{{ $newDepartments }}</strong> {{ __('division(s)') }}, <strong>{{ $newDesignations }}</strong> designation(s)
                     and up to <strong>{{ count($newBranches) }}</strong> branch(es). Nothing has been saved yet.
                     A value that could not be used is left empty and listed under that employee; the rest of the row is imported.
-                    <a href="{{ route('employees.import.report') }}" class="ml-1"><i class="fa fa-download"></i> Download the list of problems (Excel)</a>
+                    <a href="{{ route('employees.import.report') }}" class="ml-1"><i class="fa fa-download"></i> {{ __('Download the list of problems (Excel)') }}</a>
                 </p>
 
                 <ul class="nav nav-tabs mb-3" role="tablist">
-                    <li class="nav-item"><a class="nav-link active f-14" data-toggle="tab" href="#imp-employees">Employees ({{ count($records) }})</a></li>
-                    <li class="nav-item"><a class="nav-link f-14" data-toggle="tab" href="#imp-departments">Divisions ({{ count($m['departments']) + count($m['divisions']) }})</a></li>
-                    <li class="nav-item"><a class="nav-link f-14" data-toggle="tab" href="#imp-designations">Designations ({{ count($m['designations']) }})</a></li>
-                    <li class="nav-item"><a class="nav-link f-14" data-toggle="tab" href="#imp-branches">Branches ({{ count($m['branches']) }})</a></li>
+                    <li class="nav-item"><a class="nav-link active f-14" data-toggle="tab" href="#imp-employees">{{ __('Employees (:v1)', ['v1' => count($records)]) }}</a></li>
+                    <li class="nav-item"><a class="nav-link f-14" data-toggle="tab" href="#imp-departments">{{ __('Divisions (:v1)', ['v1' => count($m['departments']) + count($m['divisions'])]) }}</a></li>
+                    <li class="nav-item"><a class="nav-link f-14" data-toggle="tab" href="#imp-designations">{{ __('Designations (:v1)', ['v1' => count($m['designations'])]) }}</a></li>
+                    <li class="nav-item"><a class="nav-link f-14" data-toggle="tab" href="#imp-branches">{{ __('Branches (:v1)', ['v1' => count($m['branches'])]) }}</a></li>
                 </ul>
 
                 <form id="import-apply-form">
@@ -81,19 +81,19 @@
                                 @foreach (['all' => 'All', 'new' => 'New', 'update' => 'Will change', 'unchanged' => 'No change', 'issues' => 'Something to fix', 'clean' => 'Clean'] as $key => $label)
                                     <button type="button" class="btn btn-sm {{ $key === 'all' ? 'btn-primary' : 'btn-outline-secondary' }} mr-2 mb-1 imp-filter" data-filter="{{ $key }}">{{ $label }}</button>
                                 @endforeach
-                                <input type="text" class="form-control form-control-sm ml-auto mb-1" id="imp-search" placeholder="Search name or EMP ID…" style="max-width:240px">
+                                <input type="text" class="form-control form-control-sm ml-auto mb-1" id="imp-search" placeholder="{{ __('Search name or EMP ID…') }}" style="max-width:240px">
                                 {{-- the rows of the filter chosen, from the uploaded file in its own layout: fix them and upload again --}}
                                 <a href="{{ route('employees.import.rows', ['filter' => 'all']) }}" id="imp-rows-dl" class="btn btn-sm btn-outline-secondary ml-2 mb-1 no-swap" download
-                                   title="These rows from your file, in the same layout, with a Problems column - fix them and upload the file again">
-                                    <i class="fa fa-file-excel mr-1"></i>Download <span id="imp-rows-label">all rows</span>
+                                   title="{{ __('These rows from your file, in the same layout, with a Problems column - fix them and upload the file again') }}">
+                                    <i class="fa fa-file-excel mr-1"></i>{{ __('Download') }} <span id="imp-rows-label">{{ __('all rows') }}</span>
                                 </a>
                             </div>
                             <div class="imp-scroll border rounded">
                                 <table class="table table-hover imp-table mb-0">
                                     <thead>
                                         <tr>
-                                            <th>Line</th><th>EMP ID</th><th>Employee</th><th>Changes (now → sheet)</th><th>Division</th><th>Designation</th><th>Branch</th>
-                                            <th>DOJ</th><th class="text-right">CTC / year</th><th>Email (sign-in)</th><th>Checks</th>
+                                            <th>{{ __('Line') }}</th><th>{{ __('EMP ID') }}</th><th>{{ __('Employee') }}</th><th>{{ __('Changes (now → sheet)') }}</th><th>{{ __('Division') }}</th><th>{{ __('Designation') }}</th><th>{{ __('Branch') }}</th>
+                                            <th>DOJ</th><th class="text-right">{{ __('CTC / year') }}</th><th>{{ __('Email (sign-in)') }}</th><th>{{ __('Checks') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -110,14 +110,14 @@
                                                 <td>
                                                     <span class="f-w-500">{{ $r['name'] }}</span>
                                                     @if ($r['skip'])
-                                                        <span class="imp-st imp-st--skip">not imported</span>
+                                                        <span class="imp-st imp-st--skip">{{ __('not imported') }}</span>
                                                     @elseif ($r['match'])
-                                                        <span class="imp-st" title="Already in the system: {{ $r['match']['name'] }} (matched by {{ $r['match']['by'] }})">existing</span>
+                                                        <span class="imp-st" title="Already in the system: {{ $r['match']['name'] }} (matched by {{ $r['match']['by'] }})">{{ __('existing') }}</span>
                                                     @else
-                                                        <span class="imp-st imp-st--new">new</span>
+                                                        <span class="imp-st imp-st--new">{{ __('new') }}</span>
                                                     @endif
                                                     @if ($r['rejoined'])
-                                                        <span class="imp-st imp-st--info" title="{{ $r['previous_joining_date'] ? 'First joined ' . $date($r['previous_joining_date']) : '' }}">rejoined</span>
+                                                        <span class="imp-st imp-st--info" title="{{ $r['previous_joining_date'] ? 'First joined ' . $date($r['previous_joining_date']) : '' }}">{{ __('rejoined') }}</span>
                                                     @endif
                                                 </td>
                                                 {{-- what this sheet changes for an existing employee: now -> from the sheet --}}
@@ -125,9 +125,9 @@
                                                     @if ($r['skip'])
                                                         <span class="text-lightest">—</span>
                                                     @elseif (!$r['match'])
-                                                        <span class="text-lightest">added</span>
+                                                        <span class="text-lightest">{{ __('added') }}</span>
                                                     @elseif (!$changes)
-                                                        <span class="text-lightest">no change</span>
+                                                        <span class="text-lightest">{{ __('no change') }}</span>
                                                     @else
                                                         @foreach ($changes as [$label, $from, $to])
                                                             <div class="imp-c"><span class="l">{{ $label }}</span> <s>{{ $from !== '' ? $from : 'empty' }}</s> → <b>{{ $to }}</b></div>
@@ -198,10 +198,10 @@
 
                         {{-- Designations --}}
                         <div class="tab-pane fade" id="imp-designations">
-                            <p class="f-12 text-lightest">Spellings that differ only in case, dots, spaces or Jr/Junior, Sr/Senior, Modeller/Modeler are one designation. Rename any of them afterwards on HR → Designation.</p>
+                            <p class="f-12 text-lightest">{{ __('Spellings that differ only in case, dots, spaces or Jr/Junior, Sr/Senior, Modeller/Modeler are one designation. Rename any of them afterwards on HR → Designation.') }}</p>
                             <div class="imp-scroll border rounded">
                                 <table class="table imp-table mb-0">
-                                    <thead><tr><th></th><th>Designation</th><th class="text-right">Employees</th><th>Spellings in the sheet</th></tr></thead>
+                                    <thead><tr><th></th><th>{{ __('Designation') }}</th><th class="text-right">{{ __('Employees') }}</th><th>{{ __('Spellings in the sheet') }}</th></tr></thead>
                                     <tbody>
                                         @foreach ($m['designations'] as $d)
                                             <tr>
@@ -218,17 +218,17 @@
 
                         {{-- Branches --}}
                         <div class="tab-pane fade" id="imp-branches">
-                            <p class="f-12 text-lightest">"Murali Nagar" is the Visakhapatnam branch. Untick a new branch to leave it for later: its employees are imported without a branch.</p>
+                            <p class="f-12 text-lightest">{{ __('"Murali Nagar" is the Visakhapatnam branch. Untick a new branch to leave it for later: its employees are imported without a branch.') }}</p>
                             <table class="table imp-table">
-                                <thead><tr><th>Create</th><th>Branch</th><th class="text-right">Employees</th><th>Written in the sheet as</th></tr></thead>
+                                <thead><tr><th>{{ __('Create') }}</th><th>{{ __('Branch') }}</th><th class="text-right">{{ __('Employees') }}</th><th>{{ __('Written in the sheet as') }}</th></tr></thead>
                                 <tbody>
                                     @foreach ($m['branches'] as $key => $b)
                                         <tr>
                                             <td>
                                                 @if ($b['id'])
-                                                    <span class="badge badge-light border f-10">exists</span>
+                                                    <span class="badge badge-light border f-10">{{ __('exists') }}</span>
                                                 @else
-                                                    <input type="checkbox" name="branches[]" value="{{ $key }}" checked> <span class="badge badge-primary f-10">new</span>
+                                                    <input type="checkbox" name="branches[]" value="{{ $key }}" checked> <span class="badge badge-primary f-10">{{ __('new') }}</span>
                                                 @endif
                                             </td>
                                             <td class="f-w-500">{{ $b['name'] }}</td>
@@ -244,9 +244,9 @@
 
                     <div class="row mt-4">
                         <div class="col-md-4">
-                            <label class="f-14 text-dark-grey mb-1" for="import-password">Password for new accounts</label>
+                            <label class="f-14 text-dark-grey mb-1" for="import-password">{{ __('Password for new accounts') }}</label>
                             <input type="text" class="form-control height-35 f-14" id="import-password" name="password" value="{{ $defaultPassword }}" autocomplete="off">
-                            <p class="f-11 text-lightest mt-1">Every new employee with an email signs in with this. No welcome email is sent. Existing employees keep their password.</p>
+                            <p class="f-11 text-lightest mt-1">{{ __('Every new employee with an email signs in with this. No welcome email is sent. Existing employees keep their password.') }}</p>
                         </div>
                     </div>
                 </form>
@@ -254,9 +254,9 @@
 
             <x-form-actions>
                 <x-forms.button-primary id="import-apply" class="mr-3" icon="check">
-                    Import {{ $s['new'] + $s['update'] }} employee(s)
+                    {{ __('Import') }} {{ $s['new'] + $s['update'] }} {{ __('employee(s)') }}
                 </x-forms.button-primary>
-                <x-forms.button-cancel :link="route('employees.import')" class="border-0 openRightModal">Upload a different file</x-forms.button-cancel>
+                <x-forms.button-cancel :link="route('employees.import')" class="border-0 openRightModal">{{ __('Upload a different file') }}</x-forms.button-cancel>
             </x-form-actions>
         </div>
     </div>

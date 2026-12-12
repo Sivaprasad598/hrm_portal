@@ -18,7 +18,7 @@
         id="employeeTerminationDashboardFrame"
         src="{{ route('legacy.page', 'termination_dashboard') }}"
         style="display: block; width: 100%; border: 0; background: transparent;"
-        title="Employee Terminations">
+        title="{{ __('Employee Terminations') }}">
     </iframe>
 </div>
 
@@ -26,12 +26,12 @@
     <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="terminationModalTitle">Employee Termination</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h5 class="modal-title" id="terminationModalTitle">{{ __('Employee Termination') }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body p-0">
                 <iframe id="employeeTerminationFrame" data-src="{{ route('legacy.page', 'termination') }}"
-                        style="display: block; width: 100%; height: 72vh; border: 0;" title="Employee Termination"></iframe>
+                        style="display: block; width: 100%; height: 72vh; border: 0;" title="{{ __('Employee Termination') }}"></iframe>
             </div>
         </div>
     </div>

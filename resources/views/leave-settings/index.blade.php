@@ -42,7 +42,7 @@
                             <a class="nav-item nav-link f-15 encashment" data-toggle="tab"
                                 href="{{ route('leaves-settings.index') }}?tab=encashment" role="tab"
                                 aria-controls="nav-encashment"
-                                aria-selected="false">Encashment</a>
+                                aria-selected="false">{{ __('Encashment') }}</a>
 
                             <a class="nav-item nav-link f-15 general" data-toggle="tab"
                                 href="{{ route('leaves-settings.index') }}?tab=archive" role="tab"

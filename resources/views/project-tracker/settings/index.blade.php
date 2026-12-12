@@ -9,8 +9,8 @@
     <x-setting-card>
         <x-slot name="header">
             <div class="s-b-n-header d-flex justify-content-between align-items-center border-bottom-grey">
-                <h2 class="mb-0 p-20 f-21 font-weight-normal">Project Tracker</h2>
-                <a href="{{ route('project-types.create') }}" class="btn btn-primary rounded f-14 mr-3 openRightModal"><i class="fa fa-plus mr-1"></i>Add Project Type</a>
+                <h2 class="mb-0 p-20 f-21 font-weight-normal">{{ __('Project Tracker') }}</h2>
+                <a href="{{ route('project-types.create') }}" class="btn btn-primary rounded f-14 mr-3 openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Add Project Type') }}</a>
             </div>
         </x-slot>
 
@@ -21,18 +21,18 @@
                 <form id="hours-form" class="pt-hours" onsubmit="return false">
                     @csrf
                     <div class="pt-hours-text">
-                        <h5><i class="fa fa-clock mr-1"></i>Working hours a day</h5>
+                        <h5><i class="fa fa-clock mr-1"></i>{{ __('Working hours a day') }}</h5>
                         <p>Each employee's capacity is their shift days (less leave and holidays) times this. 8 is the full day; set 7 to leave room for meetings and admin.</p>
                     </div>
                     <div class="pt-hours-field">
-                        <div class="pt-seg" role="radiogroup" aria-label="Working hours a day">
+                        <div class="pt-seg" role="radiogroup" aria-label="{{ __('Working hours a day') }}">
                             @foreach ([7, 7.5, 8] as $h)
                                 <label class="{{ (float) $setting->workday_hours === (float) $h ? 'active' : '' }}"><input type="radio" name="workday_hours" value="{{ $h }}" @checked((float) $setting->workday_hours === (float) $h)>{{ $h }} h</label>
                             @endforeach
                         </div>
                         <span class="text-dark-grey f-13 ml-2">or</span>
                         <input type="number" step="0.5" min="1" max="12" class="form-control pt-hours-other" id="hours-other" placeholder="other"
-                               value="{{ in_array((float) $setting->workday_hours, [7.0, 7.5, 8.0], true) ? '' : (float) $setting->workday_hours }}" aria-label="Other working hours">
+                               value="{{ in_array((float) $setting->workday_hours, [7.0, 7.5, 8.0], true) ? '' : (float) $setting->workday_hours }}" aria-label="{{ __('Other working hours') }}">
                     </div>
                 </form>
             </div>
@@ -41,10 +41,10 @@
             <div class="pt-card mb-4" id="money-form">
                 <div class="pt-money-row">
                     <div class="pt-hours-text">
-                        <h5><i class="fa fa-rupee-sign mr-1"></i>Revenue to date</h5>
+                        <h5><i class="fa fa-rupee-sign mr-1"></i>{{ __('Revenue to date') }}</h5>
                         <p>What a project has earned so far. Each project's Profitability tab can still switch between them.</p>
                     </div>
-                    <div class="pt-seg" role="radiogroup" aria-label="Revenue to date">
+                    <div class="pt-seg" role="radiogroup" aria-label="{{ __('Revenue to date') }}">
                         @foreach (['earned' => 'Budget × % done', 'billed' => 'Invoiced', 'received' => 'Received'] as $value => $label)
                             <label class="{{ ($setting->revenue_method ?: 'earned') === $value ? 'active' : '' }}"><input type="radio" name="revenue_method" value="{{ $value }}" @checked(($setting->revenue_method ?: 'earned') === $value)>{{ $label }}</label>
                         @endforeach
@@ -52,10 +52,10 @@
                 </div>
                 <div class="pt-money-row">
                     <div class="pt-hours-text">
-                        <h5><i class="fa fa-building mr-1"></i>Shared costs</h5>
-                        <p>Rent, power, internet and the like, split across the projects each month.</p>
+                        <h5><i class="fa fa-building mr-1"></i>{{ __('Shared costs') }}</h5>
+                        <p>{{ __('Rent, power, internet and the like, split across the projects each month.') }}</p>
                     </div>
-                    <div class="pt-seg" role="radiogroup" aria-label="Shared costs">
+                    <div class="pt-seg" role="radiogroup" aria-label="{{ __('Shared costs') }}">
                         @foreach (['hours' => 'By hours worked', 'headcount' => 'By people', 'none' => 'Leave out'] as $value => $label)
                             <label class="{{ ($setting->overhead_method ?: 'hours') === $value ? 'active' : '' }}"><input type="radio" name="overhead_method" value="{{ $value }}" @checked(($setting->overhead_method ?: 'hours') === $value)>{{ $label }}</label>
                         @endforeach
@@ -64,8 +64,8 @@
                 @if ($categories->isNotEmpty())
                     <div class="pt-money-cats">
                         <div class="pt-hours-text mb-2">
-                            <h5><i class="fa fa-tags mr-1"></i>Expense categories</h5>
-                            <p><b>Direct</b>: spent for the project it is booked to (equipment, travel, field). <b>Shared</b>: spent for the office, split across all projects.</p>
+                            <h5><i class="fa fa-tags mr-1"></i>{{ __('Expense categories') }}</h5>
+                            <p><b>{{ __('Direct') }}</b>{{ __(': spent for the project it is booked to (equipment, travel, field).') }} <b>{{ __('Shared') }}</b>{{ __(': spent for the office, split across all projects.') }}</p>
                         </div>
                         <div class="pt-cats">
                             @foreach ($categories as $category)
@@ -85,7 +85,7 @@
 
             {{-- Project types: one per production Division --}}
             <div class="pt-section-head">
-                <h5>Project types <span class="pt-count">{{ $types->count() }}</span></h5>
+                <h5>{{ __('Project types') }} <span class="pt-count">{{ $types->count() }}</span></h5>
                 <p>What a project's work is counted in, the steps it goes through, and how much each designation does in a day. A project takes its type's steps and grace days.</p>
             </div>
 
@@ -96,10 +96,10 @@
                             <div class="pt-type-head">
                                 <span class="pt-type-dot"></span>
                                 <div style="min-width: 0">
-                                    <div class="pt-type-name">{{ $type->name }} @unless ($type->active)<span class="pt-pill">Not in use</span>@endunless</div>
-                                    <div class="pt-type-sub">{{ $type->division?->team_name ?? 'Any Division' }} · counted in <b>{{ $type->unitText() }}</b> · {{ $type->grace_days }} grace day{{ $type->grace_days == 1 ? '' : 's' }}</div>
+                                    <div class="pt-type-name">{{ $type->name }} @unless ($type->active)<span class="pt-pill">{{ __('Not in use') }}</span>@endunless</div>
+                                    <div class="pt-type-sub">{{ __(':v1 · counted in', ['v1' => $type->division?->team_name ?? 'Any Division']) }} <b>{{ $type->unitText() }}</b> {{ __('· :v1 grace day:v2', ['v1' => $type->grace_days, 'v2' => $type->grace_days == 1 ? '' : 's']) }}</div>
                                 </div>
-                                <a href="{{ route('project-types.edit', $type->id) }}" class="btn btn-sm btn-outline-secondary openRightModal ml-auto"><i class="fa fa-edit mr-1"></i>Edit</a>
+                                <a href="{{ route('project-types.edit', $type->id) }}" class="btn btn-sm btn-outline-secondary openRightModal ml-auto"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>
                             </div>
 
                             <div class="pt-flow">
@@ -112,17 +112,17 @@
                             <div class="pt-type-foot">
                                 <span><i class="fa fa-tachometer-alt mr-1"></i>
                                     @if ($type->rates->isEmpty())
-                                        <span class="text-warning">No daily rates yet</span> — add them so estimates can be worked out
+                                        <span class="text-warning">{{ __('No daily rates yet') }}</span> — add them so estimates can be worked out
                                     @else
                                         {{ $type->rates->take(3)->map(fn ($r) => ($r->designation?->name ?? '?') . ' ' . rtrim(rtrim(number_format($r->units_per_day, 2), '0'), '.') . ' ' . $type->unitText() . '/day')->implode(' · ') }}{{ $type->rates->count() > 3 ? ' · +' . ($type->rates->count() - 3) . ' more' : '' }}
                                     @endif
                                 </span>
-                                <span class="ml-auto text-nowrap">{{ $type->projects_count }} project{{ $type->projects_count == 1 ? '' : 's' }}</span>
+                                <span class="ml-auto text-nowrap">{{ $type->projects_count }} {{ __('project') }}{{ $type->projects_count == 1 ? '' : 's' }}</span>
                             </div>
                         </div>
                     </div>
                 @empty
-                    <div class="col-12"><x-cards.no-record icon="layer-group" message="No project types yet. Add one for each Division that runs projects." /></div>
+                    <div class="col-12"><x-cards.no-record icon="layer-group" message="{{ __('No project types yet. Add one for each Division that runs projects.') }}" /></div>
                 @endforelse
             </div>
         </div>

@@ -25,6 +25,9 @@ class AccessCatalog
         'payroll' => 'Payroll',
         'assets' => 'Assets',
         'biometric' => 'Biometric',
+        'work' => 'Work',
+        'finance' => 'Finance',
+        'clients-index' => 'Clients',
         'settings' => 'Settings',
     ];
 
@@ -74,6 +77,30 @@ class AccessCatalog
         'company-settings-index' => ['manage_company_setting' => 'Change'],
         'role-permissions-index' => ['manage_role_permission_setting' => 'Change access (this page)'],
         'assign-menus-index' => ['manage_role_permission_setting' => 'Change access (this page)'],
+        // Work
+        'project-dashboard' => ['view_projects' => 'See projects', 'view_project_profit' => 'Money and profit'],
+        'work-schedule' => ['view_projects' => 'See projects', 'edit_projects' => 'Edit projects (baselines, map layers)'],
+        'projects-index' => ['view_projects' => 'See', 'add_projects' => 'Add', 'edit_projects' => 'Edit', 'delete_projects' => 'Delete',
+            'view_project_profit' => 'Money and profit', 'manage_project_setting' => 'Tracker setup (types, stages)'],
+        'resource-planner' => ['view_projects' => 'See projects'],
+        'employee-kpis' => ['view_projects' => 'See projects', 'view_all_employee_kpis' => 'Everyone\'s KPIs (else only their own)'],
+        'tasks-index' => ['view_tasks' => 'See', 'add_tasks' => 'Add', 'edit_tasks' => 'Edit', 'delete_tasks' => 'Delete'],
+        'timelogs-index' => ['view_timelogs' => 'See', 'add_timelogs' => 'Add', 'edit_timelogs' => 'Edit', 'delete_timelogs' => 'Delete', 'approve_timelogs' => 'Approve'],
+        'contracts-index' => ['view_contract' => 'See', 'add_contract' => 'Add', 'edit_contract' => 'Edit', 'delete_contract' => 'Delete'],
+        // Finance
+        'invoices-index' => ['finance_access' => 'Use invoices, payments, notes, refunds', 'view_invoices' => 'See invoices (everyone\'s = full Finance)',
+            'finance_manage' => 'Settings, cancel, pay claims and bills'],
+        'finance-recurring-invoices' => ['finance_access' => 'Use Finance', 'finance_manage' => 'Manage Finance'],
+        'payments-index' => ['finance_access' => 'Use Finance', 'finance_manage' => 'Cancel receipts'],
+        'creditnotes-index' => ['finance_access' => 'Use Finance', 'finance_manage' => 'Cancel notes'],
+        'finance-refunds' => ['finance_access' => 'Use Finance', 'finance_manage' => 'Cancel refunds'],
+        'expenses-index' => ['finance_access' => 'See all expenses', 'finance_manage' => 'Pay claims and bills, categories',
+            'approve_any_expense_claim' => 'Approve anyone\'s claim (managers approve their team anyway)'],
+        'estimates-index' => ['view_estimates' => 'See', 'add_estimates' => 'Add', 'edit_estimates' => 'Edit', 'delete_estimates' => 'Delete'],
+        'bankaccounts-index' => ['view_bankaccount' => 'See', 'add_bankaccount' => 'Add', 'edit_bankaccount' => 'Edit', 'delete_bankaccount' => 'Delete'],
+        // Clients
+        'clients-index' => ['view_clients' => 'See', 'add_clients' => 'Add', 'edit_clients' => 'Edit', 'delete_clients' => 'Delete',
+            'view_client_contacts' => 'See contacts', 'view_client_document' => 'See documents', 'view_client_note' => 'See notes'],
     ];
 
     /** The words for a permission level (permission_types). */

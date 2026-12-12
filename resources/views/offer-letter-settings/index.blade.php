@@ -28,7 +28,7 @@
         <x-setting-card>
             <x-slot name="header">
                 <div class="s-b-n-header" id="tabs">
-                    <h2 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Letter Settings</h2>
+                    <h2 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Letter Settings') }}</h2>
                 </div>
             </x-slot>
 
@@ -39,17 +39,17 @@
                     <input type="hidden" name="preview" id="preview-which" value="offer">
 
                     <div class="alert alert-info f-13">
-                        Every word of the offer, relieving and experience letters is here. Placeholders in curly brackets are filled in for each
-                        employee (click one to copy it); put text between <code>**</code> to make it <strong>bold</strong>.
-                        Paragraphs are separated by a blank line. <strong>Preview</strong> shows the letter as it is on this form,
-                        for a sample employee, before you save. Both letters share the footer and the stamp.
+                        {{ __('Every word of the offer, relieving and experience letters is here. Placeholders in curly brackets are filled in for each') }}
+                        employee (click one to copy it); put text between <code>**</code> {{ __('to make it') }} <strong>{{ __('bold') }}</strong>.
+                        Paragraphs are separated by a blank line. <strong>{{ __('Preview') }}</strong> shows the letter as it is on this form,
+                        {{ __('for a sample employee, before you save. Both letters share the footer and the stamp.') }}
                     </div>
 
                     <ul class="nav nav-tabs ol-tabs mb-3" role="tablist">
-                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab-offer" data-preview="offer" role="tab">Offer Letter</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-relieving" data-preview="relieving" role="tab">Relieving Letter</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-experience" data-preview="experience" role="tab">Experience Letter</a></li>
-                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-hike" data-preview="hike" role="tab">Hike Letter</a></li>
+                        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab-offer" data-preview="offer" role="tab">{{ __('Offer Letter') }}</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-relieving" data-preview="relieving" role="tab">{{ __('Relieving Letter') }}</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-experience" data-preview="experience" role="tab">{{ __('Experience Letter') }}</a></li>
+                        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-hike" data-preview="hike" role="tab">{{ __('Hike Letter') }}</a></li>
                         <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-footer" role="tab">Footer &amp; Stamp</a></li>
                     </ul>
 
@@ -78,7 +78,7 @@
                                     <div class="col-md-4">
                                         <x-forms.text fieldId="reference_format" fieldLabel="Reference format" fieldName="reference_format"
                                             :fieldValue="$settings['reference_format']" fieldRequired="true"/>
-                                        <div class="ol-help"><code>{seq}</code> running number, <code>{year}</code> current year. Next: <strong>{{ $suggested }}</strong></div>
+                                        <div class="ol-help"><code>{seq}</code> {{ __('running number,') }} <code>{year}</code> {{ __('current year. Next:') }} <strong>{{ $suggested }}</strong></div>
                                     </div>
                                     <div class="col-md-2">
                                         <x-forms.number fieldId="reference_digits" fieldLabel="Digits in {seq}" fieldName="reference_digits"
@@ -87,36 +87,36 @@
                                     <div class="col-md-3">
                                         <x-forms.number fieldId="notice_probation_days" fieldLabel="Notice during probation (days)" fieldName="notice_probation_days"
                                             :fieldValue="$settings['notice_probation_days']" minValue="0"/>
-                                        <div class="ol-help">For <code>{notice_probation}</code>.</div>
+                                        <div class="ol-help">{{ __('For') }} <code>{notice_probation}</code>.</div>
                                     </div>
                                     <div class="col-md-3">
                                         <x-forms.select fieldId="notice_unit" fieldLabel="Notice after confirmation shown in" fieldName="notice_unit">
-                                            <option value="days" @selected($settings['notice_unit'] === 'days')>Days (2 months = 60 days)</option>
-                                            <option value="months" @selected($settings['notice_unit'] === 'months')>Months (2 months)</option>
+                                            <option value="days" @selected($settings['notice_unit'] === 'days')>{{ __('Days (2 months = 60 days)') }}</option>
+                                            <option value="months" @selected($settings['notice_unit'] === 'months')>{{ __('Months (2 months)') }}</option>
                                         </x-forms.select>
-                                        <div class="ol-help">For <code>{notice_confirmed}</code>: the employee's Notice Period.</div>
+                                        <div class="ol-help">{{ __('For') }} <code>{notice_confirmed}</code>: the employee's Notice Period.</div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="ol-section">
-                                <h4>Letter</h4>
+                                <h4>{{ __('Letter') }}</h4>
                                 <div class="ol-body">
                                     <x-forms.text fieldId="subject" fieldLabel="Subject (after “Sub.:”)" fieldName="subject" :fieldValue="$settings['subject']"/>
                                     <div class="form-group">
-                                        <label for="paragraphs">Paragraphs</label>
+                                        <label for="paragraphs">{{ __('Paragraphs') }}</label>
                                         <textarea class="form-control" id="paragraphs" name="paragraphs" rows="16">{{ $settings['paragraphs'] }}</textarea>
                                     </div>
                                     <div class="form-group">
-                                        <label for="no_probation_paragraph">When there is no probation (used in place of the paragraph with <code>{probation}</code>)</label>
+                                        <label for="no_probation_paragraph">{{ __('When there is no probation (used in place of the paragraph with') }} <code>{probation}</code>)</label>
                                         <textarea class="form-control" id="no_probation_paragraph" name="no_probation_paragraph" rows="3">{{ $settings['no_probation_paragraph'] }}</textarea>
                                     </div>
                                     <div class="form-group">
-                                        <label for="documents">Documents to bring (one per line, numbered in the letter)</label>
+                                        <label for="documents">{{ __('Documents to bring (one per line, numbered in the letter)') }}</label>
                                         <textarea class="form-control" id="documents" name="documents" rows="6">{{ $settings['documents'] }}</textarea>
                                     </div>
                                     <div class="form-group">
-                                        <label for="note">Note</label>
+                                        <label for="note">{{ __('Note') }}</label>
                                         <textarea class="form-control" id="note" name="note" rows="2">{{ $settings['note'] }}</textarea>
                                     </div>
                                     <div class="row">
@@ -125,10 +125,10 @@
                                         </div>
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                <label for="signoff">Signed off by (one per line)</label>
+                                                <label for="signoff">{{ __('Signed off by (one per line)') }}</label>
                                                 <textarea class="form-control" id="signoff" name="signoff" rows="3">{{ $settings['signoff'] }}</textarea>
                                             </div>
-                                            <div class="ol-help">An empty line (no designation on record) is left out.</div>
+                                            <div class="ol-help">{{ __('An empty line (no designation on record) is left out.') }}</div>
                                         </div>
                                         <div class="col-md-4">
                                             <x-forms.text fieldId="enclosure" fieldLabel="Enclosure line" fieldName="enclosure" :fieldValue="$settings['enclosure']"/>
@@ -138,7 +138,7 @@
                             </div>
 
                             <div class="ol-section">
-                                <h4>Annexure I - Salary Structure</h4>
+                                <h4>{{ __('Annexure I - Salary Structure') }}</h4>
                                 <div class="ol-body">
                                     <div class="row">
                                         <div class="col-md-4">
@@ -152,11 +152,11 @@
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label for="acknowledgement">Acknowledgement</label>
+                                        <label for="acknowledgement">{{ __('Acknowledgement') }}</label>
                                         <textarea class="form-control" id="acknowledgement" name="acknowledgement" rows="2">{{ $settings['acknowledgement'] }}</textarea>
                                     </div>
                                     <div class="form-group">
-                                        <label for="acceptance">Acceptance</label>
+                                        <label for="acceptance">{{ __('Acceptance') }}</label>
                                         <textarea class="form-control" id="acceptance" name="acceptance" rows="3">{{ $settings['acceptance'] }}</textarea>
                                     </div>
                                     <div class="form-group">
@@ -183,12 +183,12 @@
                                             </tr>
                                         @endforeach
                                     </table>
-                                    <div class="ol-help">**text** prints bold. A blank line starts a new paragraph.</div>
+                                    <div class="ol-help">{{ __('**text** prints bold. A blank line starts a new paragraph.') }}</div>
                                 </div>
                             </div>
 
                             <div class="ol-section">
-                                <h4>Letter</h4>
+                                <h4>{{ __('Letter') }}</h4>
                                 <div class="ol-body">
                                     <div class="row">
                                         <div class="col-md-6">
@@ -200,7 +200,7 @@
                                                     <option value="{{ $fmt }}" @selected($settings['relieving_date_format'] === $fmt)>{{ $example }}</option>
                                                 @endforeach
                                             </x-forms.select>
-                                            <div class="ol-help">For <code>{joining_date}</code> and <code>{relieving_date}</code>.</div>
+                                            <div class="ol-help">{{ __('For') }} <code>{joining_date}</code> {{ __('and') }} <code>{relieving_date}</code>.</div>
                                         </div>
                                         <div class="col-md-3">
                                             <x-forms.select fieldId="relieving_letter_date_format" fieldLabel="Letter date" fieldName="relieving_letter_date_format">
@@ -213,7 +213,7 @@
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="relieving_to">To (one line each, after “To,”)</label>
+                                                <label for="relieving_to">{{ __('To (one line each, after “To,”)') }}</label>
                                                 <textarea class="form-control" id="relieving_to" name="relieving_to" rows="4">{{ $settings['relieving_to'] }}</textarea>
                                             </div>
                                         </div>
@@ -223,7 +223,7 @@
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label for="relieving_paragraphs">Paragraphs</label>
+                                        <label for="relieving_paragraphs">{{ __('Paragraphs') }}</label>
                                         <textarea class="form-control" id="relieving_paragraphs" name="relieving_paragraphs" rows="12">{{ $settings['relieving_paragraphs'] }}</textarea>
                                     </div>
                                     <div class="row">
@@ -232,7 +232,7 @@
                                         </div>
                                         <div class="col-md-8">
                                             <div class="form-group">
-                                                <label for="relieving_signoff">Signed off by (one per line)</label>
+                                                <label for="relieving_signoff">{{ __('Signed off by (one per line)') }}</label>
                                                 <textarea class="form-control" id="relieving_signoff" name="relieving_signoff" rows="3">{{ $settings['relieving_signoff'] }}</textarea>
                                             </div>
                                         </div>
@@ -256,12 +256,12 @@
                                             </tr>
                                         @endforeach
                                     </table>
-                                    <div class="ol-help">**text** prints bold. A blank line starts a new paragraph.</div>
+                                    <div class="ol-help">{{ __('**text** prints bold. A blank line starts a new paragraph.') }}</div>
                                 </div>
                             </div>
 
                             <div class="ol-section">
-                                <h4>Letter</h4>
+                                <h4>{{ __('Letter') }}</h4>
                                 <div class="ol-body">
                                     <div class="row">
                                         <div class="col-md-3">
@@ -276,7 +276,7 @@
                                                     <option value="{{ $fmt }}" @selected($settings['experience_date_format'] === $fmt)>{{ $example }}</option>
                                                 @endforeach
                                             </x-forms.select>
-                                            <div class="ol-help">For <code>{joining_date}</code> and <code>{relieving_date}</code>.</div>
+                                            <div class="ol-help">{{ __('For') }} <code>{joining_date}</code> {{ __('and') }} <code>{relieving_date}</code>.</div>
                                         </div>
                                         <div class="col-md-3">
                                             <x-forms.select fieldId="experience_letter_date_format" fieldLabel="Letter date" fieldName="experience_letter_date_format">
@@ -287,15 +287,15 @@
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label for="experience_intro">Opening (above the particulars)</label>
+                                        <label for="experience_intro">{{ __('Opening (above the particulars)') }}</label>
                                         <textarea class="form-control" id="experience_intro" name="experience_intro" rows="5">{{ $settings['experience_intro'] }}</textarea>
                                     </div>
                                     <div class="form-group">
-                                        <label for="experience_particulars">Particulars table: one row a line, <code>Label | value</code> (the first line is the heading row; empty for no table)</label>
+                                        <label for="experience_particulars">{{ __('Particulars table: one row a line,') }} <code>{{ __('Label | value') }}</code> (the first line is the heading row; empty for no table)</label>
                                         <textarea class="form-control" id="experience_particulars" name="experience_particulars" rows="8">{{ $settings['experience_particulars'] }}</textarea>
                                     </div>
                                     <div class="form-group">
-                                        <label for="experience_paragraphs">Paragraphs (below the particulars)</label>
+                                        <label for="experience_paragraphs">{{ __('Paragraphs (below the particulars)') }}</label>
                                         <textarea class="form-control" id="experience_paragraphs" name="experience_paragraphs" rows="7">{{ $settings['experience_paragraphs'] }}</textarea>
                                     </div>
                                     <div class="row">
@@ -304,12 +304,12 @@
                                         </div>
                                         <div class="col-md-8">
                                             <div class="form-group">
-                                                <label for="experience_signoff">Signed off by (one per line)</label>
+                                                <label for="experience_signoff">{{ __('Signed off by (one per line)') }}</label>
                                                 <textarea class="form-control" id="experience_signoff" name="experience_signoff" rows="3">{{ $settings['experience_signoff'] }}</textarea>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="ol-help mt-1">Issued with the Relieving Letter from Exiting Employees → Exited Employees, or from the Letter Generator.</div>
+                                    <div class="ol-help mt-1">{{ __('Issued with the Relieving Letter from Exiting Employees → Exited Employees, or from the Letter Generator.') }}</div>
                                 </div>
                             </div>
                         </div>
@@ -332,7 +332,7 @@
                             </div>
 
                             <div class="ol-section">
-                                <h4>Letter</h4>
+                                <h4>{{ __('Letter') }}</h4>
                                 <div class="ol-body">
                                     <div class="row">
                                         <div class="col-md-4">
@@ -351,33 +351,33 @@
                                     </div>
                                     <x-forms.text fieldId="hike_greeting" fieldLabel="Greeting" fieldName="hike_greeting" :fieldValue="$settings['hike_greeting']"/>
                                     <div class="form-group">
-                                        <label for="hike_intro">Opening</label>
+                                        <label for="hike_intro">{{ __('Opening') }}</label>
                                         <textarea class="form-control" id="hike_intro" name="hike_intro" rows="4">{{ $settings['hike_intro'] }}</textarea>
                                     </div>
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="hike_promotion">Promotion line (only when the designation changes)</label>
+                                                <label for="hike_promotion">{{ __('Promotion line (only when the designation changes)') }}</label>
                                                 <textarea class="form-control" id="hike_promotion" name="hike_promotion" rows="2">{{ $settings['hike_promotion'] }}</textarea>
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="hike_arrears">Arrears line (only when months were already paid)</label>
+                                                <label for="hike_arrears">{{ __('Arrears line (only when months were already paid)') }}</label>
                                                 <textarea class="form-control" id="hike_arrears" name="hike_arrears" rows="2">{{ $settings['hike_arrears'] }}</textarea>
                                             </div>
                                         </div>
                                     </div>
                                     <x-forms.text fieldId="hike_table_intro" fieldLabel="Line above the salary table" fieldName="hike_table_intro" :fieldValue="$settings['hike_table_intro']"/>
-                                    <div class="ol-help">The table follows: Monthly and Annual Gross, existing and revised, and the increase.</div>
+                                    <div class="ol-help">{{ __('The table follows: Monthly and Annual Gross, existing and revised, and the increase.') }}</div>
                                     <div class="form-group">
-                                        <label for="hike_closing">Closing</label>
+                                        <label for="hike_closing">{{ __('Closing') }}</label>
                                         <textarea class="form-control" id="hike_closing" name="hike_closing" rows="5">{{ $settings['hike_closing'] }}</textarea>
                                     </div>
                                     <div class="row">
                                         <div class="col-md-5">
                                             <div class="form-group">
-                                                <label for="hike_signoff">Signed off by (one per line)</label>
+                                                <label for="hike_signoff">{{ __('Signed off by (one per line)') }}</label>
                                                 <textarea class="form-control" id="hike_signoff" name="hike_signoff" rows="3">{{ $settings['hike_signoff'] }}</textarea>
                                             </div>
                                         </div>
@@ -394,7 +394,7 @@
                         {{-- ============================== Footer & stamp ============================== --}}
                         <div class="tab-pane fade" id="tab-footer" role="tabpanel">
                             <div class="ol-section">
-                                <h4>Footer (both letters)</h4>
+                                <h4>{{ __('Footer (both letters)') }}</h4>
                                 <div class="ol-body">
                                     <div class="row">
                                         <div class="col-md-6">
@@ -435,9 +435,9 @@
                                         <div class="col-md-7 ol-stamp">
                                             @if ($stampUrl)
                                                 <div class="f-12 text-dark-grey mb-1">{{ $settings['stamp_image'] ? 'Uploaded' : 'The company\'s own (public/img/sign and stamp.png)' }}:</div>
-                                                <img src="{{ $stampUrl }}" alt="Stamp">
+                                                <img src="{{ $stampUrl }}" alt="{{ __('Stamp') }}">
                                             @else
-                                                <div class="f-12 text-dark-grey">No stamp image yet - upload one.</div>
+                                                <div class="f-12 text-dark-grey">{{ __('No stamp image yet - upload one.') }}</div>
                                             @endif
                                         </div>
                                     </div>
@@ -452,8 +452,8 @@
                 <div class="w-100 border-top-grey">
                     <x-setting-form-actions>
                         <x-forms.button-primary id="save-offer-settings" class="mr-3" icon="check">@lang('app.save')</x-forms.button-primary>
-                        <x-forms.button-secondary id="preview-offer-settings" class="mr-3" icon="eye">Preview Offer Letter</x-forms.button-secondary>
-                        <x-forms.button-cancel id="reset-offer-settings" class="border-0">Restore the default wording</x-forms.button-cancel>
+                        <x-forms.button-secondary id="preview-offer-settings" class="mr-3" icon="eye">{{ __('Preview Offer Letter') }}</x-forms.button-secondary>
+                        <x-forms.button-cancel id="reset-offer-settings" class="border-0">{{ __('Restore the default wording') }}</x-forms.button-cancel>
                     </x-setting-form-actions>
                 </div>
             </x-slot>

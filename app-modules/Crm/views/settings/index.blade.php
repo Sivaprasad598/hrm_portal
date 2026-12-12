@@ -6,16 +6,16 @@
 <div class="content-wrapper" data-swap-links>
     <div class="crm-card">
         <div class="crm-card-head">
-            <h5>CRM Settings</h5>
-            <p>Lists, service lines, numbering and approvers used by Leads, Tenders, Opportunities, Quotes and Purchase Orders.</p>
+            <h5>{{ __('CRM Settings') }}</h5>
+            <p>{{ __('Lists, service lines, numbering and approvers used by Leads, Tenders, Opportunities, Quotes and Purchase Orders.') }}</p>
         </div>
         <div class="px-4 pt-2">
             <div class="crm-tabs">
                 @foreach ($tabs as $key => $label)
-                    <a href="{{ $url($key) }}" class="{{ $tab === $key ? 'is-active' : '' }}">{{ $label }}</a>
+                    <a href="{{ $url($key) }}" class="{{ $tab === $key ? 'is-active' : '' }}">{{ __t($label) }}</a>
                 @endforeach
                 @if (Route::has('crm.templates.index'))
-                    <a href="{{ route('crm.templates.index') }}">Message templates</a>
+                    <a href="{{ route('crm.templates.index') }}">{{ __('Message templates') }}</a>
                 @endif
             </div>
         </div>

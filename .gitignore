@@ -34,6 +34,10 @@ resources/lang/*
 !resources/lang/eng/
 !resources/lang/vendor/backup/eng
 !resources/lang/eng.json
+!resources/lang/hi/
+!resources/lang/hi.json
+!resources/lang/te/
+!resources/lang/te.json
 froiden-verify/
 resources/views/sections/custom_script.blade.php
 demo_db_copy.sql

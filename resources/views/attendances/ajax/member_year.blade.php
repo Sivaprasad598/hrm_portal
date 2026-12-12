@@ -16,7 +16,7 @@
         <span><i class="mc-dot mc-{{ $tone[$key] }}"></i>{{ $statusMeta[$key][0] }}</span>
     @endforeach
     @if ($lop > 0)
-        <span class="ml-auto text-red f-w-500">LOP in {{ $start->year }}: {{ $fmt($lop) }} day(s)</span>
+        <span class="ml-auto text-red f-w-500">{{ __('LOP in :v1: :v2 day(s)', ['v1' => $start->year, 'v2' => $fmt($lop)]) }}</span>
     @endif
 </div>
 

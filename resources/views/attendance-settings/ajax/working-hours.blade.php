@@ -15,7 +15,7 @@
 <div class="w-100 p-4 rules-tab">
     <x-form id="working-hours-form">
         <div class="rules-head">
-            <h3>Working Hours</h3>
+            <h3>{{ __('Working Hours') }}</h3>
             <p>What a full day and a half day are, and the breaks taken off. Applies from
                 {{ $s->wh_effective_from ? \Carbon\Carbon::parse($s->wh_effective_from)->format(company()->date_format) : '--' }};
                 earlier salary periods are not affected.</p>
@@ -23,15 +23,15 @@
 
         {{-- ---------------- Breaks ---------------- --}}
         <div class="rules-group">
-            <h4>Breaks</h4>
+            <h4>{{ __('Breaks') }}</h4>
             <div class="table-responsive">
                 <table class="table rules-table mb-0">
-                    <thead><tr><th class="pl-4">Break</th><th style="width:150px">Starts</th><th style="width:150px">Ends</th><th>Length</th><th class="text-center">Default</th><th></th></tr></thead>
+                    <thead><tr><th class="pl-4">{{ __('Break') }}</th><th style="width:150px">{{ __('Starts') }}</th><th style="width:150px">{{ __('Ends') }}</th><th>{{ __('Length') }}</th><th class="text-center">{{ __('Default') }}</th><th></th></tr></thead>
                     <tbody id="break-rows"></tbody>
                 </table>
             </div>
             <div class="rule-row">
-                <button type="button" class="btn btn-sm btn-outline-primary" id="add-break"><i class="fa fa-plus mr-1"></i>Add break</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="add-break"><i class="fa fa-plus mr-1"></i>{{ __('Add break') }}</button>
                 <span class="f-12 text-lightest ml-3">Only the part of a break inside someone's time in office is taken off. Default breaks apply to every shift that does not pick its own.</span>
             </div>
         </div>
@@ -39,10 +39,10 @@
         {{-- ---------------- Breaks per shift ---------------- --}}
         @if ($shifts->isNotEmpty())
             <div class="rules-group">
-                <h4>Breaks per shift</h4>
+                <h4>{{ __('Breaks per shift') }}</h4>
                 <div class="table-responsive">
                     <table class="table rules-table mb-0">
-                        <thead><tr><th class="pl-4">Shift</th><th>Timings</th><th style="width:320px">Breaks</th><th>Total break</th><th>Work hours</th></tr></thead>
+                        <thead><tr><th class="pl-4">{{ __('Shift') }}</th><th>{{ __('Timings') }}</th><th style="width:320px">{{ __('Breaks') }}</th><th>{{ __('Total break') }}</th><th>{{ __('Work hours') }}</th></tr></thead>
                         <tbody id="shift-rows"></tbody>
                     </table>
                 </div>
@@ -51,35 +51,35 @@
 
         {{-- ---------------- The working day ---------------- --}}
         <div class="rules-group">
-            <h4>The working day</h4>
+            <h4>{{ __('The working day') }}</h4>
             <div class="rule-row">
-                <div class="rule-label"><strong>Work hours</strong><span>For a shift with no start and end time; otherwise the shift's length less its breaks.</span></div>
+                <div class="rule-label"><strong>{{ __('Work hours') }}</strong><span>For a shift with no start and end time; otherwise the shift's length less its breaks.</span></div>
                 <div class="rule-control"><div class="input-group">
                     <input type="number" step="0.25" min="1" max="16" class="form-control" id="wh_work_hours" name="wh_work_hours" value="{{ $hm($s->wh_work_hours) }}">
-                    <div class="input-group-append"><span class="input-group-text">hours</span></div>
+                    <div class="input-group-append"><span class="input-group-text">{{ __('hours') }}</span></div>
                 </div></div>
             </div>
             <div class="rule-row">
-                <div class="rule-label"><strong>Count hours</strong><span>Time in office is the first punch to the last punch of the day.</span></div>
+                <div class="rule-label"><strong>{{ __('Count hours') }}</strong><span>{{ __('Time in office is the first punch to the last punch of the day.') }}</span></div>
                 <div class="rule-control">
                     <select class="form-control" name="wh_count_mode">
-                        <option value="anywhere" @selected($s->wh_count_mode !== 'within_shift')>Anywhere between the punches</option>
-                        <option value="within_shift" @selected($s->wh_count_mode === 'within_shift')>Only within the shift timings</option>
+                        <option value="anywhere" @selected($s->wh_count_mode !== 'within_shift')>{{ __('Anywhere between the punches') }}</option>
+                        <option value="within_shift" @selected($s->wh_count_mode === 'within_shift')>{{ __('Only within the shift timings') }}</option>
                     </select>
                 </div>
             </div>
             <div class="rule-row">
-                <div class="rule-label"><strong>Half day</strong><span>Work hours for a half day; scaled to each shift's length.</span></div>
+                <div class="rule-label"><strong>{{ __('Half day') }}</strong><span>Work hours for a half day; scaled to each shift's length.</span></div>
                 <div class="rule-control"><div class="input-group">
                     <input type="number" step="0.25" min="0.5" max="12" class="form-control" name="wh_half_day_hours" value="{{ $hm($s->wh_half_day_hours) }}">
-                    <div class="input-group-append"><span class="input-group-text">hours</span></div>
+                    <div class="input-group-append"><span class="input-group-text">{{ __('hours') }}</span></div>
                 </div></div>
             </div>
             <div class="rule-row">
-                <div class="rule-label"><strong>Grace</strong><span>Short of a full or half day by up to this much still counts.</span></div>
+                <div class="rule-label"><strong>{{ __('Grace') }}</strong><span>{{ __('Short of a full or half day by up to this much still counts.') }}</span></div>
                 <div class="rule-control"><div class="input-group">
                     <input type="number" min="0" max="120" class="form-control" name="wh_grace_minutes" value="{{ $s->wh_grace_minutes }}">
-                    <div class="input-group-append"><span class="input-group-text">minutes</span></div>
+                    <div class="input-group-append"><span class="input-group-text">{{ __('minutes') }}</span></div>
                 </div></div>
             </div>
         </div>

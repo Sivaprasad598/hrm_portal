@@ -5,7 +5,7 @@
     <div class="col-sm-12">
         <x-form id="iv-settings-form" method="POST">
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Invoice settings</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Invoice settings') }}</h4>
                 <div class="p-20">
                     <div class="row">
                         <div class="col-md-6">
@@ -26,7 +26,7 @@
                             <x-forms.number fieldId="ivs_due" fieldLabel="Due after (days)" fieldName="due_after" :fieldValue="$s->due_after" minValue="0" />
                         </div>
                         <div class="col-12">
-                            <p class="rc-help mt-n2 mb-3">Numbers look like <b id="ivs-sample">{{ $s->prefix }}/{{ \AppModules\Finance\Services\GstInvoice::financialYear(now()) }}/{{ str_pad('1', $s->digits, '0', STR_PAD_LEFT) }}</b> and start again each financial year (April). GST allows at most 16 characters.</p>
+                            <p class="rc-help mt-n2 mb-3">{{ __('Numbers look like') }} <b id="ivs-sample">{{ $s->prefix }}/{{ \AppModules\Finance\Services\GstInvoice::financialYear(now()) }}/{{ str_pad('1', $s->digits, '0', STR_PAD_LEFT) }}</b> {{ __('and start again each financial year (April). GST allows at most 16 characters.') }}</p>
                         </div>
                         <div class="col-12">
                             <x-forms.textarea fieldId="ivs_bank" fieldLabel="Bank details (printed on invoices)" fieldName="bank" :fieldValue="$s->bank"
@@ -40,7 +40,7 @@
                             <x-forms.text fieldId="ivs_sign" fieldLabel="Authorised signatory" fieldName="signatory" :fieldValue="$s->signatory" fieldPlaceholder="Name" />
                         </div>
                     </div>
-                    <p class="rc-help mb-0">Company name, address and contact details come from the letterhead (Letter Settings), so letters and invoices match.</p>
+                    <p class="rc-help mb-0">{{ __('Company name, address and contact details come from the letterhead (Letter Settings), so letters and invoices match.') }}</p>
                 </div>
                 <x-form-actions>
                     <x-forms.button-primary id="save-iv-settings" class="mr-3" icon="check">@lang('app.save')</x-forms.button-primary>

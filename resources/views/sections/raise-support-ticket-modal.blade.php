@@ -3,8 +3,8 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Raise Support Ticket</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <h5 class="modal-title">{{ __('Raise Support Ticket') }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                     <span aria-hidden="true">×</span>
                 </button>
             </div>
@@ -12,8 +12,8 @@
                 <div class="container-fluid">
                     <!-- Header -->
                     <div class="text-center mb-4">
-                        <h2 class="text-xl font-weight-bold text-dark mb-2">Choose Your Support Option</h2>
-                        <p class="text-muted">Select the support service that best fits your needs</p>
+                        <h2 class="text-xl font-weight-bold text-dark mb-2">{{ __('Choose Your Support Option') }}</h2>
+                        <p class="text-muted">{{ __('Select the support service that best fits your needs') }}</p>
                     </div>
 
                     <!-- Support Options -->
@@ -23,10 +23,10 @@
                             <div class="card border">
                                 <div class="card-body">
                                     <div class="d-flex align-items-center mb-3">
-                                        <img src="https://cdn.worldvectorlogo.com/logos/envato.svg" loading="lazy" alt="Envato" class="h-8 w-8 object-contain mr-3" style="height: 32px; width: 32px;">
+                                        <img src="https://cdn.worldvectorlogo.com/logos/envato.svg" loading="lazy" alt="{{ __('Envato') }}" class="h-8 w-8 object-contain mr-3" style="height: 32px; width: 32px;">
                                         <div>
-                                            <h5 class="font-weight-bold text-dark mb-1">Envato Regular Support</h5>
-                                            <p class="text-muted small mb-0">Included with your purchase</p>
+                                            <h5 class="font-weight-bold text-dark mb-1">{{ __('Envato Regular Support') }}</h5>
+                                            <p class="text-muted small mb-0">{{ __('Included with your purchase') }}</p>
                                         </div>
                                     </div>
 
@@ -34,21 +34,21 @@
                                         <div class="col-md-6">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-success mr-2"></i>
-                                                <span class="text-muted small">Response time: 24-48 working hours</span>
+                                                <span class="text-muted small">{{ __('Response time: 24-48 working hours') }}</span>
                                             </div>
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-success mr-2"></i>
-                                                <span class="text-muted small">Email & forum support</span>
+                                                <span class="text-muted small">{{ __('Email & forum support') }}</span>
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-success mr-2"></i>
-                                                <span class="text-muted small">General documentation and guides</span>
+                                                <span class="text-muted small">{{ __('General documentation and guides') }}</span>
                                             </div>
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-success mr-2"></i>
-                                                <span class="text-muted small">Community forum access</span>
+                                                <span class="text-muted small">{{ __('Community forum access') }}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -56,7 +56,7 @@
                                     <a href="https://froiden.freshdesk.com/support/tickets/new" target="_blank"
                                        class="btn btn-secondary btn-sm">
                                         <i class="fa fa-external-link-alt mr-1"></i>
-                                        Raise Ticket
+                                        {{ __('Raise Ticket') }}
                                     </a>
                                 </div>
                             </div>
@@ -68,15 +68,15 @@
                                 <div class="card-body">
                                     <div class="position-relative">
                                         <span class="badge badge-primary position-absolute" style="top: 0; right: 0;">
-                                            Recommended
+                                            {{ __('Recommended') }}
                                         </span>
                                     </div>
 
                                     <div class="d-flex align-items-center mb-3">
-                                        <img src="https://envato.froid.works/logo-froiden.png" loading="lazy" alt="Froiden" class="" style="height: 32px;">
+                                        <img src="https://envato.froid.works/logo-froiden.png" loading="lazy" alt="{{ __('Froiden') }}" class="" style="height: 32px;">
                                         <div>
-                                            <h5 class="font-weight-bold text-dark mb-1">Priority Support</h5>
-                                            <p class="text-muted small mb-0">Premium enhancement service</p>
+                                            <h5 class="font-weight-bold text-dark mb-1">{{ __('Priority Support') }}</h5>
+                                            <p class="text-muted small mb-0">{{ __('Premium enhancement service') }}</p>
                                         </div>
                                     </div>
 
@@ -84,29 +84,29 @@
                                         <div class="col-md-6">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-primary mr-2"></i>
-                                                <span class="text-primary font-weight-medium small">Response time: 4 working hours</span>
+                                                <span class="text-primary font-weight-medium small">{{ __('Response time: 4 working hours') }}</span>
                                             </div>
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-primary mr-2"></i>
-                                                <span class="text-primary font-weight-medium small">WhatsApp support</span>
+                                                <span class="text-primary font-weight-medium small">{{ __('WhatsApp support') }}</span>
                                             </div>
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-primary mr-2"></i>
-                                                <span class="text-primary font-weight-medium small">One-on-one Zoom consultations</span>
+                                                <span class="text-primary font-weight-medium small">{{ __('One-on-one Zoom consultations') }}</span>
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-primary mr-2"></i>
-                                                <span class="text-primary font-weight-medium small">Code discussion with developer</span>
+                                                <span class="text-primary font-weight-medium small">{{ __('Code discussion with developer') }}</span>
                                             </div>
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-primary mr-2"></i>
-                                                <span class="text-primary font-weight-medium small">Dedicated support team</span>
+                                                <span class="text-primary font-weight-medium small">{{ __('Dedicated support team') }}</span>
                                             </div>
                                             <div class="d-flex align-items-center mb-2">
                                                 <i class="fa fa-check text-primary mr-2"></i>
-                                                <span class="text-primary font-weight-medium small">Priority queue access</span>
+                                                <span class="text-primary font-weight-medium small">{{ __('Priority queue access') }}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -114,7 +114,7 @@
                                     <a href="https://envato.froid.works/priority-support?purchase_code={{ global_setting()->purchase_code }}&utm_source=Arowana_app&utm_campaign=priority_support" target="_blank"
                                        class="btn btn-primary btn-sm">
                                         <i class="fa fa-plus mr-1"></i>
-                                        Know More
+                                        {{ __('Know More') }}
                                     </a>
                                 </div>
                             </div>

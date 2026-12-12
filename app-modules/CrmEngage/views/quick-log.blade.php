@@ -7,24 +7,24 @@
 {{-- "How did it go?": log the call / message in seconds and set the next step (an open lead always keeps one). --}}
 <div class="crm-panel">
     <div class="crm-panel-head">
-        <h4>How did it go?</h4>
+        <h4>{{ __('How did it go?') }}</h4>
         <span class="crm-muted">{{ $isLead ? $record->number . ' · ' . $record->company_name : ($record->company_name ?: $record->name) }}</span>
     </div>
     @if ($isLead && $record->next_action)
-        <div class="crm-note mb-3"><i class="fa fa-flag mr-1"></i>Was: <b>{{ $record->next_action }}</b>{{ $record->next_action_date ? ' · ' . \Carbon\Carbon::parse($record->next_action_date)->format(company()->date_format) : '' }}</div>
+        <div class="crm-note mb-3"><i class="fa fa-flag mr-1"></i>{{ __('Was:') }} <b>{{ $record->next_action }}</b>{{ $record->next_action_date ? ' · ' . \Carbon\Carbon::parse($record->next_action_date)->format(company()->date_format) : '' }}</div>
     @endif
     <form id="eg-quick-log" class="crm-form" onsubmit="event.preventDefault(); egQuickLog(this)">
         @csrf
         <input type="hidden" name="back" value="{{ $backUrl }}">
         <div class="row">
             <div class="col-md-6 form-group">
-                <label for="ql-type">What was it <sup>*</sup></label>
+                <label for="ql-type">{{ __('What was it') }} <sup>*</sup></label>
                 <select name="type" id="ql-type" class="form-control">
                     @foreach (Options::pairs('activity_type') as $k => $v)<option value="{{ $k }}" @selected($channel === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-6 form-group">
-                <label>Outcome</label>
+                <label>{{ __('Outcome') }}</label>
                 <div class="d-flex flex-wrap" style="gap: 6px">
                     @foreach (Options::pairs('activity_outcome') as $k => $v)
                         <label class="btn btn-outline-secondary btn-sm mb-0 ql-outcome"><input type="radio" name="outcome" value="{{ $k }}" class="d-none">{{ $v }}</label>
@@ -32,26 +32,26 @@
                 </div>
             </div>
             <div class="col-12 form-group">
-                <label for="ql-summary">What was discussed <sup>*</sup></label>
-                <textarea name="summary" id="ql-summary" class="form-control" rows="3" placeholder="Spoke to ... agreed to ...">{{ $summary }}</textarea>
+                <label for="ql-summary">{{ __('What was discussed') }} <sup>*</sup></label>
+                <textarea name="summary" id="ql-summary" class="form-control" rows="3" placeholder="{{ __('Spoke to ... agreed to ...') }}">{{ $summary }}</textarea>
             </div>
             <div class="col-md-7 form-group">
-                <label for="ql-next">Next step {!! $needsNext ? '<sup>*</sup>' : '' !!}</label>
-                <input type="text" name="next_action" id="ql-next" class="form-control" maxlength="191" placeholder="e.g. Send the proposal">
+                <label for="ql-next">{{ __('Next step') }} {!! $needsNext ? '<sup>*</sup>' : '' !!}</label>
+                <input type="text" name="next_action" id="ql-next" class="form-control" maxlength="191" placeholder="{{ __('e.g. Send the proposal') }}">
             </div>
             <div class="col-md-5 form-group">
-                <label for="ql-next-date">When {!! $needsNext ? '<sup>*</sup>' : '' !!}</label>
+                <label for="ql-next-date">{{ __('When') }} {!! $needsNext ? '<sup>*</sup>' : '' !!}</label>
                 <input type="date" name="next_action_date" id="ql-next-date" class="form-control" min="{{ now($tz)->toDateString() }}">
                 <div class="d-flex flex-wrap mt-1" style="gap: 6px">
                     @foreach (['Tomorrow' => \AppModules\CrmEngage\Services\MyDay::nextWorkingDay(), 'In 3 days' => now($tz)->addDays(3)->toDateString(), 'Next week' => now($tz)->addWeek()->toDateString()] as $label => $value)
-                        <a href="#" class="crm-muted ql-quick" data-v="{{ $value }}">{{ $label }}</a>
+                        <a href="#" class="crm-muted ql-quick" data-v="{{ $value }}">{{ __t($label) }}</a>
                     @endforeach
                 </div>
             </div>
         </div>
         <div class="crm-actions">
-            <button type="submit" class="btn btn-primary"><i class="fa fa-check mr-1"></i>Save</button>
-            <a href="{{ $backUrl }}" class="btn btn-secondary" onclick="event.preventDefault(); egBack()">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="fa fa-check mr-1"></i>{{ __('Save') }}</button>
+            <a href="{{ $backUrl }}" class="btn btn-secondary" onclick="event.preventDefault(); egBack()">{{ __('Cancel') }}</a>
         </div>
     </form>
 </div>

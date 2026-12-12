@@ -6,12 +6,12 @@
 @endphp
 
 <h5 class="f-16 mb-1">{{ $employee->name }} <span class="f-13 text-lightest">{{ $employee->employee_id }}</span></h5>
-<p class="f-13 text-dark-grey mb-3">Salary period {{ $period->describe() }}</p>
+<p class="f-13 text-dark-grey mb-3">{{ __('Salary period :v1', ['v1' => $period->describe()]) }}</p>
 
 <div class="table-responsive">
     <table class="table table-sm table-bordered f-13 mb-0">
         <thead class="bg-light">
-            <tr><th>Date</th><th>Day</th><th>In</th><th>Out</th><th class="text-right">Worked</th><th class="text-right">Overtime</th><th class="text-right">Rate</th><th class="text-right">Banked</th></tr>
+            <tr><th>{{ __('Date') }}</th><th>{{ __('Day') }}</th><th>{{ __('In') }}</th><th>{{ __('Out') }}</th><th class="text-right">{{ __('Worked') }}</th><th class="text-right">{{ __('Overtime') }}</th><th class="text-right">{{ __('Rate') }}</th><th class="text-right">{{ __('Banked') }}</th></tr>
         </thead>
         <tbody>
         @forelse ($otDays as $d)
@@ -33,7 +33,7 @@
         @if ($otDays->isNotEmpty())
             <tfoot>
                 <tr class="font-weight-bold">
-                    <td colspan="5" class="text-right">{{ $otDays->count() }} day(s)</td>
+                    <td colspan="5" class="text-right">{{ __(':v1 day(s)', ['v1' => $otDays->count()]) }}</td>
                     <td class="text-right">{{ $hm($otDays->sum('ot_minutes')) }}</td>
                     <td></td>
                     <td class="text-right">{{ $hm($otDays->sum('bank_minutes')) }}</td>
@@ -45,9 +45,9 @@
 
 @if ($pastRows->isNotEmpty())
     @php $pf = fn ($v) => \App\Services\Payroll\OtBank::fmt((float) $v); @endphp
-    <h6 class="f-14 mt-4 mb-2">Past records <span class="badge badge-info f-10">past</span> <span class="f-12 font-weight-normal text-lightest">kept before the system</span></h6>
+    <h6 class="f-14 mt-4 mb-2">{{ __('Past records') }} <span class="badge badge-info f-10">{{ __('past') }}</span> <span class="f-12 font-weight-normal text-lightest">{{ __('kept before the system') }}</span></h6>
     <table class="table table-sm table-bordered f-13 mb-0">
-        <thead class="bg-light"><tr><th>Entered as</th><th class="text-right">Banked</th><th class="text-right">Used for LOP</th><th class="text-right">Encashed</th><th>Note</th><th>Source</th></tr></thead>
+        <thead class="bg-light"><tr><th>{{ __('Entered as') }}</th><th class="text-right">{{ __('Banked') }}</th><th class="text-right">{{ __('Used for LOP') }}</th><th class="text-right">{{ __('Encashed') }}</th><th>{{ __('Note') }}</th><th>{{ __('Source') }}</th></tr></thead>
         <tbody>
         @foreach ($pastRows as $p)
             <tr>
@@ -64,9 +64,9 @@
 @endif
 
 @if ($movements->isNotEmpty())
-    <h6 class="f-14 mt-4 mb-2">Used from the bank in this period</h6>
+    <h6 class="f-14 mt-4 mb-2">{{ __('Used from the bank in this period') }}</h6>
     <table class="table table-sm table-bordered f-13 mb-0">
-        <thead class="bg-light"><tr><th>Movement</th><th class="text-right">Hours</th><th class="text-right">Days / Amount</th><th>Details</th><th>Payslip</th></tr></thead>
+        <thead class="bg-light"><tr><th>{{ __('Movement') }}</th><th class="text-right">{{ __('Hours') }}</th><th class="text-right">{{ __('Days / Amount') }}</th><th>{{ __('Details') }}</th><th>{{ __('Payslip') }}</th></tr></thead>
         <tbody>
         @foreach ($movements as $m)
             <tr>

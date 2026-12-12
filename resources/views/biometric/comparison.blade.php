@@ -31,9 +31,9 @@
         </div>
 
         <div class="alert alert-info f-13">
-            <strong>People are enrolled on the devices before they exist in the ERP.</strong>
-            The devices know only a name and an enrolment code — no email, division, PAN or bank
-            details, because the feed does not carry them. Creating someone here writes those two
+            <strong>{{ __('People are enrolled on the devices before they exist in the ERP.') }}</strong>
+            {{ __('The devices know only a name and an enrolment code — no email, division, PAN or bank') }}
+            {{ __('details, because the feed does not carry them. Creating someone here writes those two') }}
             facts and leaves the rest blank for HR to complete; nothing is invented.
         </div>
 
@@ -63,15 +63,15 @@
                 <div class="card bg-white border-0 b-shadow-4">
                     <div class="card-header bg-white border-bottom d-flex align-items-center flex-wrap p-3">
                         <div class="mr-auto">
-                            <h6 class="mb-0 f-14">Enrolled on a device, not in the ERP</h6>
+                            <h6 class="mb-0 f-14">{{ __('Enrolled on a device, not in the ERP') }}</h6>
                             <p class="mb-0 f-12 text-lightest">
-                                Their punches are stored and reported, but no attendance can be written
-                                until they exist as ERP employees.
+                                {{ __('Their punches are stored and reported, but no attendance can be written') }}
+                                {{ __('until they exist as ERP employees.') }}
                             </p>
                         </div>
 
                         <input type="text" class="form-control form-control-sm w-auto mr-2" id="device-filter"
-                               placeholder="Filter by name or code…">
+                               placeholder="{{ __('Filter by name or code…') }}">
 
                         @if ($canCreate)
                             <button type="button" class="btn btn-sm btn-primary" id="create-selected" disabled>
@@ -82,7 +82,7 @@
 
                     @if (!$canCreate)
                         <div class="alert alert-warning mb-0 f-12 rounded-0">
-                            You do not have permission to add employees, so this list is read-only.
+                            {{ __('You do not have permission to add employees, so this list is read-only.') }}
                         </div>
                     @endif
 
@@ -95,12 +95,12 @@
                                             <input type="checkbox" id="check-all">
                                         </th>
                                     @endif
-                                    <th>Biometric code</th>
-                                    <th>Name on device</th>
-                                    <th class="text-right">Punches</th>
-                                    <th class="text-right">Days</th>
-                                    <th>First seen</th>
-                                    <th>Last seen</th>
+                                    <th>{{ __('Biometric code') }}</th>
+                                    <th>{{ __('Name on device') }}</th>
+                                    <th class="text-right">{{ __('Punches') }}</th>
+                                    <th class="text-right">{{ __('Days') }}</th>
+                                    <th>{{ __('First seen') }}</th>
+                                    <th>{{ __('Last seen') }}</th>
                                     <th style="width:130px"></th>
                                 </tr>
                             </thead>
@@ -121,20 +121,20 @@
                                             {{ $row['employee_name'] ?? '—' }}
                                             @if ($row['looks_shared'])
                                                 <span class="badge badge-warning ml-1"
-                                                      title="Looks like a shared door or test account rather than a person">shared?</span>
+                                                      title="{{ __('Looks like a shared door or test account rather than a person') }}">{{ __('shared?') }}</span>
                                             @endif
                                             @if ($row['ignored'])
-                                                <span class="badge badge-secondary ml-1">ignored</span>
+                                                <span class="badge badge-secondary ml-1">{{ __('ignored') }}</span>
                                             @endif
                                             @if ($row['probably'])
                                                 <div class="f-11 text-success mt-1">
-                                                    Probably {{ $row['probably']['employee_id'] }} {{ $row['probably']['name'] }}
+                                                    {{ __('Probably') }} {{ $row['probably']['employee_id'] }} {{ $row['probably']['name'] }}
                                                     <span class="text-lightest">({{ implode('; ', $row['probably']['reasons']) }})</span>
                                                 </div>
                                             @elseif ($row['possible'])
                                                 <div class="f-11 text-lightest mt-1">
-                                                    Could be: {{ collect($row['possible'])->map(fn ($c) => $c['employee_id'] . ' ' . $c['name'])->implode(', ') }}
-                                                    — choose on Employee Mapping
+                                                    {{ __('Could be') }}: {{ collect($row['possible'])->map(fn ($c) => $c['employee_id'] . ' ' . $c['name'])->implode(', ') }}
+                                                    — {{ __('choose on Employee Mapping') }}
                                                 </div>
                                             @endif
                                         </td>
@@ -159,16 +159,16 @@
                                                     <i class="fa fa-user-plus mr-1"></i>Create
                                                 </button>
                                             @elseif ($row['ignored'])
-                                                <span class="f-11 text-lightest">ignored</span>
+                                                <span class="f-11 text-lightest">{{ __('ignored') }}</span>
                                             @else
-                                                <span class="f-11 text-lightest">no name</span>
+                                                <span class="f-11 text-lightest">{{ __('no name') }}</span>
                                             @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="8" class="text-center text-lightest p-4">
-                                            Every biometric code is linked to an ERP employee.
+                                            {{ __('Every biometric code is linked to an ERP employee.') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -182,21 +182,21 @@
             <div class="tab-pane fade" id="tab-matched">
                 <div class="card bg-white border-0 b-shadow-4">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">Linked on both sides</h6>
+                        <h6 class="mb-0 f-14">{{ __('Linked on both sides') }}</h6>
                         <p class="mb-0 f-12 text-lightest">
-                            These are the only people attendance can currently be written for.
+                            {{ __('These are the only people attendance can currently be written for.') }}
                         </p>
                     </div>
                     <div class="table-responsive">
                         <table class="table mb-0 f-13">
                             <thead>
                                 <tr class="bg-light">
-                                    <th>ERP employee</th><th>Employee ID</th><th>Biometric code</th>
-                                    <th>Name on device</th>
-                                    <th class="text-right">Punches</th>
-                                    <th class="text-right">Derived days</th>
-                                    <th class="text-right">Written to attendance</th>
-                                    <th>Last seen</th>
+                                    <th>{{ __('ERP employee') }}</th><th>{{ __('Employee ID') }}</th><th>{{ __('Biometric code') }}</th>
+                                    <th>{{ __('Name on device') }}</th>
+                                    <th class="text-right">{{ __('Punches') }}</th>
+                                    <th class="text-right">{{ __('Derived days') }}</th>
+                                    <th class="text-right">{{ __('Written to attendance') }}</th>
+                                    <th>{{ __('Last seen') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -212,7 +212,7 @@
                                         <td class="f-12 text-lightest">{{ $row['last_seen'] ?? '—' }}</td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="8" class="text-center text-lightest p-4">Nobody is linked yet.</td></tr>
+                                    <tr><td colspan="8" class="text-center text-lightest p-4">{{ __('Nobody is linked yet.') }}</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -224,18 +224,18 @@
             <div class="tab-pane fade" id="tab-erp">
                 <div class="card bg-white border-0 b-shadow-4">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">In the ERP, no biometric code</h6>
+                        <h6 class="mb-0 f-14">{{ __('In the ERP, no biometric code') }}</h6>
                         <p class="mb-0 f-12 text-lightest">
-                            Either not enrolled on the devices, or enrolled under a name that does not
-                            resemble their ERP name. Link them on
-                            <a href="{{ route('biometric.employees') }}">Employee Mapping</a>.
+                            {{ __('Either not enrolled on the devices, or enrolled under a name that does not') }}
+                            {{ __('resemble their ERP name. Link them on') }}
+                            <a href="{{ route('biometric.employees') }}">{{ __('Employee Mapping') }}</a>.
                         </p>
                     </div>
                     <div class="table-responsive">
                         <table class="table mb-0 f-13">
                             <thead>
                                 <tr class="bg-light">
-                                    <th>Employee</th><th>Employee ID</th><th>Card ID</th><th>Email</th><th>Status</th><th></th>
+                                    <th>{{ __('Employee') }}</th><th>{{ __('Employee ID') }}</th><th>{{ __('Card ID') }}</th><th>Email</th><th>{{ __('Status') }}</th><th></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -259,7 +259,7 @@
                                     </tr>
                                 @empty
                                     <tr><td colspan="6" class="text-center text-lightest p-4">
-                                        Every ERP employee has a biometric code.
+                                        {{ __('Every ERP employee has a biometric code.') }}
                                     </td></tr>
                                 @endforelse
                             </tbody>

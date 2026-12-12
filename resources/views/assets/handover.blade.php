@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Asset Handover: {{ $employee->name }}</title>
+    <title>{{ __('Asset Handover: :v1', ['v1' => $employee->name]) }}</title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 13px; margin: 0; background: #f2f4f7; }
@@ -35,7 +35,7 @@
     </style>
 </head>
 <body>
-    <div class="bar"><button onclick="window.print()">Print / Save as PDF</button></div>
+    <div class="bar"><button onclick="window.print()">{{ __('Print / Save as PDF') }}</button></div>
 
     <div class="sheet">
         <div class="head">
@@ -46,26 +46,26 @@
             </div>
         </div>
 
-        <h1>Asset Handover Acknowledgement</h1>
+        <h1>{{ __('Asset Handover Acknowledgement') }}</h1>
 
         <table class="info">
             <tr>
-                <td class="l">Employee</td><td><strong>{{ $employee->name }}</strong></td>
-                <td class="l">Employee ID</td><td>{{ $employee->employeeDetail?->employee_id ?: '--' }}</td>
+                <td class="l">{{ __('Employee') }}</td><td><strong>{{ $employee->name }}</strong></td>
+                <td class="l">{{ __('Employee ID') }}</td><td>{{ $employee->employeeDetail?->employee_id ?: '--' }}</td>
             </tr>
             <tr>
-                <td class="l">Designation</td><td>{{ $employee->employeeDetail?->designation?->name ?: '--' }}</td>
-                <td class="l">Division</td><td>{{ $employee->employeeDetail?->department?->team_name ?: '--' }}</td>
+                <td class="l">{{ __('Designation') }}</td><td>{{ $employee->employeeDetail?->designation?->name ?: '--' }}</td>
+                <td class="l">{{ __('Division') }}</td><td>{{ $employee->employeeDetail?->department?->team_name ?: '--' }}</td>
             </tr>
             <tr>
-                <td class="l">Date</td><td>{{ now(company()->timezone)->format(company()->date_format) }}</td>
+                <td class="l">{{ __('Date') }}</td><td>{{ now(company()->timezone)->format(company()->date_format) }}</td>
                 <td class="l"></td><td></td>
             </tr>
         </table>
 
         <table class="items">
             <thead>
-                <tr><th style="width:4%">#</th><th>Asset</th><th>Code</th><th>Serial Number</th><th>Handed Over</th><th>Condition</th><th>Accessories / Notes</th></tr>
+                <tr><th style="width:4%">#</th><th>{{ __('Asset') }}</th><th>{{ __('Code') }}</th><th>{{ __('Serial Number') }}</th><th>{{ __('Handed Over') }}</th><th>{{ __('Condition') }}</th><th>{{ __('Accessories / Notes') }}</th></tr>
             </thead>
             <tbody>
             @forelse ($items as $i => $item)
@@ -80,24 +80,24 @@
                     <td>{{ $item->assign_notes ?: '--' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="muted">No asset is with this employee.</td></tr>
+                <tr><td colspan="7" class="muted">{{ __('No asset is with this employee.') }}</td></tr>
             @endforelse
             </tbody>
         </table>
 
         <div class="terms">
-            I acknowledge that I have received the asset(s) listed above in the condition stated, and I agree that:
+            {{ __('I acknowledge that I have received the asset(s) listed above in the condition stated, and I agree that') }}:
             <ol>
-                <li>The asset(s) remain the property of {{ $company->company_name }} and are for official use only.</li>
-                <li>I will take reasonable care of them and report any damage, fault or loss to HR / IT immediately.</li>
-                <li>I will return them, with their accessories, when asked, and in any case before my last working day.</li>
-                <li>The cost of loss or damage caused by negligence may be recovered from me, including from my final settlement.</li>
+                <li>{{ __('The asset(s) remain the property of :v1 and are for official use only.', ['v1' => $company->company_name]) }}</li>
+                <li>{{ __('I will take reasonable care of them and report any damage, fault or loss to HR / IT immediately.') }}</li>
+                <li>{{ __('I will return them, with their accessories, when asked, and in any case before my last working day.') }}</li>
+                <li>{{ __('The cost of loss or damage caused by negligence may be recovered from me, including from my final settlement.') }}</li>
             </ol>
         </div>
 
         <div class="sign">
-            <div>Employee signature<br><span class="muted">{{ $employee->name }}</span></div>
-            <div>Issued by (HR / IT)<br><span class="muted">{{ $items->first()?->assignedBy?->name ?? '' }}</span></div>
+            <div>{{ __('Employee signature') }}<br><span class="muted">{{ $employee->name }}</span></div>
+            <div>{{ __('Issued by (HR / IT)') }}<br><span class="muted">{{ $items->first()?->assignedBy?->name ?? '' }}</span></div>
         </div>
     </div>
 </body>

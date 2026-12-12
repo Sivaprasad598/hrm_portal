@@ -31,8 +31,8 @@
             @if(isset($outtimeDate) && isset($totalWorkingTime))
                 <div class="card-body">
                     <h5 class="card-title">{{ $message }}</h5>
-                    <p class="card-text">Clock out At - <time>{{ $outtimeDate }}</time></p>
-                    <p class="card-text">Total Working Time: {{ $totalWorkingTime }}</p>
+                    <p class="card-text">{{ __('Clock out At -') }} <time>{{ $outtimeDate }}</time></p>
+                    <p class="card-text">{{ __('Total Working Time: :v1', ['v1' => $totalWorkingTime]) }}</p>
                 </div>
             @else
                 <div class="card-body">
@@ -40,14 +40,14 @@
                         <h5 class="card-title">{{ $message }}</h5>
                     @else
                         <h5 class="card-title">{{ $message }}</h5>
-                        @if(isset($time))<p class="card-text">Clock In At - <time>{{ $time }}</time></p>@endif
+                        @if(isset($time))<p class="card-text">{{ __('Clock In At -') }} <time>{{ $time }}</time></p>@endif
                         {{-- Additional content --}}
                     @endif
                 </div>
             @endif
 
 
-            <a href="{{ route('dashboard') }}" class="btn">Go to Dashboard<img src="share.png" alt="" style="filter: contrast(0.1);"></a>
+            <a href="{{ route('dashboard') }}" class="btn">{{ __('Go to Dashboard') }}<img src="share.png" alt="" style="filter: contrast(0.1);"></a>
         </div>
 
     </div>

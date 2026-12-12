@@ -2,7 +2,7 @@
     <div class="col-sm-12">
         <div class="add-client bg-white rounded">
             <h4 class="mb-0 p-20 f-21 font-weight-700 text-capitalize border-bottom-grey">
-                Exit Interview — {{ $exit->employee->name }}
+                {{ __('Exit Interview') }} — {{ $exit->employee->name }}
             </h4>
 
             <div class="p-20">
@@ -20,10 +20,10 @@
                         {{-- Rehire Eligibility --}}
                         <div class="col-lg-6 col-md-6">
                             <x-forms.select fieldId="rehire_eligibility" :fieldLabel="'Rehire Eligibility'" fieldName="rehire_eligibility">
-                                <option value="">-- Select --</option>
-                                <option value="eligible"         {{ ($interview && $interview->rehire_eligibility === 'eligible')         ? 'selected' : '' }}>Eligible</option>
-                                <option value="not_eligible"     {{ ($interview && $interview->rehire_eligibility === 'not_eligible')     ? 'selected' : '' }}>Not Eligible</option>
-                                <option value="review_required"  {{ ($interview && $interview->rehire_eligibility === 'review_required')  ? 'selected' : '' }}>Review Required</option>
+                                <option value="">-- {{ __('Select') }} --</option>
+                                <option value="eligible"         {{ ($interview && $interview->rehire_eligibility === 'eligible')         ? 'selected' : '' }}>{{ __('Eligible') }}</option>
+                                <option value="not_eligible"     {{ ($interview && $interview->rehire_eligibility === 'not_eligible')     ? 'selected' : '' }}>{{ __('Not Eligible') }}</option>
+                                <option value="review_required"  {{ ($interview && $interview->rehire_eligibility === 'review_required')  ? 'selected' : '' }}>{{ __('Review Required') }}</option>
                             </x-forms.select>
                         </div>
 
@@ -36,12 +36,12 @@
 
                         {{-- Rating Section --}}
                         <div class="col-12 mt-2 mb-2">
-                            <h6 class="f-14 font-weight-700 text-dark-grey border-bottom pb-2">Ratings (1 = Poor, 5 = Excellent)</h6>
+                            <h6 class="f-14 font-weight-700 text-dark-grey border-bottom pb-2">{{ __('Ratings (1 = Poor, 5 = Excellent)') }}</h6>
                         </div>
 
                         <div class="col-lg-6 col-md-6">
                             <div class="form-group">
-                                <label class="f-14 text-dark-grey mb-12">Overall Experience</label>
+                                <label class="f-14 text-dark-grey mb-12">{{ __('Overall Experience') }}</label>
                                 <div class="star-rating d-flex" id="overall_exp_stars" data-field="overall_experience" data-value="{{ $interview?->overall_experience ?? 0 }}">
                                     @for($i=1;$i<=5;$i++)
                                         <i class="fa fa-star mr-1 f-20 star-btn" data-val="{{ $i }}"
@@ -54,7 +54,7 @@
 
                         <div class="col-lg-6 col-md-6">
                             <div class="form-group">
-                                <label class="f-14 text-dark-grey mb-12">Job Satisfaction</label>
+                                <label class="f-14 text-dark-grey mb-12">{{ __('Job Satisfaction') }}</label>
                                 <div class="star-rating d-flex" id="job_sat_stars" data-field="job_satisfaction" data-value="{{ $interview?->job_satisfaction ?? 0 }}">
                                     @for($i=1;$i<=5;$i++)
                                         <i class="fa fa-star mr-1 f-20 star-btn" data-val="{{ $i }}"
@@ -102,7 +102,7 @@
                             <i class="fa fa-save mr-1"></i> Save Interview
                         </button>
                         <button type="button" class="btn btn-secondary" onclick="closeExitPanel()">
-                            Cancel
+                            {{ __('Cancel') }}
                         </button>
                     </div>
                 </form>

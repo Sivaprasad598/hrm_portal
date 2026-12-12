@@ -39,14 +39,14 @@
                 <div class="s-b-n-header">
                     <div class="d-flex flex-wrap justify-content-between align-items-center p-20 border-bottom-grey">
                         <div>
-                            <h2 class="mb-1 f-21 font-weight-normal">Access</h2>
-                            <p class="mb-0 f-13 text-dark-grey">Pick a role, then switch its pages on or off and choose what it may do on each. Changes save as you make them.</p>
+                            <h2 class="mb-1 f-21 font-weight-normal">{{ __('Access') }}</h2>
+                            <p class="mb-0 f-13 text-dark-grey">{{ __('Pick a role, then switch its pages on or off and choose what it may do on each. Changes save as you make them.') }}</p>
                         </div>
                         {{-- The older screens: creating and deleting roles, per-person permissions, other modules' detail. --}}
                         <div class="f-13 mt-2 mt-md-0">
-                            <span class="text-lightest mr-1">Advanced:</span>
+                            <span class="text-lightest mr-1">{{ __('Advanced:') }}</span>
                             <a href="{{ route('role-permissions.index') }}" class="mr-2">Roles &amp; Permissions</a>
-                            <a href="{{ route('assign-menus.index') }}">Menu Access</a>
+                            <a href="{{ route('assign-menus.index') }}">{{ __('Menu Access') }}</a>
                         </div>
                     </div>
                 </div>

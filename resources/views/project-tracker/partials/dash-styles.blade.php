@@ -9,6 +9,8 @@
         background: color-mix(in srgb, var(--c) 12%, #fff); color: var(--c); }
     .pd-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); padding: 18px 20px; }
     .pd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    /* the theme paints the whole .pd-head as see-through gradient text: what sits beside the title (counts, pills, notes) shows plainly */
+    body.epic .pd-head > :not(:first-child) { -webkit-text-fill-color: initial; background-clip: border-box; -webkit-background-clip: border-box; }
     .pd-head h5 { font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #475467; margin: 0; }
     .pd-head h5 .fa { color: var(--epic-blue, #cb6b4f); }
     .pd-count { font-size: 12px; font-weight: 600; background: #f2f4f7; color: #475467; border-radius: 10px; padding: 1px 9px; }

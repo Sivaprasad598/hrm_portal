@@ -7,15 +7,15 @@
     <div class="col-sm-12">
         <x-form id="asset-service-form">
             <div class="add-client bg-white rounded">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Log Service / Repair: {{ $asset->name }}</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Log Service / Repair: :v1', ['v1' => $asset->name]) }}</h4>
 
                 <div class="row p-20">
                     @if ($open)
                         <div class="col-12">
                             <div class="alert alert-warning f-13 mb-0">
-                                A {{ strtolower($open->kindLabel()) }} sent on {{ $open->sent_on->format($fmt) }} is still open.
+                                A {{ strtolower($open->kindLabel()) }} {{ __('sent on') }} {{ $open->sent_on->format($fmt) }} {{ __('is still open.') }}
                                 You can still log a finished job here; to close the open one use
-                                <a href="{{ route('assets.service-complete-form', $open->id) }}" class="openRightModal font-weight-600">Complete it</a>.
+                                <a href="{{ route('assets.service-complete-form', $open->id) }}" class="openRightModal font-weight-600">{{ __('Complete it') }}</a>.
                             </div>
                         </div>
                     @endif
@@ -40,7 +40,7 @@
                     <div class="col-md-4">
                         <x-forms.datepicker fieldId="service_completed_on" fieldLabel="Completed On" fieldName="completed_on"
                             :fieldPlaceholder="__('placeholders.date')" />
-                        <small class="text-dark-grey">Leave empty if it is still with the vendor.</small>
+                        <small class="text-dark-grey">{{ __('Leave empty if it is still with the vendor.') }}</small>
                     </div>
                     <div class="col-md-4">
                         <x-forms.number fieldId="service_cost" fieldLabel="Cost" fieldName="cost" />

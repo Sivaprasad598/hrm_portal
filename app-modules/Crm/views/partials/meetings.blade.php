@@ -8,43 +8,43 @@
 @endphp
 @if ($canEdit)
     <details class="crm-card p-3 mb-4" {{ $meetings->where('status', 'planned')->isEmpty() ? 'open' : '' }}>
-        <summary class="f-14 font-weight-600" style="cursor: pointer">Schedule a meeting</summary>
+        <summary class="f-14 font-weight-600" style="cursor: pointer">{{ __('Schedule a meeting') }}</summary>
         <form id="{{ $formId }}" class="crm-form mt-3" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.meetings.store') }}', {panel: '{{ $panelUrl }}'})">
             @csrf
             <input type="hidden" name="subject_type" value="{{ $subjectType }}">
             <input type="hidden" name="subject_id" value="{{ $subjectId }}">
             <div class="row">
-                <div class="col-md-8 form-group"><label>Title <sup>*</sup></label><input type="text" name="title" class="form-control" maxlength="191" placeholder="e.g. Discovery call with Craig"></div>
+                <div class="col-md-8 form-group"><label>{{ __('Title') }} <sup>*</sup></label><input type="text" name="title" class="form-control" maxlength="191" placeholder="{{ __('e.g. Discovery call with Craig') }}"></div>
                 <div class="col-md-4 form-group">
-                    <label>Purpose</label>
+                    <label>{{ __('Purpose') }}</label>
                     <select name="purpose" class="form-control select-picker" data-dropup-auto="false"><option value="">--</option>
                         @foreach (Options::pairs('meeting_purpose') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
                 </div>
-                <div class="col-md-4 col-12 form-group"><label>Date <sup>*</sup></label><input type="date" name="date" class="form-control" min="{{ now($tz)->toDateString() }}" value="{{ $start->toDateString() }}"></div>
-                <div class="col-md-4 col-6 form-group"><label>Start <sup>*</sup></label><input type="time" name="start" class="form-control" value="{{ $start->format('H:i') }}"></div>
-                <div class="col-md-4 col-6 form-group"><label>End <sup>*</sup></label><input type="time" name="end" class="form-control" value="{{ $start->copy()->addMinutes(45)->format('H:i') }}"></div>
+                <div class="col-md-4 col-12 form-group"><label>{{ __('Date') }} <sup>*</sup></label><input type="date" name="date" class="form-control" min="{{ now($tz)->toDateString() }}" value="{{ $start->toDateString() }}"></div>
+                <div class="col-md-4 col-6 form-group"><label>{{ __('Start') }} <sup>*</sup></label><input type="time" name="start" class="form-control" value="{{ $start->format('H:i') }}"></div>
+                <div class="col-md-4 col-6 form-group"><label>{{ __('End') }} <sup>*</sup></label><input type="time" name="end" class="form-control" value="{{ $start->copy()->addMinutes(45)->format('H:i') }}"></div>
                 <div class="col-md-4 form-group">
-                    <label>Where</label>
-                    <select name="mode" class="form-control crm-meeting-mode"><option value="online">Online</option><option value="offline">In person</option></select>
+                    <label>{{ __('Where') }}</label>
+                    <select name="mode" class="form-control crm-meeting-mode"><option value="online">{{ __('Online') }}</option><option value="offline">{{ __('In person') }}</option></select>
                 </div>
-                <div class="col-md-8 form-group crm-mode-online"><label>Meeting link</label><input type="url" name="meeting_link" class="form-control" maxlength="500" placeholder="https://meet.google.com/... / Teams / Zoom"></div>
-                <div class="col-md-8 form-group crm-mode-offline" style="display: none"><label>Place <sup>*</sup></label><input type="text" name="location" class="form-control" maxlength="255"></div>
+                <div class="col-md-8 form-group crm-mode-online"><label>{{ __('Meeting link') }}</label><input type="url" name="meeting_link" class="form-control" maxlength="500" placeholder="https://meet.google.com/... / Teams / Zoom"></div>
+                <div class="col-md-8 form-group crm-mode-offline" style="display: none"><label>{{ __('Place') }} <sup>*</sup></label><input type="text" name="location" class="form-control" maxlength="255"></div>
                 <div class="col-md-6 form-group">
-                    <label>Invite colleagues</label>
+                    <label>{{ __('Invite colleagues') }}</label>
                     <select name="attendee_ids[]" class="form-control select-picker" multiple title="--" data-live-search="true" data-size="8" data-dropup-auto="false">
                         @foreach ($staffList as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach
                     </select>
                 </div>
-                <div class="col-md-6 form-group"><label>From the client</label><input type="text" name="client_attendees" class="form-control" maxlength="255" placeholder="Names / roles"></div>
-                <div class="col-12 form-group"><label>Agenda</label><textarea name="agenda" class="form-control" rows="2"></textarea></div>
+                <div class="col-md-6 form-group"><label>{{ __('From the client') }}</label><input type="text" name="client_attendees" class="form-control" maxlength="255" placeholder="{{ __('Names / roles') }}"></div>
+                <div class="col-12 form-group"><label>{{ __('Agenda') }}</label><textarea name="agenda" class="form-control" rows="2"></textarea></div>
             </div>
-            <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-calendar-plus mr-1"></i>Schedule</button></div>
+            <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-calendar-plus mr-1"></i>{{ __('Schedule') }}</button></div>
         </form>
     </details>
 @endif
 
 @if ($meetings->isEmpty())
-    <x-cards.no-record icon="calendar" message="No meetings yet." />
+    <x-cards.no-record icon="calendar" message="{{ __('No meetings yet.') }}" />
 @else
     @foreach ($meetings as $m)
         @php
@@ -64,31 +64,31 @@
                 @if ($m->client_attendees) · Client: {{ $m->client_attendees }}@endif</div>
             @if ($m->agenda)<div class="f-13 mt-1" style="white-space: pre-line">{{ $m->agenda }}</div>@endif
             @if ($m->status === 'done')
-                <div class="f-13 mt-2"><b>Result{{ $m->outcome ? ' (' . Options::label('activity_outcome', $m->outcome) . ')' : '' }}:</b> {{ $m->result_notes }}</div>
+                <div class="f-13 mt-2"><b>{{ __('Result:v1:', ['v1' => $m->outcome ? ' (' . Options::label('activity_outcome', $m->outcome) . ')' : '']) }}</b> {{ $m->result_notes }}</div>
             @elseif ($m->status === 'cancelled')
-                <div class="f-13 mt-2 text-danger">Cancelled: {{ $m->cancel_reason }}</div>
+                <div class="f-13 mt-2 text-danger">{{ __('Cancelled: :v1', ['v1' => $m->cancel_reason]) }}</div>
             @elseif ($canEdit)
                 <div class="mt-2 d-flex flex-wrap" style="gap: 8px">
                     @if ($past)
-                        <button type="button" class="btn btn-primary btn-sm crm-meet-result" data-id="{{ $m->id }}">Record result</button>
+                        <button type="button" class="btn btn-primary btn-sm crm-meet-result" data-id="{{ $m->id }}">{{ __('Record result') }}</button>
                     @endif
-                    <button type="button" class="btn btn-outline-secondary btn-sm crm-meet-cancel" data-id="{{ $m->id }}">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm crm-meet-cancel" data-id="{{ $m->id }}">{{ __('Cancel') }}</button>
                 </div>
                 @if ($past)
                     <form class="crm-form crm-meet-result-form mt-3" id="crm-meet-result-{{ $m->id }}" style="display: none"
                           onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.meetings.complete', $m->id) }}', {panel: '{{ $panelUrl }}'})">
                         @csrf
                         <div class="row">
-                            <div class="col-12 form-group"><label>What came out of it <sup>*</sup></label><textarea name="result_notes" class="form-control" rows="3"></textarea></div>
+                            <div class="col-12 form-group"><label>{{ __('What came out of it') }} <sup>*</sup></label><textarea name="result_notes" class="form-control" rows="3"></textarea></div>
                             <div class="col-md-4 form-group">
-                                <label>Outcome</label>
+                                <label>{{ __('Outcome') }}</label>
                                 <select name="outcome" class="form-control"><option value="">--</option>
                                     @foreach (Options::pairs('activity_outcome') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
                             </div>
-                            <div class="col-md-5 form-group"><label>Next action</label><input type="text" name="next_action" class="form-control" maxlength="191"></div>
-                            <div class="col-md-3 form-group"><label>Next date</label><input type="date" name="next_action_date" class="form-control" min="{{ now($tz)->toDateString() }}"></div>
+                            <div class="col-md-5 form-group"><label>{{ __('Next action') }}</label><input type="text" name="next_action" class="form-control" maxlength="191"></div>
+                            <div class="col-md-3 form-group"><label>{{ __('Next date') }}</label><input type="date" name="next_action_date" class="form-control" min="{{ now($tz)->toDateString() }}"></div>
                         </div>
-                        <div class="crm-actions"><button type="submit" class="btn btn-primary btn-sm">Save result</button></div>
+                        <div class="crm-actions"><button type="submit" class="btn btn-primary btn-sm">{{ __('Save result') }}</button></div>
                     </form>
                 @endif
             @endif

@@ -35,16 +35,16 @@
                     </div>
                     @if (!$effective['verify_ssl'])
                         <div class="f-12 mt-1 text-red">
-                            TLS certificate verification is off. Data and credentials travel without
-                            certificate checks — acceptable for a self-signed server on a trusted
-                            network, but worth fixing if this endpoint is reachable publicly.
+                            {{ __('TLS certificate verification is off. Data and credentials travel without') }}
+                            {{ __('certificate checks — acceptable for a self-signed server on a trusted') }}
+                            {{ __('network, but worth fixing if this endpoint is reachable publicly.') }}
                         </div>
                     @endif
                 </div>
 
                 @if ($setting->exists && $setting->last_sync_at)
                     <p class="f-12 text-lightest">
-                        Last sync {{ $setting->last_sync_at->diffForHumans() }}
+                        {{ __('Last sync') }} {{ $setting->last_sync_at->diffForHumans() }}
                         &mdash; {{ $setting->last_sync_message }}
                     </p>
                 @endif
@@ -102,7 +102,7 @@
                     </div>
 
                     <hr>
-                    <h6 class="f-15 mb-3">Sync</h6>
+                    <h6 class="f-15 mb-3">{{ __('Sync') }}</h6>
 
                     <div class="row">
                         <div class="col-lg-3 col-md-6">
@@ -116,8 +116,8 @@
                                 @endforeach
                             </x-forms.select>
                             <p class="f-11 text-lightest mb-0">
-                                Only used for codes nobody has mapped yet. A code linked on
-                                <a href="{{ route('biometric.employees') }}">Employee Mapping</a> always wins —
+                                {{ __('Only used for codes nobody has mapped yet. A code linked on') }}
+                                <a href="{{ route('biometric.employees') }}">{{ __('Employee Mapping') }}</a> always wins —
                                 the device code is the bridge between the two systems.
                             </p>
                         </div>
@@ -127,7 +127,7 @@
                                             fieldName="resync_days" :fieldValue="$setting->resync_days ?? 3"
                                             fieldRequired="true" />
                             <p class="f-11 text-lightest mt-n2">
-                                Controllers upload buffered punches late, so recent days are re-read.
+                                {{ __('Controllers upload buffered punches late, so recent days are re-read.') }}
                             </p>
                         </div>
 
@@ -136,23 +136,23 @@
                                             fieldName="token_cache_minutes" :fieldValue="$setting->token_cache_minutes ?? $effective['token_cache_minutes']"
                                             fieldRequired="true" />
                             <p class="f-11 text-lightest mt-n2">
-                                Max 19 — the server issues 20-minute tokens.
+                                {{ __('Max 19 — the server issues 20-minute tokens.') }}
                             </p>
                         </div>
                     </div>
 
                     {{-- Which devices the nightly pull reads. --}}
                     <hr>
-                    <h6 class="f-15 mb-1">Devices to pull</h6>
+                    <h6 class="f-15 mb-1">{{ __('Devices to pull') }}</h6>
                     <p class="f-12 text-lightest mb-2">
-                        Punches on a device that is not pulled never reach attendance, so somebody who uses only that
+                        {{ __('Punches on a device that is not pulled never reach attendance, so somebody who uses only that') }}
                         device will look absent. To bring in a device's history later, tick it here, then pull its dates on
-                        Setup → Sync Calendar.
+                        {{ __('Setup → Sync Calendar.') }}
                     </p>
                     @php $scope = $setting->device_scope ?? 'all'; $picked = array_map('strval', (array) ($setting->pull_devices ?? [])); @endphp
                     <div class="d-flex flex-wrap mb-2">
-                        <label class="f-14 mr-4"><input type="radio" name="device_scope" value="all" class="mr-1" @checked($scope === 'all')> All devices</label>
-                        <label class="f-14"><input type="radio" name="device_scope" value="selected" class="mr-1" @checked($scope === 'selected')> Selected devices</label>
+                        <label class="f-14 mr-4"><input type="radio" name="device_scope" value="all" class="mr-1" @checked($scope === 'all')> {{ __('All devices') }}</label>
+                        <label class="f-14"><input type="radio" name="device_scope" value="selected" class="mr-1" @checked($scope === 'selected')> {{ __('Selected devices') }}</label>
                     </div>
                     <div id="pull-device-list" class="d-flex flex-wrap mb-2" @if ($scope !== 'selected') style="display:none !important" @endif>
                         @forelse ($deviceOptions as $code => $label)
@@ -161,11 +161,11 @@
                                 {{ $label }} <span class="text-lightest ml-1">{{ $code }}</span>
                             </label>
                         @empty
-                            <span class="f-12 text-lightest">No devices known yet: run Test Connection, then Setup → Devices.</span>
+                            <span class="f-12 text-lightest">{{ __('No devices known yet: run Test Connection, then Setup → Devices.') }}</span>
                         @endforelse
                     </div>
 
-                    <h6 class="f-15 mb-1 mt-3">Whose data comes in</h6>
+                    <h6 class="f-15 mb-1 mt-3">{{ __('Whose data comes in') }}</h6>
                     <div class="row">
                         <div class="col-lg-6">
                             <x-forms.checkbox fieldId="only_known_employees" fieldName="only_known_employees"
@@ -182,10 +182,10 @@
                     </div>
 
                     {{-- The night, step by step. --}}
-                    <h6 class="f-15 mb-1 mt-3">Nightly schedule</h6>
+                    <h6 class="f-15 mb-1 mt-3">{{ __('Nightly schedule') }}</h6>
                     <p class="f-12 text-lightest mb-2">
                         Each step waits for the one before it; a pull that cannot reach the device is retried every 15 minutes.
-                        If the server was off at these times, the steps run as soon as it is back.
+                        {{ __('If the server was off at these times, the steps run as soon as it is back.') }}
                     </p>
                     <div class="row">
                         @foreach ([
@@ -216,7 +216,7 @@
                         </div>
                         {{-- Through the day: how often new punches are pulled and written into attendance --}}
                         <div class="col-lg-3 col-md-6">
-                            <label class="f-14 text-dark-grey mb-1 d-block" for="sync_interval_minutes">Pull new punches every</label>
+                            <label class="f-14 text-dark-grey mb-1 d-block" for="sync_interval_minutes">{{ __('Pull new punches every') }}</label>
                             <select id="sync_interval_minutes" name="sync_interval_minutes" class="form-control height-35 f-14">
                                 @foreach ([5 => '5 minutes', 10 => '10 minutes', 15 => '15 minutes', 30 => '30 minutes', 60 => '1 hour'] as $minutes => $text)
                                     <option value="{{ $minutes }}" @selected((int) ($setting->sync_interval_minutes ?: 5) === $minutes)>{{ $text }}</option>
@@ -234,10 +234,10 @@
                     {{-- The device → attendance → payslip chain. Overview shows where it stands. --}}
                     <div class="row mt-3">
                         <div class="col-12">
-                            <h5 class="f-15 f-w-500 mb-1">Automation</h5>
+                            <h5 class="f-15 f-w-500 mb-1">{{ __('Automation') }}</h5>
                             <p class="f-12 text-lightest mb-2">
                                 With all three on, attendance and draft payslips need no manual steps; approving and paying
-                                stay with a person. See <a href="{{ route('biometric.overview') }}">Biometric → Overview</a>.
+                                stay with a person. See <a href="{{ route('biometric.overview') }}">{{ __('Biometric → Overview') }}</a>.
                             </p>
                         </div>
                         <div class="col-lg-4 col-md-6">
@@ -250,13 +250,13 @@
                             <x-forms.checkbox fieldId="auto_generate_payslips" fieldName="auto_generate_payslips"
                                               :fieldLabel="__('Generate draft payslips when a pay cycle ends')"
                                               :checked="$setting->auto_generate_payslips ?? false" fieldValue="1" />
-                            <p class="f-11 text-lightest">After the nightly run, for the cycle just ended. Admins are notified to approve.</p>
+                            <p class="f-11 text-lightest">{{ __('After the nightly run, for the cycle just ended. Admins are notified to approve.') }}</p>
                         </div>
                         <div class="col-lg-4 col-md-6">
                             <x-forms.checkbox fieldId="notify_employees" fieldName="notify_employees"
                                               :fieldLabel="__('Tell employees about their own exceptions')"
                                               :checked="$setting->notify_employees ?? true" fieldValue="1" />
-                            <p class="f-11 text-lightest">Absent without leave, missing exit punch or short hours. HR and admins always get the daily summary.</p>
+                            <p class="f-11 text-lightest">{{ __('Absent without leave, missing exit punch or short hours. HR and admins always get the daily summary.') }}</p>
                         </div>
                     </div>
 
@@ -270,7 +270,7 @@
                             </x-forms.button-primary>
 
                             <x-forms.button-secondary id="test-connection" icon="plug">
-                                Test Connection
+                                {{ __('Test Connection') }}
                             </x-forms.button-secondary>
                         </x-setting-form-actions>
                     </div>

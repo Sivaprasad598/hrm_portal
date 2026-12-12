@@ -20,7 +20,7 @@
 
     <div class="p-20">
         @if (!empty($payload['attachments']))
-            <h6 class="f-13 font-weight-600 text-dark-grey">Attachments</h6>
+            <h6 class="f-13 font-weight-600 text-dark-grey">{{ __('Attachments') }}</h6>
             <ul class="f-13">
                 @foreach ($payload['attachments'] as $attachment)
                     <li>{{ $attachment['name'] }} <span class="text-dark-grey">({{ number_format(($attachment['size'] ?? 0) / 1024) }} KB)</span></li>
@@ -29,7 +29,7 @@
         @endif
 
         @if ($item->channel === 'api')
-            <h6 class="f-13 font-weight-600 text-dark-grey">Fields sent</h6>
+            <h6 class="f-13 font-weight-600 text-dark-grey">{{ __('Fields sent') }}</h6>
             <table class="table table-sm f-13">
                 @foreach ($payload as $key => $value)
                     @continue($value === null || $value === '' || $key === 'attachments')

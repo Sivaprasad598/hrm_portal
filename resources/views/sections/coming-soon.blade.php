@@ -11,7 +11,7 @@
 @endphp
 
 @if ((($comingSoonRoutes && request()->routeIs(...$comingSoonRoutes)) || $comingSoonTab) && !isset($comingSoonModule))   {{-- (not over the Coming soon page of a module marked in Menu Access) --}}
-    <div class="coming-soon" role="dialog" aria-label="Coming soon">
+    <div class="coming-soon" role="dialog" aria-label="{{ __('Coming soon') }}">
         <div class="coming-soon__card">
             {{-- the illustration: a rocket rising over a gently pulsing ring --}}
             <svg class="coming-soon__art" viewBox="0 0 200 200" aria-hidden="true">
@@ -29,7 +29,7 @@
                 <circle class="cs-star cs-star--3" cx="154" cy="150" r="2.5" />
                 <circle class="cs-star cs-star--4" cx="40" cy="146" r="2" />
             </svg>
-            <h2 class="coming-soon__title">Coming soon</h2>
+            <h2 class="coming-soon__title">{{ __('Coming soon') }}</h2>
             <p class="coming-soon__text">We're putting the finishing touches on this module. It will be available here shortly.</p>
             <span class="coming-soon__dots" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>

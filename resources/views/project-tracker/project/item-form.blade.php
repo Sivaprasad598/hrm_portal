@@ -16,7 +16,7 @@
                 <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $editing ? 'Edit' : 'Add' }}</h4>
                 <div class="p-20">
                     {{-- the level --}}
-                    <div class="it-levels" role="radiogroup" aria-label="Level">
+                    <div class="it-levels" role="radiogroup" aria-label="{{ __('Level') }}">
                         @foreach (\App\Services\Tracker\ProjectTracker::LEVELS as $key => [$label, $icon, $colour])
                             <label style="--lc: {{ $colour }}"><input type="radio" name="work_type" value="{{ $key }}" @checked($level === $key)><i class="fa {{ $icon }} mr-1"></i>{{ $label }}</label>
                         @endforeach
@@ -30,7 +30,7 @@
                         </div>
                         <div class="col-md-4 it-parent">
                             <x-forms.select fieldId="parent_id" fieldLabel="Under" fieldName="parent_id" search="true">
-                                <option value="">— at the top —</option>
+                                <option value="">{{ __('— at the top —') }}</option>
                                 @foreach ($parents as $p)
                                     <option value="{{ $p->id }}" data-level="{{ $p->work_type }}" @selected((int) $item->parent_id === (int) $p->id)>{{ $p->work_type === 'epic' ? 'Epic: ' : 'Item: ' }}{{ $p->heading }}</option>
                                 @endforeach
@@ -86,7 +86,7 @@
                                         data-content="<span class='d-inline-flex align-items-center'><img src='{{ $member->image_url }}' style='width:20px;height:20px;border-radius:50%;margin-right:6px'>{{ e($member->name) }}</span>">{{ $member->name }}</option>
                                 @endforeach
                             </x-forms.select>
-                            @if ($members->isEmpty())<small class="text-warning">Add people to the project (Members tab) to assign work.</small>@endif
+                            @if ($members->isEmpty())<small class="text-warning">{{ __('Add people to the project (Members tab) to assign work.') }}</small>@endif
                             {{-- the booking check: how free they are between the dates --}}
                             <div id="it-check" class="it-check" style="display: none"></div>
                         </div>

@@ -203,9 +203,9 @@
                         <option value="">@lang('app.selectAction')</option>
                         <option value="change-status">@lang('modules.tasks.changeStatus')</option>
                         @if (user()->permission('edit_employees') == 'all')
-                            <option value="assign-reporting">Assign Reporting To…</option>
+                            <option value="assign-reporting">{{ __('Assign Reporting To…') }}</option>
                             @if (\App\Support\SchemaCache::hasColumn('employee_details', 'pf_applicable'))
-                                <option value="set-statutory">Set PF / ESI / PT, paid by…</option>
+                                <option value="set-statutory">{{ __('Set PF / ESI / PT, paid by…') }}</option>
                             @endif
                         @endif
                         <option value="delete">@lang('app.delete')</option>
@@ -215,15 +215,15 @@
                 <div class="mr-3 d-none quick-action-field align-items-center" id="set-statutory-action" style="gap: 8px">
                     @foreach (['pf' => 'PF', 'esi' => 'ESI', 'pt' => 'PT'] as $k => $label)
                         <select name="statutory_{{ $k }}" class="form-control form-control-sm f-13" style="width: auto">
-                            <option value="">{{ $label }}: no change</option>
-                            <option value="1">{{ $label }}: applies</option>
-                            <option value="0">{{ $label }}: not applicable</option>
+                            <option value="">{{ __(':v1: no change', ['v1' => $label]) }}</option>
+                            <option value="1">{{ $label }}: {{ __('applies') }}</option>
+                            <option value="0">{{ __(':v1: not applicable', ['v1' => $label]) }}</option>
                         </select>
                     @endforeach
                     <select name="statutory_paid_by" class="form-control form-control-sm f-13" style="width: auto">
-                        <option value="">Paid by: no change</option>
+                        <option value="">{{ __('Paid by: no change') }}</option>
                         @foreach (\App\Services\Payroll\Statutory::PAID_BY as $value => $text)
-                            <option value="{{ $value }}">Paid by: {{ $text }}</option>
+                            <option value="{{ $value }}">{{ __('Paid by: :v1', ['v1' => $text]) }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -267,15 +267,15 @@
                 <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Assign Reporting To</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            <h5 class="modal-title">{{ __('Assign Reporting To') }}</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
                         </div>
                         <div class="modal-body">
                             {{-- The hierarchy, with the step being set lit --}}
                             <div class="report-chain mb-3">
-                                <span data-level="employee">Employee</span><i>›</i>
-                                <span data-level="team_lead">Team Lead</span><i>›</i>
-                                <span data-level="manager">Manager</span><i>›</i>
+                                <span data-level="employee">{{ __('Employee') }}</span><i>›</i>
+                                <span data-level="team_lead">{{ __('Team Lead') }}</span><i>›</i>
+                                <span data-level="manager">{{ __('Manager') }}</span><i>›</i>
                                 <span data-level="ceo">CEO</span>
                             </div>
                             <p class="f-14 text-dark mb-3" id="assign-reporting-what"></p>
@@ -284,12 +284,12 @@
                             @foreach (['team_lead' => 'a team lead', 'manager' => 'a manager', 'ceo' => 'the CEO'] as $level => $whom)
                                 <div class="report-pick d-none" data-level="{{ $level }}">
                                     @if (empty($reportPeople[$level]) || $reportPeople[$level]->isEmpty())
-                                        <p class="f-13 text-lightest mb-0">Nobody has the {{ ['team_lead' => 'Team Lead', 'manager' => 'Manager', 'ceo' => 'CEO'][$level] }} role yet. Give it under Employees → Edit → Role.</p>
+                                        <p class="f-13 text-lightest mb-0">{{ __('Nobody has the :v1 role yet. Give it under Employees → Edit → Role.', ['v1' => ['team_lead' => 'Team Lead', 'manager' => 'Manager', 'ceo' => 'CEO'][$level]]) }}</p>
                                     @else
                                         @if ($level !== 'ceo')
                                             <p class="f-12 text-dark-grey mb-2 report-dept-note d-none">
                                                 <i class="fa fa-sitemap mr-1"></i>Showing their division only.
-                                                <a href="javascript:;" class="report-dept-all">Show everyone</a>
+                                                <a href="javascript:;" class="report-dept-all">{{ __('Show everyone') }}</a>
                                             </p>
                                         @endif
                                         <div class="person-pick">
@@ -306,7 +306,7 @@
                                                         <span class="person-pick__tick"><i class="fa fa-check"></i></span>
                                                     </label>
                                                 @endforeach
-                                                <p class="person-pick__none">No one matches.</p>
+                                                <p class="person-pick__none">{{ __('No one matches.') }}</p>
                                             </div>
                                         </div>
                                     @endif
@@ -315,10 +315,10 @@
                             <p class="f-12 text-lightest mt-2 mb-0">Leave goes to the top manager up this chain; a manager's own leave to the CEO.</p>
                         </div>
                         <div class="modal-footer justify-content-between">
-                            <a href="javascript:;" class="f-13 text-dark-grey" id="assign-reporting-clear"><i class="fa fa-times-circle mr-1"></i>Clear their Reporting To</a>
+                            <a href="javascript:;" class="f-13 text-dark-grey" id="assign-reporting-clear"><i class="fa fa-times-circle mr-1"></i>{{ __('Clear their Reporting To') }}</a>
                             <span>
-                                <button type="button" class="btn btn-secondary rounded f-14 p-2 mr-2" data-dismiss="modal">Cancel</button>
-                                <button type="button" class="btn btn-primary rounded f-14 p-2" id="assign-reporting-save"><i class="fa fa-check mr-1"></i>Assign</button>
+                                <button type="button" class="btn btn-secondary rounded f-14 p-2 mr-2" data-dismiss="modal">{{ __('Cancel') }}</button>
+                                <button type="button" class="btn btn-primary rounded f-14 p-2" id="assign-reporting-save"><i class="fa fa-check mr-1"></i>{{ __('Assign') }}</button>
                             </span>
                         </div>
                     </div>

@@ -46,18 +46,18 @@
     <div class="fd-block">
         <h6>
             @lang('modules.employees.reportedToDutyOn')
-            @unless ($required) <span class="fd-optional">(optional)</span> @endunless
+            @unless ($required) <span class="fd-optional">{{ __('(optional)') }}</span> @endunless
         </h6>
-        <p class="fd-hint">The day the employee actually joined and started work.</p>
+        <p class="fd-hint">{{ __('The day the employee actually joined and started work.') }}</p>
         <div class="d-flex align-items-center flex-wrap" style="gap: 12px;">
             <div class="input-group fd-date">
                 <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-calendar-alt text-lightest"></i></span></div>
                 <input type="text" id="reported_duty_date" class="form-control height-35 f-14" autocomplete="off" readonly
-                       placeholder="Pick the date" value="{{ $savedDate ? $savedDate->format(company()->date_format) : '' }}"
+                       placeholder="{{ __('Pick the date') }}" value="{{ $savedDate ? $savedDate->format(company()->date_format) : '' }}"
                        aria-label="@lang('modules.employees.reportedToDutyOn')">
             </div>
-            <a href="javascript:;" class="fd-same" id="fd-same-as-joining"><i class="fa fa-magic mr-1"></i>Same as joining date</a>
-            <a href="javascript:;" class="fd-same text-lightest {{ $savedDate ? '' : 'd-none' }}" id="fd-clear-date">Clear</a>
+            <a href="javascript:;" class="fd-same" id="fd-same-as-joining"><i class="fa fa-magic mr-1"></i>{{ __('Same as joining date') }}</a>
+            <a href="javascript:;" class="fd-same text-lightest {{ $savedDate ? '' : 'd-none' }}" id="fd-clear-date">{{ __('Clear') }}</a>
         </div>
         {{-- what is saved: the same three fields as before --}}
         <input type="hidden" id="reported_duty_day" name="reported_duty_day" value="{{ $savedDate ? $savedDate->day : '' }}">
@@ -68,8 +68,8 @@
     {{-- 2. signatures: the names as signed; the signed copies themselves are uploaded below --}}
     <div class="fd-block">
         <h6>
-            Signatures
-            @unless ($required) <span class="fd-optional">(optional)</span> @endunless
+            {{ __('Signatures') }}
+            @unless ($required) <span class="fd-optional">{{ __('(optional)') }}</span> @endunless
         </h6>
         <p class="fd-hint">Type each person's full name as it is signed on the declaration (letters and spaces). The scanned, signed copies go in the next section.</p>
         <div class="row">
@@ -97,9 +97,9 @@
 
     {{-- 3. HR's note --}}
     <div class="fd-block">
-        <h6>@lang('modules.employees.hrComments') <span class="fd-optional">(optional)</span></h6>
+        <h6>@lang('modules.employees.hrComments') <span class="fd-optional">{{ __('(optional)') }}</span></h6>
         <textarea class="form-control f-14" id="hr_comments" name="hr_comments" rows="3" maxlength="500"
-                  placeholder="Anything to note about the joining (up to 500 characters)">{{ $declaration->hr_comments ?? '' }}</textarea>
+                  placeholder="{{ __('Anything to note about the joining (up to 500 characters)') }}">{{ $declaration->hr_comments ?? '' }}</textarea>
     </div>
 </div>
 

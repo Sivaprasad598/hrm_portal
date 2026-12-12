@@ -18,7 +18,7 @@
                     <a class="d-block flex-grow-1 text-dark-grey" style="padding-left: {{ $indent }}px;"
                        href="{{ $childUrl ?: 'javascript:;' }}">{{ $childMenu->menu_name ?? $childMenu->name }}</a>
                     <button type="button" class="setting-submenu-toggle {{ $grandOpen ? 'is-open' : '' }}"
-                            aria-expanded="{{ $grandOpen ? 'true' : 'false' }}" title="Show sub menus">
+                            aria-expanded="{{ $grandOpen ? 'true' : 'false' }}" title="{{ __('Show sub menus') }}">
                         <i class="bi bi-chevron-right" aria-hidden="true"></i>
                     </button>
                 </div>

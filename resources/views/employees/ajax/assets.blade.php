@@ -52,38 +52,38 @@
         <div class="ast-bar">
             @if ($heldAssets->isNotEmpty())
                 <a href="{{ route('assets.handover', ['user' => $employee->id]) }}" target="_blank" class="btn btn-secondary rounded f-14">
-                    <i class="fa fa-print mr-1"></i>Print Acknowledgement</a>
+                    <i class="fa fa-print mr-1"></i>{{ __('Print Acknowledgement') }}</a>
             @endif
             @if ($employee->status === 'active')
                 <a href="{{ route('assets.assign-form', ['user_id' => $employee->id]) }}" class="btn btn-primary rounded f-14 openRightModal">
-                    <i class="fa fa-user-plus mr-1"></i>Assign Asset</a>
+                    <i class="fa fa-user-plus mr-1"></i>{{ __('Assign Asset') }}</a>
             @endif
         </div>
     @endif
     <div class="ms-stats">
         <div class="ms-stat">
-            <div class="lbl"><span class="ic" style="--ic-bg:#cb6b4f;--ic-fg:#fff"><i class="fa fa-laptop"></i></span>With {{ $isMe ? 'you' : 'them' }} now</div>
+            <div class="lbl"><span class="ic" style="--ic-bg:#cb6b4f;--ic-fg:#fff"><i class="fa fa-laptop"></i></span>{{ __('With :v1 now', ['v1' => $isMe ? 'you' : 'them']) }}</div>
             <div class="val">{{ $heldAssets->count() }}</div>
-            <div class="sub">{{ $heldAssets->count() === 1 ? 'asset' : 'assets' }} currently issued</div>
+            <div class="sub">{{ __(':v1 currently issued', ['v1' => $heldAssets->count() === 1 ? 'asset' : 'assets']) }}</div>
         </div>
         <div class="ms-stat {{ $overdue ? 'is-warn' : '' }}">
-            <div class="lbl"><span class="ic" style="--ic-bg:#fdecec;--ic-fg:#b42318"><i class="fa fa-clock"></i></span>Return overdue</div>
+            <div class="lbl"><span class="ic" style="--ic-bg:#fdecec;--ic-fg:#b42318"><i class="fa fa-clock"></i></span>{{ __('Return overdue') }}</div>
             <div class="val">{{ $overdue }}</div>
             <div class="sub">{{ $overdue ? 'past the expected return date' : 'nothing overdue' }}</div>
         </div>
         <div class="ms-stat">
-            <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-undo"></i></span>Returned earlier</div>
+            <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-undo"></i></span>{{ __('Returned earlier') }}</div>
             <div class="val">{{ $pastAssets->count() }}</div>
             <div class="sub">{{ $recovered ? '₹' . number_format($recovered, 2) . ' recovered' : 'handed back' }}</div>
         </div>
     </div>
 
     <div class="ast-card">
-    <div class="ast-card-head"><h5>With {{ $isMe ? 'you' : $employee->name }} now</h5><span class="ast-count">{{ $heldAssets->count() }}</span></div>
+    <div class="ast-card-head"><h5>{{ __('With :v1 now', ['v1' => $isMe ? 'you' : $employee->name]) }}</h5><span class="ast-count">{{ $heldAssets->count() }}</span></div>
     @if ($heldAssets->isEmpty())
         <div class="ms-empty">
             <i class="fa fa-box-open"></i>
-            <b>No assets issued{{ $isMe ? ' to you' : '' }}</b>
+            <b>{{ __('No assets issued:v1', ['v1' => $isMe ? ' to you' : '']) }}</b>
             {{ $isMe ? 'When HR issues you a laptop, ID card or other equipment, it shows up here.' : 'Use Assign Asset to issue equipment.' }}
         </div>
     @else
@@ -100,17 +100,17 @@
                             @endif
                             <div class="ast-code">{{ $a->asset?->asset_code }}{{ $a->asset?->type?->name ? ' · ' . $a->asset->type->name : '' }}</div>
                         </div>
-                        @if ($a->isOverdue())<span class="badge badge-danger">Overdue</span>@endif
+                        @if ($a->isOverdue())<span class="badge badge-danger">{{ __('Overdue') }}</span>@endif
                     </div>
                     <dl class="ast-facts">
-                        <div><dt>Serial number</dt><dd>{{ $a->asset?->serial_number ?: '--' }}</dd></div>
-                        <div><dt>Condition when issued</dt><dd>{{ \App\Models\Asset::CONDITIONS[$a->condition_out] ?? ($a->condition_out ?: '--') }}</dd></div>
-                        <div><dt>Issued on</dt><dd>{{ $a->assigned_on->format($fmt) }}</dd></div>
-                        <div><dt>Return by</dt><dd class="{{ $a->isOverdue() ? 'text-danger font-weight-600' : '' }}">{{ $a->expected_return_on ? $a->expected_return_on->format($fmt) : 'No date set' }}</dd></div>
+                        <div><dt>{{ __('Serial number') }}</dt><dd>{{ $a->asset?->serial_number ?: '--' }}</dd></div>
+                        <div><dt>{{ __('Condition when issued') }}</dt><dd>{{ \App\Models\Asset::CONDITIONS[$a->condition_out] ?? ($a->condition_out ?: '--') }}</dd></div>
+                        <div><dt>{{ __('Issued on') }}</dt><dd>{{ $a->assigned_on->format($fmt) }}</dd></div>
+                        <div><dt>{{ __('Return by') }}</dt><dd class="{{ $a->isOverdue() ? 'text-danger font-weight-600' : '' }}">{{ $a->expected_return_on ? $a->expected_return_on->format($fmt) : 'No date set' }}</dd></div>
                     </dl>
                     @if ($manageAssets)
                         <div class="ast-actions">
-                            <a href="{{ route('assets.return-form', $a->id) }}" class="btn btn-sm btn-outline-primary openRightModal"><i class="fa fa-undo mr-1"></i>Take Return</a>
+                            <a href="{{ route('assets.return-form', $a->id) }}" class="btn btn-sm btn-outline-primary openRightModal"><i class="fa fa-undo mr-1"></i>{{ __('Take Return') }}</a>
                         </div>
                     @endif
                 </div>
@@ -121,10 +121,10 @@
 
     @if ($pastAssets->isNotEmpty())
         <div class="ast-card">
-        <div class="ast-card-head"><h5>Returned</h5><span class="ast-count">{{ $pastAssets->count() }}</span></div>
+        <div class="ast-card-head"><h5>{{ __('Returned') }}</h5><span class="ast-count">{{ $pastAssets->count() }}</span></div>
         <div class="table-responsive">
             <table class="ms-table">
-                <thead><tr><th>Asset</th><th>Issued</th><th>Returned</th><th>Condition on return</th><th class="text-right">Recovered</th></tr></thead>
+                <thead><tr><th>{{ __('Asset') }}</th><th>{{ __('Issued') }}</th><th>{{ __('Returned') }}</th><th>{{ __('Condition on return') }}</th><th class="text-right">{{ __('Recovered') }}</th></tr></thead>
                 <tbody>
                 @foreach ($pastAssets as $a)
                     <tr>

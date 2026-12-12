@@ -12,7 +12,7 @@
                     <a class="nav-item nav-link f-15 type active" data-toggle="tab" href="#personal" role="tab" aria-controls="nav-type" aria-selected="true">@lang('app.general')</a>
                     <a class="nav-item nav-link f-15 type" data-toggle="tab" href="#promotion" role="tab" aria-controls="nav-type" aria-selected="true">@lang('modules.leaves.entitlement')</a>
                     <a class="nav-item nav-link f-15 type" data-toggle="tab" href="#vacation" role="tab" aria-controls="nav-type" aria-selected="true">@lang('modules.leaves.applicability')</a>
-                    <a class="nav-item nav-link f-15 type" data-toggle="tab" href="#leave-rules" role="tab" aria-controls="nav-type" aria-selected="true">Rules</a>
+                    <a class="nav-item nav-link f-15 type" data-toggle="tab" href="#leave-rules" role="tab" aria-controls="nav-type" aria-selected="true">{{ __('Rules') }}</a>
                 </div>
             </div>
 
@@ -147,7 +147,7 @@
                                     <option value="lapse" @if ($leaveType->unused_leave == 'lapse') selected @endif>@lang('modules.leaves.lapse')</option>
                                     <option value="paid" @if ($leaveType->unused_leave == 'paid') selected @endif>@lang('app.paid')</option>
                                 </select>
-                                <small class="text-lightest f-11">Applied at the next year end.</small>
+                                <small class="text-lightest f-11">{{ __('Applied at the next year end.') }}</small>
                             </div>
                         </div>
 
@@ -162,8 +162,8 @@
                             <x-forms.select fieldId="carry_forward_excess" fieldLabel="Days above the maximum"
                                 fieldName="carry_forward_excess"
                                 popover="At year end, days above the maximum are either discarded or paid out on the next payslip.">
-                                <option value="discard" @selected(($leaveType->carry_forward_excess ?? 'discard') === 'discard')>Discard</option>
-                                <option value="encash" @selected($leaveType->carry_forward_excess === 'encash')>Encash (pay on payslip)</option>
+                                <option value="discard" @selected(($leaveType->carry_forward_excess ?? 'discard') === 'discard')>{{ __('Discard') }}</option>
+                                <option value="encash" @selected($leaveType->carry_forward_excess === 'encash')>{{ __('Encash (pay on payslip)') }}</option>
                             </x-forms.select>
                         </div>
                         @if ($leaveType->unused_leave == 'carry forward' && !$leaveType->isUnlimited())

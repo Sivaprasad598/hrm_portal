@@ -93,9 +93,9 @@
                           :fieldValue="global_setting()->google_map_key"/>
 
             <small class="form-text text-muted my-0">@lang('messages.googleMapRemove')</small>
-            <small class="form-text text-muted my-2">Visit <a
+            <small class="form-text text-muted my-2">{{ __('Visit') }} <a
                     href='https://console.cloud.google.com/project/_/google/maps-apis/overview' target="_blank"> Google
-                    Cloud Console</a> to get the keys</small>
+                    Cloud Console</a> {{ __('to get the keys') }}</small>
         </div>
     </div>
 </div>

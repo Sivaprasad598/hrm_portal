@@ -15,7 +15,7 @@
             @lang('app.storageSetting.testAWSSetting')
         @endif
     </h5>
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span
             aria-hidden="true">×</span></button>
 </div>
 

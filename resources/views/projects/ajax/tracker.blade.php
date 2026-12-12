@@ -24,13 +24,13 @@
         {{-- Not set up yet --}}
         <div class="trk-empty">
             <span class="trk-empty-ic"><i class="fa fa-project-diagram"></i></span>
-            <h4>Track this project</h4>
+            <h4>{{ __('Track this project') }}</h4>
             <p>Choose its type — GIS, Field survey, Scan to BIM, Steel detailing, Software … — and the work gets that type's steps,
                unit of work and grace days. Then break it into Epics, Work items and Tasks and follow them on a board.</p>
             @if ($canTrack)
-                <a href="{{ route('project-tracker.setup-form', $project->id) }}" class="btn btn-primary openRightModal"><i class="fa fa-cog mr-1"></i>Set up the tracker</a>
+                <a href="{{ route('project-tracker.setup-form', $project->id) }}" class="btn btn-primary openRightModal"><i class="fa fa-cog mr-1"></i>{{ __('Set up the tracker') }}</a>
             @else
-                <p class="text-dark-grey mb-0">The project manager sets this up.</p>
+                <p class="text-dark-grey mb-0">{{ __('The project manager sets this up.') }}</p>
             @endif
         </div>
     @else
@@ -41,23 +41,24 @@
                 <div class="trk-head-top">
                     <span class="trk-type"><span class="trk-type-dot"></span>{{ $type->name }}</span>
                     <span class="trk-state trk-state--{{ $state[1] }}">{{ $state[0] }}</span>
+                    @if (Route::has('work-schedule.show'))<a href="{{ route('work-schedule.show', $project->id) }}" class="f-13 ml-2"><i class="fa fa-stream mr-1"></i>Forecast, Gantt &amp; map</a>@endif
                 </div>
                 <div class="trk-facts">
-                    <div><b>{{ $t['totals']['done'] }} / {{ $t['totals']['items'] }}</b><span>work done</span></div>
+                    <div><b>{{ $t['totals']['done'] }} / {{ $t['totals']['items'] }}</b><span>{{ __('work done') }}</span></div>
                     @if ($type->countsUnits())
-                        <div><b>{{ $num($t['totals']['done_units']) }} / {{ $num($t['totals']['planned_units']) }}</b><span>{{ $unit }} in work items{{ $t['totals']['scope_units'] !== null ? ' · scope ' . $num($t['totals']['scope_units']) : '' }}</span></div>
+                        <div><b>{{ $num($t['totals']['done_units']) }} / {{ $num($t['totals']['planned_units']) }}</b><span>{{ __(':v1 in work items:v2', ['v1' => $unit, 'v2' => $t['totals']['scope_units'] !== null ? ' · scope ' . $num($t['totals']['scope_units']) : '']) }}</span></div>
                     @endif
-                    <div><b>{{ $num($t['totals']['logged_hours']) }} / {{ $num($t['totals']['estimate_hours']) }} h</b><span>logged / estimated</span></div>
-                    <div><b>{{ $deadline ? $deadline->format($fmt) : '—' }}</b><span>deadline{{ $grace ? ' · +' . $grace . ' grace day' . ($grace > 1 ? 's' : '') : '' }}</span></div>
-                    <div class="{{ $t['totals']['overdue'] ? 'is-bad' : '' }}"><b>{{ $t['totals']['overdue'] }}</b><span>overdue</span></div>
-                    <div class="{{ $t['totals']['blocked'] ? 'is-warn' : '' }}"><b>{{ $t['totals']['blocked'] }}</b><span>blocked</span></div>
+                    <div><b>{{ $num($t['totals']['logged_hours']) }} / {{ $num($t['totals']['estimate_hours']) }} h</b><span>{{ __('logged / estimated') }}</span></div>
+                    <div><b>{{ $deadline ? $deadline->format($fmt) : '—' }}</b><span>{{ __('deadline') }}{{ $grace ? ' · +' . $grace . ' grace day' . ($grace > 1 ? 's' : '') : '' }}</span></div>
+                    <div class="{{ $t['totals']['overdue'] ? 'is-bad' : '' }}"><b>{{ $t['totals']['overdue'] }}</b><span>{{ __('overdue') }}</span></div>
+                    <div class="{{ $t['totals']['blocked'] ? 'is-warn' : '' }}"><b>{{ $t['totals']['blocked'] }}</b><span>{{ __('blocked') }}</span></div>
                 </div>
             </div>
             @if ($canTrack)
                 <div class="trk-head-actions">
-                    <a href="{{ route('project-tracker.items.create', [$project->id, 'level' => 'epic']) }}" class="btn btn-secondary openRightModal"><i class="fa fa-layer-group mr-1"></i>Epic</a>
-                    <a href="{{ route('project-tracker.items.create', [$project->id, 'level' => 'item']) }}" class="btn btn-primary openRightModal"><i class="fa fa-plus mr-1"></i>Work item</a>
-                    <a href="{{ route('project-tracker.setup-form', $project->id) }}" class="btn btn-secondary openRightModal" title="Type, quantity, grace days"><i class="fa fa-cog"></i></a>
+                    <a href="{{ route('project-tracker.items.create', [$project->id, 'level' => 'epic']) }}" class="btn btn-secondary openRightModal"><i class="fa fa-layer-group mr-1"></i>{{ __('Epic') }}</a>
+                    <a href="{{ route('project-tracker.items.create', [$project->id, 'level' => 'item']) }}" class="btn btn-primary openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Work item') }}</a>
+                    <a href="{{ route('project-tracker.setup-form', $project->id) }}" class="btn btn-secondary openRightModal" title="{{ __('Type, quantity, grace days') }}"><i class="fa fa-cog"></i></a>
                 </div>
             @endif
         </div>
@@ -75,7 +76,7 @@
             @if ($t['unstaged']->isNotEmpty())
                 <div class="trk-flow-step" style="--sc: #d0d5dd; flex-grow: {{ $t['unstaged']->count() }}">
                     <div class="trk-flow-bar"></div>
-                    <div class="trk-flow-label"><b>{{ $t['unstaged']->count() }}</b> no step yet</div>
+                    <div class="trk-flow-label"><b>{{ $t['unstaged']->count() }}</b> {{ __('no step yet') }}</div>
                 </div>
             @endif
         </div>
@@ -83,8 +84,8 @@
         {{-- Progress over time --}}
         @if ($burnUp)
             <div class="pd-card trk-burn" style="margin-bottom: 14px">
-                <div class="pd-head"><h5><i class="fa fa-chart-area mr-1"></i>Progress over time</h5>
-                    <span class="text-dark-grey f-12">{{ $num($burnUp['target']) }} {{ $burnUp['unit'] }} in all{{ $burnUp['plan'] ? ' · the plan line reaches it on the deadline' : ' · set a deadline to see the plan line' }}</span></div>
+                <div class="pd-head"><h5><i class="fa fa-chart-area mr-1"></i>{{ __('Progress over time') }}</h5>
+                    <span class="text-dark-grey f-12">{{ __(':v1 :v2 in all:v3', ['v1' => $num($burnUp['target']), 'v2' => $burnUp['unit'], 'v3' => $burnUp['plan'] ? ' · the plan line reaches it on the deadline' : ' · set a deadline to see the plan line']) }}</span></div>
                 @include('project-tracker.partials.chart', ['id' => 'trk-burn-' . $project->id, 'type' => 'line', 'labels' => $burnUp['labels'],
                     'datasets' => array_values(array_filter([['Done', $burnUp['done']], $burnUp['plan'] ? ['Plan', $burnUp['plan']] : null])),
                     'colors' => [$type->color ?: '#cb6b4f', '#98a2b3'], 'height' => 220, 'fill' => false])
@@ -95,10 +96,10 @@
         {{-- Views --}}
         <div class="trk-bar">
             <div class="trk-switch" role="tablist">
-                <button type="button" class="active" data-view="structure"><i class="fa fa-sitemap mr-1"></i>Structure</button>
-                <button type="button" data-view="board"><i class="fa fa-columns mr-1"></i>Board</button>
+                <button type="button" class="active" data-view="structure"><i class="fa fa-sitemap mr-1"></i>{{ __('Structure') }}</button>
+                <button type="button" data-view="board"><i class="fa fa-columns mr-1"></i>{{ __('Board') }}</button>
             </div>
-            <input type="search" class="form-control trk-search" placeholder="Search in the work" aria-label="Search in the work">
+            <input type="search" class="form-control trk-search" placeholder="{{ __('Search in the work') }}" aria-label="{{ __('Search in the work') }}">
         </div>
 
         {{-- Structure: Epic -> Work item -> Task --}}
@@ -117,13 +118,13 @@
         @endphp
         <div class="trk-view trk-tree" data-view="structure">
             @if ($t['tasks']->isEmpty())
-                <div class="trk-none">Nothing here yet. {{ $canTrack ? 'Add an Epic (a part of the project: a zone, a phase, a module) or a Work item.' : '' }}</div>
+                <div class="trk-none">{{ __('Nothing here yet. :v1', ['v1' => $canTrack ? 'Add an Epic (a part of the project: a zone, a phase, a module) or a Work item.' : '']) }}</div>
             @endif
             @foreach ($t['epics'] as $epic)
                 {!! $row($epic, 0) !!}
             @endforeach
             @if ($t['loose']->isNotEmpty())
-                @if ($t['epics']->isNotEmpty())<div class="trk-group">Not in an Epic</div>@endif
+                @if ($t['epics']->isNotEmpty())<div class="trk-group">{{ __('Not in an Epic') }}</div>@endif
                 @foreach ($t['loose'] as $task)
                     {!! $row($task, 0) !!}
                 @endforeach
@@ -147,7 +148,7 @@
             @endforeach
             @if ($t['unstaged']->isNotEmpty())
                 <div class="trk-lane trk-lane--none" style="--sc: #d0d5dd">
-                    <div class="trk-lane-head"><span>No step yet</span><b>{{ $t['unstaged']->count() }}</b></div>
+                    <div class="trk-lane-head"><span>{{ __('No step yet') }}</span><b>{{ $t['unstaged']->count() }}</b></div>
                     <div class="trk-lane-body">
                         @foreach ($t['unstaged'] as $task)
                             @include('project-tracker.project.card', ['task' => $task, 'level' => $levels[$task->work_type] ?? $levels['task']])

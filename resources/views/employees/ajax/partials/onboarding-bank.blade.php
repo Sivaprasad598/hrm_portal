@@ -18,10 +18,10 @@
                 @if (!empty($bankName))
                     <i class="fa fa-check-circle mr-1"></i>{{ $bankName }}{{ !empty($bankBranch) ? ', ' . $bankBranch : '' }}
                 @else
-                    <span class="text-lightest">Enter the IFSC to see the bank and branch.</span>
+                    <span class="text-lightest">{{ __('Enter the IFSC to see the bank and branch.') }}</span>
                 @endif
             </div>
-            <p class="f-11 text-lightest mb-0 mt-1">Checked against the RBI branch directory.</p>
+            <p class="f-11 text-lightest mb-0 mt-1">{{ __('Checked against the RBI branch directory.') }}</p>
         </div>
     </div>
 @endif

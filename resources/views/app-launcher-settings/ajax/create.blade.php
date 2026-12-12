@@ -8,7 +8,7 @@
                     Name <span class="text-danger">*</span>
                 </label>
                 <input type="text" name="name" id="launcherNameInput" class="form-control height-35 f-14"
-                       placeholder="Example: Dashboard" required>
+                       placeholder="{{ __('Example: Dashboard') }}" required>
             </div>
         </div>
 
@@ -51,7 +51,7 @@
 
         <div class="col-md-6">
             <div class="form-group">
-                <label class="f-14 text-dark-grey mb-1">Icon Color</label>
+                <label class="f-14 text-dark-grey mb-1">{{ __('Icon Color') }}</label>
                 <input type="color" name="color" class="form-control height-35"
                        value="#4f46e5" style="padding: 2px;">
             </div>
@@ -61,28 +61,28 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group">
-                <label class="f-14 text-dark-grey mb-1">Laravel Route Name</label>
+                <label class="f-14 text-dark-grey mb-1">{{ __('Laravel Route Name') }}</label>
                 <input type="text" name="route" class="form-control height-35 f-14"
                        placeholder="tasks.index">
-                <small class="text-muted f-11">Optional — Laravel route name</small>
+                <small class="text-muted f-11">{{ __('Optional — Laravel route name') }}</small>
             </div>
         </div>
 
         <div class="col-md-6">
             <div class="form-group">
-                <label class="f-14 text-dark-grey mb-1">Or Custom URL</label>
+                <label class="f-14 text-dark-grey mb-1">{{ __('Or Custom URL') }}</label>
                 <input type="text" name="url" class="form-control height-35 f-14"
                        placeholder="https://example.com">
-                <small class="text-muted f-11">Overrides Route if filled</small>
+                <small class="text-muted f-11">{{ __('Overrides Route if filled') }}</small>
             </div>
         </div>
     </div>
 
     <div class="form-group">
-        <label class="f-14 text-dark-grey mb-1">Open In</label>
+        <label class="f-14 text-dark-grey mb-1">{{ __('Open In') }}</label>
         <select name="target" class="form-control height-35 f-14">
-            <option value="_self">Same Tab</option>
-            <option value="_blank">New Tab</option>
+            <option value="_self">{{ __('Same Tab') }}</option>
+            <option value="_blank">{{ __('New Tab') }}</option>
         </select>
     </div>
 

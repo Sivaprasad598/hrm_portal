@@ -4,12 +4,12 @@
     <div class="col-sm-12">
         <x-form id="setup-form" method="POST">
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Tracker setup</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Tracker setup') }}</h4>
                 <div class="p-20">
                     <div class="rc-form-intro"><i class="fa fa-project-diagram mr-1 text-lightest"></i><strong>{{ $project->project_name }}</strong>
                         @if ($project->deadline) · deadline {{ $project->deadline->format(company()->date_format) }}@endif</div>
 
-                    <label class="f-13 text-dark-grey mb-2 d-block">Project type <sup class="text-danger">*</sup></label>
+                    <label class="f-13 text-dark-grey mb-2 d-block">{{ __('Project type') }} <sup class="text-danger">*</sup></label>
                     <div class="st-types">
                         @foreach ($types as $option)
                             <label class="st-type" style="--tc: {{ $option->color ?: '#cb6b4f' }}">
@@ -24,7 +24,7 @@
                         @endforeach
                     </div>
                     @if ($types->isEmpty())
-                        <p class="text-warning">No project types yet — add them in Settings → Project Tracker.</p>
+                        <p class="text-warning">{{ __('No project types yet — add them in Settings → Project Tracker.') }}</p>
                     @endif
 
                     <div class="row mt-2">
@@ -35,7 +35,7 @@
                                     <input type="number" step="any" min="0" class="form-control f-14" id="planned_units" name="planned_units" value="{{ $project->planned_units !== null ? rtrim(rtrim(number_format($project->planned_units, 2, '.', ''), '0'), '.') : '' }}" placeholder="e.g. 1200">
                                     <div class="input-group-append"><span class="input-group-text f-13" id="unit-text">{{ $type?->unitText() ?? 'units' }}</span></div>
                                 </div>
-                                <small class="rc-help">The whole job. Leave empty to add up what the Work items plan.</small>
+                                <small class="rc-help">{{ __('The whole job. Leave empty to add up what the Work items plan.') }}</small>
                             </div>
                         </div>
                         <div class="col-md-6">

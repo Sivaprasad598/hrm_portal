@@ -149,7 +149,8 @@
     $level = $level ?? 0;
 
     $menuUrl = $menu->group_url ?: $resolveUrl($menu);
-    $menuLabel = $menu->group_label ?? $menu->menu_name ?? $menu->name;
+    // shown in the user's language: resources/lang/<locale>.json, keyed by the English name (English when missing)
+    $menuLabel = __((string) ($menu->group_label ?? $menu->menu_name ?? $menu->name));
     $menuIcon = $menu->icon ? $menu->display_icon : ($defaultIcons[$menu->slug] ?? 'bi bi-circle');
 
     // Filter here too: levels below children.children are lazy-loaded without the is_active constraint
@@ -206,7 +207,7 @@
             <a class="nav-item text-lightest f-15 sidebar-text-color accordionItemHeading {{ $isOpen ? 'active' : '' }}"
                title="{{ $menuLabel }}">
                 <i class="side-icon {{ $menuIcon }}" aria-hidden="true"></i>
-                <span class="pl-3">{{ $menuLabel }}@if ($menu->coming_soon ?? false)<span class="cs-soon" title="Coming soon: still being built"><i class="fa fa-rocket"></i>Soon</span>@endif</span>
+                <span class="pl-3">{{ $menuLabel }}@if ($menu->coming_soon ?? false)<span class="cs-soon" title="{{ __('Coming soon: still being built') }}"><i class="fa fa-rocket"></i>{{ __('Soon') }}</span>@endif</span>
             </a>
 
             <div class="accordionItemContent pb-2">
@@ -219,7 +220,7 @@
                @if ($menuUrl) href="{{ $menuUrl }}" @endif
                title="{{ $menuLabel }}">
                 <i class="side-icon {{ $menuIcon }}" aria-hidden="true"></i>
-                <span class="pl-3">{{ $menuLabel }}@if ($menu->coming_soon ?? false)<span class="cs-soon" title="Coming soon: still being built"><i class="fa fa-rocket"></i>Soon</span>@endif</span>
+                <span class="pl-3">{{ $menuLabel }}@if ($menu->coming_soon ?? false)<span class="cs-soon" title="{{ __('Coming soon: still being built') }}"><i class="fa fa-rocket"></i>{{ __('Soon') }}</span>@endif</span>
             </a>
         @endif
     </li>
@@ -265,7 +266,7 @@
            @if ($subLinkStyle) style="{{ $subLinkStyle }}" @endif
            href="{{ $menuUrl ?: 'javascript:;' }}" title="{{ $menuLabel }}">
             @if ($subIcon)<i class="{{ $subIcon }} sidebar-sub-icon" aria-hidden="true"></i>@endif{{ $menuLabel }}
-            @if ($waiting)<span class="epic-menu-count" title="Waiting for you">{{ $waiting }}</span>@endif
+            @if ($waiting)<span class="epic-menu-count" title="{{ __('Waiting for you') }}">{{ $waiting }}</span>@endif
         </a>
     @endif
 @endif

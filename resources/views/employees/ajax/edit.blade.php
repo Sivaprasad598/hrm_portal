@@ -327,8 +327,8 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                     <div class="wizard-section-header mb-4">
                         <div class="wizard-section-icon"><i class="fa fa-university"></i></div>
                         <div>
-                            <h5>Bank Details</h5>
-                            <p>Bank account, IFSC code and statutory account numbers</p>
+                            <h5>{{ __('Bank Details') }}</h5>
+                            <p>{{ __('Bank account, IFSC code and statutory account numbers') }}</p>
                         </div>
                     </div>
                     <div class="row">
@@ -387,8 +387,8 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                     <div class="wizard-section-header mb-4">
                         <div class="wizard-section-icon"><i class="fa fa-briefcase"></i></div>
                         <div>
-                            <h5>Work Experience</h5>
-                            <p>Add previous employment history (optional for freshers)</p>
+                            <h5>{{ __('Work Experience') }}</h5>
+                            <p>{{ __('Add previous employment history (optional for freshers)') }}</p>
                         </div>
                     </div>
 
@@ -404,7 +404,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                             <i class="fa fa-plus mr-1"></i> Add Experience
                         </button>
                         <div class="d-flex align-items-center" id="totalExpWrap" style="display:none!important">
-                            <span class="text-muted f-13 mr-2">Total Experience:</span>
+                            <span class="text-muted f-13 mr-2">{{ __('Total Experience:') }}</span>
                             <span class="badge badge-primary px-3 py-2 f-13" id="totalExpDisplay">—</span>
                         </div>
                     </div>
@@ -413,7 +413,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                         <div class="wizard-section-icon"><i class="fa fa-cog"></i></div>
                         <div>
                             <h5>@lang('modules.client.clientOtherDetails')</h5>
-                            <p>Login settings, employment type, rates and more</p>
+                            <p>{{ __('Login settings, employment type, rates and more') }}</p>
                         </div>
                     </div>
                     <div class="row">
@@ -442,7 +442,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                         @if (function_exists('sms_setting') && sms_setting()->telegram_status)
                             <div class="col-md-6">
                                 <x-forms.number fieldName="telegram_user_id" fieldId="telegram_user_id"
-                                    fieldLabel="<i class='fab fa-telegram'></i> {{ __('sms::modules.telegramUserId') }}"
+                                    fieldLabel="<i class='fab fa-telegram'></i> sms::modules.telegramUserId"
                                     :fieldValue="$employee->telegram_user_id" :popover="__('sms::modules.userIdInfo')" />
                                 <p class="text-bold text-danger">
                                     @lang('sms::modules.telegramBotNameInfo')
@@ -458,7 +458,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                         @endif
                         <div class="col-lg-3 col-md-6">
                             <div class="form-group my-3">
-                                <label class="f-14 text-dark-grey mb-12 w-100">Probation Period</label>
+                                <label class="f-14 text-dark-grey mb-12 w-100">{{ __('Probation Period') }}</label>
                                 <div class="d-flex">
                                     <x-forms.radio fieldId="probation-period-yes" :fieldLabel="__('app.yes')" fieldValue="1"
                                         fieldName="probation_period" :checked="$employee->employeeDetail->probation_end_date ? 'checked' : ''">
@@ -504,11 +504,11 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                         <div class="col-lg-3 col-md-6">
                             <input type="hidden" name="attendance_exempt" value="0">
                             <div class="form-group my-3">
-                                <label class="f-14 text-dark-grey mb-12 w-100">Salary Basis</label>
+                                <label class="f-14 text-dark-grey mb-12 w-100">{{ __('Salary Basis') }}</label>
                                 <div class="custom-control custom-switch d-flex align-items-center" style="min-height:35px">
                                     <input type="checkbox" class="custom-control-input" id="attendance_exempt" name="attendance_exempt" value="1" @checked($employee->employeeDetail->attendance_exempt ?? false)>
                                     <label class="custom-control-label f-14" for="attendance_exempt" data-toggle="tooltip"
-                                           title="Management staff who are not in office full hours: full salary every month whatever the punches; leave they apply for still counts (unpaid leave deducts). No lates, no overtime, not in the daily review.">Not based on attendance</label>
+                                           title="Management staff who are not in office full hours: full salary every month whatever the punches; leave they apply for still counts (unpaid leave deducts). No lates, no overtime, not in the daily review.">{{ __('Not based on attendance') }}</label>
                                 </div>
                             </div>
                         </div>
@@ -613,7 +613,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                         <div class="wizard-section-icon"><i class="fa fa-passport"></i></div>
                         <div>
                             <h5>@lang('modules.employees.passportDetails')</h5>
-                            <p>Passport number, issue date, place and expiry</p>
+                            <p>{{ __('Passport number, issue date, place and expiry') }}</p>
                         </div>
                     </div>
                     <div class="row">
@@ -663,7 +663,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                         <div class="wizard-section-icon"><i class="fa fa-clipboard-list"></i></div>
                         <div>
                             <h5>@lang('modules.employees.joiningChecklist')</h5>
-                            <p>Documents received from the employee at joining — each ticked item needs its document</p>
+                            <p>{{ __('Documents received from the employee at joining — each ticked item needs its document') }}</p>
                         </div>
                     </div>
                     @include('employees.ajax.partials.onboarding-checklist', ['joiningChecklist' => $joiningChecklist, 'onboardingDocs' => $onboardingDocs])
@@ -689,7 +689,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                     <div class="wizard-section-header mb-4">
                         <div class="wizard-section-icon"><i class="fa fa-check-circle"></i></div>
                         <div>
-                            <h5>Review</h5>
+                            <h5>{{ __('Review') }}</h5>
                             <p>Check every detail and document; the declaration and Save come next</p>
                         </div>
                     </div>
@@ -720,7 +720,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                         <div class="wizard-section-icon"><i class="fa fa-file-signature"></i></div>
                         <div>
                             <h5>@lang('modules.employees.finalDeclaration')</h5>
-                            <p>Reported duty date, signatures and the signed copies — then Save</p>
+                            <p>{{ __('Reported duty date, signatures and the signed copies — then Save') }}</p>
                         </div>
                     </div>
                     <div class="row">

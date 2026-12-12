@@ -11,7 +11,7 @@
 
             <x-slot name="header">
                 <div class="s-b-n-header" id="tabs">
-                    <h2 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">AI Settings</h2>
+                    <h2 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('AI Settings') }}</h2>
                 </div>
             </x-slot>
 
@@ -26,14 +26,14 @@
                         </h5>
                         <p class="f-13 text-dark-grey mb-0" id="ai-state-note">
                             @if ($setting->enabled)
-                                Resume auto-fill is available on Add / Edit Employee, using
+                                {{ __('Resume auto-fill is available on Add / Edit Employee, using') }}
                                 {{ $providers[$setting->provider] }} ({{ $setting->modelFor($setting->provider) }}).
                             @else
                                 Nothing is sent to an AI provider. Resume upload still works; auto-fill is disabled.
                             @endif
                         </p>
                         @if ($setting->last_tested_at)
-                            <p class="f-12 text-lightest mb-0 mt-1">Last test {{ $setting->last_tested_at->diffForHumans() }}: {{ $setting->last_test_result }}</p>
+                            <p class="f-12 text-lightest mb-0 mt-1">{{ __('Last test :v1: :v2', ['v1' => $setting->last_tested_at->diffForHumans(), 'v2' => $setting->last_test_result]) }}</p>
                         @endif
                     </div>
                     <div class="custom-control custom-switch" style="transform: scale(1.4); transform-origin: right center;">
@@ -43,9 +43,9 @@
                 </div>
 
                 <p class="f-13 text-dark-grey mb-4">
-                    Used by <strong>Add / Edit Employee → Upload resume → Extract with AI</strong>: the resume PDF is sent
-                    to the provider chosen here, which reads the name, contact details, qualification and work experience
-                    into the form for HR to check before saving. The resume leaves this server for that request, under the
+                    Used by <strong>{{ __('Add / Edit Employee → Upload resume → Extract with AI') }}</strong>: the resume PDF is sent
+                    {{ __('to the provider chosen here, which reads the name, contact details, qualification and work experience') }}
+                    {{ __('into the form for HR to check before saving. The resume leaves this server for that request, under the') }}
                     provider's own data terms. Keys are stored encrypted and are never shown again after saving.
                 </p>
 
@@ -68,7 +68,7 @@
                                 @switch($value)
                                     @case('openai') Key from platform.openai.com → API keys (starts with <code>sk-</code>). @break
                                     @case('anthropic') Key from console.anthropic.com → API keys (starts with <code>sk-ant-</code>). @break
-                                    @case('gemini') Key from aistudio.google.com → Get API key. @break
+                                    @case('gemini') {{ __('Key from aistudio.google.com → Get API key.') }} @break
                                 @endswitch
                             </p>
                             <div class="row">
@@ -81,7 +81,7 @@
                                         <div class="custom-control custom-checkbox mt-1">
                                             <input type="checkbox" class="custom-control-input" id="remove_{{ $value }}_key"
                                                    name="remove_{{ $value }}_key" value="1">
-                                            <label class="custom-control-label f-12" for="remove_{{ $value }}_key">Remove the saved key</label>
+                                            <label class="custom-control-label f-12" for="remove_{{ $value }}_key">{{ __('Remove the saved key') }}</label>
                                         </div>
                                     @endif
                                 </div>

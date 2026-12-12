@@ -210,13 +210,13 @@
                         {{-- Where payroll takes attendance from (AttendanceGate). --}}
                         <div class="border rounded p-3 mb-3 d-flex align-items-start justify-content-between flex-wrap" style="gap:12px;">
                             <div style="max-width: 760px;">
-                                <h6 class="f-15 f-w-500 mb-1">Use biometric attendance for payroll</h6>
+                                <h6 class="f-15 f-w-500 mb-1">{{ __('Use biometric attendance for payroll') }}</h6>
                                 <p class="f-13 text-dark-grey mb-0">
-                                    <strong>On:</strong> before issuing a payslip, payroll waits until the biometric feed has reached the
+                                    <strong>{{ __('On:') }}</strong> before issuing a payslip, payroll waits until the biometric feed has reached the
                                     last day of the pay cycle, and writes any device days into attendance first.<br>
-                                    <strong>Off:</strong> payroll pays from the attendance already in the system (the daily biometric sync,
+                                    <strong>{{ __('Off:') }}</strong> payroll pays from the attendance already in the system (the daily biometric sync,
                                     web and app clock-ins, HR entries) and never waits on the device.<br>
-                                    Either way, someone with no attendance at all in the cycle is not paid until it is entered, or
+                                    {{ __('Either way, someone with no attendance at all in the cycle is not paid until it is entered, or') }}
                                     "Attendance exempt" is ticked on their employee form.
                                 </p>
                             </div>
@@ -240,8 +240,8 @@
                                 <x-slot name="thead">
                                     <th>#</th>
                                     <th>@lang('modules.payslipSettings.grossSalary')</th>
-                                    <th>Basic %</th>
-                                    <th>HRA %</th>
+                                    <th>{{ __('Basic %') }}</th>
+                                    <th>{{ __('HRA %') }}</th>
                                     <th>@lang('modules.payslipSettings.netSalary')</th>
                                     <th>@lang('app.createdAt')</th>
                                     <th class="text-right">@lang('app.action')</th>
@@ -287,9 +287,9 @@
 
                         <div class="alert alert-info f-13" role="alert">
                             <i class="fa fa-info-circle mr-1"></i>
-                            This applies <strong>straight away</strong> to every payslip that has not been
-                            e-mailed or paid yet, drafts and approved ones included. A payslip already e-mailed or
-                            paid keeps the design it went out in, so nothing that has been sent or filed changes.
+                            This applies <strong>{{ __('straight away') }}</strong> to every payslip that has not been
+                            {{ __('e-mailed or paid yet, drafts and approved ones included. A payslip already e-mailed or') }}
+                            {{ __('paid keeps the design it went out in, so nothing that has been sent or filed changes.') }}
                         </div>
 
                         <div class="row">
@@ -302,7 +302,7 @@
                                                 <p class="mb-0 f-12 text-lightest">{{ $meta['blurb'] }}</p>
                                             </div>
                                             @if ($key === $payslipTemplate)
-                                                <span class="badge badge-success f-11 flex-shrink-0">In use</span>
+                                                <span class="badge badge-success f-11 flex-shrink-0">{{ __('In use') }}</span>
                                             @endif
                                         </div>
 
@@ -325,7 +325,7 @@
                                             @else
                                                 <button class="btn btn-sm btn-primary use-template"
                                                         data-template="{{ $key }}" data-name="{{ $meta['name'] }}">
-                                                    Use this template
+                                                    {{ __('Use this template') }}
                                                 </button>
                                             @endif
                                         </div>
@@ -351,7 +351,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">@lang('modules.payslipSettings.payslipPreview')</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span
                             aria-hidden="true">×</span></button>
                 </div>
                 <div class="modal-body payslip-preview-body">
@@ -372,8 +372,8 @@
                         <div class="payslip-title">@lang('modules.payslipSettings.compensationStructureTitle')</div>
 
                         <div class="employee-info">
-                            <div><strong>@lang('app.menu.employeeName'):</strong> Mr. XXXXX</div>
-                            <div><strong>@lang('app.employeeId'):</strong> EMP001</div>
+                            <div><strong>@lang('app.menu.employeeName'):</strong> {{ __('Mr. XXXXX') }}</div>
+                            <div><strong>@lang('app.employeeId'):</strong> {{ __('EMP001') }}</div>
                             <div><strong>@lang('app.designation'):</strong> --</div>
                             <div><strong>@lang('modules.payslipSettings.payMonth'):</strong> {{ now()->format('F Y') }}</div>
                         </div>
@@ -421,7 +421,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="payrollCalculationModalTitle">@lang('modules.payslipSettings.payrollCalculation')</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span
                             aria-hidden="true">×</span></button>
                 </div>
                 <div class="modal-body p-0">

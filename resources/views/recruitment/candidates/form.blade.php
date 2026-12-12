@@ -36,23 +36,23 @@
                     <div class="cand-section__head">
                         <span class="cand-section__no">1</span>
                         <div>
-                            <h5 class="cand-section__title">Resume</h5>
-                            <p class="cand-section__hint">Upload it first: "Read resume with AI" fills the empty fields below for you to check.</p>
+                            <h5 class="cand-section__title">{{ __('Resume') }}</h5>
+                            <p class="cand-section__hint">{{ __('Upload it first: "Read resume with AI" fills the empty fields below for you to check.') }}</p>
                         </div>
                     </div>
                     <div class="row align-items-end">
                         <div class="col-md-7">
-                            <label class="f-14 text-dark-grey mb-1" for="resume_file">Resume file <span class="f-12 text-lightest">(PDF or Word, up to 5 MB)</span></label>
+                            <label class="f-14 text-dark-grey mb-1" for="resume_file">{{ __('Resume file') }} <span class="f-12 text-lightest">{{ __('(PDF or Word, up to 5 MB)') }}</span></label>
                             <input type="file" class="form-control-file f-14" name="resume_file" id="resume_file" accept=".pdf,.doc,.docx">
                             @if ($editing && $candidate->resume)
-                                <small class="text-muted d-block mt-1">On file: <a href="{{ $candidate->resume->url }}" target="_blank">{{ $candidate->resume->filename }}</a>. A new file is kept alongside it.</small>
+                                <small class="text-muted d-block mt-1">{{ __('On file:') }} <a href="{{ $candidate->resume->url }}" target="_blank">{{ $candidate->resume->filename }}</a>{{ __('. A new file is kept alongside it.') }}</small>
                             @endif
                         </div>
                         <div class="col-md-5 text-md-right mt-2 mt-md-0">
                             @if ($aiReady)
-                                <button type="button" class="btn btn-secondary rounded f-14" id="resume-ai"><i class="fa fa-magic mr-1"></i>Read resume with AI</button>
+                                <button type="button" class="btn btn-secondary rounded f-14" id="resume-ai"><i class="fa fa-magic mr-1"></i>{{ __('Read resume with AI') }}</button>
                             @else
-                                <span class="f-12 text-dark-grey">AI is off — fill the details by hand, or switch it on in Settings → AI Settings.</span>
+                                <span class="f-12 text-dark-grey">{{ __('AI is off — fill the details by hand, or switch it on in Settings → AI Settings.') }}</span>
                             @endif
                         </div>
                         <div class="col-12 f-13 mt-2" id="resume-ai-result"></div>
@@ -64,8 +64,8 @@
                     <div class="cand-section__head">
                         <span class="cand-section__no">2</span>
                         <div>
-                            <h5 class="cand-section__title">Personal details</h5>
-                            <p class="cand-section__hint">How to reach the candidate.</p>
+                            <h5 class="cand-section__title">{{ __('Personal details') }}</h5>
+                            <p class="cand-section__hint">{{ __('How to reach the candidate.') }}</p>
                         </div>
                     </div>
                     <div class="row">
@@ -89,7 +89,7 @@
                                                 @selected((string) $code->phonecode === (string) $mobileCode && ($code->iso === $mobileIso))>+{{ $code->phonecode }}</option>
                                         @endforeach
                                     </select>
-                                    <input type="tel" class="form-control f-14" name="mobile" id="mobile" value="{{ $mobileNumber }}" placeholder="10-digit mobile number"
+                                    <input type="tel" class="form-control f-14" name="mobile" id="mobile" value="{{ $mobileNumber }}" placeholder="{{ __('10-digit mobile number') }}"
                                         inputmode="tel" autocomplete="off">
                                 </div>
                             </div>
@@ -125,7 +125,7 @@
                         @if (!$editing)
                             <div class="col-md-6">
                                 <x-forms.select fieldId="job_position_id" fieldLabel="Applying For" fieldName="job_position_id" search="true">
-                                    <option value="">Not for a position yet (talent pool)</option>
+                                    <option value="">{{ __('Not for a position yet (talent pool)') }}</option>
                                     @foreach ($positions as $position)
                                         <option value="{{ $position->id }}" @selected($positionId === $position->id)>{{ $position->title }} ({{ $position->code }})</option>
                                     @endforeach
@@ -146,7 +146,7 @@
                         {{-- Referral: the employee who referred them, from the employee list --}}
                         <div class="col-md-6 rc-referrer" @if ($candidate->source !== 'referral') style="display: none" @endif>
                             <x-forms.select fieldId="referred_by" fieldLabel="Referred By" fieldName="referred_by" search="true" fieldRequired="true">
-                                <option value="">Choose the employee</option>
+                                <option value="">{{ __('Choose the employee') }}</option>
                                 @foreach ($referrers as $emp)
                                     <option value="{{ $emp->id }}" @selected((int) $candidate->referred_by === (int) $emp->id)>
                                         {{ $emp->name }}{{ $emp->employee_id ? ' (' . $emp->employee_id . ')' : '' }}{{ $emp->status !== 'active' ? ' (left)' : '' }}{{ $emp->division ? ' · ' . $emp->division : '' }}
@@ -168,7 +168,7 @@
                         <span class="cand-section__no">4</span>
                         <div>
                             <h5 class="cand-section__title">Qualification &amp; current job</h5>
-                            <p class="cand-section__hint">Their education and skills, where they work now, and what they earn and expect.</p>
+                            <p class="cand-section__hint">{{ __('Their education and skills, where they work now, and what they earn and expect.') }}</p>
                         </div>
                     </div>
                     <div class="row">
@@ -209,26 +209,26 @@
                     <div class="cand-section__head">
                         <span class="cand-section__no">5</span>
                         <div>
-                            <h5 class="cand-section__title">Work history</h5>
-                            <p class="cand-section__hint">Latest first. Leave "To" empty for the job they are in now.</p>
+                            <h5 class="cand-section__title">{{ __('Work history') }}</h5>
+                            <p class="cand-section__hint">{{ __('Latest first. Leave "To" empty for the job they are in now.') }}</p>
                         </div>
                     </div>
                     <div class="exp-grid exp-grid--head d-none d-md-grid">
-                        <span>Company</span><span>Designation</span><span>Location</span><span>From</span><span>To</span><span></span>
+                        <span>{{ __('Company') }}</span><span>{{ __('Designation') }}</span><span>{{ __('Location') }}</span><span>{{ __('From') }}</span><span>{{ __('To') }}</span><span></span>
                     </div>
                     <div id="exp-rows">
                         @foreach ($jobs ?: [[]] as $job)
                             <div class="exp-grid exp-row">
-                                <input class="form-control f-14" name="exp_company[]" placeholder="Company" value="{{ $job['company_name'] ?? '' }}">
-                                <input class="form-control f-14" name="exp_designation[]" placeholder="Designation" value="{{ $job['designation'] ?? '' }}">
-                                <input class="form-control f-14" name="exp_location[]" placeholder="Location" value="{{ $job['location'] ?? '' }}">
+                                <input class="form-control f-14" name="exp_company[]" placeholder="{{ __('Company') }}" value="{{ $job['company_name'] ?? '' }}">
+                                <input class="form-control f-14" name="exp_designation[]" placeholder="{{ __('Designation') }}" value="{{ $job['designation'] ?? '' }}">
+                                <input class="form-control f-14" name="exp_location[]" placeholder="{{ __('Location') }}" value="{{ $job['location'] ?? '' }}">
                                 <input class="form-control f-14" name="exp_joining[]" placeholder="{{ $fmt }}" value="{{ $job['joining_date'] ?? '' }}">
-                                <input class="form-control f-14" name="exp_leaving[]" placeholder="Empty = now" value="{{ $job['leaving_date'] ?? '' }}">
-                                <button type="button" class="btn exp-remove" title="Remove this job"><i class="fa fa-times"></i></button>
+                                <input class="form-control f-14" name="exp_leaving[]" placeholder="{{ __('Empty = now') }}" value="{{ $job['leaving_date'] ?? '' }}">
+                                <button type="button" class="btn exp-remove" title="{{ __('Remove this job') }}"><i class="fa fa-times"></i></button>
                             </div>
                         @endforeach
                     </div>
-                    <a href="javascript:;" id="exp-add" class="f-13"><i class="fa fa-plus mr-1"></i>Add a job</a>
+                    <a href="javascript:;" id="exp-add" class="f-13"><i class="fa fa-plus mr-1"></i>{{ __('Add a job') }}</a>
                 </div>
 
                 {{-- 6. For HR's eyes --}}
@@ -236,13 +236,13 @@
                     <div class="cand-section__head">
                         <span class="cand-section__no">6</span>
                         <div>
-                            <h5 class="cand-section__title">Internal notes</h5>
-                            <p class="cand-section__hint">Seen by the recruitment team only, never by the candidate.</p>
+                            <h5 class="cand-section__title">{{ __('Internal notes') }}</h5>
+                            <p class="cand-section__hint">{{ __('Seen by the recruitment team only, never by the candidate.') }}</p>
                         </div>
                     </div>
                     <div class="form-group">
                         <textarea class="form-control f-14 pt-2" rows="3" name="notes" id="notes"
-                            placeholder="Impressions from a call, salary flexibility, anything the panel should know">{{ $candidate->notes }}</textarea>
+                            placeholder="{{ __('Impressions from a call, salary flexibility, anything the panel should know') }}">{{ $candidate->notes }}</textarea>
                     </div>
                 </div>
 

@@ -84,7 +84,7 @@ $editDocumentPermission = user()->permission('edit_documents');
 
         @if ($visibleDocs->isNotEmpty())
             <div class="doc-type-tabs mt-4">
-                <a href="javascript:;" class="active" data-doc-filter="all">All <span>{{ $visibleDocs->count() }}</span></a>
+                <a href="javascript:;" class="active" data-doc-filter="all">{{ __('All') }} <span>{{ $visibleDocs->count() }}</span></a>
                 @foreach ($byType as $type => $files)
                     <a href="javascript:;" data-doc-filter="{{ $type }}">{{ $docTypes::label($type) }} <span>{{ $files->count() }}</span></a>
                 @endforeach

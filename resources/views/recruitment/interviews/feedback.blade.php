@@ -48,7 +48,7 @@
     {{-- Who, which round, and what HR can do with it --}}
     <div class="iv-card">
         @if (\App\Services\Recruit\RecruitAccess::can('view'))
-            <a href="{{ route('candidates.show', $candidate->id) }}" class="f-13 text-dark-grey d-inline-block mb-3"><i class="fa fa-arrow-left mr-1"></i>Candidate</a>
+            <a href="{{ route('candidates.show', $candidate->id) }}" class="f-13 text-dark-grey d-inline-block mb-3"><i class="fa fa-arrow-left mr-1"></i>{{ __('Candidate') }}</a>
         @endif
         <div class="iv-hero">
             <span class="iv-avatar">{{ $candidate->initials() }}</span>
@@ -60,10 +60,10 @@
             </div>
             <div class="iv-actions">
                 @if ($candidate->resume)
-                    <a href="{{ $candidate->resume->url }}" target="_blank" class="btn btn-sm btn-outline-secondary no-swap"><i class="fa fa-file-alt mr-1"></i>Resume</a>
+                    <a href="{{ $candidate->resume->url }}" target="_blank" class="btn btn-sm btn-outline-secondary no-swap"><i class="fa fa-file-alt mr-1"></i>{{ __('Resume') }}</a>
                 @endif
                 @if ($canManageHere && $interview->status === 'scheduled')
-                    <a href="{{ route('recruit-interviews.edit', $interview->id) }}" class="btn btn-sm btn-outline-secondary openRightModal"><i class="fa fa-calendar-alt mr-1"></i>Reschedule</a>
+                    <a href="{{ route('recruit-interviews.edit', $interview->id) }}" class="btn btn-sm btn-outline-secondary openRightModal"><i class="fa fa-calendar-alt mr-1"></i>{{ __('Reschedule') }}</a>
                 @endif
                 @if ($canManageHere && $interview->recruit_round_id && !in_array($interview->status, ['cancelled', 'proposed'], true))
                     <a href="{{ route('recruit-interviews.decide-form', $interview->id) }}" class="btn btn-sm btn-outline-primary openRightModal">
@@ -81,18 +81,18 @@
         </div>
 
         <dl class="iv-facts mb-0">
-            <div class="iv-fact"><dt><i class="fa fa-calendar"></i>When</dt><dd>{{ $interview->whenText() }}</dd></div>
-            <div class="iv-fact"><dt><i class="fa {{ $modeIcon }}"></i>Mode</dt><dd>{{ $interview->modeLabel() }}
-                @if ($interview->meeting_link) · <a href="{{ $interview->meeting_link }}" target="_blank" class="no-swap">Join</a>@endif
+            <div class="iv-fact"><dt><i class="fa fa-calendar"></i>{{ __('When') }}</dt><dd>{{ $interview->whenText() }}</dd></div>
+            <div class="iv-fact"><dt><i class="fa {{ $modeIcon }}"></i>{{ __('Mode') }}</dt><dd>{{ $interview->modeLabel() }}
+                @if ($interview->meeting_link) · <a href="{{ $interview->meeting_link }}" target="_blank" class="no-swap">{{ __('Join') }}</a>@endif
                 @if ($interview->location)<div class="text-dark-grey f-13">{{ $interview->location }}</div>@endif</dd></div>
-            <div class="iv-fact"><dt><i class="fa fa-users"></i>Panel</dt><dd>{{ $interview->interviewers()->pluck('name')->implode(', ') ?: '--' }}</dd></div>
+            <div class="iv-fact"><dt><i class="fa fa-users"></i>{{ __('Panel') }}</dt><dd>{{ $interview->interviewers()->pluck('name')->implode(', ') ?: '--' }}</dd></div>
             <div class="iv-fact"><dt><i class="fa {{ $interview->isTest() ? 'fa-file-alt' : 'fa-comments' }}"></i>{{ $interview->isTest() ? 'Test' : 'Interview' }}</dt><dd>
                 @if ($interview->isTest())
-                    Out of {{ \App\Models\RecruitRound::num($interview->max_marks ?: 100) }}{{ $interview->cut_off !== null ? ' · cut-off ' . \App\Models\RecruitRound::num($interview->cut_off) : '' }}
+                    {{ __('Out of') }} {{ \App\Models\RecruitRound::num($interview->max_marks ?: 100) }}{{ $interview->cut_off !== null ? ' · cut-off ' . \App\Models\RecruitRound::num($interview->cut_off) : '' }}
                 @elseif ($interview->cut_off !== null)
-                    Pass mark {{ \App\Models\RecruitRound::num($interview->cut_off) }} / 5
+                    {{ __('Pass mark') }} {{ \App\Models\RecruitRound::num($interview->cut_off) }} / 5
                 @else
-                    Face-to-face · HR decides
+                    {{ __('Face-to-face · HR decides') }}
                 @endif</dd></div>
         </dl>
         @if ($interview->notes)<div class="iv-note rc-pre"><i class="fa fa-sticky-note mr-1"></i>{{ $interview->notes }}</div>@endif
@@ -103,7 +103,7 @@
         <div class="col-lg-8">
             @if ($canMarks)
                 <div class="iv-card">
-                    <h5><i class="fa fa-pen text-lightest"></i>Enter the marks</h5>
+                    <h5><i class="fa fa-pen text-lightest"></i>{{ __('Enter the marks') }}</h5>
                     <x-form id="marks-form">
                         <div class="row align-items-end">
                             <div class="col-md-4">
@@ -114,17 +114,17 @@
                             </div>
                         </div>
                         <p class="f-12 text-dark-grey">{{ $interview->cut_off !== null ? 'At or over ' . \App\Models\RecruitRound::num($interview->cut_off) . ' clears the round and the next one is set up; under it, the candidate is not taken forward.' : 'There is no cut-off: HR decides this round.' }}</p>
-                        <x-forms.button-primary id="save-marks" icon="check">Save marks</x-forms.button-primary>
+                        <x-forms.button-primary id="save-marks" icon="check">{{ __('Save marks') }}</x-forms.button-primary>
                     </x-form>
                 </div>
             @elseif ($interview->isTest() && $interview->marks === null && $isInterviewer)
                 <div class="iv-card iv-wait"><span class="ic"><i class="fa fa-hourglass-half"></i></span>
-                    <div><strong class="f-14">Marks open after the test</strong><p>You can enter the marks once the test has taken place ({{ $interview->whenText() }}).</p></div></div>
+                    <div><strong class="f-14">{{ __('Marks open after the test') }}</strong><p>{{ __('You can enter the marks once the test has taken place (:v1).', ['v1' => $interview->whenText()]) }}</p></div></div>
             @endif
 
             @if ($canGive)
                 <div class="iv-card">
-                    <h5><i class="fa fa-clipboard-check text-lightest"></i>Your scorecard</h5>
+                    <h5><i class="fa fa-clipboard-check text-lightest"></i>{{ __('Your scorecard') }}</h5>
                     <x-form id="feedback-form">
                         @foreach ($questions as $i => $question)
                             <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom py-2">
@@ -138,7 +138,7 @@
                         @endforeach
 
                         <div class="d-flex flex-wrap justify-content-between align-items-center py-2">
-                            <span class="f-14 font-weight-600">Overall <sup class="text-danger">*</sup></span>
+                            <span class="f-14 font-weight-600">{{ __('Overall') }} <sup class="text-danger">*</sup></span>
                             <span class="rc-stars f-13">
                                 @for ($n = 1; $n <= 5; $n++)
                                     <label><input type="radio" name="overall" value="{{ $n }}"> {{ $n }}</label>
@@ -147,7 +147,7 @@
                         </div>
 
                         <div class="form-group my-3">
-                            <label class="f-14 text-dark-grey">Recommendation <sup class="text-danger">*</sup></label>
+                            <label class="f-14 text-dark-grey">{{ __('Recommendation') }} <sup class="text-danger">*</sup></label>
                             <div>
                                 @foreach (\App\Models\RecruitInterviewFeedback::RECOMMENDATIONS as $key => [$label, $class])
                                     <label class="mr-4 f-14"><input type="radio" name="recommendation" value="{{ $key }}" class="mr-1"><span class="text-{{ $class }} font-weight-600">{{ $label }}</span></label>
@@ -158,7 +158,7 @@
                         <x-forms.textarea fieldId="comments" fieldLabel="Why — strengths, concerns" fieldName="comments" :fieldRequired="true" />
 
                         <p class="f-12 text-dark-grey">Once saved, the scorecard is kept as it is on the candidate's record.</p>
-                        <x-forms.button-primary id="save-feedback" icon="check">Save scorecard</x-forms.button-primary>
+                        <x-forms.button-primary id="save-feedback" icon="check">{{ __('Save scorecard') }}</x-forms.button-primary>
                     </x-form>
                 </div>
             @elseif ($isInterviewer && !$mine)
@@ -169,15 +169,15 @@
 
             @unless ($interview->isTest())
             <div class="iv-card">
-                <h5><i class="fa fa-list-alt text-lightest"></i>Scorecards <span class="iv-count">{{ $interview->feedback->count() }} / {{ count($interview->interviewer_ids ?: []) }}</span></h5>
+                <h5><i class="fa fa-list-alt text-lightest"></i>{{ __('Scorecards') }} <span class="iv-count">{{ $interview->feedback->count() }} / {{ count($interview->interviewer_ids ?: []) }}</span></h5>
                 @if (!$showScorecards)
-                    <p class="f-13 text-dark-grey mb-0">The other scorecards show here once you have given yours.</p>
+                    <p class="f-13 text-dark-grey mb-0">{{ __('The other scorecards show here once you have given yours.') }}</p>
                 @else
                 @forelse ($interview->feedback as $feedback)
                     <div class="border rounded p-3 mb-2 f-13">
                         <div class="d-flex justify-content-between">
                             <strong>{{ $feedback->user?->name }}</strong>
-                            <span>{!! $feedback->recommendationBadge() !!} <span class="ml-1">Overall {{ $feedback->overall }}/5</span></span>
+                            <span>{!! $feedback->recommendationBadge() !!} <span class="ml-1">{{ __('Overall :v1/5', ['v1' => $feedback->overall]) }}</span></span>
                         </div>
                         @if ($feedback->ratings)
                             <div class="mt-1">
@@ -190,12 +190,12 @@
                         <div class="f-11 text-lightest mt-1">{{ $feedback->created_at->tz($tz)->format($fmt . ' h:i A') }}</div>
                     </div>
                 @empty
-                    <p class="f-13 text-dark-grey mb-0">No scorecards yet.</p>
+                    <p class="f-13 text-dark-grey mb-0">{{ __('No scorecards yet.') }}</p>
                 @endforelse
                 @endif
 
                 @if ($missing = $interview->missingFeedbackIds())
-                    <p class="iv-waiting mb-0"><i class="fa fa-clock"></i>Waiting for: {{ \App\Models\User::withoutGlobalScopes()->whereIn('id', $missing)->pluck('name')->implode(', ') }}</p>
+                    <p class="iv-waiting mb-0"><i class="fa fa-clock"></i>{{ __('Waiting for: :v1', ['v1' => \App\Models\User::withoutGlobalScopes()->whereIn('id', $missing)->pluck('name')->implode(', ')]) }}</p>
                 @endif
             </div>
             @endunless
@@ -205,7 +205,7 @@
         {{-- The candidate, for the panel --}}
         <div class="col-lg-4">
             <div class="iv-card">
-                <h5><i class="fa fa-user text-lightest"></i>Candidate</h5>
+                <h5><i class="fa fa-user text-lightest"></i>{{ __('Candidate') }}</h5>
                 <dl class="iv-dl">
                     @foreach ([
                         'Experience' => $candidate->experienceText(),

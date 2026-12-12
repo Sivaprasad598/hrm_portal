@@ -28,7 +28,7 @@
                         <div class="form-group">
                             <x-forms.label fieldId="round" fieldLabel="Round" :fieldRequired="true" />
                             <input type="text" class="form-control f-14" name="round" id="round" list="round-list" value="{{ $interview->round }}"
-                                placeholder="Pick a round or type one" autocomplete="off">
+                                placeholder="{{ __('Pick a round or type one') }}" autocomplete="off">
                             <datalist id="round-list">
                                 @foreach ($rounds as $round)
                                     <option value="{{ $round }}">
@@ -57,7 +57,7 @@
                     <div class="col-md-4">
                         <x-forms.select fieldId="duration" fieldLabel="Duration" fieldName="duration" :fieldRequired="true">
                             @foreach (\App\Models\RecruitInterview::DURATIONS as $minutes)
-                                <option value="{{ $minutes }}" @selected((int) $interview->duration === $minutes)>{{ $minutes }} minutes</option>
+                                <option value="{{ $minutes }}" @selected((int) $interview->duration === $minutes)>{{ $minutes }} {{ __('minutes') }}</option>
                             @endforeach
                         </x-forms.select>
                     </div>
@@ -68,7 +68,7 @@
                                 <option value="{{ $employee->id }}" @selected(in_array($employee->id, $selected, true))>{{ $employee->name }}{{ $employee->employee_id ? ' (' . $employee->employee_id . ')' : '' }}</option>
                             @endforeach
                         </x-forms.select>
-                        <small class="rc-help" style="margin: -10px 0 16px">Each interviewer gets it in their calendar and by email, and is asked for a scorecard afterwards.</small>
+                        <small class="rc-help" style="margin: -10px 0 16px">{{ __('Each interviewer gets it in their calendar and by email, and is asked for a scorecard afterwards.') }}</small>
                     </div>
 
                     <div class="col-md-6" id="link-box">
@@ -89,7 +89,7 @@
                         <x-forms.checkbox fieldId="email_candidate" fieldName="email_candidate" fieldValue="1" :checked="(bool) $application->candidate->email"
                             :fieldLabel="$editing ? 'Email the candidate the new details' : 'Email the candidate an invitation'" />
                         @if (!$application->candidate->email)
-                            <small class="text-danger">There is no email on file for this candidate.</small>
+                            <small class="text-danger">{{ __('There is no email on file for this candidate.') }}</small>
                         @endif
                     </div>
                 </div>

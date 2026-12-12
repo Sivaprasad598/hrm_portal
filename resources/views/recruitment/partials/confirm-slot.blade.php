@@ -12,8 +12,8 @@
             <label class="f-12 text-dark-grey mb-0 d-inline-flex align-items-center" style="gap: 4px">
                 <input type="checkbox" class="rc-confirm-email" @checked($interview->application?->candidate?->email) @disabled(!$interview->application?->candidate?->email)> email candidate
             </label>
-            <a href="{{ route('recruit-interviews.edit', $interview->id) }}" class="btn btn-sm btn-outline-secondary openRightModal {{ !empty($confirmInModal) ? 'inModal' : '' }}">Change slot</a>
-            <button type="button" class="btn btn-sm btn-primary rc-confirm-slot" data-id="{{ $interview->id }}"><i class="fa fa-check mr-1"></i>Confirm slot</button>
+            <a href="{{ route('recruit-interviews.edit', $interview->id) }}" class="btn btn-sm btn-outline-secondary openRightModal {{ !empty($confirmInModal) ? 'inModal' : '' }}">{{ __('Change slot') }}</a>
+            <button type="button" class="btn btn-sm btn-primary rc-confirm-slot" data-id="{{ $interview->id }}"><i class="fa fa-check mr-1"></i>{{ __('Confirm slot') }}</button>
         @endif
     </span>
 

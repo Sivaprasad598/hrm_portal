@@ -61,7 +61,7 @@
                                 <option value="">--</option>
                                 @foreach ($categories as $category)
                                     <option
-                                        @if (($projectTemplate && $projectTemplate->category_id == $category->id) || ($project && $project->category_id == $category->id)) selected
+                                        @if (($projectTemplate && $projectTemplate->category_id == $category->id) || ($project && $project->category_id == $category->id)) {{ __('selected') }}
                                         @endif
                                         value="{{ $category->id }}">
                                         {{ $category->category_name }}

@@ -2,7 +2,7 @@
     <h5 class="modal-title">
         {{ $action == 'cancel' ? __('modules.tasks.roadblockCancel') : __('modules.tasks.roadblockResolve') }}
     </h5>
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">×</span></button>
 </div>
 <div class="modal-body">
     <x-form id="close-roadblock-form">

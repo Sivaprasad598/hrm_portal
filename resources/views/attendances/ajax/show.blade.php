@@ -6,7 +6,7 @@ $deleteAttendancePermission = user()->permission('delete_attendance');
 
 <div class="modal-header">
     <h5 class="modal-title" id="modelHeading">@lang('app.attendanceDetails')</h5>
-    <button type="button"  class="close" data-dismiss="modal" aria-label="Close"><span
+    <button type="button"  class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span
             aria-hidden="true">×</span></button>
 </div>
 
@@ -39,7 +39,7 @@ $deleteAttendancePermission = user()->permission('delete_attendance');
                 <div class="mb-3">
                     {{-- No roster entry that day: the company's default shift applies (its times are what Late / Early Exit use) --}}
                     @if (!empty($attendanceSettings) && !empty($attendanceSettings->shift_name))
-                        <p class="mb-0 f-13">{{ __('modules.attendance.shiftLabel') }}: {{ $attendanceSettings->shift_name }}@unless ($hasAssignedShift) <span class="text-lightest">(default shift, none assigned)</span>@endunless</p>
+                        <p class="mb-0 f-13">{{ __('modules.attendance.shiftLabel') }}: {{ $attendanceSettings->shift_name }}@unless ($hasAssignedShift) <span class="text-lightest">{{ __('(default shift, none assigned)') }}</span>@endunless</p>
                         <p class="mb-0 f-13">{{ __('modules.attendance.timing') }}: {{ \Carbon\Carbon::createFromFormat('H:i:s', $attendanceSettings->office_start_time)->translatedFormat(company()->time_format) }} - {{ \Carbon\Carbon::createFromFormat('H:i:s', $attendanceSettings->office_end_time)->translatedFormat(company()->time_format) }}</p>
                         <p class="mb-0 f-13">{{ __('modules.attendance.totalShiftHours') }}: {{ $totalShiftHoursLabel }}</p>
                     @else
@@ -188,8 +188,8 @@ $deleteAttendancePermission = user()->permission('delete_attendance');
                                         @endphp
 
                                         @if ($photoUrl)
-                                            <a href="{{ $photoUrl }}" target="_blank" title="Open the full picture">
-                                                <img src="{{ $photoUrl }}" alt="Photo taken at clock-in"
+                                            <a href="{{ $photoUrl }}" target="_blank" title="{{ __('Open the full picture') }}">
+                                                <img src="{{ $photoUrl }}" alt="{{ __('Photo taken at clock-in') }}"
                                                      style="width:72px; height:72px; object-fit:cover; border-radius:6px; border:1px solid #e2e8f0">
                                             </a>
                                         @else
@@ -202,13 +202,13 @@ $deleteAttendancePermission = user()->permission('delete_attendance');
 
                                         <div class="ml-2 f-12" style="line-height:1.5">
                                             @if ($photoUrl)
-                                                <span class="text-dark-grey">Photo taken at clock-in</span>
+                                                <span class="text-dark-grey">{{ __('Photo taken at clock-in') }}</span>
                                             @elseif ($need === 'mandatory')
-                                                <span class="text-red">No photo on record, though one was required</span>
+                                                <span class="text-red">{{ __('No photo on record, though one was required') }}</span>
                                             @elseif ($need === 'optional')
-                                                <span class="text-lightest">No photo — it was optional that day</span>
+                                                <span class="text-lightest">{{ __('No photo — it was optional that day') }}</span>
                                             @else
-                                                <span class="text-lightest">No photo — none was asked for that day</span>
+                                                <span class="text-lightest">{{ __('No photo — none was asked for that day') }}</span>
                                             @endif
 
                                             <span class="d-block text-lightest">
@@ -268,8 +268,8 @@ $deleteAttendancePermission = user()->permission('delete_attendance');
                                             @endphp
 
                                             @if ($outPhotoUrl)
-                                                <a href="{{ $outPhotoUrl }}" target="_blank" title="Open the full picture">
-                                                    <img src="{{ $outPhotoUrl }}" alt="Photo taken at clock-out"
+                                                <a href="{{ $outPhotoUrl }}" target="_blank" title="{{ __('Open the full picture') }}">
+                                                    <img src="{{ $outPhotoUrl }}" alt="{{ __('Photo taken at clock-out') }}"
                                                          style="width:72px; height:72px; object-fit:cover; border-radius:6px; border:1px solid #e2e8f0">
                                                 </a>
                                             @else
@@ -282,13 +282,13 @@ $deleteAttendancePermission = user()->permission('delete_attendance');
 
                                             <div class="ml-2 f-12" style="line-height:1.5">
                                                 @if ($outPhotoUrl)
-                                                    <span class="text-dark-grey">Photo taken at clock-out</span>
+                                                    <span class="text-dark-grey">{{ __('Photo taken at clock-out') }}</span>
                                                 @elseif ($outNeed === 'mandatory')
-                                                    <span class="text-red">No photo on record, though one was required</span>
+                                                    <span class="text-red">{{ __('No photo on record, though one was required') }}</span>
                                                 @elseif ($outNeed === 'optional')
-                                                    <span class="text-lightest">No photo — it was optional that day</span>
+                                                    <span class="text-lightest">{{ __('No photo — it was optional that day') }}</span>
                                                 @else
-                                                    <span class="text-lightest">No photo — none was asked for that day</span>
+                                                    <span class="text-lightest">{{ __('No photo — none was asked for that day') }}</span>
                                                 @endif
 
                                                 <span class="d-block text-lightest">

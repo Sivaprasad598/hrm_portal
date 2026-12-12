@@ -25,12 +25,12 @@
 
         @if ($needsReview)
             <div class="alert alert-warning f-13">
-                <strong>The tax rates have not been confirmed yet.</strong>
-                The slabs, standard deduction and rebate for {{ $year }} were seeded as a starting point so the
-                calculation could work at all. Check them against the current Finance Act on the
-                <a href="{{ route('income-tax.index', ['tab' => 'rates', 'financial_year' => $year]) }}">Rates</a>
-                tab — saving them there marks them confirmed. Until then, treat every figure on this screen,
-                and any Form 16, as a draft.
+                <strong>{{ __('The tax rates have not been confirmed yet.') }}</strong>
+                {{ __('The slabs, standard deduction and rebate for') }} {{ $year }} {{ __('were seeded as a starting point so the') }}
+                {{ __('calculation could work at all. Check them against the current Finance Act on the') }}
+                <a href="{{ route('income-tax.index', ['tab' => 'rates', 'financial_year' => $year]) }}">{{ __('Rates') }}</a>
+                {{ __('tab — saving them there marks them confirmed. Until then, treat every figure on this screen,') }}
+                {{ __('and any Form 16, as a draft.') }}
             </div>
         @endif
 
@@ -39,7 +39,7 @@
                 <form method="GET" action="{{ route('income-tax.index') }}" class="row align-items-end">
                     <input type="hidden" name="tab" value="{{ $tab }}">
                     <div class="col-md-3 mb-2">
-                        <label class="f-12 text-dark-grey">Financial year</label>
+                        <label class="f-12 text-dark-grey">{{ __('Financial year') }}</label>
                         <select name="financial_year" class="form-control f-14" onchange="this.form.submit()">
                             @foreach ($years as $option)
                                 <option value="{{ $option }}" @selected($option === $year)>{{ $option }}</option>
@@ -48,10 +48,10 @@
                     </div>
                     <div class="col-md-9 mb-2">
                         <p class="f-12 text-lightest mb-0">
-                            Tax is worked out by projecting the whole year, taking off what the chosen regime
-                            allows, applying the slabs, then spreading what is left over the months remaining.
-                            A rise or a late declaration therefore corrects itself over the rest of the year
-                            rather than landing in one month.
+                            {{ __('Tax is worked out by projecting the whole year, taking off what the chosen regime') }}
+                            {{ __('allows, applying the slabs, then spreading what is left over the months remaining.') }}
+                            {{ __('A rise or a late declaration therefore corrects itself over the rest of the year') }}
+                            {{ __('rather than landing in one month.') }}
                         </p>
                     </div>
                 </form>
@@ -91,9 +91,9 @@
                 <div class="card bg-white border-0 b-shadow-4">
                     <div class="card-header bg-white border-bottom d-flex align-items-center flex-wrap p-3">
                         <div class="mr-auto">
-                            <h6 class="mb-0 f-14">What each employee owes</h6>
+                            <h6 class="mb-0 f-14">{{ __('What each employee owes') }}</h6>
                             <p class="mb-0 f-12 text-lightest">
-                                Click a row to see every step of the calculation, or to record what they declared.
+                                {{ __('Click a row to see every step of the calculation, or to record what they declared.') }}
                             </p>
                         </div>
                         <button type="button" class="btn btn-sm btn-primary" id="apply-all">
@@ -106,13 +106,13 @@
                             <thead>
                                 <tr>
                                     <th>@lang('app.employee')</th>
-                                    <th>Regime</th>
-                                    <th class="text-right">Gross for the year</th>
-                                    <th class="text-right">Taxable</th>
-                                    <th class="text-right">Tax for the year</th>
-                                    <th class="text-right">Deducted</th>
-                                    <th class="text-right">Per month</th>
-                                    <th class="text-right">Payroll uses</th>
+                                    <th>{{ __('Regime') }}</th>
+                                    <th class="text-right">{{ __('Gross for the year') }}</th>
+                                    <th class="text-right">{{ __('Taxable') }}</th>
+                                    <th class="text-right">{{ __('Tax for the year') }}</th>
+                                    <th class="text-right">{{ __('Deducted') }}</th>
+                                    <th class="text-right">{{ __('Per month') }}</th>
+                                    <th class="text-right">{{ __('Payroll uses') }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -123,15 +123,15 @@
                                             {{ $row['name'] }}
                                             <span class="f-11 text-lightest d-block">
                                                 {{ $row['code'] ?: 'no code' }}
-                                                @if (!$row['pan']) · <span class="text-red">no PAN</span> @endif
+                                                @if (!$row['pan']) · <span class="text-red">{{ __('no PAN') }}</span> @endif
                                             </span>
                                         </td>
                                         <td>
                                             <span class="badge badge-light border">{{ ucfirst($row['regime']) }}</span>
                                             @if (!$row['has_declaration'])
-                                                <span class="f-11 text-lightest d-block">nothing declared</span>
+                                                <span class="f-11 text-lightest d-block">{{ __('nothing declared') }}</span>
                                             @elseif (!$row['proofs_received'])
-                                                <span class="f-11 text-yellow d-block">proofs awaited</span>
+                                                <span class="f-11 text-yellow d-block">{{ __('proofs awaited') }}</span>
                                             @endif
                                         </td>
                                         <td class="text-right">{{ number_format($row['projected_gross'], 0) }}</td>
@@ -144,15 +144,15 @@
                                         </td>
                                         <td class="text-right">
                                             <a href="#" class="f-12 mr-2 show-workings" data-user="{{ $row['user_id'] }}"
-                                               data-name="{{ $row['name'] }}">Workings</a>
+                                               data-name="{{ $row['name'] }}">{{ __('Workings') }}</a>
                                             <a href="{{ route('income-tax.form-16', ['user_id' => $row['user_id'], 'financial_year' => $year]) }}"
-                                               class="f-12">Form 16</a>
+                                               class="f-12">{{ __('Form 16') }}</a>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="9" class="text-center text-lightest p-5 f-13">
-                                            No employee has a salary on record yet, so there is nothing to tax.
+                                            {{ __('No employee has a salary on record yet, so there is nothing to tax.') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -170,50 +170,50 @@
                         <div class="card bg-white border-0 b-shadow-4 mb-3">
                             <div class="card-header bg-white border-bottom p-3">
                                 <h6 class="mb-0 f-14">
-                                    {{ ucfirst($regime) }} regime — {{ $year }}
+                                    {{ ucfirst($regime) }} {{ __('regime') }} — {{ $year }}
                                     @if ($setting->needs_review)
-                                        <span class="badge badge-warning ml-2">not confirmed</span>
+                                        <span class="badge badge-warning ml-2">{{ __('not confirmed') }}</span>
                                     @else
-                                        <span class="badge badge-success ml-2">confirmed</span>
+                                        <span class="badge badge-success ml-2">{{ __('confirmed') }}</span>
                                     @endif
                                 </h6>
                                 <p class="mb-0 f-12 text-lightest">
                                     {{ $setting->allows_chapter_via ? 'Allows the usual deductions and the house rent exemption.' : 'Allows no deductions beyond the standard one.' }}
-                                    Saving marks these as confirmed.
+                                    {{ __('Saving marks these as confirmed.') }}
                                 </p>
                             </div>
                             <div class="card-body p-3">
                                 <form class="rates-form" data-regime="{{ $regime }}">
                                     <div class="row">
                                         <div class="col-md-3 mb-2">
-                                            <label class="f-12 text-dark-grey">Standard deduction</label>
+                                            <label class="f-12 text-dark-grey">{{ __('Standard deduction') }}</label>
                                             <input type="number" step="1" min="0" class="form-control f-14"
                                                    name="standard_deduction" value="{{ (int) $setting->standard_deduction }}">
                                         </div>
                                         <div class="col-md-3 mb-2">
-                                            <label class="f-12 text-dark-grey">No tax up to (87A)</label>
+                                            <label class="f-12 text-dark-grey">{{ __('No tax up to (87A)') }}</label>
                                             <input type="number" step="1" min="0" class="form-control f-14"
                                                    name="rebate_upto" value="{{ (int) $setting->rebate_upto }}">
                                         </div>
                                         <div class="col-md-3 mb-2">
-                                            <label class="f-12 text-dark-grey">Most that rebate removes</label>
+                                            <label class="f-12 text-dark-grey">{{ __('Most that rebate removes') }}</label>
                                             <input type="number" step="1" min="0" class="form-control f-14"
                                                    name="rebate_max" value="{{ (int) $setting->rebate_max }}">
                                         </div>
                                         <div class="col-md-3 mb-2">
-                                            <label class="f-12 text-dark-grey">Cess %</label>
+                                            <label class="f-12 text-dark-grey">{{ __('Cess %') }}</label>
                                             <input type="number" step="0.01" min="0" class="form-control f-14"
                                                    name="cess_pct" value="{{ (float) $setting->cess_pct }}">
                                         </div>
                                     </div>
 
-                                    <p class="f-12 text-dark-grey mb-1 mt-2">Slabs — leave the last "up to" blank for everything above it</p>
+                                    <p class="f-12 text-dark-grey mb-1 mt-2">{{ __('Slabs — leave the last "up to" blank for everything above it') }}</p>
                                     <div class="slabs">
                                         @foreach ($slabs[$regime] ?? [] as $slab)
                                             <div class="row slab-row mb-1">
                                                 <div class="col-md-4">
                                                     <input type="number" step="1" min="0" class="form-control form-control-sm f-13 slab-upto"
-                                                           value="{{ $slab->upto !== null ? (int) $slab->upto : '' }}" placeholder="and above">
+                                                           value="{{ $slab->upto !== null ? (int) $slab->upto : '' }}" placeholder="{{ __('and above') }}">
                                                 </div>
                                                 <div class="col-md-3">
                                                     <div class="input-group input-group-sm">
@@ -223,16 +223,16 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-md-2">
-                                                    <a href="#" class="drop-slab f-12 text-lightest">remove</a>
+                                                    <a href="#" class="drop-slab f-12 text-lightest">{{ __('remove') }}</a>
                                                 </div>
                                             </div>
                                         @endforeach
                                     </div>
-                                    <a href="#" class="add-slab f-12">+ add a slab</a>
+                                    <a href="#" class="add-slab f-12">{{ __('+ add a slab') }}</a>
 
                                     <div class="mt-3">
                                         <button type="button" class="btn btn-sm btn-primary save-rates">
-                                            Save and mark confirmed
+                                            {{ __('Save and mark confirmed') }}
                                         </button>
                                     </div>
                                 </form>
@@ -255,16 +255,16 @@
                 <div class="modal-body">
                     <table class="table table-sm f-13 workings mb-3" id="workings-rows"></table>
 
-                    <h6 class="f-14 mb-2">What they declared</h6>
+                    <h6 class="f-14 mb-2">{{ __('What they declared') }}</h6>
                     <form id="declaration-form">
                         <input type="hidden" name="user_id" id="d-user">
                         <input type="hidden" name="financial_year" value="{{ $year }}">
                         <div class="row">
                             <div class="col-md-4 mb-2">
-                                <label class="f-12 text-dark-grey">Regime</label>
+                                <label class="f-12 text-dark-grey">{{ __('Regime') }}</label>
                                 <select name="regime" id="d-regime" class="form-control f-14">
-                                    <option value="new">New — lower rates, no deductions</option>
-                                    <option value="old">Old — higher rates, deductions allowed</option>
+                                    <option value="new">{{ __('New — lower rates, no deductions') }}</option>
+                                    <option value="old">{{ __('Old — higher rates, deductions allowed') }}</option>
                                 </select>
                             </div>
                             @foreach ([
@@ -296,8 +296,8 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-sm btn-primary" id="save-declaration">Save declaration</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="button" class="btn btn-sm btn-primary" id="save-declaration">{{ __('Save declaration') }}</button>
                 </div>
             </div>
         </div>

@@ -19,8 +19,8 @@
     {{-- (no in-page title: the top bar has it) --}}
     @if ($canManage)
         <div class="d-flex justify-content-end mb-3" style="gap: 8px">
-            <a href="{{ route('job-positions.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>Add Position</a>
-            <a href="{{ route('candidates.create') }}" class="btn btn-secondary rounded f-14 openRightModal"><i class="fa fa-user-plus mr-1"></i>Add Candidate</a>
+            <a href="{{ route('job-positions.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Add Position') }}</a>
+            <a href="{{ route('candidates.create') }}" class="btn btn-secondary rounded f-14 openRightModal"><i class="fa fa-user-plus mr-1"></i>{{ __('Add Candidate') }}</a>
         </div>
     @endif
 
@@ -54,10 +54,10 @@
             {{-- Needs your attention: every pending action in one list, each with its button --}}
             <div class="card mb-3">
                 <div class="card-body">
-                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-bolt mr-1"></i>Needs your attention</h5>
+                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-bolt mr-1"></i>{{ __('Needs your attention') }}</h5>
                         @if ($attention)<span class="rd-count rd-count--hot">{{ $attention }}</span>@endif</div>
                     @if (!$attention)
-                        <div class="rd-clear"><i class="fa fa-check-circle mr-2"></i>All caught up — nothing is waiting on HR.</div>
+                        <div class="rd-clear"><i class="fa fa-check-circle mr-2"></i>{{ __('All caught up — nothing is waiting on HR.') }}</div>
                     @endif
 
                     @foreach ($toConfirm as $slot)
@@ -67,13 +67,13 @@
                             <div class="rd-act-body">
                                 <div><a href="{{ route('candidates.show', $slot->application->candidate_id) }}" class="font-weight-600 text-darkest-grey">{{ $slot->application->candidate->name }}</a>
                                     <span class="text-dark-grey">· {{ $slot->application->positionLabel() }} · {{ $slot->round }}</span></div>
-                                <div class="rd-act-sub">Slot to confirm · {{ $slot->whenText() }} · {{ $slot->interviewers()->pluck('name')->implode(', ') ?: 'no panel yet' }}</div>
+                                <div class="rd-act-sub">{{ __('Slot to confirm · :v1 · :v2', ['v1' => $slot->whenText(), 'v2' => $slot->interviewers()->pluck('name')->implode(', ') ?: 'no panel yet']) }}</div>
                             </div>
                             @include('recruitment.partials.confirm-slot', ['interview' => $slot])
                         </div>
                     @endforeach
                     @if ($toConfirmCount > $toConfirm->count())
-                        <a href="{{ route('recruit-interviews.index', ['when' => 'confirm']) }}" class="rd-more">{{ $toConfirmCount - $toConfirm->count() }} more slot(s) to confirm →</a>
+                        <a href="{{ route('recruit-interviews.index', ['when' => 'confirm']) }}" class="rd-more">{{ __(':v1 more slot(s) to confirm →', ['v1' => $toConfirmCount - $toConfirm->count()]) }}</a>
                     @endif
 
                     @foreach ($staleOffers as $offer)
@@ -83,10 +83,10 @@
                                 <div><a href="{{ route('candidates.show', $offer->application->candidate_id) }}" class="font-weight-600 text-darkest-grey">{{ $offer->application->candidate->name }}</a>
                                     <span class="text-dark-grey">· {{ $offer->designation?->name }}</span></div>
                                 <div class="rd-act-sub">Offer sent {{ $offer->sent_at->diffInDays(now()) }} days ago, no reply yet
-                                    @if ($offer->valid_until)<span class="{{ $offer->valid_until->isPast() ? 'rd-warn' : '' }}">· valid till {{ $offer->valid_until->format($fmt) }}</span>@endif</div>
+                                    @if ($offer->valid_until)<span class="{{ $offer->valid_until->isPast() ? 'rd-warn' : '' }}">{{ __('· valid till :v1', ['v1' => $offer->valid_until->format($fmt)]) }}</span>@endif</div>
                             </div>
                             @if ($canManage)
-                                <a href="{{ route('job-offers.respond-form', [$offer->id, 'to' => 'accepted']) }}" class="btn btn-sm btn-outline-secondary openRightModal">Record reply</a>
+                                <a href="{{ route('job-offers.respond-form', [$offer->id, 'to' => 'accepted']) }}" class="btn btn-sm btn-outline-secondary openRightModal">{{ __('Record reply') }}</a>
                             @endif
                         </div>
                     @endforeach
@@ -97,7 +97,7 @@
                             <div class="rd-act-body">
                                 <div><a href="{{ route('candidates.show', $application->candidate_id) }}" class="font-weight-600 text-darkest-grey">{{ $application->candidate->name }}</a>
                                     <span class="text-dark-grey">· {{ $application->positionLabel() }}</span></div>
-                                <div class="rd-act-sub">Offer accepted{{ $application->offer?->joining_date ? ' · joins ' . $application->offer->joining_date->format($fmt) : '' }} · register them as an employee</div>
+                                <div class="rd-act-sub">{{ __('Offer accepted:v1 · register them as an employee', ['v1' => $application->offer?->joining_date ? ' · joins ' . $application->offer->joining_date->format($fmt) : '']) }}</div>
                             </div>
                             @if ($canManage)
                                 @include('recruitment.partials.register-button', ['candidate' => $application->candidate, 'regButtonClass' => 'btn btn-sm btn-success'])
@@ -109,10 +109,10 @@
                         <div class="rd-act">
                             <span class="rd-act-ic" style="--c:#2e90fa"><i class="fa fa-clipboard-check"></i></span>
                             <div class="rd-act-body">
-                                <div class="font-weight-600">{{ $awaitingFeedback->count() }} round(s) held, waiting for scorecards / marks</div>
+                                <div class="font-weight-600">{{ __(':v1 round(s) held, waiting for scorecards / marks', ['v1' => $awaitingFeedback->count()]) }}</div>
                                 <div class="rd-act-sub">{{ $awaitingFeedback->take(3)->map(fn ($i) => $i->application?->candidate?->name . ' (' . $i->round . ')')->implode(', ') }}{{ $awaitingFeedback->count() > 3 ? ' …' : '' }}</div>
                             </div>
-                            <a href="{{ route('recruit-interviews.index', ['when' => 'feedback']) }}" class="btn btn-sm btn-outline-secondary">See them</a>
+                            <a href="{{ route('recruit-interviews.index', ['when' => 'feedback']) }}" class="btn btn-sm btn-outline-secondary">{{ __('See them') }}</a>
                         </div>
                     @endif
 
@@ -120,10 +120,10 @@
                         <div class="rd-act">
                             <span class="rd-act-ic" style="--c:#f79009"><i class="fa fa-inbox"></i></span>
                             <div class="rd-act-body">
-                                <div class="font-weight-600">{{ $unassigned }} application(s) came in without a position</div>
-                                <div class="rd-act-sub">From the website or the careers mailbox — put each on the right opening</div>
+                                <div class="font-weight-600">{{ __(':v1 application(s) came in without a position', ['v1' => $unassigned]) }}</div>
+                                <div class="rd-act-sub">{{ __('From the website or the careers mailbox — put each on the right opening') }}</div>
                             </div>
-                            <a href="{{ route('job-applications.index', ['position_id' => 'unassigned', 'view' => 'list']) }}" class="btn btn-sm btn-outline-secondary">Assign them</a>
+                            <a href="{{ route('job-applications.index', ['position_id' => 'unassigned', 'view' => 'list']) }}" class="btn btn-sm btn-outline-secondary">{{ __('Assign them') }}</a>
                         </div>
                     @endif
                 </div>
@@ -132,8 +132,8 @@
             {{-- The hiring funnel: how many are at each step; the closed ones apart --}}
             <div class="card mb-3">
                 <div class="card-body">
-                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-stream mr-1"></i>Pipeline</h5>
-                        <a href="{{ route('job-applications.index') }}" class="f-13">Open the board</a></div>
+                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-stream mr-1"></i>{{ __('Pipeline') }}</h5>
+                        <a href="{{ route('job-applications.index') }}" class="f-13">{{ __('Open the board') }}</a></div>
                     <div class="rd-funnel">
                         @foreach ($pipelineFlow as $stage)
                             @php [$label, $class, $icon] = \App\Models\JobApplication::STAGES[$stage]; $n = $stageCounts[$stage] ?? 0; @endphp
@@ -145,7 +145,7 @@
                         @endforeach
                     </div>
                     <div class="rd-closed">
-                        <span class="text-dark-grey">Closed:</span>
+                        <span class="text-dark-grey">{{ __('Closed:') }}</span>
                         @foreach ($closedStages as $stage)
                             @php [$label, $class] = \App\Models\JobApplication::STAGES[$stage]; @endphp
                             <a href="{{ route('job-applications.index', ['stage' => $stage, 'view' => 'list']) }}" class="rd-pill">{{ $label }} <b>{{ $stageCounts[$stage] ?? 0 }}</b></a>
@@ -157,8 +157,8 @@
             {{-- This week's interviews, day by day --}}
             <div class="card mb-3">
                 <div class="card-body">
-                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-calendar-alt mr-1"></i>Interviews — next 7 days</h5>
-                        <a href="{{ route('recruit-interviews.index') }}" class="f-13">All interviews</a></div>
+                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-calendar-alt mr-1"></i>{{ __('Interviews — next 7 days') }}</h5>
+                        <a href="{{ route('recruit-interviews.index') }}" class="f-13">{{ __('All interviews') }}</a></div>
                     @forelse ($byDay as $day => $list)
                         @php $d = \Carbon\Carbon::parse($day); $today = $d->isToday(); @endphp
                         <div class="rd-day">
@@ -175,7 +175,7 @@
                             </div>
                         </div>
                     @empty
-                        <x-cards.no-record icon="calendar" message="No interviews in the next 7 days." />
+                        <x-cards.no-record icon="calendar" message="{{ __('No interviews in the next 7 days.') }}" />
                     @endforelse
                 </div>
             </div>
@@ -183,19 +183,19 @@
             {{-- Open positions with how far each is filled --}}
             <div class="card mb-3">
                 <div class="card-body">
-                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-briefcase mr-1"></i>Open positions</h5>
-                        <a href="{{ route('job-positions.index') }}" class="f-13">All positions</a></div>
+                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-briefcase mr-1"></i>{{ __('Open positions') }}</h5>
+                        <a href="{{ route('job-positions.index') }}" class="f-13">{{ __('All positions') }}</a></div>
                     @forelse ($openPositions->take(8) as $position)
                         @php $pct = $position->openings ? min(100, round($position->joined_count / $position->openings * 100)) : 0; @endphp
                         <div class="rd-pos">
                             <div class="rd-pos-name"><a href="{{ route('job-positions.show', $position->id) }}" class="font-weight-600 text-darkest-grey">{{ $position->title }}</a>
                                 <span class="text-lightest f-12">{{ $position->code }}</span></div>
-                            <div class="rd-pos-nums"><span><b>{{ $position->active_count }}</b> in pipeline</span><span><b>{{ $position->joined_count }}</b>/{{ $position->openings }} filled</span></div>
+                            <div class="rd-pos-nums"><span><b>{{ $position->active_count }}</b> {{ __('in pipeline') }}</span><span><b>{{ $position->joined_count }}</b>/{{ $position->openings }} {{ __('filled') }}</span></div>
                             <div class="rd-pos-bar"><span style="width: {{ $pct }}%"></span></div>
                             <div class="rd-pos-close {{ $position->closing_date?->isPast() ? 'text-danger' : '' }}">{{ $position->closing_date ? 'Closes ' . $position->closing_date->format($fmt) : 'No closing date' }}</div>
                         </div>
                     @empty
-                        <x-cards.no-record icon="briefcase" message="No open positions." />
+                        <x-cards.no-record icon="briefcase" message="{{ __('No open positions.') }}" />
                     @endforelse
                 </div>
             </div>
@@ -205,19 +205,19 @@
         <div class="col-xl-4">
             <div class="card mb-3">
                 <div class="card-body">
-                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-file-signature mr-1"></i>Offers out</h5><span class="rd-count">{{ $offersOut->count() }}</span></div>
+                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-file-signature mr-1"></i>{{ __('Offers out') }}</h5><span class="rd-count">{{ $offersOut->count() }}</span></div>
                     @forelse ($offersOut as $offer)
                         <div class="rd-row">
                             <div style="min-width: 0">
                                 <a href="{{ route('candidates.show', $offer->application->candidate_id) }}" class="font-weight-600 text-darkest-grey">{{ $offer->application->candidate->name }}</a>
-                                <div class="rd-act-sub">{{ $offer->designation?->name }} · sent {{ $offer->sent_at?->tz($tz)->format($fmt) }}{{ $offer->emailed_at ? ' · can answer online' : '' }}</div>
+                                <div class="rd-act-sub">{{ $offer->designation?->name }} · {{ __('sent') }} {{ $offer->sent_at?->tz($tz)->format($fmt) }}{{ $offer->emailed_at ? ' · can answer online' : '' }}</div>
                             </div>
                             @if ($offer->valid_until)
-                                <span class="rd-pill {{ $offer->valid_until->isPast() ? 'is-bad' : '' }}">till {{ $offer->valid_until->format($fmt) }}</span>
+                                <span class="rd-pill {{ $offer->valid_until->isPast() ? 'is-bad' : '' }}">{{ __('till') }} {{ $offer->valid_until->format($fmt) }}</span>
                             @endif
                         </div>
                     @empty
-                        <p class="f-13 text-dark-grey mb-0">No offers waiting for a reply.</p>
+                        <p class="f-13 text-dark-grey mb-0">{{ __('No offers waiting for a reply.') }}</p>
                     @endforelse
                 </div>
             </div>
@@ -225,11 +225,11 @@
             @if ($roundStats->isNotEmpty())
                 <div class="card mb-3">
                     <div class="card-body">
-                        <div class="rd-head"><h5 class="f-15"><i class="fa fa-award mr-1"></i>Rounds <span class="rd-note">last 90 days</span></h5></div>
+                        <div class="rd-head"><h5 class="f-15"><i class="fa fa-award mr-1"></i>{{ __('Rounds') }} <span class="rd-note">{{ __('last 90 days') }}</span></h5></div>
                         @foreach ($roundStats as $stat)
                             @php $total = (int) $stat->passed + (int) $stat->failed; $pct = $total ? round($stat->passed / $total * 100) : 0; @endphp
                             <div class="rd-round">
-                                <div class="d-flex justify-content-between"><span class="font-weight-600">{{ $stat->round }}</span><span><b>{{ $pct }}%</b> <span class="text-dark-grey">cleared</span></span></div>
+                                <div class="d-flex justify-content-between"><span class="font-weight-600">{{ $stat->round }}</span><span><b>{{ $pct }}%</b> <span class="text-dark-grey">{{ __('cleared') }}</span></span></div>
                                 <div class="rd-pos-bar"><span style="width: {{ $pct }}%; background: {{ $pct >= 60 ? '#12b76a' : ($pct >= 35 ? '#f79009' : '#f04438') }}"></span></div>
                                 <div class="rd-act-sub">{{ (int) $stat->passed }} cleared · {{ (int) $stat->failed }} not ·
                                     avg {{ \App\Models\RecruitRound::num(round((float) $stat->avg_score, 1)) }}{{ $stat->round_type === 'test' ? ($stat->out_of ? ' / ' . \App\Models\RecruitRound::num(round($stat->out_of)) : '') : ' / 5' }}</div>
@@ -241,7 +241,7 @@
 
             <div class="card mb-3">
                 <div class="card-body">
-                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-globe mr-1"></i>Sources <span class="rd-note">30 days</span></h5></div>
+                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-globe mr-1"></i>{{ __('Sources') }} <span class="rd-note">{{ __('30 days') }}</span></h5></div>
                     @php $totalSources = max(1, $sources->sum()); @endphp
                     @foreach (\App\Models\Candidate::SOURCES as $key => [$label, $icon])
                         @continue(!($sources[$key] ?? 0))
@@ -251,34 +251,34 @@
                         </div>
                     @endforeach
                     @if ($sources->isEmpty())
-                        <p class="f-13 text-dark-grey mb-0">Nothing received in the last 30 days.</p>
+                        <p class="f-13 text-dark-grey mb-0">{{ __('Nothing received in the last 30 days.') }}</p>
                     @endif
 
                     @if ($topReferrers->isNotEmpty())
-                        <div class="rd-sub-head"><i class="fa fa-user-friends mr-1"></i>Top referrers <span class="rd-note">90 days</span></div>
+                        <div class="rd-sub-head"><i class="fa fa-user-friends mr-1"></i>{{ __('Top referrers') }} <span class="rd-note">{{ __('90 days') }}</span></div>
                         @foreach ($topReferrers as $r)
                             <div class="rd-row">
                                 <a href="{{ route('candidates.index', ['referred_by' => $r->id]) }}" class="text-darkest-grey" style="min-width: 0">{{ $r->label ?? '--' }}</a>
-                                <span class="rd-act-sub text-nowrap">{{ $r->referred }} referred · {{ $r->joined }} joined</span>
+                                <span class="rd-act-sub text-nowrap">{{ __(':v1 referred · :v2 joined', ['v1' => $r->referred, 'v2' => $r->joined]) }}</span>
                             </div>
                         @endforeach
                     @endif
 
                     @if ($setting)
-                        <div class="rd-sub-head"><i class="fa fa-plug mr-1"></i>Intake</div>
-                        <div class="rd-row"><span><i class="fa fa-envelope mr-1 text-lightest"></i>Careers mailbox</span>
+                        <div class="rd-sub-head"><i class="fa fa-plug mr-1"></i>{{ __('Intake') }}</div>
+                        <div class="rd-row"><span><i class="fa fa-envelope mr-1 text-lightest"></i>{{ __('Careers mailbox') }}</span>
                             <span class="rd-pill {{ $setting->mailboxReady() ? 'is-ok' : '' }}">{{ $setting->mailboxReady() ? 'On' : 'Off' }}</span></div>
-                        <div class="rd-row"><span><i class="fa fa-globe mr-1 text-lightest"></i>Website API</span>
+                        <div class="rd-row"><span><i class="fa fa-globe mr-1 text-lightest"></i>{{ __('Website API') }}</span>
                             <span class="rd-pill {{ $setting->api_enabled ? 'is-ok' : '' }}">{{ $setting->api_enabled ? 'On' : 'Off' }}</span></div>
                         @if ($setting->mail_last_result)<div class="rd-act-sub mt-1">{{ $setting->mail_last_result }}</div>@endif
-                        <div class="f-13 mt-2"><a href="{{ route('recruitment-settings.index') }}">Settings</a> · <a href="{{ route('recruitment-settings.inbox') }}">Incoming log</a></div>
+                        <div class="f-13 mt-2"><a href="{{ route('recruitment-settings.index') }}">{{ __('Settings') }}</a> · <a href="{{ route('recruitment-settings.inbox') }}">{{ __('Incoming log') }}</a></div>
                     @endif
                 </div>
             </div>
 
             <div class="card mb-3">
                 <div class="card-body">
-                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-history mr-1"></i>Recent activity</h5></div>
+                    <div class="rd-head"><h5 class="f-15"><i class="fa fa-history mr-1"></i>{{ __('Recent activity') }}</h5></div>
                     @forelse ($recent->take(8) as $log)
                         @php [$label, $icon, $colour] = \App\Models\RecruitLog::ACTIONS[$log->action] ?? [ucfirst($log->action), 'fa-circle', 'text-dark-grey']; @endphp
                         <div class="rd-feed">
@@ -294,7 +294,7 @@
                             </div>
                         </div>
                     @empty
-                        <p class="f-13 text-dark-grey mb-0">Nothing yet. Add a position, then candidates — or switch on the careers mailbox in Settings.</p>
+                        <p class="f-13 text-dark-grey mb-0">{{ __('Nothing yet. Add a position, then candidates — or switch on the careers mailbox in Settings.') }}</p>
                     @endforelse
                 </div>
             </div>

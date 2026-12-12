@@ -54,11 +54,11 @@
         <div class="card bg-white border-0 b-shadow-4 mb-3">
             <div class="card-body p-3 d-flex align-items-center flex-wrap">
                 <div class="mr-auto">
-                    <h5 class="mb-1 f-18">Year-end settlement — {{ $fy['label'] }}</h5>
+                    <h5 class="mb-1 f-18">{{ __('Year-end settlement — :v1', ['v1' => $fy['label']]) }}</h5>
                     <p class="mb-0 f-13 text-lightest">
                         {{ $fy['start']->format('d M Y') }} to {{ $fy['end']->format('d M Y') }}
                         &middot; financial year starts in {{ $yearStartMonth }}
-                        (<a href="{{ route('leaves-settings.index') }}?tab=general">change</a>)
+                        (<a href="{{ route('leaves-settings.index') }}?tab=general">{{ __('change') }}</a>)
                     </p>
                 </div>
 
@@ -68,9 +68,9 @@
                            class="btn btn-sm mr-2 mb-1 {{ $year['label'] === $fy['label'] ? 'btn-primary' : 'btn-outline-secondary' }}">
                             {{ $year['label'] }}
                             @if ($year['closed'])
-                                <i class="fa fa-lock ml-1" title="Closed"></i>
+                                <i class="fa fa-lock ml-1" title="{{ __('Closed') }}"></i>
                             @elseif (!$year['ended'])
-                                <span class="f-11 ml-1">(in progress)</span>
+                                <span class="f-11 ml-1">{{ __('(in progress)') }}</span>
                             @endif
                         </a>
                     @endforeach
@@ -82,17 +82,17 @@
         @if ($closed)
             <div class="alert alert-success f-13">
                 <i class="fa fa-lock mr-1"></i>
-                <strong>Closed</strong> on {{ \Carbon\Carbon::parse($result['run']->run_at)->format('d M Y H:i') }}.
-                These are the figures that were applied. A year can only be closed once.
+                <strong>{{ __('Closed') }}</strong> on {{ \Carbon\Carbon::parse($result['run']->run_at)->format('d M Y H:i') }}.
+                {{ __('These are the figures that were applied. A year can only be closed once.') }}
             </div>
         @else
             <div class="alert alert-info f-13">
-                <strong>Preview — nothing has been changed yet.</strong>
-                Each leave type's <em>Unused leave</em> rule decides what happens to the balance:
+                <strong>{{ __('Preview — nothing has been changed yet.') }}</strong>
+                Each leave type's <em>{{ __('Unused leave') }}</em> rule decides what happens to the balance:
                 lapsed, carried forward (up to its maximum) or encashed on the next payslip.
                 @unless ($fy['ended'])
-                    <br><strong class="text-red">This year has not ended.</strong>
-                    Closing it now works from leave taken so far, and nothing earned after today would be counted.
+                    <br><strong class="text-red">{{ __('This year has not ended.') }}</strong>
+                    {{ __('Closing it now works from leave taken so far, and nothing earned after today would be counted.') }}
                 @endunless
             </div>
         @endif
@@ -126,31 +126,31 @@
 
         <div class="ms-stats">
             <div class="ms-stat is-total">
-                <div class="lbl"><span class="ic" style="--ic-bg:var(--epic-blue,#cb6b4f);--ic-fg:#fff"><i class="fa fa-users"></i></span>Employees</div>
+                <div class="lbl"><span class="ic" style="--ic-bg:var(--epic-blue,#cb6b4f);--ic-fg:#fff"><i class="fa fa-users"></i></span>{{ __('Employees') }}</div>
                 <div class="val">{{ number_format($result['totals']['employees']) }}</div>
-                <div class="sub">with leave to settle</div>
+                <div class="sub">{{ __('with leave to settle') }}</div>
             </div>
             <div class="ms-stat">
-                <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-share"></i></span>Carried forward</div>
-                <div class="val">{{ $fmt($result['totals']['carried']) }}<small>days</small></div>
+                <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-share"></i></span>{{ __('Carried forward') }}</div>
+                <div class="val">{{ $fmt($result['totals']['carried']) }}<small>{{ __('days') }}</small></div>
                 <div class="sub">move into next year's balance</div>
             </div>
             <div class="ms-stat">
-                <div class="lbl"><span class="ic" style="--ic-bg:#fdecec;--ic-fg:#b42318"><i class="fa fa-times"></i></span>Lapsed</div>
-                <div class="val">{{ $fmt($result['totals']['lapsed']) }}<small>days</small></div>
-                <div class="sub">unused, and dropped</div>
+                <div class="lbl"><span class="ic" style="--ic-bg:#fdecec;--ic-fg:#b42318"><i class="fa fa-times"></i></span>{{ __('Lapsed') }}</div>
+                <div class="val">{{ $fmt($result['totals']['lapsed']) }}<small>{{ __('days') }}</small></div>
+                <div class="sub">{{ __('unused, and dropped') }}</div>
             </div>
             <div class="ms-stat">
-                <div class="lbl"><span class="ic" style="--ic-bg:#fff4e5;--ic-fg:#b45309"><i class="fa fa-rupee-sign"></i></span>Encashed</div>
+                <div class="lbl"><span class="ic" style="--ic-bg:#fff4e5;--ic-fg:#b45309"><i class="fa fa-rupee-sign"></i></span>{{ __('Encashed') }}</div>
                 <div class="val">{{ $money($result['totals']['amount']) }}</div>
-                <div class="sub">{{ $fmt($result['totals']['encashed_days']) }} days, paid on the next payslip</div>
+                <div class="sub">{{ __(':v1 days, paid on the next payslip', ['v1' => $fmt($result['totals']['encashed_days'])]) }}</div>
             </div>
         </div>
 
         {{-- The rule, in plain words --}}
         @if ($typeRules->isNotEmpty())
             <div class="ye-rules">
-                <span class="ye-rules__title">What happens to unused leave</span>
+                <span class="ye-rules__title">{{ __('What happens to unused leave') }}</span>
                 @foreach ($typeRules as [$name, $code, $rule])
                     @php [$word, $tone] = $ruleWords[$rule] ?? [$rule, '']; @endphp
                     <span class="ye-rules__item"><b>{{ $name }}</b>{{ $code ? ' (' . $code . ')' : '' }} <i class="fa fa-arrow-right mx-1"></i><span class="ms-pill {{ $tone }}">{{ $word }}</span></span>
@@ -162,17 +162,17 @@
         <div class="card bg-white border-0 b-shadow-4 mb-3">
             <div class="card-header bg-white border-0 pt-4 d-flex align-items-start justify-content-between flex-wrap">
                 <div>
-                    <h4 class="f-18 f-w-500 mb-0">By employee</h4>
+                    <h4 class="f-18 f-w-500 mb-0">{{ __('By employee') }}</h4>
                     <p class="ms-intro">
                         Encashment valued from <b>{{ ucfirst($result['settings']['basis']) }}</b>
                         @if ($result['settings']['source'] === 'ctc')
-                            (CTC ÷ 12{{ $result['settings']['basis'] === 'basic' ? ', basic ' . $fmt($result['settings']['basic_pct']) . '% unless set per employee' : '' }})
+                            ({{ __('CTC ÷ 12') }}{{ $result['settings']['basis'] === 'basic' ? ', basic ' . $fmt($result['settings']['basic_pct']) . '% unless set per employee' : '' }})
                         @else
-                            (latest payslip)
+                            ({{ __('latest payslip') }})
                         @endif
-                        ÷ {{ $result['settings']['divisor_label'] ?? $fmt($result['settings']['divisor']) }} per day
+                        ÷ {{ $result['settings']['divisor_label'] ?? $fmt($result['settings']['divisor']) }} {{ __('per day') }}
                         @unless ($closed)
-                            · <a href="{{ route('leaves-settings.index') }}?tab=encashment">change</a>
+                            · <a href="{{ route('leaves-settings.index') }}?tab=encashment">{{ __('change') }}</a>
                         @endunless
                     </p>
                 </div>
@@ -187,12 +187,12 @@
             <div class="card-body pt-2">
                 <div class="ye-bar">
                     <div class="ye-tabs" id="ye-tabs">
-                        <a href="javascript:;" class="active" data-kind="">All <b>{{ $people->count() }}</b></a>
-                        <a href="javascript:;" data-kind="carry">Carrying forward <b>{{ $count('carry') }}</b></a>
-                        <a href="javascript:;" data-kind="lapse">Lapsing <b>{{ $count('lapse') }}</b></a>
-                        <a href="javascript:;" data-kind="encash">Encashing <b>{{ $count('encash') }}</b></a>
+                        <a href="javascript:;" class="active" data-kind="">{{ __('All') }} <b>{{ $people->count() }}</b></a>
+                        <a href="javascript:;" data-kind="carry">{{ __('Carrying forward') }} <b>{{ $count('carry') }}</b></a>
+                        <a href="javascript:;" data-kind="lapse">{{ __('Lapsing') }} <b>{{ $count('lapse') }}</b></a>
+                        <a href="javascript:;" data-kind="encash">{{ __('Encashing') }} <b>{{ $count('encash') }}</b></a>
                     </div>
-                    <div class="ye-search"><i class="fa fa-search"></i><input type="text" id="ye-filter" placeholder="Search name or ID"></div>
+                    <div class="ye-search"><i class="fa fa-search"></i><input type="text" id="ye-filter" placeholder="{{ __('Search name or ID') }}"></div>
                 </div>
 
                 <div class="table-responsive">
@@ -203,11 +203,11 @@
                     <table class="ms-table ye-list">
                         <thead>
                             <tr>
-                                <th>Employee</th>
-                                <th class="num" title="Days left at year end, by leave type">Total</th>
-                                <th class="num">Carried forward</th>
-                                <th class="num">Lapsed</th>
-                                <th class="num">Encashed</th>
+                                <th>{{ __('Employee') }}</th>
+                                <th class="num" title="{{ __('Days left at year end, by leave type') }}">{{ __('Total') }}</th>
+                                <th class="num">{{ __('Carried forward') }}</th>
+                                <th class="num">{{ __('Lapsed') }}</th>
+                                <th class="num">{{ __('Encashed') }}</th>
                                 <th class="num"></th>
                             </tr>
                         </thead>
@@ -216,10 +216,10 @@
                                 <tr class="ye-row">
                                     <td>
                                         <b>{{ $employee['name'] }}</b>
-                                        <div class="muted">{{ $employee['employee_id'] ? $employee['employee_id'] . ' · ' : '' }}joined {{ $employee['joining_date'] ? \Carbon\Carbon::parse($employee['joining_date'])->format('d M Y') : '—' }}</div>
+                                        <div class="muted">{{ $employee['employee_id'] ? $employee['employee_id'] . ' · ' : '' }}{{ __('joined') }} {{ $employee['joining_date'] ? \Carbon\Carbon::parse($employee['joining_date'])->format('d M Y') : '—' }}</div>
                                     </td>
                                     <td class="num">
-                                        <b>{{ $fmt($employee['sum']['balance']) }}</b> <span class="muted">days</span>
+                                        <b>{{ $fmt($employee['sum']['balance']) }}</b> <span class="muted">{{ __('days') }}</span>
                                         {{-- which leave makes up the total: CL 8 · SL 8 · EL 12 --}}
                                         <div class="ye-split">
                                             @foreach ($employee['types'] as $t)
@@ -229,17 +229,17 @@
                                             @endforeach
                                         </div>
                                     </td>
-                                    <td class="num">@if ($employee['sum']['carried'] > 0)<span class="ms-pill ok">{{ $fmt($employee['sum']['carried']) }} days</span>@else<span class="nil">—</span>@endif</td>
-                                    <td class="num">@if ($employee['sum']['lapsed'] > 0)<span class="ms-pill bad">{{ $fmt($employee['sum']['lapsed']) }} days</span>@else<span class="nil">—</span>@endif</td>
-                                    <td class="num">@if ($employee['amount'] > 0)<span class="ms-pill warn">{{ $money($employee['amount']) }}</span><div class="muted">{{ $fmt($employee['sum']['encashed']) }} days</div>@else<span class="nil">—</span>@endif</td>
+                                    <td class="num">@if ($employee['sum']['carried'] > 0)<span class="ms-pill ok">{{ $fmt($employee['sum']['carried']) }} {{ __('days') }}</span>@else<span class="nil">—</span>@endif</td>
+                                    <td class="num">@if ($employee['sum']['lapsed'] > 0)<span class="ms-pill bad">{{ $fmt($employee['sum']['lapsed']) }} {{ __('days') }}</span>@else<span class="nil">—</span>@endif</td>
+                                    <td class="num">@if ($employee['amount'] > 0)<span class="ms-pill warn">{{ $money($employee['amount']) }}</span><div class="muted">{{ $fmt($employee['sum']['encashed']) }} {{ __('days') }}</div>@else<span class="nil">—</span>@endif</td>
                                     <td class="num">
-                                        <a href="javascript:;" class="ye-toggle">Details @if ($employee['noted'])<i class="fa fa-info-circle ml-1 text-warning" title="Has notes"></i>@endif <i class="fa fa-chevron-down ml-1"></i></a>
+                                        <a href="javascript:;" class="ye-toggle">{{ __('Details') }} @if ($employee['noted'])<i class="fa fa-info-circle ml-1 text-warning" title="{{ __('Has notes') }}"></i>@endif <i class="fa fa-chevron-down ml-1"></i></a>
                                     </td>
                                 </tr>
                                 <tr class="ye-detail d-none">
                                     <td colspan="6">
                                         <table class="ye-sub">
-                                            <thead><tr><th>Leave type</th><th>Rule</th><th class="num" title="Carried in from last year">Opening</th><th class="num" title="Earned this year">Earned</th><th class="num" title="Approved leave taken">Used</th><th class="num">Left</th><th class="num">Carry</th><th class="num">Lapse</th><th class="num">Encash</th><th>Notes</th></tr></thead>
+                                            <thead><tr><th>{{ __('Leave type') }}</th><th>{{ __('Rule') }}</th><th class="num" title="{{ __('Carried in from last year') }}">{{ __('Opening') }}</th><th class="num" title="{{ __('Earned this year') }}">{{ __('Earned') }}</th><th class="num" title="{{ __('Approved leave taken') }}">{{ __('Used') }}</th><th class="num">{{ __('Left') }}</th><th class="num">{{ __('Carry') }}</th><th class="num">{{ __('Lapse') }}</th><th class="num">{{ __('Encash') }}</th><th>{{ __('Notes') }}</th></tr></thead>
                                             <tbody>
                                             @foreach ($employee['types'] as $row)
                                                 @php [$word, $tone] = $ruleWords[$row['rule']] ?? [$row['rule'], '']; @endphp
@@ -255,9 +255,9 @@
                                                     <td class="num">
                                                         @if ($row['amount'] > 0)
                                                             {{ $fmt($row['encashed_days']) }} = {{ $money($row['amount']) }}
-                                                            @if (!empty($row['rate']))<div class="muted">{{ $money($row['rate']) }}/day</div>@endif
-                                                            @if (($row['payout'] ?? null) === 'paid')<div><span class="ms-pill ok">paid</span></div>
-                                                            @elseif (($row['payout'] ?? null) === 'pending')<div><span class="ms-pill warn">awaiting payslip</span></div>@endif
+                                                            @if (!empty($row['rate']))<div class="muted">{{ $money($row['rate']) }}/{{ __('day') }}</div>@endif
+                                                            @if (($row['payout'] ?? null) === 'paid')<div><span class="ms-pill ok">{{ __('paid') }}</span></div>
+                                                            @elseif (($row['payout'] ?? null) === 'pending')<div><span class="ms-pill warn">{{ __('awaiting payslip') }}</span></div>@endif
                                                         @else<span class="nil">—</span>@endif
                                                     </td>
                                                     <td class="muted">{{ implode(' · ', $row['notes']) }}@if (!empty($row['salary_source']))<div>{{ $row['salary_source'] }}</div>@endif</td>
@@ -269,9 +269,9 @@
                                 </tr>
                             </tbody>
                         @empty
-                            <tbody><tr><td colspan="6"><div class="ms-empty"><i class="fa fa-calendar-check"></i><b>Nothing to settle</b>No employee has leave to settle for this year. Unlimited leave types are never settled.</div></td></tr></tbody>
+                            <tbody><tr><td colspan="6"><div class="ms-empty"><i class="fa fa-calendar-check"></i><b>{{ __('Nothing to settle') }}</b>{{ __('No employee has leave to settle for this year. Unlimited leave types are never settled.') }}</div></td></tr></tbody>
                         @endforelse
-                        <tbody id="ye-none" class="d-none"><tr><td colspan="6"><div class="ms-empty py-3">No employee matches.</div></td></tr></tbody>
+                        <tbody id="ye-none" class="d-none"><tr><td colspan="6"><div class="ms-empty py-3">{{ __('No employee matches.') }}</div></td></tr></tbody>
                     </table>
                 </div>
 
@@ -285,9 +285,9 @@
 
         <p class="f-12 text-lightest">
             Earned leave counts a month when the employee was eligible by the 15th of it; yearly leave is earned
-            in proportion to those months, rounded to the half day. Leave available only after confirmation
-            starts the day after the probation end date. Employees who have left are settled through their exit,
-            not here.
+            {{ __('in proportion to those months, rounded to the half day. Leave available only after confirmation') }}
+            {{ __('starts the day after the probation end date. Employees who have left are settled through their exit') }},
+            {{ __('not here.') }}
         </p>
     </div>
 @endsection

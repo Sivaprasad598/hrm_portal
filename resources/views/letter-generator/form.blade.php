@@ -22,16 +22,16 @@
             <input type="hidden" name="user_id" id="gen-user" value="{{ $editing->user_id ?? '' }}">
 
             <div class="lg-card">
-                <h5>Fill from an employee (optional)</h5>
+                <h5>{{ __('Fill from an employee (optional)') }}</h5>
                 <div class="d-flex align-items-center">
                     <div class="flex-grow-1 min-w-0">
-                        <select id="gen-prefill" class="form-control select-picker" data-live-search="true" data-size="8" title="Search by name or employee ID">
+                        <select id="gen-prefill" class="form-control select-picker" data-live-search="true" data-size="8" title="{{ __('Search by name or employee ID') }}">
                             @foreach ($people as $p)
                                 <option value="{{ $p->id }}" data-tokens="{{ $p->code }} {{ $p->name }}" data-subtext="{{ $p->code }}{{ $p->last_date ? ' · left' : '' }}">{{ $p->name }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <button type="button" id="gen-clear" class="btn btn-secondary rounded f-13 ml-2 px-3 d-none" title="Clear the employee and start a blank form">
+                    <button type="button" id="gen-clear" class="btn btn-secondary rounded f-13 ml-2 px-3 d-none" title="{{ __('Clear the employee and start a blank form') }}">
                         <i class="fa fa-times mr-1"></i>Clear
                     </button>
                 </div>
@@ -42,33 +42,33 @@
                 <h5>{{ $type === 'offer' ? 'Candidate' : 'Employee' }}</h5>
                 <div class="row">
                     <div class="col-4 form-group">
-                        <label>Title</label>
+                        <label>{{ __('Title') }}</label>
                         <select name="d[salutation]" class="form-control">
                             @foreach (['Mr.', 'Ms.', 'Mrs.', 'Dr.'] as $s)<option @selected($v('salutation', 'Mr.') === $s)>{{ $s }}</option>@endforeach
                         </select>
                     </div>
                     <div class="col-8 form-group">
-                        <label>Name *</label>
+                        <label>{{ __('Name *') }}</label>
                         <input type="text" name="d[name]" class="form-control" value="{{ $v('name') }}" maxlength="150">
                     </div>
                 </div>
                 @if ($type === 'offer')
                     <div class="form-group">
-                        <label>Address * <span class="lg-hint">(one line each)</span></label>
+                        <label>{{ __('Address *') }} <span class="lg-hint">{{ __('(one line each)') }}</span></label>
                         <textarea name="d[address]" class="form-control" rows="3">{{ $v('address') }}</textarea>
                     </div>
                 @else
                     <div class="row">
                         <div class="col-6 form-group">
-                            <label>Employee ID</label>
+                            <label>{{ __('Employee ID') }}</label>
                             <input type="text" name="d[employee_id]" class="form-control" value="{{ $v('employee_id') }}" maxlength="50">
                         </div>
                         <div class="col-6 form-group">
-                            <label>Gender (for his / her)</label>
+                            <label>{{ __('Gender (for his / her)') }}</label>
                             <select name="d[gender]" class="form-control">
-                                <option value="">From the title</option>
-                                <option value="male" @selected($v('gender') === 'male')>Male</option>
-                                <option value="female" @selected($v('gender') === 'female')>Female</option>
+                                <option value="">{{ __('From the title') }}</option>
+                                <option value="male" @selected($v('gender') === 'male')>{{ __('Male') }}</option>
+                                <option value="female" @selected($v('gender') === 'female')>{{ __('Female') }}</option>
                             </select>
                         </div>
                     </div>
@@ -77,47 +77,47 @@
 
             @if ($type === 'offer')
                 <div class="lg-card">
-                    <h5>Position</h5>
+                    <h5>{{ __('Position') }}</h5>
                     <div class="form-group">
-                        <label>Designation *</label>
+                        <label>{{ __('Designation *') }}</label>
                         @include('letter-generator.partials.pick', ['name' => 'd[designation]', 'options' => $designations, 'value' => $v('designation'), 'title' => 'Search designation'])
                     </div>
                     <div class="row">
                         <div class="col-6 form-group">
-                            <label>Based in (location) *</label>
+                            <label>{{ __('Based in (location) *') }}</label>
                             @include('letter-generator.partials.pick', ['name' => 'd[location]', 'options' => $branches, 'value' => $v('location'), 'title' => 'Search location'])
                         </div>
                         <div class="col-6 form-group">
-                            <label>Joining date *</label>
+                            <label>{{ __('Joining date *') }}</label>
                             <input type="date" name="d[joining_date]" class="form-control" value="{{ $v('joining_date') }}">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Probation *</label>
+                        <label>{{ __('Probation *') }}</label>
                         <input type="text" name="d[probation]" class="form-control" list="gen-probation" value="{{ $v('probation', '1 month') }}">
                     </div>
-                    <div class="lg-sub">Notice period</div>
+                    <div class="lg-sub">{{ __('Notice period') }}</div>
                     <div class="row">
                         <div class="col-6 form-group">
-                            <label>During probation *</label>
+                            <label>{{ __('During probation *') }}</label>
                             <input type="text" name="d[notice_probation]" class="form-control" list="gen-days" value="{{ $v('notice_probation', $settings['notice_probation_days'] . ' days') }}">
                         </div>
                         <div class="col-6 form-group">
-                            <label>After confirmation *</label>
+                            <label>{{ __('After confirmation *') }}</label>
                             <input type="text" name="d[notice_confirmed]" class="form-control" list="gen-notice" value="{{ $v('notice_confirmed', $noticeDefault) }}">
                         </div>
                     </div>
                 </div>
 
                 <div class="lg-card">
-                    <h5>Salary</h5>
+                    <h5>{{ __('Salary') }}</h5>
                     <div class="row">
                         <div class="col-7 form-group">
-                            <label>Annual CTC (₹) *</label>
+                            <label>{{ __('Annual CTC (₹) *') }}</label>
                             <input type="number" name="d[ctc]" class="form-control" min="0" step="1" value="{{ $v('ctc') }}">
                         </div>
                         <div class="col-5 form-group">
-                            <label>Basic %</label>
+                            <label>{{ __('Basic %') }}</label>
                             <input type="number" name="d[basic_pct]" class="form-control" min="1" max="100" step="0.01" value="{{ $v('basic_pct') }}" placeholder="{{ rtrim(rtrim(number_format($basicDefault, 2), '0'), '.') }} (default)">
                         </div>
                     </div>
@@ -126,56 +126,56 @@
                 </div>
 
                 <div class="lg-card">
-                    <h5>Letter</h5>
+                    <h5>{{ __('Letter') }}</h5>
                     <div class="row">
                         <div class="col-6 form-group">
-                            <label>Reference No. *</label>
+                            <label>{{ __('Reference No. *') }}</label>
                             <input type="text" name="reference" class="form-control" value="{{ $editing->reference ?? $suggested }}">
                             <div class="lg-hint">{{ $editing ? "This letter's number; correct it if it was wrong." : 'Next in the series; change it if needed.' }}</div>
                         </div>
                         <div class="col-6 form-group">
-                            <label>Letter date</label>
+                            <label>{{ __('Letter date') }}</label>
                             <input type="date" name="letter_date" class="form-control" value="{{ $editing->letter_date ?? now()->toDateString() }}">
                         </div>
                     </div>
-                    <label class="mb-1 lg-check"><input type="checkbox" id="gen-own-wording" class="mr-1" @checked(!empty($d['paragraphs']))> Change the wording for this letter only</label>
+                    <label class="mb-1 lg-check"><input type="checkbox" id="gen-own-wording" class="mr-1" @checked(!empty($d['paragraphs']))> {{ __('Change the wording for this letter only') }}</label>
                     <textarea name="d[paragraphs]" id="gen-wording" class="form-control mt-1 {{ empty($d['paragraphs']) ? 'd-none' : '' }}" rows="12" @disabled(empty($d['paragraphs']))>{{ $d['paragraphs'] ?? $settings['paragraphs'] }}</textarea>
                 </div>
             @else
                 <div class="lg-card">
-                    <h5>Employment</h5>
+                    <h5>{{ __('Employment') }}</h5>
                     <div class="row">
                         <div class="col-6 form-group">
-                            <label>Joining date *</label>
+                            <label>{{ __('Joining date *') }}</label>
                             <input type="date" name="d[joining_date]" class="form-control" value="{{ $v('joining_date') }}">
                         </div>
                         <div class="col-6 form-group">
-                            <label>Relieving date *</label>
+                            <label>{{ __('Relieving date *') }}</label>
                             <input type="date" name="d[relieving_date]" class="form-control" value="{{ $v('relieving_date') }}">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Designation at the time of relieving *</label>
+                        <label>{{ __('Designation at the time of relieving *') }}</label>
                         @include('letter-generator.partials.pick', ['name' => 'd[designation]', 'options' => $designations, 'value' => $v('designation'), 'title' => 'Search designation'])
                     </div>
                     <div class="form-group">
-                        <label>Department *</label>
+                        <label>{{ __('Department *') }}</label>
                         @include('letter-generator.partials.pick', ['name' => 'd[department]', 'options' => $departments, 'value' => $v('department'), 'title' => 'Search department'])
                     </div>
                     <div class="form-group">
-                        <label>Employment tenure</label>
-                        <input type="text" name="d[tenure]" class="form-control" value="{{ $v('tenure') }}" id="gen-tenure" placeholder="Worked out from the dates">
-                        <div class="lg-hint">Leave empty to use the dates: <span id="gen-tenure-auto">—</span></div>
+                        <label>{{ __('Employment tenure') }}</label>
+                        <input type="text" name="d[tenure]" class="form-control" value="{{ $v('tenure') }}" id="gen-tenure" placeholder="{{ __('Worked out from the dates') }}">
+                        <div class="lg-hint">{{ __('Leave empty to use the dates:') }} <span id="gen-tenure-auto">—</span></div>
                     </div>
                 </div>
 
                 <div class="lg-card">
-                    <h5>Letter</h5>
+                    <h5>{{ __('Letter') }}</h5>
                     <div class="form-group">
-                        <label>Letter date</label>
+                        <label>{{ __('Letter date') }}</label>
                         <input type="date" name="letter_date" class="form-control" value="{{ $editing->letter_date ?? now()->toDateString() }}">
                     </div>
-                    <label class="mb-1 lg-check"><input type="checkbox" id="gen-own-wording" class="mr-1" @checked(!empty($d['paragraphs']))> Change the wording for this letter only</label>
+                    <label class="mb-1 lg-check"><input type="checkbox" id="gen-own-wording" class="mr-1" @checked(!empty($d['paragraphs']))> {{ __('Change the wording for this letter only') }}</label>
                     <textarea name="d[paragraphs]" id="gen-wording" class="form-control mt-1 {{ empty($d['paragraphs']) ? 'd-none' : '' }}" rows="12" @disabled(empty($d['paragraphs']))>{{ $d['paragraphs'] ?? $settings[$type . '_paragraphs'] }}</textarea>
                     @unless ($editing)
                     <label class="mt-3 mb-0 lg-check"><input type="checkbox" name="with_pair" value="1" class="mr-1" checked>
@@ -205,7 +205,7 @@
         </form>
 
         <div class="lg-preview">
-            <iframe id="gen-preview" title="Letter preview"></iframe>
+            <iframe id="gen-preview" title="{{ __('Letter preview') }}"></iframe>
         </div>
     </div>
 </div>

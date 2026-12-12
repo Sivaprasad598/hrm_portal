@@ -7,7 +7,7 @@
         <div class="alert alert-info d-flex align-items-center mb-3 flex-shrink-0">
             <i class="fa fa-info-circle fa-lg mr-2"></i>
             <div>
-                <strong>Admin Role</strong> — This role automatically has access to every menu.
+                <strong>{{ __('Admin Role') }}</strong> — This role automatically has access to every menu.
             </div>
         </div>
     @endif
@@ -26,7 +26,7 @@
 
     @if ($role->id != 1)
         <div class="alert alert-light border f-12 mb-3 flex-shrink-0">
-            Each menu shows the permission it needs. <span class="badge badge-danger f-10">needs …</span> means this role cannot open it yet;
+            Each menu shows the permission it needs. <span class="badge badge-danger f-10">{{ __('needs …') }}</span> means this role cannot open it yet;
             save with it ticked and the permission is given. Changing a permission in Roles &amp; Permissions updates these menus too.
         </div>
     @endif
@@ -36,7 +36,7 @@
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap flex-shrink-0">
             <small class="text-muted">
                 <i class="fa fa-info-circle"></i>
-                Check a main menu to auto-select its submenus and children.
+                {{ __('Check a main menu to auto-select its submenus and children.') }}
             </small>
             <div>
                 <button type="button" class="btn btn-outline-success btn-sm" id="selectAllBtn">
@@ -65,7 +65,7 @@
                     <label class="custom-control-label font-weight-bold text-dark"
                            for="menu_{{ $mainMenu->id }}" style="cursor: pointer; font-size: 15px;">
                         <i class="fa fa-folder{{ $mainMenu->children->count() > 0 ? '-open' : '' }} text-warning mr-1"></i>
-                        {{ $mainMenu->name }}{!! $needBadge($mainMenu->id) !!}@if (in_array($mainMenu->id, $lockedMenus ?? []))<span class="badge badge-light border ml-2 f-10 font-weight-normal" title="Your role does not have this menu: only the Super Admin can give it"><i class="fa fa-lock mr-1"></i>Super Admin</span>@endif
+                        {{ $mainMenu->name }}{!! $needBadge($mainMenu->id) !!}@if (in_array($mainMenu->id, $lockedMenus ?? []))<span class="badge badge-light border ml-2 f-10 font-weight-normal" title="{{ __('Your role does not have this menu: only the Super Admin can give it') }}"><i class="fa fa-lock mr-1"></i>{{ __('Super Admin') }}</span>@endif
                     </label>
                 </div>
 
@@ -82,7 +82,7 @@
                                     <label class="custom-control-label text-secondary"
                                            for="menu_{{ $subMenu->id }}" style="cursor: pointer;">
                                         <i class="fa fa-level-up-alt fa-rotate-90 text-info mr-1"></i>
-                                        {{ $subMenu->name }}{!! $needBadge($subMenu->id) !!}@if (in_array($subMenu->id, $lockedMenus ?? []))<span class="badge badge-light border ml-2 f-10 font-weight-normal" title="Your role does not have this menu: only the Super Admin can give it"><i class="fa fa-lock mr-1"></i>Super Admin</span>@endif
+                                        {{ $subMenu->name }}{!! $needBadge($subMenu->id) !!}@if (in_array($subMenu->id, $lockedMenus ?? []))<span class="badge badge-light border ml-2 f-10 font-weight-normal" title="{{ __('Your role does not have this menu: only the Super Admin can give it') }}"><i class="fa fa-lock mr-1"></i>{{ __('Super Admin') }}</span>@endif
                                     </label>
                                 </div>
 
@@ -99,7 +99,7 @@
                                                     <label class="custom-control-label text-muted"
                                                            for="menu_{{ $childMenu->id }}" style="cursor: pointer;">
                                                         <i class="fa fa-circle-notch text-muted mr-1" style="font-size: 10px;"></i>
-                                                        {{ $childMenu->name }}{!! $needBadge($childMenu->id) !!}@if (in_array($childMenu->id, $lockedMenus ?? []))<span class="badge badge-light border ml-2 f-10 font-weight-normal" title="Your role does not have this menu: only the Super Admin can give it"><i class="fa fa-lock mr-1"></i>Super Admin</span>@endif
+                                                        {{ $childMenu->name }}{!! $needBadge($childMenu->id) !!}@if (in_array($childMenu->id, $lockedMenus ?? []))<span class="badge badge-light border ml-2 f-10 font-weight-normal" title="{{ __('Your role does not have this menu: only the Super Admin can give it') }}"><i class="fa fa-lock mr-1"></i>{{ __('Super Admin') }}</span>@endif
                                                     </label>
                                                 </div>
                                             </div>
@@ -115,7 +115,7 @@
         @empty
             <div class="text-center text-muted py-4">
                 <i class="fa fa-inbox fa-2x mb-2"></i>
-                <p>No menus found in the database.</p>
+                <p>{{ __('No menus found in the database.') }}</p>
             </div>
         @endforelse
 

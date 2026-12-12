@@ -12,34 +12,37 @@
         $invoice->status === 'canceled' => ['Cancelled', 'red'],
         $invoice->status === 'paid' => ['Paid', 'green'],
         $overdue => ['Overdue', 'amber'],
+        $invoice->status === 'partial' => ['Partly paid', 'blue'],
         default => ['Issued', 'blue'],
     };
 @endphp
 <div class="content-wrapper" data-swap-links>
     <div class="iv-head">
         <div>
-            <a href="{{ route('invoices.index') }}" class="f-13 text-dark-grey"><i class="fa fa-arrow-left mr-1"></i>Invoices</a>
+            <a href="{{ route('invoices.index') }}" class="f-13 text-dark-grey"><i class="fa fa-arrow-left mr-1"></i>{{ __('Invoices') }}</a>
             <h3>{{ $invoice->status === 'draft' ? 'Draft invoice' : $invoice->invoice_number }} <span class="iv-pill iv-pill--{{ $tone }}">{{ $label }}</span></h3>
             <p>{{ $d['bill_to']['name'] ?? '—' }} · <b>{{ $money($invoice->total) }}</b> · due {{ \Carbon\Carbon::parse($invoice->due_date)->format('d M Y') }}
                 @if ($projectName) · {{ $projectName }}@endif</p>
-            @if ($invoice->status === 'canceled' && $invoice->cancel_reason)<p class="text-danger mb-0"><i class="fa fa-ban mr-1"></i>Cancelled: {{ $invoice->cancel_reason }}</p>@endif
+            @if ($invoice->status === 'canceled' && $invoice->cancel_reason)<p class="text-danger mb-0"><i class="fa fa-ban mr-1"></i>{{ __('Cancelled: :v1', ['v1' => $invoice->cancel_reason]) }}</p>@endif
         </div>
         <div class="iv-head-actions">
             @if ($invoice->status === 'draft')
-                <button type="button" class="btn btn-secondary" id="iv-delete"><i class="fa fa-trash mr-1"></i>Delete</button>
-                <a href="{{ route('invoices.edit', $invoice->id) }}" class="btn btn-primary"><i class="fa fa-pen mr-1"></i>Edit and issue</a>
+                <button type="button" class="btn btn-secondary" id="iv-delete"><i class="fa fa-trash mr-1"></i>{{ __('Delete') }}</button>
+                <a href="{{ route('invoices.edit', $invoice->id) }}" class="btn btn-primary"><i class="fa fa-pen mr-1"></i>{{ __('Edit and issue') }}</a>
             @else
                 @if (in_array($invoice->status, ['unpaid', 'partial'], true))
-                    <button type="button" class="btn btn-secondary" id="iv-cancel"><i class="fa fa-ban mr-1"></i>Cancel</button>
+                    <button type="button" class="btn btn-secondary" id="iv-cancel"><i class="fa fa-ban mr-1"></i>{{ __('Cancel') }}</button>
                 @endif
-                <a href="{{ route('invoices.create', ['from' => $invoice->id]) }}" class="btn btn-secondary"><i class="fa fa-copy mr-1"></i>Duplicate</a>
+                <a href="{{ route('invoices.create', ['from' => $invoice->id]) }}" class="btn btn-secondary"><i class="fa fa-copy mr-1"></i>{{ __('Duplicate') }}</a>
             @endif
-            <a href="{{ route('invoices.download', $invoice->id) }}" class="btn btn-primary"><i class="fa fa-file-pdf mr-1"></i>Download PDF</a>
+            <a href="{{ route('invoices.download', $invoice->id) }}" class="btn btn-primary"><i class="fa fa-file-pdf mr-1"></i>{{ __('Download PDF') }}</a>
         </div>
     </div>
 
+    @if ($invoice->status !== 'draft')@includeIf('finance-money.on-invoice')@endif
+
     <div class="iv-paper">
-        <iframe src="{{ route('invoices.sheet', $invoice->id) }}" title="Invoice"></iframe>
+        <iframe src="{{ route('invoices.sheet', $invoice->id) }}" title="{{ __('Invoice') }}"></iframe>
     </div>
 </div>
 

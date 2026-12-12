@@ -2,14 +2,14 @@
     <div class="col-sm-12">
         <x-form id="close-form" method="POST">
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Interview Outcome</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Interview Outcome') }}</h4>
                 <div class="p-20">
                     <p class="f-14">{{ $interview->application->candidate->name }} · {{ $interview->round }} · {{ $interview->whenText() }}</p>
 
                     <x-forms.select fieldId="status" fieldLabel="What happened" fieldName="status" :fieldRequired="true">
-                        <option value="completed" @selected($preset === 'completed')>Completed — the interview took place</option>
-                        <option value="no_show" @selected($preset === 'no_show')>No-show — the candidate did not come</option>
-                        <option value="cancelled" @selected($preset === 'cancelled')>Cancelled</option>
+                        <option value="completed" @selected($preset === 'completed')>{{ __('Completed — the interview took place') }}</option>
+                        <option value="no_show" @selected($preset === 'no_show')>{{ __('No-show — the candidate did not come') }}</option>
+                        <option value="cancelled" @selected($preset === 'cancelled')>{{ __('Cancelled') }}</option>
                     </x-forms.select>
 
                     <x-forms.textarea fieldId="note" fieldLabel="Note" fieldName="note"
@@ -20,7 +20,7 @@
                             fieldLabel="Email the candidate that it is cancelled" />
                     </div>
 
-                    <p class="f-12 text-dark-grey mt-3 mb-0">Completing it asks every interviewer who has not given a scorecard yet to do so.</p>
+                    <p class="f-12 text-dark-grey mt-3 mb-0">{{ __('Completing it asks every interviewer who has not given a scorecard yet to do so.') }}</p>
                 </div>
                 <x-form-actions>
                     <x-forms.button-primary id="save-close" class="mr-3" icon="check">@lang('app.save')</x-forms.button-primary>

@@ -20,7 +20,7 @@
                     <div class="sidebar-brand-name">
                         {{-- A small "Welcome" over the name in full (no photo: the strip has it) --}}
                         <div class="sidebar-greeting" data-placement="bottom" data-toggle="tooltip" data-original-title="{{ $userName }}">
-                            <h1 class="mb-0 mt-0 sidebar-greeting__text"><small>Welcome</small><span>{{ $userName }}</span></h1>
+                            <h1 class="mb-0 mt-0 sidebar-greeting__text"><small>{{ __('Welcome') }}</small><span>{{ $userName }}</span></h1>
                         </div>
                     </div>
                     <!-- SIDEBAR BRAND NAME END -->
@@ -66,7 +66,7 @@
                data-toggle="modal"
                data-target="#mobileAppModal">
                 <i class="fa fa-mobile mr-1" aria-hidden="true" style="line-height: 1; position: relative; top: -1px;"></i>
-                <span>Mobile App</span>
+                <span>{{ __('Mobile App') }}</span>
             </a>
         @endif
         {{-- The HRM's own version (config app.hrm_version); version.txt stays as the base product's, for its updater. --}}

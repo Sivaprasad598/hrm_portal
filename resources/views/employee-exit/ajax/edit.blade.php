@@ -3,7 +3,7 @@
         <x-form id="editExitForm">
             <div class="add-client bg-white rounded">
                 <h4 class="mb-0 p-20 f-21 font-weight-700 text-capitalize border-bottom-grey">
-                    Edit Exit — {{ $exit->employee->name }}
+                    {{ __('Edit Exit') }} — {{ $exit->employee->name }}
                 </h4>
 
                 <input type="hidden" name="_method" value="PUT">
@@ -12,7 +12,7 @@
                     {{-- Exit Type --}}
                     <div class="col-lg-6 col-md-6">
                         <x-forms.select fieldId="edit_exit_type" :fieldLabel="'Exit Type'" fieldName="exit_type" :fieldRequired="true">
-                            <option value="">-- Select --</option>
+                            <option value="">-- {{ __('Select') }} --</option>
                             @foreach(['resignation'=>'Resignation','termination'=>'Termination','contract_end'=>'Contract End','retirement'=>'Retirement','absconded'=>'Absconded','other'=>'Other'] as $val => $label)
                                 <option value="{{ $val }}" {{ $exit->exit_type === $val ? 'selected' : '' }}>{{ $label }}</option>
                             @endforeach
@@ -41,42 +41,42 @@
 
                     {{-- Clearance Status --}}
                     <div class="col-12 mt-2 mb-2">
-                        <h6 class="f-14 font-weight-700 text-dark-grey border-bottom pb-2">Clearance Status</h6>
+                        <h6 class="f-14 font-weight-700 text-dark-grey border-bottom pb-2">{{ __('Clearance Status') }}</h6>
                     </div>
 
                     <div class="col-lg-4 col-md-6">
                         <x-forms.select fieldId="edit_exit_interview_status" :fieldLabel="'Exit Interview'" fieldName="exit_interview_status">
-                            <option value="pending"   {{ $exit->exit_interview_status === 'pending'   ? 'selected' : '' }}>Pending</option>
-                            <option value="completed" {{ $exit->exit_interview_status === 'completed' ? 'selected' : '' }}>Completed</option>
-                            <option value="waived"    {{ $exit->exit_interview_status === 'waived'    ? 'selected' : '' }}>Waived</option>
+                            <option value="pending"   {{ $exit->exit_interview_status === 'pending'   ? 'selected' : '' }}>{{ __('Pending') }}</option>
+                            <option value="completed" {{ $exit->exit_interview_status === 'completed' ? 'selected' : '' }}>{{ __('Completed') }}</option>
+                            <option value="waived"    {{ $exit->exit_interview_status === 'waived'    ? 'selected' : '' }}>{{ __('Waived') }}</option>
                         </x-forms.select>
                     </div>
 
                     <div class="col-lg-4 col-md-6">
                         <x-forms.select fieldId="edit_asset_clearance_status" :fieldLabel="'Asset Clearance'" fieldName="asset_clearance_status">
-                            <option value="pending"   {{ $exit->asset_clearance_status === 'pending'   ? 'selected' : '' }}>Pending</option>
-                            <option value="completed" {{ $exit->asset_clearance_status === 'completed' ? 'selected' : '' }}>Completed</option>
+                            <option value="pending"   {{ $exit->asset_clearance_status === 'pending'   ? 'selected' : '' }}>{{ __('Pending') }}</option>
+                            <option value="completed" {{ $exit->asset_clearance_status === 'completed' ? 'selected' : '' }}>{{ __('Completed') }}</option>
                         </x-forms.select>
                     </div>
 
                     <div class="col-lg-4 col-md-6">
                         <x-forms.select fieldId="edit_finance_clearance_status" :fieldLabel="'Finance Clearance'" fieldName="finance_clearance_status">
-                            <option value="pending"   {{ $exit->finance_clearance_status === 'pending'   ? 'selected' : '' }}>Pending</option>
-                            <option value="completed" {{ $exit->finance_clearance_status === 'completed' ? 'selected' : '' }}>Completed</option>
+                            <option value="pending"   {{ $exit->finance_clearance_status === 'pending'   ? 'selected' : '' }}>{{ __('Pending') }}</option>
+                            <option value="completed" {{ $exit->finance_clearance_status === 'completed' ? 'selected' : '' }}>{{ __('Completed') }}</option>
                         </x-forms.select>
                     </div>
 
                     <div class="col-lg-4 col-md-6">
                         <x-forms.select fieldId="edit_hr_clearance_status" :fieldLabel="'HR Clearance'" fieldName="hr_clearance_status">
-                            <option value="pending"   {{ $exit->hr_clearance_status === 'pending'   ? 'selected' : '' }}>Pending</option>
-                            <option value="completed" {{ $exit->hr_clearance_status === 'completed' ? 'selected' : '' }}>Completed</option>
+                            <option value="pending"   {{ $exit->hr_clearance_status === 'pending'   ? 'selected' : '' }}>{{ __('Pending') }}</option>
+                            <option value="completed" {{ $exit->hr_clearance_status === 'completed' ? 'selected' : '' }}>{{ __('Completed') }}</option>
                         </x-forms.select>
                     </div>
 
                     <div class="col-lg-4 col-md-6">
                         <x-forms.select fieldId="edit_final_settlement_status" :fieldLabel="'Final Settlement'" fieldName="final_settlement_status">
-                            <option value="pending"   {{ $exit->final_settlement_status === 'pending'   ? 'selected' : '' }}>Pending</option>
-                            <option value="completed" {{ $exit->final_settlement_status === 'completed' ? 'selected' : '' }}>Completed</option>
+                            <option value="pending"   {{ $exit->final_settlement_status === 'pending'   ? 'selected' : '' }}>{{ __('Pending') }}</option>
+                            <option value="completed" {{ $exit->final_settlement_status === 'completed' ? 'selected' : '' }}>{{ __('Completed') }}</option>
                         </x-forms.select>
                     </div>
 

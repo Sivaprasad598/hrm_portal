@@ -11,14 +11,14 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
         <div>
-            <h4 class="f-18 mb-0">Salary Revisions</h4>
-            <p class="f-13 text-dark-grey mb-0">Hikes, promotions and appraisal cycles. HR prepares, the <strong>CFO</strong> and then the
+            <h4 class="f-18 mb-0">{{ __('Salary Revisions') }}</h4>
+            <p class="f-13 text-dark-grey mb-0">{{ __('Hikes, promotions and appraisal cycles. HR prepares, the') }} <strong>CFO</strong> and then the
                 <strong>CEO</strong> approve; payroll pays the new salary from the effective month and the letters are issued.</p>
         </div>
         <div class="mt-2 mt-md-0">
             @if ($canPrepare)
-                <a href="javascript:;" class="btn btn-outline-secondary rounded f-14 mr-1" id="sr-settings-open"><i class="fa fa-cog mr-1"></i>Letter settings</a>
-                <a href="{{ route('salary-revisions.create') }}" class="btn btn-primary rounded f-14"><i class="fa fa-plus mr-1"></i>New appraisal cycle</a>
+                <a href="javascript:;" class="btn btn-outline-secondary rounded f-14 mr-1" id="sr-settings-open"><i class="fa fa-cog mr-1"></i>{{ __('Letter settings') }}</a>
+                <a href="{{ route('salary-revisions.create') }}" class="btn btn-primary rounded f-14"><i class="fa fa-plus mr-1"></i>{{ __('New appraisal cycle') }}</a>
             @endif
         </div>
     </div>
@@ -50,8 +50,8 @@
         <div class="table-responsive">
             <table class="table table-hover mb-0 f-13">
                 <thead class="bg-light">
-                    <tr><th>Revision</th><th>Effective</th><th>Paid from</th><th>Employees</th><th class="text-right">CTC before</th>
-                        <th class="text-right">CTC after</th><th class="text-right">Increase</th><th>Status</th><th>Prepared by</th></tr>
+                    <tr><th>{{ __('Revision') }}</th><th>{{ __('Effective') }}</th><th>{{ __('Paid from') }}</th><th>{{ __('Employees') }}</th><th class="text-right">{{ __('CTC before') }}</th>
+                        <th class="text-right">{{ __('CTC after') }}</th><th class="text-right">{{ __('Increase') }}</th><th>{{ __('Status') }}</th><th>{{ __('Prepared by') }}</th></tr>
                 </thead>
                 <tbody>
                 @forelse ($batches as $b)
@@ -77,7 +77,7 @@
                                 <a href="javascript:;" class="sr-people text-nowrap" data-title="{{ $b->name }}"
                                    data-people="{{ json_encode($whoList) }}">
                                     {{ $who[0]->name }} <span class="badge badge-light">+{{ $who->count() - 1 }}</span>
-                                </a><br><span class="f-11 text-lightest">{{ $who->count() }} employees · view all</span>
+                                </a><br><span class="f-11 text-lightest">{{ __(':v1 employees · view all', ['v1' => $who->count()]) }}</span>
                             @else
                                 <span class="text-lightest">–</span>
                             @endif
@@ -85,13 +85,13 @@
                         <td class="text-right">{{ $s ? $inr($s->old_total) : '–' }}</td>
                         <td class="text-right">{{ $s ? $inr($s->new_total) : '–' }}</td>
                         <td class="text-right {{ $inc >= 0 ? 'text-success' : 'text-red' }}">{{ $s && $s->old_total > 0 ? number_format($inc / $s->old_total * 100, 2) . '%' : '–' }}
-                            @if ($s)<br><span class="f-11 text-lightest">{{ $inr($inc) }} a year</span>@endif</td>
+                            @if ($s)<br><span class="f-11 text-lightest">{{ __(':v1 a year', ['v1' => $inr($inc)]) }}</span>@endif</td>
                         <td><span class="badge badge-{{ $colour }}">{{ $label }}</span>
-                            @if ($b->status === 'approved' && $b->released_at)<br><span class="f-11 text-success">letters released</span>@endif</td>
+                            @if ($b->status === 'approved' && $b->released_at)<br><span class="f-11 text-success">{{ __('letters released') }}</span>@endif</td>
                         <td class="f-12">{{ $b->created_name }}<br><span class="text-lightest">{{ \Carbon\Carbon::parse($b->created_at)->format(company()->date_format) }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="9"><x-cards.no-record icon="chart-line" message="No salary revisions here yet." /></td></tr>
+                    <tr><td colspan="9"><x-cards.no-record icon="chart-line" message="{{ __('No salary revisions here yet.') }}" /></td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -104,19 +104,19 @@
     <div class="modal fade" id="sr-settings" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
-                <div class="modal-header"><h5 class="modal-title f-16">Letter settings</h5>
+                <div class="modal-header"><h5 class="modal-title f-16">{{ __('Letter settings') }}</h5>
                     <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
                 <div class="modal-body">
                     <form id="sr-settings-form">
                         @csrf
-                        <div class="form-group"><label class="f-14 text-dark-grey">Reference prefix</label>
+                        <div class="form-group"><label class="f-14 text-dark-grey">{{ __('Reference prefix') }}</label>
                             <input type="text" name="letter_prefix" class="form-control" maxlength="40">
-                            <small class="text-lightest">Letters are numbered PREFIX/2026-27/0001.</small></div>
-                        <div class="form-group"><label class="f-14 text-dark-grey">Signatory name</label>
-                            <input type="text" name="signatory_name" class="form-control" maxlength="120" placeholder="Authorised Signatory"></div>
-                        <div class="form-group"><label class="f-14 text-dark-grey">Signatory designation</label>
+                            <small class="text-lightest">{{ __('Letters are numbered PREFIX/2026-27/0001.') }}</small></div>
+                        <div class="form-group"><label class="f-14 text-dark-grey">{{ __('Signatory name') }}</label>
+                            <input type="text" name="signatory_name" class="form-control" maxlength="120" placeholder="{{ __('Authorised Signatory') }}"></div>
+                        <div class="form-group"><label class="f-14 text-dark-grey">{{ __('Signatory designation') }}</label>
                             <input type="text" name="signatory_designation" class="form-control" maxlength="120"></div>
-                        <div class="form-group mb-0"><label class="f-14 text-dark-grey">HR contact (optional)</label>
+                        <div class="form-group mb-0"><label class="f-14 text-dark-grey">{{ __('HR contact (optional)') }}</label>
                             <input type="text" name="hr_contact" class="form-control" maxlength="191"></div>
                     </form>
                 </div>

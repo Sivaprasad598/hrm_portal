@@ -14,7 +14,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Your offer - {{ $company?->company_name ?? config('app.name') }}</title>
+    <title>{{ __('Your offer - :v1', ['v1' => $company?->company_name ?? config('app.name')]) }}</title>
     <style>
         :root { --accent: {{ $accent }}; }
         * { box-sizing: border-box; }
@@ -68,27 +68,27 @@
         @elseif ($state === 'declined')
             <div class="state no">
                 <div class="icon">&#8212;</div>
-                <h1>Offer declined</h1>
+                <h1>{{ __('Offer declined') }}</h1>
                 <p class="lead">{{ $done ? 'Thank you for letting us know. We wish you the very best.' : 'This offer was declined.' }}</p>
             </div>
         @elseif ($state !== 'sent')
             <div class="state no">
                 <div class="icon">!</div>
-                <h1>This offer is no longer open</h1>
-                <p class="lead">Please contact HR if you have any questions.</p>
+                <h1>{{ __('This offer is no longer open') }}</h1>
+                <p class="lead">{{ __('Please contact HR if you have any questions.') }}</p>
             </div>
         @else
-            <h1>Congratulations, {{ $candidate->name }}</h1>
-            <p class="lead">We are pleased to offer you a position with {{ $company?->company_name ?? config('app.name') }}. Please read the offer and let us know your answer.</p>
+            <h1>{{ __('Congratulations, :v1', ['v1' => $candidate->name]) }}</h1>
+            <p class="lead">{{ __('We are pleased to offer you a position with :v1. Please read the offer and let us know your answer.', ['v1' => $company?->company_name ?? config('app.name')]) }}</p>
 
             <dl>
-                <div><dt>Position</dt><dd>{{ $offer->designation?->name ?: $offer->application->positionLabel() }}</dd></div>
-                <div><dt>Annual CTC</dt><dd>{{ number_format($offer->annual_ctc) }}</dd></div>
-                <div><dt>Joining date</dt><dd>{{ $offer->joining_date->format($format) }}</dd></div>
-                @if ($branch)<div><dt>Location</dt><dd>{{ $branch }}</dd></div>@endif
-                @if ($division)<div><dt>Division</dt><dd>{{ $division }}</dd></div>@endif
-                @if ($offer->reference_no)<div><dt>Reference</dt><dd>{{ $offer->reference_no }}</dd></div>@endif
-                @if ($offer->valid_until)<div><dt>Please answer by</dt><dd>{{ $offer->valid_until->format($format) }}</dd></div>@endif
+                <div><dt>{{ __('Position') }}</dt><dd>{{ $offer->designation?->name ?: $offer->application->positionLabel() }}</dd></div>
+                <div><dt>{{ __('Annual CTC') }}</dt><dd>{{ number_format($offer->annual_ctc) }}</dd></div>
+                <div><dt>{{ __('Joining date') }}</dt><dd>{{ $offer->joining_date->format($format) }}</dd></div>
+                @if ($branch)<div><dt>{{ __('Location') }}</dt><dd>{{ $branch }}</dd></div>@endif
+                @if ($division)<div><dt>{{ __('Division') }}</dt><dd>{{ $division }}</dd></div>@endif
+                @if ($offer->reference_no)<div><dt>{{ __('Reference') }}</dt><dd>{{ $offer->reference_no }}</dd></div>@endif
+                @if ($offer->valid_until)<div><dt>{{ __('Please answer by') }}</dt><dd>{{ $offer->valid_until->format($format) }}</dd></div>@endif
             </dl>
 
             @if ($offer->notes)<div class="note">{{ $offer->notes }}</div>@endif
@@ -99,23 +99,23 @@
 
             <form method="POST" action="{{ $answerUrl }}">
                 @csrf
-                <label>Your answer</label>
+                <label>{{ __('Your answer') }}</label>
                 <div class="choice">
-                    <label><input type="radio" name="answer" value="accepted" @checked(old('answer', 'accepted') === 'accepted')> I accept</label>
-                    <label><input type="radio" name="answer" value="declined" @checked(old('answer') === 'declined')> I decline</label>
+                    <label><input type="radio" name="answer" value="accepted" @checked(old('answer', 'accepted') === 'accepted')> {{ __('I accept') }}</label>
+                    <label><input type="radio" name="answer" value="declined" @checked(old('answer') === 'declined')> {{ __('I decline') }}</label>
                 </div>
 
                 <label class="check" id="agree-box"><input type="checkbox" name="agree" value="1" @checked(old('agree'))>
-                    <span>I accept this offer and confirm I will join on {{ $offer->joining_date->format($format) }}.</span></label>
+                    <span>{{ __('I accept this offer and confirm I will join on :v1.', ['v1' => $offer->joining_date->format($format)]) }}</span></label>
 
-                <label for="signature">Type your full name to sign</label>
+                <label for="signature">{{ __('Type your full name to sign') }}</label>
                 <input type="text" id="signature" name="signature" value="{{ old('signature') }}" placeholder="{{ $candidate->name }}" autocomplete="name" required>
 
-                <label for="note" id="note-label">A message for HR <span class="muted">(optional)</span></label>
-                <textarea id="note" name="note" placeholder="Anything you would like us to know">{{ old('note') }}</textarea>
+                <label for="note" id="note-label">{{ __('A message for HR') }} <span class="muted">{{ __('(optional)') }}</span></label>
+                <textarea id="note" name="note" placeholder="{{ __('Anything you would like us to know') }}">{{ old('note') }}</textarea>
 
-                <button type="submit" id="send">Send my answer</button>
-                <p class="muted" style="margin-top:12px">Your answer is recorded with the date and time. To discuss the offer first, reply to the offer email.</p>
+                <button type="submit" id="send">{{ __('Send my answer') }}</button>
+                <p class="muted" style="margin-top:12px">{{ __('Your answer is recorded with the date and time. To discuss the offer first, reply to the offer email.') }}</p>
             </form>
         @endif
     </div>

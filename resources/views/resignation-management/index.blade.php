@@ -7,23 +7,23 @@
 @section('filter-section')
     <x-filters.filter-box>
         <div class="select-box py-2 d-flex pr-2 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Status</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Status') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" name="resignation_status" id="resignation_status">
-                    <option value="all">All</option>
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="notice_period">Notice Period</option>
-                    <option value="rejected">Rejected</option>
+                    <option value="all">{{ __('All') }}</option>
+                    <option value="pending">{{ __('Pending') }}</option>
+                    <option value="approved">{{ __('Approved') }}</option>
+                    <option value="notice_period">{{ __('Notice Period') }}</option>
+                    <option value="rejected">{{ __('Rejected') }}</option>
                 </select>
             </div>
         </div>
 
         <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Division</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Division') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" name="resignation_department" id="resignation_department">
-                    <option value="all">All</option>
+                    <option value="all">{{ __('All') }}</option>
                     @foreach($departments as $dept)
                         <option value="{{ $dept->id }}">{{ $dept->team_name }}</option>
                     @endforeach
@@ -32,10 +32,10 @@
         </div>
 
         <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Designation</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Designation') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" name="resignation_designation" id="resignation_designation">
-                    <option value="all">All</option>
+                    <option value="all">{{ __('All') }}</option>
                     @foreach($designations as $desig)
                         <option value="{{ $desig->id }}">{{ $desig->name }}</option>
                     @endforeach
@@ -52,7 +52,7 @@
                         </span>
                     </div>
                     <input type="text" class="form-control f-14 p-1 border-additional-grey" id="resignation-search-text-field"
-                           placeholder="Search employee...">
+                           placeholder="{{ __('Search employee...') }}">
                 </div>
             </form>
         </div>
@@ -76,7 +76,7 @@
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">Total Resignations</p>
+                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">{{ __('Total Resignations') }}</p>
                             <h3 class="font-weight-700 mb-0 text-dark">{{ $totalCount }}</h3>
                         </div>
                         <div class="rounded-circle d-flex align-items-center justify-content-center"
@@ -94,7 +94,7 @@
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">Pending</p>
+                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">{{ __('Pending') }}</p>
                             <h3 class="font-weight-700 mb-0 text-warning">{{ $pendingCount }}</h3>
                         </div>
                         <div class="rounded-circle d-flex align-items-center justify-content-center"
@@ -112,7 +112,7 @@
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">Approved</p>
+                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">{{ __('Approved') }}</p>
                             <h3 class="font-weight-700 mb-0 text-success">{{ $approvedCount }}</h3>
                         </div>
                         <div class="rounded-circle d-flex align-items-center justify-content-center"
@@ -130,7 +130,7 @@
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">Notice Period</p>
+                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">{{ __('Notice Period') }}</p>
                             <h3 class="font-weight-700 mb-0 text-info">{{ $noticeCount }}</h3>
                         </div>
                         <div class="rounded-circle d-flex align-items-center justify-content-center"
@@ -148,7 +148,7 @@
                 <div class="card-body p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">Rejected</p>
+                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">{{ __('Rejected') }}</p>
                             <h3 class="font-weight-700 mb-0 text-danger">{{ $rejectedCount }}</h3>
                         </div>
                         <div class="rounded-circle d-flex align-items-center justify-content-center"

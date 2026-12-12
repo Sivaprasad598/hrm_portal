@@ -21,15 +21,15 @@
 
 <div class="row">
     <div class="col-12 mt-3">
-        <label class="f-14 text-dark-grey mb-12 w-100">How is this shift worked?</label>
+        <label class="f-14 text-dark-grey mb-12 w-100">{{ __('How is this shift worked?') }}</label>
         <div class="shift-type-cards">
             <label class="shift-type-card {{ $type !== 'flexible' ? 'is-on' : '' }}">
-                <span class="t"><input type="radio" name="shift_type" value="strict" @checked($type !== 'flexible')>Fixed timing</span>
+                <span class="t"><input type="radio" name="shift_type" value="strict" @checked($type !== 'flexible')>{{ __('Fixed timing') }}</span>
                 <span class="d d-block">Set start and end times. Coming in late is marked; hours count inside the shift.</span>
             </label>
             <label class="shift-type-card {{ $type === 'flexible' ? 'is-on' : '' }}">
-                <span class="t"><input type="radio" name="shift_type" value="flexible" @checked($type === 'flexible')>Flexible hours</span>
-                <span class="d d-block">Come in any time. A full day is complete after the set hours, breaks included (e.g. 9). No late marks.</span>
+                <span class="t"><input type="radio" name="shift_type" value="flexible" @checked($type === 'flexible')>{{ __('Flexible hours') }}</span>
+                <span class="d d-block">{{ __('Come in any time. A full day is complete after the set hours, breaks included (e.g. 9). No late marks.') }}</span>
             </label>
         </div>
     </div>
@@ -105,7 +105,7 @@
     </div>
 
     <div class="col-12">
-        <a href="javascript:;" class="f-13" data-toggle="collapse" data-target="#shift-more">More options</a>
+        <a href="javascript:;" class="f-13" data-toggle="collapse" data-target="#shift-more">{{ __('More options') }}</a>
         <div class="collapse" id="shift-more">
             <div class="row">
                 <div class="col-md-4">

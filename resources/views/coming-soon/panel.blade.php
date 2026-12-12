@@ -20,12 +20,12 @@
             <circle class="cso-star cso-star--3" cx="154" cy="150" r="2.5" />
             <circle class="cso-star cso-star--4" cx="40" cy="146" r="2" />
         </svg>
-        <span class="cso-tag">Coming soon</span>
-        <h2 class="cso-title">{{ $comingSoonModule }} is on its way</h2>
+        <span class="cso-tag">{{ __('Coming soon') }}</span>
+        <h2 class="cso-title">{{ __(':v1 is on its way', ['v1' => $comingSoonModule]) }}</h2>
         <p class="cso-text">We're putting the finishing touches on this module. It will be available here shortly.</p>
         <span class="cso-dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="cso-actions">
-            <a href="{{ route('dashboard') }}" class="btn btn-primary rounded f-14"><i class="fa fa-home mr-1"></i>Back to Dashboard</a>
+            <a href="{{ route('dashboard') }}" class="btn btn-primary rounded f-14"><i class="fa fa-home mr-1"></i>{{ __('Back to Dashboard') }}</a>
         </div>
     </div>
 </div>

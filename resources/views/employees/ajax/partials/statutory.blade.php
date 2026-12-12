@@ -8,7 +8,7 @@
     <div class="col-lg-3 col-md-6">
         <div class="form-group my-3">
             <label class="f-14 text-dark-grey mb-12 w-100" data-toggle="tooltip"
-                   title="Switch off for staff paid by hand / housekeeping: not deducted (either side) and not printed on the payslip">Statutory deductions</label>
+                   title="{{ __('Switch off for staff paid by hand / housekeeping: not deducted (either side) and not printed on the payslip') }}">{{ __('Statutory deductions') }}</label>
             <div class="d-flex flex-wrap align-items-center" style="min-height:35px; gap: 14px">
                 @foreach (['pf_applicable' => 'PF', 'esi_applicable' => 'ESI', 'pt_applicable' => 'PT'] as $column => $label)
                     <input type="hidden" name="{{ $column }}" value="0">

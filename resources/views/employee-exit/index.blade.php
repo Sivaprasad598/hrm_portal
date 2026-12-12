@@ -7,10 +7,10 @@
 @section('filter-section')
     <x-filters.filter-box>
         <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Division</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Division') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" name="exit_department" id="exit_department">
-                    <option value="all">All</option>
+                    <option value="all">{{ __('All') }}</option>
                     @foreach($departments as $dept)
                         <option value="{{ $dept->id }}">{{ $dept->team_name }}</option>
                     @endforeach
@@ -19,10 +19,10 @@
         </div>
 
         <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Designation</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Designation') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" name="exit_designation" id="exit_designation">
-                    <option value="all">All</option>
+                    <option value="all">{{ __('All') }}</option>
                     @foreach($designations as $desig)
                         <option value="{{ $desig->id }}">{{ $desig->name }}</option>
                     @endforeach
@@ -39,7 +39,7 @@
                         </span>
                     </div>
                     <input type="text" class="form-control f-14 p-1 border-additional-grey" id="search-text-field"
-                           placeholder="Search employee...">
+                           placeholder="{{ __('Search employee...') }}">
                 </div>
             </form>
         </div>

@@ -10,7 +10,7 @@
         <div class="d-flex align-items-center border-bottom-grey setting-submenu-row">
             <a class="d-block flex-grow-1 f-15 text-dark-grey" href="{{ $href }}">{{ $text }}</a>
             <button type="button" class="setting-submenu-toggle {{ $childOpen ? 'is-open' : '' }}"
-                    aria-expanded="{{ $childOpen ? 'true' : 'false' }}" title="Show sub menus">
+                    aria-expanded="{{ $childOpen ? 'true' : 'false' }}" title="{{ __('Show sub menus') }}">
                 <i class="bi bi-chevron-right" aria-hidden="true"></i>
             </button>
         </div>

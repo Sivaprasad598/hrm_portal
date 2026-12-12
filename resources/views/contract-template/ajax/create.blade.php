@@ -66,7 +66,7 @@ $addClientPermission = user()->permission('add_clients');
                                 <select class="form-control select-picker" name="currency_id" id="currency_id">
                                     @foreach ($currencies as $currency)
                                     <option
-                                        @if ($currency->id == company()->currency_id) selected @endif
+                                        @if ($currency->id == company()->currency_id) {{ __('selected') }} @endif
                                         value="{{ $currency->id }}">
                                         {{ $currency->currency_code . ' (' . $currency->currency_symbol . ')' }}
                                     </option>

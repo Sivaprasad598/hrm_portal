@@ -11,10 +11,10 @@
             <x-slot name="header">
                 <div class="s-b-n-header" id="tabs">
                     <h2 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">
-                        Menu Management
+                        {{ __('Menu Management') }}
                     </h2>
                     <p class="mb-0 px-4 pt-2 text-muted f-13">
-                        Add, edit, delete, and reorder Main Menu → Sub Menu → Child Menu.
+                        {{ __('Add, edit, delete, and reorder Main Menu → Sub Menu → Child Menu.') }}
                     </p>
                 </div>
             </x-slot>
@@ -26,15 +26,15 @@
                     <div>
                         <span class="badge badge-primary p-2 mr-1">
                             <i class="fa fa-list"></i>
-                            Total: {{ \App\Models\SidebarMenu::count() }}
+                            {{ __('Total') }}: {{ \App\Models\SidebarMenu::count() }}
                         </span>
                         <span class="badge badge-success p-2 mr-1">
                             <i class="fa fa-check-circle"></i>
-                            Active: {{ \App\Models\SidebarMenu::where('is_active', 1)->count() }}
+                            {{ __('Active') }}: {{ \App\Models\SidebarMenu::where('is_active', 1)->count() }}
                         </span>
                         <span class="badge badge-secondary p-2">
                             <i class="fa fa-sitemap"></i>
-                            Main:
+                            {{ __('Main:') }}
                             {{ \App\Models\SidebarMenu::whereNull('parent_id')->count() }}
                         </span>
                     </div>
@@ -53,7 +53,7 @@
                             </span>
                         </div>
                         <input type="text" id="searchMenu" class="form-control"
-                               placeholder="Search menu name, route...">
+                               placeholder="{{ __('Search menu name, route...') }}">
                     </div>
                     <button type="button" class="btn btn-outline-secondary btn-sm mr-2" id="expandAllBtn">
                         <i class="fa fa-expand-arrows-alt"></i> Expand All
@@ -71,7 +71,7 @@
                     @empty
                         <div class="text-center text-muted py-5">
                             <i class="fa fa-folder-open fa-3x mb-3"></i>
-                            <p class="mb-0">No menus found. Click "+ Add Menu Item" to start.</p>
+                            <p class="mb-0">{{ __('No menus found. Click "+ Add Menu Item" to start.') }}</p>
                         </div>
                     @endforelse
 
@@ -88,8 +88,8 @@
         <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="menuModalLabel">Add Menu Item</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <h5 class="modal-title" id="menuModalLabel">{{ __('Add Menu Item') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>

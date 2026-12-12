@@ -6,7 +6,7 @@
     // On My Leaves (and the table / calendar opened from it): their own leave only
     $mineLinks = ($active === 'personal' || \App\Http\Controllers\LeaveController::mine()) ? ['mine' => 1] : [];
 @endphp
-<div class="btn-group mt-2 mt-lg-0 mt-md-0 {{ $class ?? 'ml-0 ml-lg-3 ml-md-3' }}" role="group" aria-label="Leave views">
+<div class="btn-group mt-2 mt-lg-0 mt-md-0 {{ $class ?? 'ml-0 ml-lg-3 ml-md-3' }}" role="group" aria-label="{{ __('Leave views') }}">
     @if ($leaveAccess['table'])
         <a href="{{ route('leaves.index', $mineLinks) }}" class="btn btn-secondary f-14 {{ $active === 'table' ? 'btn-active' : '' }}" data-toggle="tooltip"
             data-original-title="@lang('modules.leaves.tableView')"><i class="side-icon bi bi-list-ul"></i></a>

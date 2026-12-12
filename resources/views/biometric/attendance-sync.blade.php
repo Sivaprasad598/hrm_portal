@@ -8,9 +8,9 @@
 
         <div class="alert alert-info f-13">
             <strong>This writes to the ERP's own attendance.</strong>
-            Device punches are replayed through the same importer your Excel upload uses, so the
-            sessions, late marks and half-day marks come out identical — you just stop doing the
-            export by hand. Nothing is written until you review the preview and confirm.
+            {{ __('Device punches are replayed through the same importer your Excel upload uses, so the') }}
+            {{ __('sessions, late marks and half-day marks come out identical — you just stop doing the') }}
+            {{ __('export by hand. Nothing is written until you review the preview and confirm.') }}
         </div>
 
         {{-- Mapping roll call. Rendered server-side so the state is visible before
@@ -26,17 +26,17 @@
                 <div class="mr-auto">
                     <strong id="mapping-headline">
                         @if ($unmappedCount > 0)
-                            {{ $unmappedCount }} of {{ $employeeCount }} employees are not linked to a biometric code.
+                            {{ $unmappedCount }} of {{ $employeeCount }} {{ __('employees are not linked to a biometric code.') }}
                         @else
-                            All {{ $employeeCount }} employees are linked to a biometric code.
+                            {{ __('All') }} {{ $employeeCount }} {{ __('employees are linked to a biometric code.') }}
                         @endif
                     </strong>
                     <p class="mb-0 mt-1" id="mapping-detail">
                         @if ($unmappedCount > 0)
-                            Their punches cannot be matched, so no attendance will be written for them.
-                            Map them first for a complete sync.
+                            {{ __('Their punches cannot be matched, so no attendance will be written for them.') }}
+                            {{ __('Map them first for a complete sync.') }}
                         @else
-                            Every employee can receive attendance from the devices.
+                            {{ __('Every employee can receive attendance from the devices.') }}
                         @endif
                     </p>
                 </div>
@@ -71,23 +71,23 @@
                      an empty label for the same reason. --}}
                 <div class="form-row sync-filters">
                     <div class="col-md-2">
-                        <label class="f-12 text-lightest">Start date</label>
+                        <label class="f-12 text-lightest">{{ __('Start date') }}</label>
                         <input type="date" class="form-control form-control-sm" id="start-date" value="{{ $startDate }}">
                         <span class="filter-hint"></span>
                     </div>
 
                     <div class="col-md-2">
-                        <label class="f-12 text-lightest">End date</label>
+                        <label class="f-12 text-lightest">{{ __('End date') }}</label>
                         <input type="date" class="form-control form-control-sm" id="end-date" value="{{ $endDate }}">
                         <span class="filter-hint"></span>
                     </div>
 
                     <div class="col-md-3">
-                        <label class="f-12 text-lightest" for="employees">Employees</label>
+                        <label class="f-12 text-lightest" for="employees">{{ __('Employees') }}</label>
                         {{-- Every mapped employee is listed; search by name, employee ID,
                              device code or card ID, or narrow by department (QA TC-0017) --}}
                         <select class="form-control form-control-sm select-picker mb-1" id="sync-department" data-live-search="true" data-size="8">
-                            <option value="">All divisions</option>
+                            <option value="">{{ __('All divisions') }}</option>
                             @foreach ($departments as $deptId => $deptName)
                                 <option value="{{ $deptId }}">{{ $deptName }}</option>
                             @endforeach
@@ -99,7 +99,7 @@
                                         data-tokens="{{ $employee->tokens }}" data-subtext="{{ $employee->subtext }}">{{ $employee->name }}</option>
                             @endforeach
                         </select>
-                        <span class="filter-hint">Leave empty for everyone mapped (in the division, if one is picked).</span>
+                        <span class="filter-hint">{{ __('Leave empty for everyone mapped (in the division, if one is picked).') }}</span>
                     </div>
 
                     <div class="col-md-3">
@@ -107,12 +107,12 @@
                         <div class="custom-control custom-checkbox filter-control">
                             <input type="checkbox" class="custom-control-input" id="collapse" checked>
                             <label class="custom-control-label f-12" for="collapse">
-                                Collapse duplicate gate swipes
+                                {{ __('Collapse duplicate gate swipes') }}
                             </label>
                         </div>
                         <span class="filter-hint">
-                            Controllers report one swipe once per gate. Leave this on unless you
-                            want the raw feed.
+                            {{ __('Controllers report one swipe once per gate. Leave this on unless you') }}
+                            {{ __('want the raw feed.') }}
                         </span>
                     </div>
 
@@ -143,12 +143,12 @@
                             <th style="width:34px" class="text-center">
                                 <input type="checkbox" id="check-all" checked>
                             </th>
-                            <th>Employee</th>
-                            <th>Date</th>
-                            <th class="text-center">Punches</th>
-                            <th>First</th>
-                            <th>Last</th>
-                            <th>Existing attendance</th>
+                            <th>{{ __('Employee') }}</th>
+                            <th>{{ __('Date') }}</th>
+                            <th class="text-center">{{ __('Punches') }}</th>
+                            <th>{{ __('First') }}</th>
+                            <th>{{ __('Last') }}</th>
+                            <th>{{ __('Existing attendance') }}</th>
                             <th style="width:150px"></th>
                         </tr>
                     </thead>
@@ -158,24 +158,24 @@
         </div>
 
         <div class="alert alert-secondary f-13" id="empty-state" style="display:none">
-            No device punches for mapped employees in this range.
+            {{ __('No device punches for mapped employees in this range.') }}
         </div>
 
         {{-- Recent runs --}}
         @if ($recentRuns->isNotEmpty())
             <div class="card bg-white border-0 b-shadow-4">
                 <div class="card-header bg-white border-bottom p-3">
-                    <h6 class="mb-0 f-14">Recent syncs</h6>
+                    <h6 class="mb-0 f-14">{{ __('Recent syncs') }}</h6>
                 </div>
                 <div class="table-responsive">
                     <table class="table mb-0 f-13">
                         <thead>
                             <tr class="bg-light">
-                                <th>When</th><th>Range</th><th>Mode</th>
-                                <th class="text-center">Created</th>
-                                <th class="text-center">Replaced</th>
-                                <th class="text-center">Skipped</th>
-                                <th>By</th>
+                                <th>{{ __('When') }}</th><th>{{ __('Range') }}</th><th>{{ __('Mode') }}</th>
+                                <th class="text-center">{{ __('Created') }}</th>
+                                <th class="text-center">{{ __('Replaced') }}</th>
+                                <th class="text-center">{{ __('Skipped') }}</th>
+                                <th>{{ __('By') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -206,15 +206,15 @@
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title f-16" id="review-title">Existing attendance</h5>
+                    <h5 class="modal-title f-16" id="review-title">{{ __('Existing attendance') }}</h5>
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                 </div>
                 <div class="modal-body p-0">
                     <table class="table mb-0 f-13">
                         <thead>
                             <tr class="bg-light">
-                                <th>Clock in</th><th>Clock out</th><th>Hours</th>
-                                <th>Late</th><th>Half day</th><th>Source</th>
+                                <th>{{ __('Clock in') }}</th><th>{{ __('Clock out') }}</th><th>{{ __('Hours') }}</th>
+                                <th>{{ __('Late') }}</th><th>{{ __('Half day') }}</th><th>{{ __('Source') }}</th>
                             </tr>
                         </thead>
                         <tbody id="review-body"></tbody>
@@ -222,7 +222,7 @@
                 </div>
                 <div class="modal-footer">
                     <p class="mr-auto mb-0 f-11 text-lightest" id="review-note"></p>
-                    <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">{{ __('Close') }}</button>
                 </div>
             </div>
         </div>

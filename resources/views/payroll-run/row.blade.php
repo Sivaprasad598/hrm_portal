@@ -12,7 +12,7 @@ data-fig='@json(\App\Http\Controllers\PayrollRunController::figures($row))'>
             {{-- Day by day, as this row counts it: worked, week offs, holidays, leave, LOP. --}}
             <br>
             <a href="{{ route('payroll.attendance', ['userId' => $row['user_id'], 'month' => $month, 'year' => $year]) }}"
-               class="openRightModal f-11" title="Attendance for this salary period, day by day">
+               class="openRightModal f-11" title="{{ __('Attendance for this salary period, day by day') }}">
                 <i class="fa fa-calendar-alt mr-1"></i>Attendance
             </a>
             {{-- This employee's late / PF-ESI switches for the period: what applies (their own, else the company's),
@@ -34,26 +34,26 @@ data-fig='@json(\App\Http\Controllers\PayrollRunController::figures($row))'>
                 @endforeach
             </div>
             @if (($row['statutory'] ?? '') !== '' || ($row['paid_by'] ?? 'bank') === 'cash')
-                <br><span class="badge badge-light border f-10" title="Set on the employee record: not deducted (either side), not printed on the payslip">{{ trim(($row['statutory'] ?? '') . (($row['paid_by'] ?? '') === 'cash' ? ' · Cash' : ''), ' ·') }}</span>
+                <br><span class="badge badge-light border f-10" title="{{ __('Set on the employee record: not deducted (either side), not printed on the payslip') }}">{{ trim(($row['statutory'] ?? '') . (($row['paid_by'] ?? '') === 'cash' ? ' · Cash' : ''), ' ·') }}</span>
             @endif
             @if (($row['basis'] ?? '') === 'exempt')
-                <br><span class="badge badge-light f-10" title="Salary not based on attendance: full salary, leave still counts">Attendance-exempt</span>
+                <br><span class="badge badge-light f-10" title="{{ __('Salary not based on attendance: full salary, leave still counts') }}">{{ __('Attendance-exempt') }}</span>
             @elseif (($row['basis'] ?? '') === 'hours_off')
-                <br><span class="badge badge-light f-10" title="The division does not consider hours: any punch is a full day">Hours not considered</span>
+                <br><span class="badge badge-light f-10" title="{{ __('The division does not consider hours: any punch is a full day') }}">{{ __('Hours not considered') }}</span>
             @endif
             @if (($row['breakdown']['late_marks'] ?? 0) || ($row['breakdown']['late_half_days'] ?? 0))
-                <br><span class="f-10 text-warning" title="Lates before the half-day mark (every Nth costs a deduction) / arrivals after the half-day mark (half day each)">
-                    Late {{ $row['breakdown']['late_marks'] }}{{ $row['breakdown']['late_deduction'] > 0 ? ' → −' . $num($row['breakdown']['late_deduction']) . ' day' : '' }}{{ $row['breakdown']['late_half_days'] ? ' · after half-day mark ' . $row['breakdown']['late_half_days'] : '' }}
+                <br><span class="f-10 text-warning" title="{{ __('Lates before the half-day mark (every Nth costs a deduction) / arrivals after the half-day mark (half day each)') }}">
+                    {{ __('Late') }} {{ $row['breakdown']['late_marks'] }}{{ $row['breakdown']['late_deduction'] > 0 ? ' → −' . $num($row['breakdown']['late_deduction']) . ' day' : '' }}{{ $row['breakdown']['late_half_days'] ? ' · after half-day mark ' . $row['breakdown']['late_half_days'] : '' }}
                 </span>
             @endif
             @if ($b = $row['ot_bank'] ?? null)
                 {{-- OT bank: brought forward, earned this period, LOP covered / encashed, carried forward. --}}
-                <br><span class="f-10 text-dark-grey" title="Brought forward + earned this period - used = carried forward">
-                    OT balance {{ $num($b['bf']) }}h{{ $b['earned'] > 0 ? ' +' . $num($b['earned']) . 'h' : '' }}{{ $b['comp_days'] > 0 ? ' · covers ' . $num($b['comp_days']) . ' LOP' : '' }}{{ $b['enc_hours'] > 0 ? ' · encash ' . $num($b['enc_hours']) . 'h' : '' }} → {{ $num($b['cf']) }}h
+                <br><span class="f-10 text-dark-grey" title="{{ __('Brought forward + earned this period - used = carried forward') }}">
+                    {{ __('OT balance') }} {{ $num($b['bf']) }}h{{ $b['earned'] > 0 ? ' +' . $num($b['earned']) . 'h' : '' }}{{ $b['comp_days'] > 0 ? ' · covers ' . $num($b['comp_days']) . ' LOP' : '' }}{{ $b['enc_hours'] > 0 ? ' · encash ' . $num($b['enc_hours']) . 'h' : '' }} → {{ $num($b['cf']) }}h
                 </span>
                 @unless ($row['status'] === 'generated' || $b['issued'])
                     <a href="#" class="ot-bank f-10 ml-1" data-user="{{ $row['user_id'] }}"
-                       data-name="{{ $row['name'] }}" data-bank="{{ json_encode($b) }}">Manage</a>
+                       data-name="{{ $row['name'] }}" data-bank="{{ json_encode($b) }}">{{ __('Manage') }}</a>
                 @endunless
             @elseif (($row['ot']['hours'] ?? 0) > 0)
                 <br><span class="f-10 {{ $row['ot_on_run'] === null ? 'text-primary' : 'text-success' }}" title="{{ $row['ot']['note'] }}">
@@ -91,7 +91,7 @@ data-fig='@json(\App\Http\Controllers\PayrollRunController::figures($row))'>
         <td class="text-center">
             {{ $row['working_days'] }}
             @if ($row['working_days'] < $cycle->days())
-                <div class="f-10 text-lightest text-nowrap" title="The period has {{ $cycle->days() }} days; the rest are counted as they happen">of {{ $cycle->days() }} so far</div>
+                <div class="f-10 text-lightest text-nowrap" title="The period has {{ $cycle->days() }} days; the rest are counted as they happen">{{ __('of :v1 so far', ['v1' => $cycle->days()]) }}</div>
             @endif
         </td>
         <td class="text-center">{{ $num($row['days_present']) }}</td>
@@ -108,7 +108,7 @@ data-fig='@json(\App\Http\Controllers\PayrollRunController::figures($row))'>
                     <span class="text-lightest">{{ \Illuminate\Support\Str::limit($extra->label, 18) }}</span>
                     @unless ($extra->payslip_id)
                         <a href="#" class="remove-extra text-lightest ml-1"
-                           data-id="{{ $extra->id }}" title="Remove">&times;</a>
+                           data-id="{{ $extra->id }}" title="{{ __('Remove') }}">&times;</a>
                     @endunless
                 </div>
                 @empty
@@ -120,21 +120,21 @@ data-fig='@json(\App\Http\Controllers\PayrollRunController::figures($row))'>
                  than the option quietly disappearing. --}}
             <a href="#" class="add-extra f-11" data-user="{{ $row['user_id'] }}"
                data-name="{{ $row['name'] }}"
-               data-issued="{{ $row['status'] === 'generated' ? 1 : 0 }}">+ add</a>
+               data-issued="{{ $row['status'] === 'generated' ? 1 : 0 }}">{{ __('+ add') }}</a>
         </td>
         <td class="text-right font-weight-bold">{{ number_format($row['final_net'], 2) }}</td>
         <td>
             @if ($row['status'] === 'generated')
-                <span class="badge badge-success" title="Payslip already issued for this month">Issued</span>
+                <span class="badge badge-success" title="{{ __('Payslip already issued for this month') }}">{{ __('Issued') }}</span>
                 @if ($row['payslip_id'])
-                    <a href="{{ route('payslips.generated.pdf', $row['payslip_id']) }}" target="_blank" class="f-11 ml-1" title="Open the payslip"><i class="fa fa-file-pdf mr-1"></i>PDF</a>
+                    <a href="{{ route('payslips.generated.pdf', $row['payslip_id']) }}" target="_blank" class="f-11 ml-1" title="{{ __('Open the payslip') }}"><i class="fa fa-file-pdf mr-1"></i>PDF</a>
                 @endif
             @elseif ($row['status'] === 'blocked')
                 <span class="badge badge-danger" title="{{ implode(', ', $row['blockers']) }}">
                     {{ implode(', ', $row['blockers']) }}
                 </span>
             @else
-                <span class="badge badge-light border">To issue</span>
+                <span class="badge badge-light border">{{ __('To issue') }}</span>
                 <button type="button" class="btn btn-xs btn-outline-primary f-11 py-0 px-2 ml-1 generate-one"
                         data-user="{{ $row['user_id'] }}" data-name="{{ $row['name'] }}"
                         @if ($isCurrentMonth) disabled title="Available from {{ $cycle->end->copy()->addDay()->format('d M') }}" @else title="Issue this employee's payslip only" @endif>

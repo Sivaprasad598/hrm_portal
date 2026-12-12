@@ -270,7 +270,7 @@
                                                 </div>
                                                 <span class="f-12 text-darkest-grey">{{ $item->name }}</span>
                                                 @if($item->status == 'deactive')
-                                                    <span class="badge badge-pill badge-danger ml-1 f-10">Inactive</span>
+                                                    <span class="badge badge-pill badge-danger ml-1 f-10">{{ __('Inactive') }}</span>
                                                 @endif
                                             </div>
                                         @endforeach
@@ -286,7 +286,7 @@
                                         <div class="mt-2">
                                             <small class="text-lightest f-11">
                                                 <i class="fa fa-users mr-1"></i>
-                                                {{ count($task->users) }} {{ count($task->users) == 1 ? 'person' : 'people' }} assigned
+                                                {{ count($task->users) }} {{ count($task->users) == 1 ? 'person' : 'people' }} {{ __('assigned') }}
                                             </small>
                                         </div>
                                     @endif
@@ -1416,7 +1416,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">@lang('modules.tasks.assignTo') - {{ $task->heading }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                     <span aria-hidden="true">×</span>
                 </button>
             </div>
@@ -1435,7 +1435,7 @@
                                 <div class="flex-grow-1">
                                     <h6 class="mb-1 text-darkest-grey">{{ $item->name }}</h6>
                                     @if($item->status == 'deactive')
-                                        <span class="badge badge-pill badge-danger f-10">Inactive</span>
+                                        <span class="badge badge-pill badge-danger f-10">{{ __('Inactive') }}</span>
                                     @endif
                                     @if(isset($item->designation) && $item->designation)
                                         <small class="text-lightest">{{ $item->designation }}</small>

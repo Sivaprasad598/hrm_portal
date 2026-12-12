@@ -9,7 +9,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between">
         <div class="mr-3 mb-2">
             <h6 class="mb-0 f-14 f-w-500"><i class="fa fa-file-pdf text-danger mr-1"></i> Resume
-                <span class="f-12 font-weight-normal text-lightest ml-1">PDF, up to 5 MB{{ $aiReady ? ' · Extract with AI fills the form; check the highlighted fields' : '' }}</span>
+                <span class="f-12 font-weight-normal text-lightest ml-1">{{ __('PDF, up to 5 MB:v1', ['v1' => $aiReady ? ' · Extract with AI fills the form; check the highlighted fields' : '']) }}</span>
             </h6>
             @if ($currentResume)
                 <p class="f-12 mb-0 mt-1">On file:
@@ -18,7 +18,7 @@
                        data-download="{{ route('employee-docs.download', md5($currentResume->id)) }}">
                         <i class="fa fa-paperclip"></i> {{ $currentResume->filename }}
                     </a>
-                    <span class="text-lightest">— choosing a new file replaces it</span>
+                    <span class="text-lightest">{{ __('— choosing a new file replaces it') }}</span>
                 </p>
             @endif
         </div>
@@ -34,11 +34,11 @@
     @unless ($aiReady)
         <p class="f-12 text-dark-grey mb-0">
             <i class="fa fa-info-circle text-warning mr-1"></i>
-            Resume auto-fill needs AI. Enable it and add an OpenAI, Claude or Gemini key on
+            {{ __('Resume auto-fill needs AI. Enable it and add an OpenAI, Claude or Gemini key on') }}
             @if (user()->permission('manage_company_setting') == 'all')
-                <a href="{{ route('ai-settings.index') }}" target="_blank">Settings → AI Settings</a>.
+                <a href="{{ route('ai-settings.index') }}" target="_blank">{{ __('Settings → AI Settings') }}</a>.
             @else
-                Settings → AI Settings (ask an admin).
+                {{ __('Settings → AI Settings (ask an admin).') }}
             @endif
         </p>
     @endunless

@@ -18,20 +18,20 @@
 <div class="content-wrapper" data-swap-links>
     <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 iv-top">
         <div class="f-14 text-dark-grey">
-            @if ($invoice)Editing a draft
+            @if ($invoice){{ __('Editing a draft') }}
             @elseif (!empty($duplicateOf))A copy of <b>{{ $duplicateOf }}</b> — new dates, numbered when issued
-            @else A new invoice — numbered when issued
+            @else {{ __('A new invoice — numbered when issued') }}
             @endif
         </div>
         <div>
-            <a href="{{ route('invoices.index') }}" class="btn btn-secondary mr-2"><i class="fa fa-list mr-1"></i>All invoices</a>
-            <a href="{{ route('invoices.settings') }}" class="btn btn-secondary openRightModal"><i class="fa fa-cog mr-1"></i>Invoice settings</a>
+            <a href="{{ route('invoices.index') }}" class="btn btn-secondary mr-2"><i class="fa fa-list mr-1"></i>{{ __('All invoices') }}</a>
+            <a href="{{ route('invoices.settings') }}" class="btn btn-secondary openRightModal"><i class="fa fa-cog mr-1"></i>{{ __('Invoice settings') }}</a>
         </div>
     </div>
 
     @if (!$settings->gstin)
         <div class="iv-alert"><i class="fa fa-exclamation-triangle mr-1"></i>The company's GSTIN is not set, so it prints as "Not set".
-            <a href="{{ route('invoices.settings') }}" class="openRightModal">Add it in Invoice settings</a>.</div>
+            <a href="{{ route('invoices.settings') }}" class="openRightModal">{{ __('Add it in Invoice settings') }}</a>.</div>
     @endif
 
     <div class="lg-wrap">
@@ -40,10 +40,10 @@
             @if ($invoice)<input type="hidden" name="_method" value="PUT">@endif
 
             <div class="lg-card">
-                <h5>Invoice</h5>
+                <h5>{{ __('Invoice') }}</h5>
                 <div class="row">
                     <div class="col-12 form-group">
-                        <label>Type</label>
+                        <label>{{ __('Type') }}</label>
                         <div class="iv-seg">
                             @foreach (\AppModules\Finance\Services\GstInvoice::TITLES as $t)
                                 <label class="{{ $f['title'] === $t ? 'active' : '' }}"><input type="radio" name="title" value="{{ $t }}" @checked($f['title'] === $t)>{{ $t }}</label>
@@ -51,45 +51,45 @@
                         </div>
                     </div>
                     <div class="col-6 form-group">
-                        <label for="iv_issue">Invoice date</label>
+                        <label for="iv_issue">{{ __('Invoice date') }}</label>
                         <input type="text" class="form-control" id="iv_issue" name="issue_date" value="{{ $date($f['issue_date']) }}" autocomplete="off">
                     </div>
                     <div class="col-6 form-group">
-                        <label for="iv_due">Due date</label>
+                        <label for="iv_due">{{ __('Due date') }}</label>
                         <input type="text" class="form-control" id="iv_due" name="due_date" value="{{ $date($f['due_date']) }}" autocomplete="off">
                     </div>
                     <div class="col-12 form-group">
-                        <label for="iv_project">Project (optional)</label>
+                        <label for="iv_project">{{ __('Project (optional)') }}</label>
                         <select class="form-control select-picker" id="iv_project" name="project_id" data-live-search="true" data-size="8">
-                            <option value="">None</option>
+                            <option value="">{{ __('None') }}</option>
                             @foreach ($projects as $p)<option value="{{ $p->id }}" @selected((int) $f['project_id'] === (int) $p->id)>{{ $p->project_name }}</option>@endforeach
                         </select>
                     </div>
                     <div class="col-12 form-group">
-                        <label for="iv_po">PO / reference (optional)</label>
-                        <input type="text" class="form-control" id="iv_po" name="po" value="{{ $f['po'] }}" maxlength="80" placeholder="e.g. PO-4521 dated 02-11-2026">
+                        <label for="iv_po">{{ __('PO / reference (optional)') }}</label>
+                        <input type="text" class="form-control" id="iv_po" name="po" value="{{ $f['po'] }}" maxlength="80" placeholder="{{ __('e.g. PO-4521 dated 02-11-2026') }}">
                     </div>
                 </div>
             </div>
 
             <div class="lg-card">
-                <h5>Bill to</h5>
+                <h5>{{ __('Bill to') }}</h5>
                 <div class="form-group">
-                    <label for="iv_client">Client</label>
-                    <select class="form-control select-picker" id="iv_client" name="client_id" data-live-search="true" data-size="8" title="Choose a client, or type the details below">
-                        <option value="">Not a saved client</option>
+                    <label for="iv_client">{{ __('Client') }}</label>
+                    <select class="form-control select-picker" id="iv_client" name="client_id" data-live-search="true" data-size="8" title="{{ __('Choose a client, or type the details below') }}">
+                        <option value="">{{ __('Not a saved client') }}</option>
                         @foreach ($clients as $cl)
                             <option value="{{ $cl->id }}" data-subtext="{{ $cl->gst_number }}" @selected((int) $f['client_id'] === (int) $cl->id)>{{ $cl->company_name ?: $cl->name }}</option>
                         @endforeach
                     </select>
-                    @if (Route::has('clients.create'))<small class="lg-hint">Not there? <a href="{{ route('clients.create') }}" target="_blank">Add a client</a>, then pick them here.</small>@endif
+                    @if (Route::has('clients.create'))<small class="lg-hint">{{ __('Not there?') }} <a href="{{ route('clients.create') }}" target="_blank">{{ __('Add a client') }}</a>{{ __(', then pick them here.') }}</small>@endif
                 </div>
-                <div class="form-group"><label for="iv_cname">Name</label><input type="text" class="form-control" id="iv_cname" name="client_name" value="{{ $f['client_name'] }}" maxlength="190"></div>
-                <div class="form-group"><label for="iv_caddr">Address</label><textarea class="form-control" id="iv_caddr" name="client_address" rows="3">{{ $f['client_address'] }}</textarea></div>
+                <div class="form-group"><label for="iv_cname">{{ __('Name') }}</label><input type="text" class="form-control" id="iv_cname" name="client_name" value="{{ $f['client_name'] }}" maxlength="190"></div>
+                <div class="form-group"><label for="iv_caddr">{{ __('Address') }}</label><textarea class="form-control" id="iv_caddr" name="client_address" rows="3">{{ $f['client_address'] }}</textarea></div>
                 <div class="row">
                     <div class="col-7 form-group">
-                        <label for="iv_gstin">GSTIN</label>
-                        <input type="text" class="form-control text-uppercase" id="iv_gstin" name="client_gstin" value="{{ $f['client_gstin'] }}" maxlength="15" placeholder="Blank if unregistered">
+                        <label for="iv_gstin">{{ __('GSTIN') }}</label>
+                        <input type="text" class="form-control text-uppercase" id="iv_gstin" name="client_gstin" value="{{ $f['client_gstin'] }}" maxlength="15" placeholder="{{ __('Blank if unregistered') }}">
                     </div>
                     <div class="col-5 form-group">
                         <label for="iv_email">Email</label>
@@ -97,30 +97,30 @@
                     </div>
                 </div>
                 <div class="form-group mb-1">
-                    <label for="iv_pos">Place of supply</label>
+                    <label for="iv_pos">{{ __('Place of supply') }}</label>
                     <select class="form-control select-picker" id="iv_pos" name="place_of_supply" data-live-search="true" data-size="8">
                         @foreach ($states as $code => $name)<option value="{{ $code }}" data-subtext="{{ $code }}" @selected((string) $f['place_of_supply'] === (string) $code)>{{ $name }}</option>@endforeach
                     </select>
                     <small class="lg-hint" id="iv-taxkind"></small>
                 </div>
-                <label class="lg-check f-13 mt-2 d-inline-block"><input type="checkbox" name="reverse_charge" value="1" @checked($f['reverse_charge'])> Tax payable on reverse charge</label>
+                <label class="lg-check f-13 mt-2 d-inline-block"><input type="checkbox" name="reverse_charge" value="1" @checked($f['reverse_charge'])> {{ __('Tax payable on reverse charge') }}</label>
             </div>
 
             <div class="lg-card">
-                <h5>Lines</h5>
+                <h5>{{ __('Lines') }}</h5>
                 <div id="iv-lines">
                     @foreach ($lines as $i => $l)
                         <div class="iv-line">
                             <div class="iv-line-top">
-                                <input type="text" class="form-control iv-name" data-f="name" value="{{ $l['name'] }}" placeholder="Item / service" maxlength="190">
-                                <button type="button" class="iv-del" title="Remove the line"><i class="fa fa-times"></i></button>
+                                <input type="text" class="form-control iv-name" data-f="name" value="{{ $l['name'] }}" placeholder="{{ __('Item / service') }}" maxlength="190">
+                                <button type="button" class="iv-del" title="{{ __('Remove the line') }}"><i class="fa fa-times"></i></button>
                             </div>
-                            <textarea class="form-control iv-desc" data-f="description" rows="1" placeholder="Details (optional)">{{ $l['description'] }}</textarea>
+                            <textarea class="form-control iv-desc" data-f="description" rows="1" placeholder="{{ __('Details (optional)') }}">{{ $l['description'] }}</textarea>
                             <div class="iv-line-grid">
-                                <div><label>HSN/SAC</label><input type="text" class="form-control" data-f="hsn" value="{{ $l['hsn'] }}" maxlength="8" placeholder="998313"></div>
-                                <div><label>Qty</label><input type="number" step="0.001" min="0" class="form-control" data-f="qty" value="{{ $num($l['qty']) }}"></div>
-                                <div><label>Unit</label><input type="text" class="form-control" data-f="unit" value="{{ $l['unit'] }}" maxlength="20" placeholder="Nos / Hrs"></div>
-                                <div><label>Rate (₹)</label><input type="number" step="0.01" min="0" class="form-control" data-f="rate" value="{{ $num($l['rate']) }}"></div>
+                                <div><label>{{ __('HSN/SAC') }}</label><input type="text" class="form-control" data-f="hsn" value="{{ $l['hsn'] }}" maxlength="8" placeholder="998313"></div>
+                                <div><label>{{ __('Qty') }}</label><input type="number" step="0.001" min="0" class="form-control" data-f="qty" value="{{ $num($l['qty']) }}"></div>
+                                <div><label>{{ __('Unit') }}</label><input type="text" class="form-control" data-f="unit" value="{{ $l['unit'] }}" maxlength="20" placeholder="{{ __('Nos / Hrs') }}"></div>
+                                <div><label>{{ __('Rate (₹)') }}</label><input type="number" step="0.01" min="0" class="form-control" data-f="rate" value="{{ $num($l['rate']) }}"></div>
                                 <div><label>GST</label>
                                     <select class="form-control" data-f="gst">
                                         @foreach (\AppModules\Finance\Services\GstInvoice::RATES as $r)<option value="{{ $r }}" @selected((float) $l['gst'] === (float) $r)>{{ $r }}%</option>@endforeach
@@ -130,32 +130,32 @@
                         </div>
                     @endforeach
                 </div>
-                <a href="javascript:;" id="iv-add" class="f-13"><i class="fa fa-plus mr-1"></i>Add a line</a>
+                <a href="javascript:;" id="iv-add" class="f-13"><i class="fa fa-plus mr-1"></i>{{ __('Add a line') }}</a>
                 <p class="lg-hint mb-0 mt-2">Common SAC codes: 998313 IT consulting / software, 998331 mapping &amp; surveying, 998346 engineering drawing, 998399 other technical services.</p>
             </div>
 
             <div class="lg-card">
-                <h5 class="iv-toggle" data-target="#iv-wording"><i class="fa fa-pen-nib mr-1"></i>Wording <span class="lg-hint text-transform-none">— what prints on this invoice</span><i class="fa fa-chevron-down float-right"></i></h5>
+                <h5 class="iv-toggle" data-target="#iv-wording"><i class="fa fa-pen-nib mr-1"></i>{{ __('Wording') }} <span class="lg-hint text-transform-none">{{ __('— what prints on this invoice') }}</span><i class="fa fa-chevron-down float-right"></i></h5>
                 <div id="iv-wording">
-                    <div class="form-group"><label for="iv_intro">Line above the table (optional)</label>
-                        <textarea class="form-control" id="iv_intro" name="intro" rows="2" placeholder="e.g. Being charges for GIS digitisation of Vizag Port utilities, Phase 1">{{ $f['intro'] }}</textarea></div>
-                    <div class="form-group"><label for="iv_bank">Bank details</label><textarea class="form-control" id="iv_bank" name="bank" rows="4">{{ $f['bank'] }}</textarea></div>
-                    <div class="form-group"><label for="iv_terms">Terms</label><textarea class="form-control" id="iv_terms" name="terms" rows="3">{{ $f['terms'] }}</textarea></div>
-                    <div class="form-group"><label for="iv_notes">Notes</label><textarea class="form-control" id="iv_notes" name="notes" rows="2">{{ $f['notes'] }}</textarea></div>
-                    <div class="form-group"><label for="iv_sign">Signatory</label><input type="text" class="form-control" id="iv_sign" name="signatory" value="{{ $f['signatory'] }}" maxlength="120" placeholder="Name of the authorised signatory"></div>
+                    <div class="form-group"><label for="iv_intro">{{ __('Line above the table (optional)') }}</label>
+                        <textarea class="form-control" id="iv_intro" name="intro" rows="2" placeholder="{{ __('e.g. Being charges for GIS digitisation of Vizag Port utilities, Phase 1') }}">{{ $f['intro'] }}</textarea></div>
+                    <div class="form-group"><label for="iv_bank">{{ __('Bank details') }}</label><textarea class="form-control" id="iv_bank" name="bank" rows="4">{{ $f['bank'] }}</textarea></div>
+                    <div class="form-group"><label for="iv_terms">{{ __('Terms') }}</label><textarea class="form-control" id="iv_terms" name="terms" rows="3">{{ $f['terms'] }}</textarea></div>
+                    <div class="form-group"><label for="iv_notes">{{ __('Notes') }}</label><textarea class="form-control" id="iv_notes" name="notes" rows="2">{{ $f['notes'] }}</textarea></div>
+                    <div class="form-group"><label for="iv_sign">{{ __('Signatory') }}</label><input type="text" class="form-control" id="iv_sign" name="signatory" value="{{ $f['signatory'] }}" maxlength="120" placeholder="{{ __('Name of the authorised signatory') }}"></div>
                     <label class="lg-check f-13"><input type="checkbox" name="show_stamp" value="1" @checked($f['show_stamp'])> Print the company's sign and stamp</label>
                 </div>
             </div>
 
             <div class="iv-actions">
-                <button type="button" class="btn btn-secondary" id="iv-draft"><i class="fa fa-save mr-1"></i>Save draft</button>
-                <button type="button" class="btn btn-primary" id="iv-issue"><i class="fa fa-check mr-1"></i>Issue invoice</button>
+                <button type="button" class="btn btn-secondary" id="iv-draft"><i class="fa fa-save mr-1"></i>{{ __('Save draft') }}</button>
+                <button type="button" class="btn btn-primary" id="iv-issue"><i class="fa fa-check mr-1"></i>{{ __('Issue invoice') }}</button>
             </div>
-            <p class="lg-hint mt-2">Issuing gives it the next number for its financial year. After that it is not edited: cancel it, or duplicate it.</p>
+            <p class="lg-hint mt-2">{{ __('Issuing gives it the next number for its financial year. After that it is not edited: cancel it, or duplicate it.') }}</p>
         </form>
 
         <div class="lg-preview">
-            <iframe id="iv-preview" title="Invoice preview"></iframe>
+            <iframe id="iv-preview" title="{{ __('Invoice preview') }}"></iframe>
         </div>
     </div>
 </div>

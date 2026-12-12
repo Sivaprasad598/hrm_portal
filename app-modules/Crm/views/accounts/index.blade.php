@@ -13,50 +13,50 @@
         @if (request('missing'))<input type="hidden" name="missing" value="{{ request('missing') }}">@endif
         <div class="row align-items-end">
             <div class="col-md-3 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Owner</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Owner') }}</label>
                 <select name="owner" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
-                    <option value="none" @selected(request('owner') === 'none')>No owner</option>
+                    <option value="">{{ __('All') }}</option>
+                    <option value="none" @selected(request('owner') === 'none')>{{ __('No owner') }}</option>
                     @foreach ($owners as $o)
                         <option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Organisation type</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Organisation type') }}</label>
                 <select name="type" class="form-control select-picker">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($types as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Lifecycle</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Lifecycle') }}</label>
                 <select name="lifecycle" class="form-control select-picker">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($lifecycles as $k => $v)<option value="{{ $k }}" @selected(request('lifecycle') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Currency</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Currency') }}</label>
                 <select name="currency" class="form-control select-picker">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($currencies as $k => $v)<option value="{{ $k }}" @selected(request('currency') === $k)>{{ $k }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 col-12 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Company, Client Code, contact, email, GSTIN">
+                <label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Company, Client Code, contact, email, GSTIN') }}">
             </div>
         </div>
     </form>
 
     <div class="crm-chips">
-        <a href="{{ $chip(null) }}" class="crm-chip {{ !request('missing') ? 'is-active' : '' }}">All <b>{{ $counts['all'] }}</b></a>
-        <a href="{{ $chip('code') }}" class="crm-chip {{ request('missing') === 'code' ? 'is-active' : '' }}"><i class="fa fa-exclamation-circle text-danger"></i>No Client Code <b>{{ $counts['no_code'] }}</b></a>
-        <a href="{{ $chip('owner') }}" class="crm-chip {{ request('missing') === 'owner' ? 'is-active' : '' }}"><i class="fa fa-user-slash"></i>No owner <b>{{ $counts['no_owner'] }}</b></a>
+        <a href="{{ $chip(null) }}" class="crm-chip {{ !request('missing') ? 'is-active' : '' }}">{{ __('All') }} <b>{{ $counts['all'] }}</b></a>
+        <a href="{{ $chip('code') }}" class="crm-chip {{ request('missing') === 'code' ? 'is-active' : '' }}"><i class="fa fa-exclamation-circle text-danger"></i>{{ __('No Client Code') }} <b>{{ $counts['no_code'] }}</b></a>
+        <a href="{{ $chip('owner') }}" class="crm-chip {{ request('missing') === 'owner' ? 'is-active' : '' }}"><i class="fa fa-user-slash"></i>{{ __('No owner') }} <b>{{ $counts['no_owner'] }}</b></a>
         @if (Route::has('crm.groups.index'))
-            <a href="{{ route('crm.groups.index') }}" class="crm-chip ml-auto"><i class="fa fa-sitemap"></i>Account groups</a>
-            <a href="{{ route('crm.empanelment.index') }}" class="crm-chip"><i class="fa fa-id-card"></i>Vendor empanelment</a>
+            <a href="{{ route('crm.groups.index') }}" class="crm-chip ml-auto"><i class="fa fa-sitemap"></i>{{ __('Account groups') }}</a>
+            <a href="{{ route('crm.empanelment.index') }}" class="crm-chip"><i class="fa fa-id-card"></i>{{ __('Vendor empanelment') }}</a>
         @endif
     </div>
     @php
@@ -71,15 +71,15 @@
             <table class="crm-table">
                 <thead>
                     <tr>
-                        <th>Account</th>
-                        <th>Client Code</th>
-                        <th>Owner</th>
-                        <th>Type</th>
-                        <th>Currency · Terms</th>
+                        <th>{{ __('Account') }}</th>
+                        <th>{{ __('Client Code') }}</th>
+                        <th>{{ __('Owner') }}</th>
+                        <th>{{ __('Type') }}</th>
+                        <th>{{ __('Currency · Terms') }}</th>
                         <th>GST</th>
-                        <th>Lifecycle</th>
-                        @if ($health)<th>Health</th>@endif
-                        <th>Last activity · Next</th>
+                        <th>{{ __('Lifecycle') }}</th>
+                        @if ($health)<th>{{ __('Health') }}</th>@endif
+                        <th>{{ __('Last activity · Next') }}</th>
                         <th class="text-right"></th>
                     </tr>
                 </thead>
@@ -98,7 +98,7 @@
                                 @if ($a->client_code)
                                     <span class="crm-code">{{ $a->client_code }}</span>
                                 @else
-                                    <span class="crm-code is-missing">Not set</span>
+                                    <span class="crm-code is-missing">{{ __('Not set') }}</span>
                                 @endif
                             </td>
                             <td>{!! $a->owner_name ? e($a->owner_name) : '<span class="crm-muted">--</span>' !!}</td>
@@ -108,25 +108,25 @@
                                 @if ($a->gst_number)
                                     <span class="f-13">{{ $a->gst_number }}</span>
                                 @endif
-                                <div class="crm-muted">{{ \AppModules\Crm\Support\Options::label('gst_registration', $a->gst_registration_type) ?? 'Registration not set' }}</div>
+                                <div class="crm-muted">{{ \AppModules\Crm\Support\Options::label('gst_registration', $a->gst_registration_type) ?? __('Registration not set') }}</div>
                             </td>
                             <td><span class="crm-badge" data-v="{{ $a->lifecycle_status }}">{{ \AppModules\Crm\Support\Options::label('lifecycle', $a->lifecycle_status) ?? '--' }}</span></td>
                             @if ($health)
                                 @php $hh = $health[(int) $a->user_id] ?? null; @endphp
-                                <td>@if ($hh)<span class="eg-health" data-v="{{ $hh['label'] }}" title="{{ collect($hh['parts'])->map(fn ($p) => $p[2])->implode(' · ') }}">{{ $hh['score'] }}</span>@endif</td>
+                                <td>@if ($hh)<span class="eg-health" data-v="{{ __t($hh['label']) }}" title="{{ collect($hh['parts'])->map(fn ($p) => $p[2])->implode(' · ') }}">{{ $hh['score'] }}</span>@endif</td>
                             @endif
                             <td class="crm-muted">
-                                {{ $act && $act->last_at ? \Carbon\Carbon::parse($act->last_at)->timezone(company()->timezone)->format($fmt) : 'None yet' }}
+                                {{ $act && $act->last_at ? \Carbon\Carbon::parse($act->last_at)->timezone(company()->timezone)->format($fmt) : __('None yet') }}
                                 @if ($act && $act->next_at)
-                                    <div class="text-warning">Next {{ \Carbon\Carbon::parse($act->next_at)->format($fmt) }}</div>
+                                    <div class="text-warning">{{ __('Next :v1', ['v1' => \Carbon\Carbon::parse($act->next_at)->format($fmt)]) }}</div>
                                 @endif
                             </td>
                             <td class="text-right text-nowrap">
-                                @if (Route::has('crm.accounts.360'))<a href="{{ route('crm.accounts.360', $a->user_id) }}" class="btn btn-outline-secondary btn-sm" title="Company 360">360</a>@endif
-                                <a href="{{ $panel }}" class="btn btn-outline-secondary btn-sm openRightModal">Open</a></td>
+                                @if (Route::has('crm.accounts.360'))<a href="{{ route('crm.accounts.360', $a->user_id) }}" class="btn btn-outline-secondary btn-sm" title="{{ __('Company 360') }}">360</a>@endif
+                                <a href="{{ $panel }}" class="btn btn-outline-secondary btn-sm openRightModal">{{ __('Open') }}</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $health ? 10 : 9 }}"><x-cards.no-record icon="building" message="{{ $filtering || request('missing') ? 'No account matches these filters.' : 'No clients yet. Add clients in Clients; their CRM details are kept here.' }}" /></td></tr>
+                        <tr><td colspan="{{ $health ? 10 : 9 }}"><x-cards.no-record icon="building" message="{{ $filtering || request('missing') ? __('No account matches these filters.') : __('No clients yet. Add clients in Clients; their CRM details are kept here.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

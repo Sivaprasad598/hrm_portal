@@ -20,9 +20,9 @@
                 <form method="GET" action="{{ route('payslips.generated') }}">
                     <div class="form-row align-items-end">
                         <div class="col-md-3 mb-2">
-                            <label class="f-12 text-dark-grey">Period</label>
+                            <label class="f-12 text-dark-grey">{{ __('Period') }}</label>
                             <select name="period" class="form-control form-control-sm filter-picker">
-                                <option value="">All periods</option>
+                                <option value="">{{ __('All periods') }}</option>
                                 @foreach ($periods as $value => $label)
                                     <option value="{{ $value }}" @selected($filters['period'] === $value)>{{ $label }}</option>
                                 @endforeach
@@ -30,9 +30,9 @@
                         </div>
 
                         <div class="col-md-3 mb-2">
-                            <label class="f-12 text-dark-grey">Employee</label>
+                            <label class="f-12 text-dark-grey">{{ __('Employee') }}</label>
                             <select name="employee" class="form-control form-control-sm filter-picker">
-                                <option value="">All employees</option>
+                                <option value="">{{ __('All employees') }}</option>
                                 @foreach ($employees as $cardId => $name)
                                     <option value="{{ $cardId }}" @selected((string) $filters['employee'] === (string) $cardId)>
                                         {{ $name }}
@@ -42,9 +42,9 @@
                         </div>
 
                         <div class="col-md-3 mb-2">
-                            <label class="f-12 text-dark-grey">Division</label>
+                            <label class="f-12 text-dark-grey">{{ __('Division') }}</label>
                             <select name="department" class="form-control form-control-sm filter-picker">
-                                <option value="">All divisions</option>
+                                <option value="">{{ __('All divisions') }}</option>
                                 @foreach ($departments as $id => $name)
                                     <option value="{{ $id }}" @selected((string) $filters['department'] === (string) $id)>
                                         {{ $name }}
@@ -58,7 +58,7 @@
                                 <input type="checkbox" class="custom-control-input" id="all_versions"
                                        name="all_versions" value="1" @checked($filters['all_versions'])>
                                 <label class="custom-control-label f-12" for="all_versions">
-                                    Show every version
+                                    {{ __('Show every version') }}
                                 </label>
                             </div>
                             <span class="f-11 text-lightest">
@@ -88,10 +88,10 @@
             <div class="col-md-3 col-6 mb-2">
                 <div class="card bg-white border-0 b-shadow-4 h-100">
                     <div class="card-body p-3">
-                        <p class="mb-1 f-12 text-lightest text-uppercase">Payslips</p>
+                        <p class="mb-1 f-12 text-lightest text-uppercase">{{ __('Payslips') }}</p>
                         <h4 class="mb-2 f-21 text-dark-grey">{{ number_format($summary['count']) }}</h4>
                         <p class="mb-0 f-11 text-lightest">
-                            {{ $summary['employees'] }} employee{{ $summary['employees'] === 1 ? '' : 's' }}
+                            {{ $summary['employees'] }} {{ __('employee') }}{{ $summary['employees'] === 1 ? '' : 's' }}
                             &middot; {{ $summary['periods'] }} period{{ $summary['periods'] === 1 ? '' : 's' }}
                         </p>
                     </div>
@@ -102,7 +102,7 @@
             <div class="col-md-3 col-6 mb-2">
                 <div class="card bg-white border-0 b-shadow-4 h-100">
                     <div class="card-body p-3">
-                        <p class="mb-1 f-12 text-lightest text-uppercase">Gross</p>
+                        <p class="mb-1 f-12 text-lightest text-uppercase">{{ __('Gross') }}</p>
                         <h4 class="mb-2 f-21 text-dark-grey">{{ $money($summary['gross']) }}</h4>
                         @foreach ($summary['earnings'] as $label => $value)
                             <div class="d-flex justify-content-between f-11 text-lightest">
@@ -118,9 +118,9 @@
             <div class="col-md-3 col-6 mb-2">
                 <div class="card bg-white border-0 b-shadow-4 h-100">
                     <div class="card-body p-3">
-                        <p class="mb-1 f-12 text-lightest text-uppercase">Deductions</p>
+                        <p class="mb-1 f-12 text-lightest text-uppercase">{{ __('Deductions') }}</p>
                         <h4 class="mb-1 f-21 text-yellow">{{ $money($summary['deductions']) }}</h4>
-                        <p class="mb-2 f-11 text-lightest">{{ $summary['deduction_pct'] }}% of gross</p>
+                        <p class="mb-2 f-11 text-lightest">{{ __(':v1% of gross', ['v1' => $summary['deduction_pct']]) }}</p>
 
                         @foreach ($summary['heads'] as $label => $head)
                             <div class="d-flex justify-content-between f-11" title="{{ $head['note'] }}">
@@ -129,7 +129,7 @@
                                     <span class="text-dark-grey">{{ $short($head['value']) }}</span>
                                 @else
                                     {{-- Zero here means the rule did not apply, not missing data. --}}
-                                    <span class="text-lightest">not applicable</span>
+                                    <span class="text-lightest">{{ __('not applicable') }}</span>
                                 @endif
                             </div>
                         @endforeach
@@ -141,38 +141,38 @@
             <div class="col-md-3 col-6 mb-2">
                 <div class="card bg-white border-0 b-shadow-4 h-100">
                     <div class="card-body p-3">
-                        <p class="mb-1 f-12 text-lightest text-uppercase">Net Payable</p>
+                        <p class="mb-1 f-12 text-lightest text-uppercase">{{ __('Net Payable') }}</p>
                         <h4 class="mb-2 f-21 text-primary">{{ $money($summary['net']) }}</h4>
                         <div class="d-flex justify-content-between f-11 text-lightest">
-                            <span>Average</span>
+                            <span>{{ __('Average') }}</span>
                             <span>{{ $short($summary['avg_net']) }}</span>
                         </div>
                         @if ($summary['lop'] > 0)
                             <div class="d-flex justify-content-between f-11 text-red">
-                                <span>after LOP deducted</span>
+                                <span>{{ __('after LOP deducted') }}</span>
                                 <span>{{ $short($summary['lop']) }}</span>
                             </div>
                         @endif
                         <div class="d-flex justify-content-between f-11 text-lightest">
-                            <span>after employer PF / ESI</span>
+                            <span>{{ __('after employer PF / ESI') }}</span>
                             <span>{{ $short($summary['employer']) }}</span>
                         </div>
                         @if ($summary['encashment'] > 0)
                             <div class="d-flex justify-content-between f-11 text-success">
-                                <span>+ Leave encashment</span>
+                                <span>{{ __('+ Leave encashment') }}</span>
                                 <span>{{ $short($summary['encashment']) }}</span>
                             </div>
                             <div class="d-flex justify-content-between f-11 text-dark-grey font-weight-bold">
-                                <span>Total payable</span>
+                                <span>{{ __('Total payable') }}</span>
                                 <span>{{ $short($summary['total_payable']) }}</span>
                             </div>
                         @endif
                         <div class="d-flex justify-content-between f-11 text-lightest">
-                            <span>Gross less deductions</span>
+                            <span>{{ __('Gross less deductions') }}</span>
                             @if ($summary['reconciles'])
-                                <span class="text-primary">balances</span>
+                                <span class="text-primary">{{ __('balances') }}</span>
                             @else
-                                <span class="text-red" title="Stored gross, deductions and net do not agree">does not balance</span>
+                                <span class="text-red" title="{{ __('Stored gross, deductions and net do not agree') }}">{{ __('does not balance') }}</span>
                             @endif
                         </div>
                     </div>
@@ -182,26 +182,26 @@
 
         @if (($summary['stale'] ?? 0) > 0)
             <div class="alert alert-warning f-13">
-                <strong>{{ $summary['stale'] }} payslip{{ $summary['stale'] === 1 ? ' is' : 's are' }} out of date.</strong>
-                Attendance or a leave for that period changed after the payslip was made, so it still pays the old count.
+                <strong>{{ __(':v1 payslip:v2 out of date.', ['v1' => $summary['stale'], 'v2' => $summary['stale'] === 1 ? ' is' : 's are']) }}</strong>
+                {{ __('Attendance or a leave for that period changed after the payslip was made, so it still pays the old count.') }}
                 Revoke and reissue it before approving. Hover the <i class="fa fa-exclamation-triangle text-yellow"></i> on a row for what changed.
             </div>
         @endif
 
         @if ($summary['flagged'] > 0)
             <div class="alert alert-warning f-13">
-                <strong>{{ $summary['flagged'] }} payslip{{ $summary['flagged'] === 1 ? '' : 's' }} contain figures that cannot be right.</strong>
-                These are internal contradictions — components that do not add up to gross, a net that does
-                not match gross less deductions, or zero working days. Hover the
+                <strong>{{ __(':v1 payslip:v2 contain figures that cannot be right.', ['v1' => $summary['flagged'], 'v2' => $summary['flagged'] === 1 ? '' : 's']) }}</strong>
+                {{ __('These are internal contradictions — components that do not add up to gross, a net that does') }}
+                {{ __('not match gross less deductions, or zero working days. Hover the') }}
                 <i class="fa fa-exclamation-triangle text-yellow"></i> on a row to see which.
             </div>
         @endif
 
         <div class="alert alert-info f-13">
-            <strong>One active payslip per employee per month.</strong>
-            Generating a second one for the same month is refused. If a payslip is wrong,
-            <strong>revoke</strong> it with a reason — the record and the reason stay visible — and the
-            month is released so a corrected payslip can be issued.
+            <strong>{{ __('One active payslip per employee per month.') }}</strong>
+            {{ __('Generating a second one for the same month is refused. If a payslip is wrong,') }}
+            <strong>{{ __('revoke') }}</strong> it with a reason — the record and the reason stay visible — and the
+            {{ __('month is released so a corrected payslip can be issued.') }}
         </div>
 
         {{-- The list --}}
@@ -215,7 +215,7 @@
                     $drafts = $active->where('approval_status', 'draft');
                     $unsent = $active->where('approval_status', '!=', 'draft')->filter(fn ($s) => !$s->sent_at);
                 @endphp
-                <h6 class="mb-0 f-14 mr-auto">Generated payslips</h6>
+                <h6 class="mb-0 f-14 mr-auto">{{ __('Generated payslips') }}</h6>
                 @php
                     // Each button needs its payroll switch (Settings -> Access).
                     $canApprove = \App\Services\Access\PayrollAccess::can('approve');
@@ -227,7 +227,7 @@
                     <button type="button" class="btn btn-sm btn-outline-info mr-2" id="approve-drafts"
                             data-ids="{{ $drafts->pluck('id')->implode(',') }}">
                         <i class="fa fa-check-double mr-1"></i>
-                        Approve {{ $drafts->count() }} draft{{ $drafts->count() === 1 ? '' : 's' }}
+                        {{ __('Approve') }} {{ $drafts->count() }} {{ __('draft') }}{{ $drafts->count() === 1 ? '' : 's' }}
                     </button>
                 @endif
 
@@ -235,14 +235,14 @@
                     <button type="button" class="btn btn-sm btn-outline-primary mr-2" id="email-unsent"
                             data-ids="{{ $unsent->pluck('id')->implode(',') }}">
                         <i class="fa fa-paper-plane mr-1"></i>
-                        E-mail {{ $unsent->count() }} unsent
+                        {{ __('E-mail') }} {{ $unsent->count() }} {{ __('unsent') }}
                     </button>
                 @endif
 
                 {{-- Ticked rows: delete them together (paid ones are never deleted) --}}
                 @if ($canRevoke)
                     <button type="button" class="btn btn-sm btn-danger mr-2 d-none" id="bulk-delete">
-                        <i class="fa fa-trash mr-1"></i> Delete <span id="bulk-count">0</span> selected
+                        <i class="fa fa-trash mr-1"></i> {{ __('Delete') }} <span id="bulk-count">0</span> selected
                     </button>
                 @endif
 
@@ -254,18 +254,18 @@
                     <thead>
                         <tr class="bg-light">
                             @if ($canRevoke)
-                                <th style="width:36px"><input type="checkbox" id="slip-all" title="Select all on this page"></th>
+                                <th style="width:36px"><input type="checkbox" id="slip-all" title="{{ __('Select all on this page') }}"></th>
                             @endif
-                            <th>Employee</th>
-                            <th>Designation</th>
-                            <th>Division</th>
-                            <th>Period</th>
-                            <th class="text-right">Gross <span class="f-11 text-lightest font-weight-normal">/ components</span></th>
-                            <th class="text-right">Deductions <span class="f-11 text-lightest font-weight-normal">/ heads</span></th>
-                            <th class="text-right">Net salary</th>
-                            <th class="text-center">Days</th>
-                            <th>Status</th>
-                            <th>Generated</th>
+                            <th>{{ __('Employee') }}</th>
+                            <th>{{ __('Designation') }}</th>
+                            <th>{{ __('Division') }}</th>
+                            <th>{{ __('Period') }}</th>
+                            <th class="text-right">{{ __('Gross') }} <span class="f-11 text-lightest font-weight-normal">{{ __('/ components') }}</span></th>
+                            <th class="text-right">{{ __('Deductions') }} <span class="f-11 text-lightest font-weight-normal">{{ __('/ heads') }}</span></th>
+                            <th class="text-right">{{ __('Net salary') }}</th>
+                            <th class="text-center">{{ __('Days') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th>{{ __('Generated') }}</th>
                             <th style="width:190px"></th>
                         </tr>
                     </thead>
@@ -288,7 +288,7 @@
                                         @if ($slip->approval_status !== 'paid')
                                             <input type="checkbox" class="slip-pick" value="{{ $slip->id }}">
                                         @else
-                                            <i class="fa fa-lock text-lightest" title="Paid: cannot be deleted"></i>
+                                            <i class="fa fa-lock text-lightest" title="{{ __('Paid: cannot be deleted') }}"></i>
                                         @endif
                                     </td>
                                 @endif
@@ -300,9 +300,9 @@
                                     @endif
                                     <br>
                                     <span class="f-11 text-lightest">
-                                        Card {{ $slip->emp_id ?: '—' }}
+                                        {{ __('Card') }} {{ $slip->emp_id ?: '—' }}
                                         @if (!$slip->is_latest)
-                                            &middot; <span class="badge badge-secondary">superseded</span>
+                                            &middot; <span class="badge badge-secondary">{{ __('superseded') }}</span>
                                         @endif
                                     </span>
                                 </td>
@@ -338,9 +338,9 @@
                                     @endif
                                     @if ((float) ($slip->leave_encashment ?? 0) > 0)
                                         <br><span class="f-11 text-success font-weight-normal"
-                                            title="Leave encashment, paid with this payslip">
+                                            title="{{ __('Leave encashment, paid with this payslip') }}">
                                             + ₹{{ number_format((float) $slip->leave_encashment, 2) }}
-                                            ({{ rtrim(rtrim(number_format((float) $slip->encashed_days, 2), '0'), '.') }}d leave)
+                                            ({{ rtrim(rtrim(number_format((float) $slip->encashed_days, 2), '0'), '.') }}{{ __('d leave') }})
                                         </span>
                                     @endif
                                 </td>
@@ -388,12 +388,12 @@
                                 <td class="text-nowrap">
                                     {{-- The legacy renderer already accepts a payslip id. --}}
                                     <a href="{{ route('legacy.page', 'payslips') }}?id={{ $slip->id }}"
-                                       target="_blank" class="btn btn-xs btn-outline-secondary" title="View payslip">
+                                       target="_blank" class="btn btn-xs btn-outline-secondary" title="{{ __('View payslip') }}">
                                         <i class="fa fa-eye"></i>
                                     </a>
 
                                     <a href="{{ route('payslips.generated.pdf', $slip->id) }}"
-                                       class="btn btn-xs btn-outline-secondary" title="Download as PDF">
+                                       class="btn btn-xs btn-outline-secondary" title="{{ __('Download as PDF') }}">
                                         <i class="fa fa-file-pdf"></i>
                                     </a>
 
@@ -402,7 +402,7 @@
                                                 data-id="{{ $slip->id }}"
                                                 data-name="{{ $slip->emp_name }}"
                                                 data-period="{{ $slip->period_label }}"
-                                                title="Approve this payslip">
+                                                title="{{ __('Approve this payslip') }}">
                                             <i class="fa fa-check"></i> Approve
                                         </button>
                                     @endif
@@ -411,7 +411,7 @@
                                         <button type="button" class="btn btn-xs btn-outline-success paid-btn"
                                                 data-id="{{ $slip->id }}"
                                                 data-name="{{ $slip->emp_name }}"
-                                                title="Record that this payslip has been paid">
+                                                title="{{ __('Record that this payslip has been paid') }}">
                                             <i class="fa fa-rupee-sign"></i> Mark paid
                                         </button>
                                     @endif
@@ -432,7 +432,7 @@
                                                 data-id="{{ $slip->id }}"
                                                 data-name="{{ $slip->emp_name }}"
                                                 data-period="{{ $slip->period_label }}"
-                                                title="Revoke this payslip">
+                                                title="{{ __('Revoke this payslip') }}">
                                             <i class="fa fa-ban"></i> Revoke
                                         </button>
                                     @endif
@@ -442,7 +442,7 @@
                                                 data-id="{{ $slip->id }}"
                                                 data-name="{{ $slip->emp_name }}"
                                                 data-period="{{ $slip->period_label }}"
-                                                title="Delete this payslip">
+                                                title="{{ __('Delete this payslip') }}">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     @endif
@@ -451,7 +451,7 @@
                         @empty
                             <tr>
                                 <td colspan="{{ $canRevoke ? 12 : 11 }}" class="text-center text-lightest p-4">
-                                    No payslips match these filters.
+                                    {{ __('No payslips match these filters.') }}
                                 </td>
                             </tr>
                         @endforelse
@@ -468,7 +468,7 @@
                                 <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                             @endif
                         @endforeach
-                        Show
+                        {{ __('Show') }}
                         <select name="per_page" class="form-control form-control-sm mx-2 w-auto" onchange="this.form.submit()">
                             @foreach ([25, 50, 100] as $n)
                                 <option value="{{ $n }}" @selected($perPage === $n)>{{ $n }}</option>

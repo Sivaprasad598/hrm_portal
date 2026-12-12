@@ -16,10 +16,10 @@
         .page-tabs__actions:empty { display: none; }
     </style>
 
-    <nav class="page-tabs" aria-label="Related pages">
+    <nav class="page-tabs" aria-label="{{ __('Related pages') }}">
         @foreach ($pageTabs as $tab)
             <a href="{{ $tab['url'] }}" class="{{ request()->routeIs($tab['route']) ? 'active' : '' }}"
-               @if (request()->routeIs($tab['route'])) aria-current="page" @endif>{{ $tab['label'] }}</a>
+               @if (request()->routeIs($tab['route'])) aria-current="page" @endif>{{ __($tab['label']) }}</a>
         @endforeach
         {{-- a page's own buttons, top right on the tab row (@push('page-tab-actions')) --}}
         <div class="page-tabs__actions">@stack('page-tab-actions')</div>

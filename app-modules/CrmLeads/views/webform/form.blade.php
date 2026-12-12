@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>{{ $title ?: 'Enquiry' }} · {{ $company->company_name ?? '' }}</title>
+    <title>{{ $title ?: __('Enquiry') }} · {{ $company->company_name ?? '' }}</title>
     <style>
         :root { --brand: #cb6b4f; --text: #1d2939; --muted: #667085; --line: #d0d5dd; }
         * { box-sizing: border-box; }
@@ -32,40 +32,40 @@
     <div class="card">
         @if ($done)
             <div class="done">
-                <h1>Thank you</h1>
-                <p class="lead">We have your enquiry and will get back to you within one working day.</p>
+                <h1>{{ __('Thank you') }}</h1>
+                <p class="lead">{{ __('We have your enquiry and will get back to you within one working day.') }}</p>
             </div>
         @else
             @php $old = $old ?? []; $err = $errors_list ?? []; @endphp
             <h1>{{ $title }}</h1>
-            <p class="lead">Share a few details and our team will contact you.</p>
+            <p class="lead">{{ __('Share a few details and our team will contact you.') }}</p>
             <form method="POST" action="{{ route('crm.enquiry.submit', $key) }}" novalidate>
                 <input type="hidden" name="stamp" value="{{ $stamp }}">
                 @foreach (($track ?? []) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
                 <input type="hidden" name="referrer" id="wf-referrer" value="{{ $referrer ?? '' }}">
                 <script>(function () { var r = document.getElementById('wf-referrer'); if (r && !r.value && document.referrer) { r.value = document.referrer.slice(0, 255); } })();</script>
-                <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website_url" tabindex="-1" autocomplete="off"></label></div>
+                <div class="hp" aria-hidden="true"><label>{{ __('Leave this empty') }}<input type="text" name="website_url" tabindex="-1" autocomplete="off"></label></div>
                 <div class="row">
-                    <div class="f"><label for="w-name">Your name *</label><input id="w-name" name="name" value="{{ $old['name'] ?? '' }}" maxlength="150" autocomplete="name">
+                    <div class="f"><label for="w-name">{{ __('Your name *') }}</label><input id="w-name" name="name" value="{{ $old['name'] ?? '' }}" maxlength="150" autocomplete="name">
                         @isset($err['name'])<div class="err">{{ $err['name'] }}</div>@endisset</div>
-                    <div class="f"><label for="w-company">Company *</label><input id="w-company" name="company" value="{{ $old['company'] ?? '' }}" maxlength="191" autocomplete="organization">
+                    <div class="f"><label for="w-company">{{ __('Company *') }}</label><input id="w-company" name="company" value="{{ $old['company'] ?? '' }}" maxlength="191" autocomplete="organization">
                         @isset($err['company'])<div class="err">{{ $err['company'] }}</div>@endisset</div>
                 </div>
                 <div class="row">
-                    <div class="f"><label for="w-email">Email *</label><input id="w-email" type="email" name="email" value="{{ $old['email'] ?? '' }}" maxlength="191" autocomplete="email">
+                    <div class="f"><label for="w-email">{{ __('Email *') }}</label><input id="w-email" type="email" name="email" value="{{ $old['email'] ?? '' }}" maxlength="191" autocomplete="email">
                         @isset($err['email'])<div class="err">{{ $err['email'] }}</div>@endisset</div>
-                    <div class="f"><label for="w-phone">Phone</label><input id="w-phone" name="phone" value="{{ $old['phone'] ?? '' }}" maxlength="30" autocomplete="tel"></div>
+                    <div class="f"><label for="w-phone">{{ __('Phone') }}</label><input id="w-phone" name="phone" value="{{ $old['phone'] ?? '' }}" maxlength="30" autocomplete="tel"></div>
                 </div>
                 <div class="row">
-                    <div class="f"><label for="w-line">Service *</label>
-                        <select id="w-line" name="service_line"><option value="">Choose…</option>
+                    <div class="f"><label for="w-line">{{ __('Service *') }}</label>
+                        <select id="w-line" name="service_line"><option value="">{{ __('Choose…') }}</option>
                             @foreach ($lines as $k => $v)<option value="{{ $k }}" @selected(($old['line'] ?? '') === $k)>{{ $v }}</option>@endforeach</select>
                         @isset($err['service_line'])<div class="err">{{ $err['service_line'] }}</div>@endisset</div>
-                    <div class="f"><label for="w-country">Country</label><input id="w-country" name="country" value="{{ $old['country'] ?? '' }}" maxlength="120" autocomplete="country-name"></div>
+                    <div class="f"><label for="w-country">{{ __('Country') }}</label><input id="w-country" name="country" value="{{ $old['country'] ?? '' }}" maxlength="120" autocomplete="country-name"></div>
                 </div>
-                <div class="f"><label for="w-message">About the project *</label><textarea id="w-message" name="message" maxlength="3000">{{ $old['message'] ?? '' }}</textarea>
+                <div class="f"><label for="w-message">{{ __('About the project *') }}</label><textarea id="w-message" name="message" maxlength="3000">{{ $old['message'] ?? '' }}</textarea>
                     @isset($err['message'])<div class="err">{{ $err['message'] }}</div>@endisset</div>
-                <button type="submit">Send enquiry</button>
+                <button type="submit">{{ __('Send enquiry') }}</button>
             </form>
         @endif
     </div>

@@ -67,9 +67,9 @@
                             </select>
                         </div>
                         <div class="col-md-2 mb-2">
-                            <label class="f-12 text-dark-grey">Branch</label>
+                            <label class="f-12 text-dark-grey">{{ __('Branch') }}</label>
                             <select name="branch" id="branch-filter" class="form-control f-14">
-                                <option value="">All</option>
+                                <option value="">{{ __('All') }}</option>
                                 @foreach ($branches as $id => $name)
                                     <option value="{{ $id }}" @selected((string) $id === (string) $branchId)>{{ $name }}</option>
                                 @endforeach
@@ -77,9 +77,9 @@
                         </div>
                         {{-- Division first: picking one narrows the Employee list to that division. --}}
                         <div class="col-md-2 mb-2">
-                            <label class="f-12 text-dark-grey">Division</label>
+                            <label class="f-12 text-dark-grey">{{ __('Division') }}</label>
                             <select name="department" id="division-filter" class="form-control f-14" data-live-search="true">
-                                <option value="">All</option>
+                                <option value="">{{ __('All') }}</option>
                                 @foreach ($departments as $id => $name)
                                     <option value="{{ $id }}" @selected((string) $id === (string) $departmentId)>{{ $name }}</option>
                                 @endforeach
@@ -88,7 +88,7 @@
                         <div class="col-md-3 mb-2">
                             <label class="f-12 text-dark-grey">@lang('app.employee')</label>
                             <select name="employees[]" id="employee-filter" class="form-control f-14" multiple
-                                    data-live-search="true" title="Everyone">
+                                    data-live-search="true" title="{{ __('Everyone') }}">
                                 @foreach ($employees as $employee)
                                     <option value="{{ $employee->id }}" data-division="{{ $employee->department_id }}"
                                             data-subtext="{{ $employee->employee_id }}"
@@ -107,7 +107,7 @@
                             <label class="f-12 text-lightest mb-0">
                                 <input type="checkbox" name="include_unpaid" value="1" @checked($includeUnpaid)
                                        onchange="this.form.submit()">
-                                Include employees with no salary on record
+                                {{ __('Include employees with no salary on record') }}
                             </label>
                         </div>
                     </div>
@@ -121,27 +121,27 @@
             <div class="alert alert-info f-13 d-flex align-items-start pr-alert" data-pr-alert="unpaid">
                 <i class="fa fa-info-circle mr-2 mt-1"></i>
                 <div class="mr-auto">
-                    <strong>{{ $leftOut['total'] }} of {{ $leftOut['active'] }} employees cannot be paid yet.</strong>
+                    <strong>{{ __(':v1 of :v2 employees cannot be paid yet.', ['v1' => $leftOut['total'], 'v2' => $leftOut['active']]) }}</strong>
                     @if ($leftOut['no_ctc'] > 0)
-                        {{ $leftOut['no_ctc'] }} have no salary on record{{ $leftOut['no_code'] > 0 ? ',' : '.' }}
+                        {{ $leftOut['no_ctc'] }} {{ __('have no salary on record') }}{{ $leftOut['no_code'] > 0 ? ',' : '.' }}
                     @endif
                     @if ($leftOut['no_code'] > 0)
-                        {{ $leftOut['no_code'] }} have a salary but no employee code.
+                        {{ $leftOut['no_code'] }} {{ __('have a salary but no employee code.') }}
                     @endif
-                    Fill them in for everybody at once with the
-                    <a href="{{ route('employee-import.index') }}"><strong>spreadsheet import</strong></a>,
-                    or one at a time under <a href="{{ route('employees.index') }}">Employees</a>.
+                    {{ __('Fill them in for everybody at once with the') }}
+                    <a href="{{ route('employee-import.index') }}"><strong>{{ __('spreadsheet import') }}</strong></a>,
+                    or one at a time under <a href="{{ route('employees.index') }}">{{ __('Employees') }}</a>.
                     @unless ($includeUnpaid)
-                        <span class="text-lightest">They are left off the table below until then.</span>
+                        <span class="text-lightest">{{ __('They are left off the table below until then.') }}</span>
                     @endunless
                 </div>
                 @unless ($includeUnpaid)
                     <a class="btn btn-sm btn-outline-secondary ml-2 flex-shrink-0"
                        href="{{ route('payroll-run.index', array_merge(request()->query(), ['include_unpaid' => 1])) }}">
-                        Show them
+                        {{ __('Show them') }}
                     </a>
                 @endunless
-                <button type="button" class="close pr-alert-close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close pr-alert-close" data-dismiss="alert" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
             </div>
         @endif
 
@@ -151,31 +151,31 @@
             <div class="alert alert-warning f-13 d-flex align-items-start pr-alert" data-pr-alert="tax">
                 <i class="fa fa-exclamation-triangle mr-2 mt-1"></i>
                 <div class="mr-auto">
-                    <strong>{{ $taxDrift['drifted'] }} employee(s) are having the wrong income tax deducted.</strong>
-                    What payroll takes off no longer matches what the calculation says — usually because a salary,
-                    a declaration or the rates have changed since it was last set.
+                    <strong>{{ __(':v1 employee(s) are having the wrong income tax deducted.', ['v1' => $taxDrift['drifted']]) }}</strong>
+                    {{ __('What payroll takes off no longer matches what the calculation says — usually because a salary,') }}
+                    {{ __('a declaration or the rates have changed since it was last set.') }}
                 </div>
                 <a class="btn btn-sm btn-outline-secondary ml-2 flex-shrink-0" href="{{ route('income-tax.index') }}">
-                    Put it right
+                    {{ __('Put it right') }}
                 </a>
-                <button type="button" class="close pr-alert-close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close pr-alert-close" data-dismiss="alert" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
             </div>
         @endif
 
         @if ($isCurrentMonth)
             <div class="alert alert-warning f-13 pr-alert" data-pr-alert="running">
-                <strong>{{ $monthName }} is still running</strong> (until {{ $cycle->end->format('d M') }}).
-                The figures below are an estimate from the days so far. Payslips can be issued from
+                <strong>{{ __(':v1 is still running', ['v1' => $monthName]) }}</strong> (until {{ $cycle->end->format('d M') }}).
+                {{ __('The figures below are an estimate from the days so far. Payslips can be issued from') }}
                 {{ $cycle->end->copy()->addDay()->format('d M') }}{{ $autoPayslips ? ', when drafts are also made automatically' : '' }} —
                 a payslip issued now would leave the rest of the cycle unpaid once it is locked.
-                <button type="button" class="close pr-alert-close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close pr-alert-close" data-dismiss="alert" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
             </div>
         @elseif ($deviceBehind)
             <div class="alert alert-warning f-13 pr-alert" data-pr-alert="device">
-                <strong>Device attendance only reaches {{ $deviceThrough ? $deviceThrough->format('d M') : 'no date' }}.</strong>
-                Employees on the biometric device cannot be paid for {{ $monthName }} until it reaches
-                {{ $cycle->end->format('d M') }}. <a href="{{ route('biometric.overview') }}">Pull now on Biometric → Overview</a>.
-                <button type="button" class="close pr-alert-close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <strong>{{ __('Device attendance only reaches :v1.', ['v1' => $deviceThrough ? $deviceThrough->format('d M') : 'no date']) }}</strong>
+                {{ __('Employees on the biometric device cannot be paid for') }} {{ $monthName }} {{ __('until it reaches') }}
+                {{ $cycle->end->format('d M') }}. <a href="{{ route('biometric.overview') }}">{{ __('Pull now on Biometric → Overview') }}</a>.
+                <button type="button" class="close pr-alert-close" data-dismiss="alert" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
             </div>
         @endif
 
@@ -231,10 +231,10 @@
         <div class="card bg-white border-0 b-shadow-4 mb-3">
             <div class="card-header bg-white border-bottom d-flex align-items-center flex-wrap p-3">
                 <div class="mr-auto">
-                    <h6 class="mb-0 f-14">{{ $monthName }} payroll</h6>
+                    <h6 class="mb-0 f-14">{{ $monthName }} {{ __('payroll') }}</h6>
                     <p class="mb-0 f-12 text-lightest">
                         {{ $cycle->start->format('d M Y') }} to {{ $cycle->end->format('d M Y') }}
-                        ({{ $cycle->days() }} days){{ $cycle->start->day === 1 ? '' : ' · pay cycle set to start on the ' . $cycle->start->day . 'th' }}
+                        ({{ $cycle->days() }} {{ __('days') }}){{ $cycle->start->day === 1 ? '' : ' · pay cycle set to start on the ' . $cycle->start->day . 'th' }}
                         &middot; every figure here is what the payslip will say.
                     </p>
                 </div>
@@ -242,9 +242,9 @@
                 {{-- Dashboard, Pay Elements and Export: at the top right, on the tab row
                      (Salary Statement is a tab of its own) --}}
                 @push('page-tab-actions')
-                    <a class="btn-secondary rounded f-14" href="{{ route('payroll-dashboard.index') }}"><i class="fa fa-chart-pie mr-1"></i> Dashboard</a>
-                    <a class="btn-secondary rounded f-14" href="{{ route('pay-elements.index', ['month' => $month, 'year' => $year]) }}"><i class="fa fa-sliders-h mr-1"></i> Pay Elements</a>
-                    <a class="btn-secondary rounded f-14" href="{{ route('payroll-run.export', request()->query()) }}"><i class="fa fa-file-excel mr-1"></i> Export to Excel</a>
+                    <a class="btn-secondary rounded f-14" href="{{ route('payroll-dashboard.index') }}"><i class="fa fa-chart-pie mr-1"></i> {{ __('Dashboard') }}</a>
+                    <a class="btn-secondary rounded f-14" href="{{ route('pay-elements.index', ['month' => $month, 'year' => $year]) }}"><i class="fa fa-sliders-h mr-1"></i> {{ __('Pay Elements') }}</a>
+                    <a class="btn-secondary rounded f-14" href="{{ route('payroll-run.export', request()->query()) }}"><i class="fa fa-file-excel mr-1"></i> {{ __('Export to Excel') }}</a>
                 @endpush
 
                 {{-- Which design these payslips will be issued in. Said here
@@ -252,12 +252,12 @@
                      fixed on each slip at that moment: changing it afterwards
                      does not restyle anything already generated. --}}
                 <span class="f-12 text-lightest mr-3">
-                    Payslip design:
+                    {{ __('Payslip design:') }}
                     <strong class="text-dark-grey">{{ $payslipTemplateName }}</strong>
                     <a href="{{ route('payslip-template.preview', $payslipTemplate) }}" target="_blank"
-                       class="ml-1" title="Preview this design">preview</a>
+                       class="ml-1" title="{{ __('Preview this design') }}">{{ __('preview') }}</a>
                     @if (user()->permission('manage_company_setting') == 'all')
-                        <a href="{{ route('payslip-settings.index') }}#payslipTemplateTabPane" class="ml-1">change</a>
+                        <a href="{{ route('payslip-settings.index') }}#payslipTemplateTabPane" class="ml-1">{{ __('change') }}</a>
                     @endif
                 </span>
 
@@ -272,11 +272,11 @@
 
                 {{-- LOP days HR decides (the calculation sheet's LOP): download the sheet, fill LOP Days, upload --}}
                 <a href="{{ route('payroll-run.lop-sheet', ['month' => $month, 'year' => $year]) }}" class="btn btn-sm btn-outline-secondary mr-2 no-swap" download
-                   title="Every employee for this period, with the LOP days already set">
+                   title="{{ __('Every employee for this period, with the LOP days already set') }}">
                     <i class="fa fa-file-excel mr-1"></i> LOP sheet
                 </a>
                 <button type="button" class="btn btn-sm btn-outline-primary mr-2" id="upload-lop"
-                        title="Upload the filled LOP sheet: the period is paid as its days less these LOP days">
+                        title="{{ __('Upload the filled LOP sheet: the period is paid as its days less these LOP days') }}">
                     <i class="fa fa-upload mr-1"></i> Upload LOP days
                 </button>
                 <input type="file" id="lop-file" accept=".xlsx,.xls,.csv" class="d-none">
@@ -285,7 +285,7 @@
                         @if ($isCurrentMonth) title="Available from {{ $cycle->end->copy()->addDay()->format('d M') }}" @endif
                         @disabled($isCurrentMonth || $totals['payable'] - $totals['generated'] < 1)>
                     <i class="fa fa-bolt mr-1"></i>
-                    Generate {{ max(0, $totals['payable'] - $totals['generated']) }} payslip(s)
+                    {{ __('Generate') }} {{ max(0, $totals['payable'] - $totals['generated']) }} {{ __('payslip(s)') }}
                 </button>
             </div>
 
@@ -293,30 +293,30 @@
                 <table class="table table-hover mb-0 f-13 payroll-table" style="overflow: visible !important">
                     <thead>
                         <tr>
-                            <th class="col-sno">S.No</th>
-                            <th class="col-name">Employee Name</th>
-                            <th class="text-right">Gross</th>
-                            <th class="text-right">Basic</th>
+                            <th class="col-sno">{{ __('S.No') }}</th>
+                            <th class="col-name">{{ __('Employee Name') }}</th>
+                            <th class="text-right">{{ __('Gross') }}</th>
+                            <th class="text-right">{{ __('Basic') }}</th>
                             <th class="text-right">HRA</th>
                             <th class="text-right">CA</th>
                             <th class="text-right">LTA</th>
                             <th class="text-right">CEA</th>
-                            <th class="text-right">Special Allowance</th>
+                            <th class="text-right">{{ __('Special Allowance') }}</th>
                             <th class="text-right">PF</th>
-                            <th class="text-right">PF After LOP</th>
-                            <th class="text-right">ESI After LOP</th>
+                            <th class="text-right">{{ __('PF After LOP') }}</th>
+                            <th class="text-right">{{ __('ESI After LOP') }}</th>
                             <th class="text-right">ESI</th>
                             <th class="text-right">PT</th>
                             <th class="text-right">TDS</th>
-                            <th class="text-right">Net Salary</th>
+                            <th class="text-right">{{ __('Net Salary') }}</th>
                             <th class="text-center">LOP</th>
-                            <th class="text-center">No.of. Days</th>
-                            <th class="text-center">Present Days</th>
-                            <th class="text-right">Per day</th>
-                            <th class="text-right">After LOP</th>
-                            <th class="text-right">Extras</th>
-                            <th class="text-right">Net Salary</th>
-                            <th>Status</th>
+                            <th class="text-center">{{ __('No.of. Days') }}</th>
+                            <th class="text-center">{{ __('Present Days') }}</th>
+                            <th class="text-right">{{ __('Per day') }}</th>
+                            <th class="text-right">{{ __('After LOP') }}</th>
+                            <th class="text-right">{{ __('Extras') }}</th>
+                            <th class="text-right">{{ __('Net Salary') }}</th>
+                            <th>{{ __('Status') }}</th>
                         </tr>
                     </thead>
                     {{-- The rows load in slices after the page (payroll-run.rows): the whole table in one answer was
@@ -325,13 +325,13 @@
                         @if ($rows === [])
                             <tr>
                                 <td colspan="24" class="text-center text-lightest p-4">
-                                    No employees match these filters.
+                                    {{ __('No employees match these filters.') }}
                                 </td>
                             </tr>
                         @else
                             <tr class="pr-rows-loading">
                                 <td colspan="24" class="text-center text-lightest p-4">
-                                    <i class="fa fa-circle-notch fa-spin mr-1"></i> Loading <span class="pr-rows-progress">{{ count($rows) }}</span> employees…
+                                    <i class="fa fa-circle-notch fa-spin mr-1"></i> {{ __('Loading') }} <span class="pr-rows-progress">{{ count($rows) }}</span> employees…
                                 </td>
                             </tr>
                         @endif
@@ -340,7 +340,7 @@
                         <tfoot>
                             <tr>
                                 <td class="col-sno"></td>
-                                <td class="col-name">Total — {{ $monthName }}</td>
+                                <td class="col-name">{{ __('Total — :v1', ['v1' => $monthName]) }}</td>
                                 <td class="text-right" data-total="gross">{{ number_format($totals['gross'], 2) }}</td>
                                 <td colspan="6"></td>
                                 <td class="text-right" data-total="pf_full">{{ number_format($totals['pf_full'], 2) }}</td>
@@ -370,7 +370,7 @@
         <p class="f-11 text-lightest">
             PF is both sides together, capped at the wage ceiling; ESI likewise, where the salary is within
             the limit; Net Salary is gross less PF, ESI and PT; After LOP is the unpaid days at the per-day rate.
-            The rates are on the payroll settings screen.
+            {{ __('The rates are on the payroll settings screen.') }}
         </p>
     </div>
 
@@ -401,12 +401,12 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title f-16"><span id="pr-count-title"></span> <span class="badge badge-primary ml-1" id="pr-count-n"></span></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body f-13 p-0">
                 <p class="f-12 text-lightest px-3 pt-3 mb-2" id="pr-count-hint"></p>
                 <table class="table table-sm table-hover mb-0">
-                    <thead><tr><th class="pl-3">#</th><th>Employee</th><th>Code</th><th>Branch</th><th>Detail</th></tr></thead>
+                    <thead><tr><th class="pl-3">#</th><th>{{ __('Employee') }}</th><th>{{ __('Code') }}</th><th>{{ __('Branch') }}</th><th>{{ __('Detail') }}</th></tr></thead>
                     <tbody id="pr-count-list"></tbody>
                 </table>
             </div>
@@ -418,48 +418,48 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title f-16">Overtime balance: <span id="ot-name"></span></h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h5 class="modal-title f-16">{{ __('Overtime balance:') }} <span id="ot-name"></span></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body f-13">
                 <table class="table table-sm mb-3">
-                    <tr><td class="text-dark-grey">Brought forward</td><td class="text-right" id="ot-bf"></td></tr>
-                    <tr><td class="text-dark-grey">Overtime this period</td><td class="text-right" id="ot-earned"></td></tr>
-                    <tr class="font-weight-600"><td>Available</td><td class="text-right" id="ot-available"></td></tr>
-                    <tr><td class="text-dark-grey">LOP days this period</td><td class="text-right" id="ot-lop"></td></tr>
+                    <tr><td class="text-dark-grey">{{ __('Brought forward') }}</td><td class="text-right" id="ot-bf"></td></tr>
+                    <tr><td class="text-dark-grey">{{ __('Overtime this period') }}</td><td class="text-right" id="ot-earned"></td></tr>
+                    <tr class="font-weight-600"><td>{{ __('Available') }}</td><td class="text-right" id="ot-available"></td></tr>
+                    <tr><td class="text-dark-grey">{{ __('LOP days this period') }}</td><td class="text-right" id="ot-lop"></td></tr>
                 </table>
 
                 <div class="form-group">
-                    <label class="f-13 mb-1">Cover LOP days <span class="text-lightest">(up to <span id="ot-cover-max"></span>; a day = <span id="ot-dayh"></span>)</span></label>
+                    <label class="f-13 mb-1">{{ __('Cover LOP days') }} <span class="text-lightest">{{ __('(up to') }} <span id="ot-cover-max"></span>; a day = <span id="ot-dayh"></span>)</span></label>
                     <div class="d-flex align-items-center">
                         <input type="number" step="0.5" min="0" id="ot-cover" class="form-control form-control-sm mr-2" style="max-width:120px">
-                        <span class="text-dark-grey mr-auto">uses <b id="ot-cover-hours">0h</b></span>
-                        <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" id="ot-cover-all">Cover max</button>
+                        <span class="text-dark-grey mr-auto">{{ __('uses') }} <b id="ot-cover-hours">0h</b></span>
+                        <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" id="ot-cover-all">{{ __('Cover max') }}</button>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="f-13 mb-1">Encash hours <span class="text-lightest">(at <span id="ot-hourly"></span> an hour)</span></label>
+                    <label class="f-13 mb-1">{{ __('Encash hours') }} <span class="text-lightest">{{ __('(at') }} <span id="ot-hourly"></span> {{ __('an hour)') }}</span></label>
                     <div class="d-flex align-items-center">
                         <input type="number" step="0.01" min="0" id="ot-encash" class="form-control form-control-sm mr-2" style="max-width:120px">
-                        <span class="text-dark-grey mr-auto">pays <b id="ot-encash-amount">₹0.00</b></span>
-                        <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" id="ot-encash-rest" title="Encash every hour the LOP cover does not use">Encash the rest</button>
+                        <span class="text-dark-grey mr-auto">{{ __('pays') }} <b id="ot-encash-amount">₹0.00</b></span>
+                        <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" id="ot-encash-rest" title="{{ __('Encash every hour the LOP cover does not use') }}">{{ __('Encash the rest') }}</button>
                     </div>
                     <small class="text-lightest d-none" id="ot-encash-rest-note">Encashing what is left after the cover; changing the days updates it.</small>
                 </div>
-                <p class="mb-0">Carried forward: <b id="ot-left"></b></p>
+                <p class="mb-0">{{ __('Carried forward:') }} <b id="ot-left"></b></p>
 
                 <details class="mt-3">
-                    <summary class="text-dark-grey">Correct the balance (HR / Admin)</summary>
+                    <summary class="text-dark-grey">{{ __('Correct the balance (HR / Admin)') }}</summary>
                     <div class="d-flex mt-2">
-                        <input type="number" step="0.5" id="ot-adjust-hours" class="form-control form-control-sm mr-2" style="max-width:120px" placeholder="+/- hours">
-                        <input type="text" id="ot-adjust-reason" class="form-control form-control-sm mr-2" placeholder="Reason" maxlength="400">
-                        <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" id="ot-adjust">Correct</button>
+                        <input type="number" step="0.5" id="ot-adjust-hours" class="form-control form-control-sm mr-2" style="max-width:120px" placeholder="{{ __('+/- hours') }}">
+                        <input type="text" id="ot-adjust-reason" class="form-control form-control-sm mr-2" placeholder="{{ __('Reason') }}" maxlength="400">
+                        <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" id="ot-adjust">{{ __('Correct') }}</button>
                     </div>
                 </details>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary btn-sm" id="ot-save">Save</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">{{ __('Cancel') }}</button>
+                <button type="button" class="btn btn-primary btn-sm" id="ot-save">{{ __('Save') }}</button>
             </div>
         </div>
     </div>

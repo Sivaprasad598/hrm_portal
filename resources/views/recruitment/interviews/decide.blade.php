@@ -5,24 +5,24 @@
     <div class="col-sm-12">
         <x-form id="decide-form" method="POST">
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Decide Round</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Decide Round') }}</h4>
                 <div class="p-20">
                     <p class="f-14 mb-1">{{ $candidate->name }} · <strong>{{ $interview->round }}</strong> {!! $interview->resultBadge() !!}</p>
                     <p class="f-13 text-dark-grey">
                         {{ $interview->isTest() ? 'Test / exam' : 'Face-to-face interview' }} · {{ $interview->whenText() }}<br>
-                        Score: {{ $scoreText }}
+                        {{ __('Score') }}: {{ $scoreText }}
                         @if (!$interview->isTest() && $missing = $interview->missingFeedbackIds())
-                            <br><span class="text-warning">Scorecards not in from: {{ \App\Models\User::withoutGlobalScopes()->whereIn('id', $missing)->pluck('name')->implode(', ') }}</span>
+                            <br><span class="text-warning">{{ __('Scorecards not in from: :v1', ['v1' => \App\Models\User::withoutGlobalScopes()->whereIn('id', $missing)->pluck('name')->implode(', ')]) }}</span>
                         @endif
                     </p>
 
                     <x-forms.select fieldId="result" fieldLabel="Decision" fieldName="result" :fieldRequired="true">
                         <option value="">--</option>
                         @if ($interview->status !== 'proposed')
-                            <option value="passed" @selected($interview->result === 'passed')>Cleared — take the candidate to the next round</option>
-                            <option value="failed" @selected($interview->result === 'failed')>Not cleared — reject the candidate</option>
+                            <option value="passed" @selected($interview->result === 'passed')>{{ __('Cleared — take the candidate to the next round') }}</option>
+                            <option value="failed" @selected($interview->result === 'failed')>{{ __('Not cleared — reject the candidate') }}</option>
                         @endif
-                        <option value="waived" @selected($interview->result === 'waived')>Waive — skip this round (or a scorecard that will not come)</option>
+                        <option value="waived" @selected($interview->result === 'waived')>{{ __('Waive — skip this round (or a scorecard that will not come)') }}</option>
                     </x-forms.select>
 
                     <x-forms.textarea fieldId="note" fieldLabel="Why" fieldName="note" :fieldRequired="true"

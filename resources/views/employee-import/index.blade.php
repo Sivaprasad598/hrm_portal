@@ -22,11 +22,11 @@
         {{-- Why this screen exists, in numbers --}}
         <div class="card bg-white border-0 b-shadow-4 mb-3">
             <div class="card-body p-3">
-                <h6 class="f-15 mb-1">Fill in salary and statutory details for everyone at once</h6>
+                <h6 class="f-15 mb-1">{{ __('Fill in salary and statutory details for everyone at once') }}</h6>
                 <p class="f-13 text-lightest mb-2">
-                    Most employees came from the biometric devices, which know a name and a fingerprint and
-                    nothing else. Payroll cannot value somebody without a salary, and the PF and ESI returns
-                    cannot name somebody without their numbers.
+                    {{ __('Most employees came from the biometric devices, which know a name and a fingerprint and') }}
+                    {{ __('nothing else. Payroll cannot value somebody without a salary, and the PF and ESI returns') }}
+                    {{ __('cannot name somebody without their numbers.') }}
                 </p>
                 <div class="row f-13">
                     @foreach ([
@@ -43,7 +43,7 @@
                         </div>
                     @endforeach
                 </div>
-                <p class="f-11 text-lightest mb-0 mt-2">of {{ $missing['employees'] }} active employees</p>
+                <p class="f-11 text-lightest mb-0 mt-2">{{ __('of :v1 active employees', ['v1' => $missing['employees']]) }}</p>
             </div>
         </div>
 
@@ -53,10 +53,10 @@
                 <div class="col-md-6 mb-3">
                     <div class="card bg-white border-0 b-shadow-4 h-100 step-card">
                         <div class="card-body p-3">
-                            <p class="mb-2"><span class="step-num mr-2">1</span> <strong class="f-14">Take the sheet away</strong></p>
+                            <p class="mb-2"><span class="step-num mr-2">1</span> <strong class="f-14">{{ __('Take the sheet away') }}</strong></p>
                             <p class="f-13 text-lightest">
-                                Everyone on record, with what is already known filled in. The blanks are the work.
-                                Open it in Excel, fill in what you have, and save it.
+                                {{ __('Everyone on record, with what is already known filled in. The blanks are the work.') }}
+                                {{ __('Open it in Excel, fill in what you have, and save it.') }}
                             </p>
                             <a href="{{ route('employee-import.template') }}" class="btn btn-primary f-14">
                                 <i class="fa fa-download mr-1"></i> Download the sheet
@@ -68,10 +68,10 @@
                 <div class="col-md-6 mb-3">
                     <div class="card bg-white border-0 b-shadow-4 h-100 step-card">
                         <div class="card-body p-3">
-                            <p class="mb-2"><span class="step-num mr-2">2</span> <strong class="f-14">Bring it back</strong></p>
+                            <p class="mb-2"><span class="step-num mr-2">2</span> <strong class="f-14">{{ __('Bring it back') }}</strong></p>
                             <p class="f-13 text-lightest">
-                                Nothing is written yet — the next screen shows exactly what would change,
-                                field by field, and you decide.
+                                {{ __('Nothing is written yet — the next screen shows exactly what would change,') }}
+                                {{ __('field by field, and you decide.') }}
                             </p>
                             <form method="POST" action="{{ route('employee-import.preview') }}" enctype="multipart/form-data">
                                 @csrf
@@ -93,12 +93,12 @@
 
             <div class="card bg-white border-0 b-shadow-4">
                 <div class="card-header bg-white border-bottom p-3">
-                    <h6 class="mb-0 f-14">What the sheet can carry</h6>
+                    <h6 class="mb-0 f-14">{{ __('What the sheet can carry') }}</h6>
                     <p class="mb-0 f-12 text-lightest">
-                        A blank cell always means <strong>leave it as it is</strong> — the import never erases
-                        what is on record. <strong>Ref</strong> is what each line is matched on, so leave it
-                        alone. An employee code can be filled in where somebody has none, but not changed once
-                        it is set — their payslips are filed under it.
+                        A blank cell always means <strong>{{ __('leave it as it is') }}</strong> — the import never erases
+                        what is on record. <strong>{{ __('Ref') }}</strong> is what each line is matched on, so leave it
+                        {{ __('alone. An employee code can be filled in where somebody has none, but not changed once') }}
+                        {{ __('it is set — their payslips are filed under it.') }}
                     </p>
                 </div>
                 <div class="card-body p-3">
@@ -108,9 +108,9 @@
                                 <div class="col-md-2 col-6">
                                     {{ $heading }}
                                     @if (in_array($heading, ['Ref', 'Name']))
-                                        <span class="f-11 text-lightest">(read only)</span>
+                                        <span class="f-11 text-lightest">{{ __('(read only)') }}</span>
                                     @elseif ($heading === 'Employee Code')
-                                        <span class="f-11 text-lightest">(fill in, cannot change)</span>
+                                        <span class="f-11 text-lightest">{{ __('(fill in, cannot change)') }}</span>
                                     @endif
                                 </div>
                             @endforeach
@@ -126,12 +126,12 @@
                 <div class="card-header bg-white border-bottom d-flex align-items-center flex-wrap p-3">
                     <div class="mr-auto">
                         <p class="mb-1"><span class="step-num mr-2">3</span>
-                            <strong class="f-14">What {{ $preview['file'] ?? 'that sheet' }} would change</strong></p>
+                            <strong class="f-14">{{ __('What :v1 would change', ['v1' => $preview['file'] ?? 'that sheet']) }}</strong></p>
                         <p class="mb-0 f-12 text-lightest">
-                            Nothing has been written. Read it, then apply or discard.
+                            {{ __('Nothing has been written. Read it, then apply or discard.') }}
                         </p>
                     </div>
-                    <a href="{{ route('employee-import.discard') }}" class="btn btn-sm btn-outline-secondary mr-2">Discard</a>
+                    <a href="{{ route('employee-import.discard') }}" class="btn btn-sm btn-outline-secondary mr-2">{{ __('Discard') }}</a>
                     <button type="button" class="btn btn-sm btn-primary" id="apply-import"
                             @disabled($s['changes'] < 1)>
                         <i class="fa fa-check mr-1"></i> Apply to {{ $s['changes'] }} employee(s)
@@ -155,7 +155,7 @@
 
                     @foreach ($preview['errors'] ?? [] as $error)
                         <p class="f-12 text-red mb-0 mt-2">
-                            Line {{ $error['row'] }}{{ isset($error['column']) ? ', “' . $error['column'] . '”' : '' }}:
+                            {{ __('Line') }} {{ $error['row'] }}{{ isset($error['column']) ? ', “' . $error['column'] . '”' : '' }}:
                             {{ $error['message'] }}
                         </p>
                     @endforeach
@@ -167,9 +167,9 @@
                     <table class="table table-hover mb-0 f-13 import-table">
                         <thead>
                             <tr>
-                                <th>Line</th>
+                                <th>{{ __('Line') }}</th>
                                 <th>@lang('app.employee')</th>
-                                <th>What changes</th>
+                                <th>{{ __('What changes') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -182,7 +182,7 @@
                                     </td>
                                     <td>
                                         @if ($row['state'] === 'unchanged')
-                                            <span class="text-lightest f-12">already matches what is on record</span>
+                                            <span class="text-lightest f-12">{{ __('already matches what is on record') }}</span>
                                         @elseif ($row['state'] === 'unmatched' || $row['state'] === 'problem')
                                             @foreach ($row['problems'] as $problem)
                                                 <div class="text-red f-12">{{ $problem }}</div>
@@ -202,7 +202,7 @@
                             @empty
                                 <tr>
                                     <td colspan="3" class="text-center text-lightest p-4 f-13">
-                                        No rows could be read from that sheet.
+                                        {{ __('No rows could be read from that sheet.') }}
                                     </td>
                                 </tr>
                             @endforelse

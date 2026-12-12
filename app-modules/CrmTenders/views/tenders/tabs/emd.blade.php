@@ -1,9 +1,9 @@
 {{-- EMD / bid security / performance guarantee: how it was given, validity, refund due, refunded. --}}
 @php use AppModules\CrmTenders\Services\BidWork; @endphp
-@if ($t->emd_exempt)<div class="crm-note mb-2">EMD exempt: {{ $t->emd_exempt_details }}</div>@endif
+@if ($t->emd_exempt)<div class="crm-note mb-2">{{ __('EMD exempt: :v1', ['v1' => $t->emd_exempt_details]) }}</div>@endif
 <div class="table-responsive mb-3">
     <table class="crm-table">
-        <thead><tr><th>What</th><th>How</th><th class="text-right">Amount</th><th>Reference</th><th>Valid until</th><th>Refund due</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>{{ __('What') }}</th><th>{{ __('How') }}</th><th class="text-right">{{ __('Amount') }}</th><th>{{ __('Reference') }}</th><th>{{ __('Valid until') }}</th><th>{{ __('Refund due') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
         <tbody>
             @forelse ($securities as $s)
                 @php $due = $s->refund_due && $s->refund_due <= now()->toDateString() && in_array($s->status, ['held', 'refund_requested'], true); @endphp
@@ -18,7 +18,7 @@
                         <a href="#" class="crm-muted ml-2" onclick="event.preventDefault(); crmDelete('{{ route('crm.tenders.securities.destroy', [$t->id, $s->id]) }}', 'Remove this entry.', '{{ $tabUrl('emd') }}')"><i class="fa fa-times"></i></a>@endif</td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="text-center crm-muted py-3">Nothing recorded. Add the EMD when it is paid; its refund falls due when the result is out.</td></tr>
+                <tr><td colspan="8" class="text-center crm-muted py-3">{{ __('Nothing recorded. Add the EMD when it is paid; its refund falls due when the result is out.') }}</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -27,18 +27,18 @@
     <form id="tn-sec" class="crm-form row" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.tenders.securities.save', $t->id) }}', {panel: '{{ $tabUrl('emd') }}'})">
         @csrf
         <input type="hidden" name="id" value="">
-        <div class="col-md-3 form-group"><label>What <sup>*</sup></label><select name="kind" class="form-control">@foreach (BidWork::SECURITY_KINDS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-        <div class="col-md-3 form-group"><label>How <sup>*</sup></label><select name="mode" class="form-control">@foreach (BidWork::SECURITY_MODES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-        <div class="col-md-3 form-group"><label>Amount</label><input type="text" name="amount" class="form-control" value="{{ $t->emd_amount }}"></div>
-        <div class="col-md-3 form-group"><label>Reference / UTR / BG no.</label><input type="text" name="reference" class="form-control" maxlength="120"></div>
-        <div class="col-md-3 form-group"><label>Bank</label><input type="text" name="bank" class="form-control" maxlength="120"></div>
-        <div class="col-md-3 form-group"><label>Paid on</label><input type="date" name="paid_on" class="form-control"></div>
-        <div class="col-md-3 form-group"><label>Valid until</label><input type="date" name="valid_until" class="form-control"></div>
-        <div class="col-md-3 form-group"><label>Refund due</label><input type="date" name="refund_due" class="form-control"></div>
-        <div class="col-md-3 form-group"><label>Status</label><select name="status" class="form-control">@foreach (BidWork::SECURITY_STATUS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-        <div class="col-md-3 form-group"><label>Refunded on</label><input type="date" name="refunded_on" class="form-control"></div>
-        <div class="col-md-6 form-group"><label>Notes</label><input type="text" name="notes" class="form-control" maxlength="500"></div>
-        <div class="col-12"><button class="btn btn-primary btn-sm" id="tn-sec-go">Add</button></div>
+        <div class="col-md-3 form-group"><label>{{ __('What') }} <sup>*</sup></label><select name="kind" class="form-control">@foreach (BidWork::SECURITY_KINDS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
+        <div class="col-md-3 form-group"><label>{{ __('How') }} <sup>*</sup></label><select name="mode" class="form-control">@foreach (BidWork::SECURITY_MODES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
+        <div class="col-md-3 form-group"><label>{{ __('Amount') }}</label><input type="text" name="amount" class="form-control" value="{{ $t->emd_amount }}"></div>
+        <div class="col-md-3 form-group"><label>{{ __('Reference / UTR / BG no.') }}</label><input type="text" name="reference" class="form-control" maxlength="120"></div>
+        <div class="col-md-3 form-group"><label>{{ __('Bank') }}</label><input type="text" name="bank" class="form-control" maxlength="120"></div>
+        <div class="col-md-3 form-group"><label>{{ __('Paid on') }}</label><input type="date" name="paid_on" class="form-control"></div>
+        <div class="col-md-3 form-group"><label>{{ __('Valid until') }}</label><input type="date" name="valid_until" class="form-control"></div>
+        <div class="col-md-3 form-group"><label>{{ __('Refund due') }}</label><input type="date" name="refund_due" class="form-control"></div>
+        <div class="col-md-3 form-group"><label>{{ __('Status') }}</label><select name="status" class="form-control">@foreach (BidWork::SECURITY_STATUS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
+        <div class="col-md-3 form-group"><label>{{ __('Refunded on') }}</label><input type="date" name="refunded_on" class="form-control"></div>
+        <div class="col-md-6 form-group"><label>{{ __('Notes') }}</label><input type="text" name="notes" class="form-control" maxlength="500"></div>
+        <div class="col-12"><button class="btn btn-primary btn-sm" id="tn-sec-go">{{ __('Add') }}</button></div>
     </form>
     <script>
         $(function () {

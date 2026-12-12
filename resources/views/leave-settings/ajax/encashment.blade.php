@@ -2,22 +2,22 @@
 <div class="col-lg-12 col-md-12 w-100 p-4">
 
     <x-alert type="info">
-        Leave that is <strong>paid</strong> at year end — or carried forward beyond its maximum and set to
-        <strong>encash</strong> — is valued with the settings below and paid on the employee's next payslip.
-        Which leave types encash is set on each leave type, under <em>Unused leave</em>. On leaving, the final settlement pays only
-        the leave types marked <strong>encashed</strong> &mdash; Earned Leave, within the limits below.
+        Leave that is <strong>{{ __('paid') }}</strong> at year end — or carried forward beyond its maximum and set to
+        <strong>{{ __('encash') }}</strong> — is valued with the settings below and paid on the employee's next payslip.
+        Which leave types encash is set on each leave type, under <em>{{ __('Unused leave') }}</em>. On leaving, the final settlement pays only
+        the leave types marked <strong>{{ __('encashed') }}</strong> &mdash; Earned Leave, within the limits below.
     </x-alert>
 
     {{-- A <div>, not a <form>: the settings page already wraps this tab in its own form, and a form inside a form is dropped by the browser --}}
     <div id="encashment-settings-form" class="enc-form">
-        <h4 class="enc-head">Encashment value</h4>
+        <h4 class="enc-head">{{ __('Encashment value') }}</h4>
         <div class="row">
             <div class="col-lg-3 col-md-6">
                 <x-forms.select fieldId="encashment_basis" fieldLabel="Day value from"
                     fieldName="encashment_basis"
                     popover="The monthly salary figure a day of leave is worth a fraction of.">
-                    <option value="basic" @selected(($settings->encashment_basis ?? 'basic') === 'basic')>Basic salary</option>
-                    <option value="gross" @selected(($settings->encashment_basis ?? '') === 'gross')>Gross salary</option>
+                    <option value="basic" @selected(($settings->encashment_basis ?? 'basic') === 'basic')>{{ __('Basic salary') }}</option>
+                    <option value="gross" @selected(($settings->encashment_basis ?? '') === 'gross')>{{ __('Gross salary') }}</option>
                 </x-forms.select>
             </div>
 
@@ -25,11 +25,11 @@
                 @php $div = (float) ($settings->encashment_divisor ?? 0); @endphp
                 <x-forms.select fieldId="encashment_divisor" fieldLabel="Divided by (days)" fieldName="encashment_divisor"
                     popover="Per-day value = monthly figure ÷ this number of days.">
-                    <option value="0" @selected($div < 1)>Days in the salary period (30 / 31)</option>
-                    <option value="30" @selected($div == 30)>30 days</option>
-                    <option value="26" @selected($div == 26)>26 working days</option>
+                    <option value="0" @selected($div < 1)>{{ __('Days in the salary period (30 / 31)') }}</option>
+                    <option value="30" @selected($div == 30)>{{ __('30 days') }}</option>
+                    <option value="26" @selected($div == 26)>{{ __('26 working days') }}</option>
                     @if ($div >= 1 && !in_array($div, [26.0, 30.0], true))
-                        <option value="{{ $div }}" selected>{{ rtrim(rtrim(number_format($div, 2), '0'), '.') }} days</option>
+                        <option value="{{ $div }}" selected>{{ rtrim(rtrim(number_format($div, 2), '0'), '.') }} {{ __('days') }}</option>
                     @endif
                 </x-forms.select>
             </div>
@@ -38,8 +38,8 @@
                 <x-forms.select fieldId="encashment_salary_source" fieldLabel="Take the salary from"
                     fieldName="encashment_salary_source"
                     popover="CTC is available for everyone with a salary on file. The last payslip reflects what was actually paid but is missing for anyone not yet paid.">
-                    <option value="ctc" @selected(($settings->encashment_salary_source ?? 'ctc') === 'ctc')>Employee CTC (÷ 12)</option>
-                    <option value="last_payslip" @selected(($settings->encashment_salary_source ?? '') === 'last_payslip')>Latest payslip</option>
+                    <option value="ctc" @selected(($settings->encashment_salary_source ?? 'ctc') === 'ctc')>{{ __('Employee CTC (÷ 12)') }}</option>
+                    <option value="last_payslip" @selected(($settings->encashment_salary_source ?? '') === 'last_payslip')>{{ __('Latest payslip') }}</option>
                 </x-forms.select>
             </div>
 
@@ -53,7 +53,7 @@
         @php
             $leaveTypesForEl = \App\Models\LeaveType::where('paid', 1)->orderBy('type_name')->get(['id', 'type_name']);
         @endphp
-        <h4 class="enc-head enc-head--split">Earned Leave</h4>
+        <h4 class="enc-head enc-head--split">{{ __('Earned Leave') }}</h4>
         <div class="row">
             <div class="col-lg-3 col-md-6">
                 <x-forms.select fieldId="earned_leave_type_id" fieldLabel="Earned Leave type" fieldName="earned_leave_type_id"
@@ -83,13 +83,13 @@
                 <input type="hidden" name="earned_leave_starts_from" id="earned_leave_starts_from" value="{{ $elFrom?->format('Y-m') }}">
                 <div class="enc-pair">
                     <select class="form-control select-picker" id="el_from_month" data-size="8">
-                        <option value="">Month</option>
+                        <option value="">{{ __('Month') }}</option>
                         @foreach (range(1, 12) as $m)
                             <option value="{{ sprintf('%02d', $m) }}" @selected($elFrom && $elFrom->month === $m)>{{ \Carbon\Carbon::create(2000, $m, 1)->format('F') }}</option>
                         @endforeach
                     </select>
                     <select class="form-control select-picker" id="el_from_year" data-size="8">
-                        <option value="">Year</option>
+                        <option value="">{{ __('Year') }}</option>
                         @foreach (range(now()->year - 3, now()->year + 1) as $y)
                             <option value="{{ $y }}" @selected($elFrom && $elFrom->year === $y)>{{ $y }}</option>
                         @endforeach
@@ -99,7 +99,7 @@
         </div>
 
         <div class="enc-example">
-            <span class="enc-example__title"><i class="fa fa-calculator mr-1"></i>Example</span>
+            <span class="enc-example__title"><i class="fa fa-calculator mr-1"></i>{{ __('Example') }}</span>
             <span id="encashment-example"></span>
         </div>
 

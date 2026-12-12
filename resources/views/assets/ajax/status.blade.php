@@ -2,16 +2,16 @@
     <div class="col-sm-12">
         <x-form id="status-asset-form">
             <div class="add-client bg-white rounded">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Change Status: {{ $asset->name }}</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Change Status: :v1', ['v1' => $asset->name]) }}</h4>
 
                 <div class="row p-20">
                     <div class="col-12">
-                        <p class="f-14 mb-0">Now: {!! $asset->statusBadge() !!}</p>
+                        <p class="f-14 mb-0">{{ __('Now') }}: {!! $asset->statusBadge() !!}</p>
                     </div>
 
                     @if ($choices->isEmpty())
                         <div class="col-12">
-                            <p class="f-14 text-dark-grey mt-3 mb-0">There is no status this asset can be moved to by hand.</p>
+                            <p class="f-14 text-dark-grey mt-3 mb-0">{{ __('There is no status this asset can be moved to by hand.') }}</p>
                         </div>
                     @else
                         <div class="col-md-6">
@@ -41,7 +41,7 @@
                         @if ($asset->status === 'assigned')
                             <div class="col-12">
                                 <p class="f-13 text-danger mt-3 mb-0"><i class="fa fa-exclamation-triangle mr-1"></i>
-                                    The asset is with an employee: marking it lost closes their hand-over as lost.
+                                    {{ __('The asset is with an employee: marking it lost closes their hand-over as lost.') }}
                                     To record an amount to recover from them, use Take Return, "Not returned, lost" instead.</p>
                             </div>
                         @endif

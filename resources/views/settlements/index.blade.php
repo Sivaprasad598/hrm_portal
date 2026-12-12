@@ -45,11 +45,11 @@
         {{-- Start one --}}
         <div class="card bg-white border-0 b-shadow-4 mb-3">
             <div class="card-header bg-white border-bottom p-3">
-                <h6 class="mb-0 f-14">Work out a settlement</h6>
+                <h6 class="mb-0 f-14">{{ __('Work out a settlement') }}</h6>
                 <p class="mb-0 f-12 text-lightest">
-                    Salary to the last day, leave not taken and gratuity where the service qualifies — less
-                    notice not served, advances still owed and the statutory deductions. Nothing is saved until
-                    you keep it.
+                    {{ __('Salary to the last day, leave not taken and gratuity where the service qualifies — less') }}
+                    {{ __('notice not served, advances still owed and the statutory deductions. Nothing is saved until') }}
+                    {{ __('you keep it.') }}
                 </p>
             </div>
             <div class="card-body p-3">
@@ -57,7 +57,7 @@
                     <div class="col-md-4 mb-2">
                         <label class="f-12 text-dark-grey">@lang('app.employee')</label>
                         <select id="s-employee" class="form-control f-14" data-live-search="true">
-                            <option value="">Choose…</option>
+                            <option value="">{{ __('Choose…') }}</option>
                             @foreach ($employees as $employee)
                                 <option value="{{ $employee->id }}">
                                     {{ $employee->name }}{{ $employee->employee_card_id ? ' · ' . $employee->employee_card_id : '' }}
@@ -66,16 +66,16 @@
                         </select>
                     </div>
                     <div class="col-md-3 mb-2">
-                        <label class="f-12 text-dark-grey">Last working day</label>
+                        <label class="f-12 text-dark-grey">{{ __('Last working day') }}</label>
                         <input type="date" id="s-last-day" class="form-control f-14" value="{{ now()->toDateString() }}">
                     </div>
                     <div class="col-md-2 mb-2">
-                        <button type="button" class="btn btn-primary f-14 w-100" id="s-work-out">Work it out</button>
+                        <button type="button" class="btn btn-primary f-14 w-100" id="s-work-out">{{ __('Work it out') }}</button>
                     </div>
                 </div>
 
                 @if ($awaiting !== [])
-                    <p class="f-12 text-lightest mb-1 mt-2">Resigned and not yet settled:</p>
+                    <p class="f-12 text-lightest mb-1 mt-2">{{ __('Resigned and not yet settled:') }}</p>
                     @foreach ($awaiting as $person)
                         <a href="#" class="badge badge-light border mr-1 mb-1 f-12 pick-leaver"
                            data-user="{{ $person->user_id }}"
@@ -96,26 +96,26 @@
                             <table class="table table-sm f-13 draft-line" id="s-workings"></table>
                         </div>
                         <div class="col-md-5">
-                            <p class="f-12 text-dark-grey mb-1">Adjust before keeping it</p>
+                            <p class="f-12 text-dark-grey mb-1">{{ __('Adjust before keeping it') }}</p>
                             <div class="row">
                                 <div class="col-6 mb-2">
-                                    <label class="f-11 text-lightest">Leave days to pay</label>
+                                    <label class="f-11 text-lightest">{{ __('Leave days to pay') }}</label>
                                     <input type="number" step="0.5" min="0" class="form-control form-control-sm f-13 adjust" id="s-leave">
                                 </div>
                                 <div class="col-6 mb-2">
-                                    <label class="f-11 text-lightest">Notice days short</label>
+                                    <label class="f-11 text-lightest">{{ __('Notice days short') }}</label>
                                     <input type="number" step="1" min="0" class="form-control form-control-sm f-13 adjust" id="s-notice">
                                 </div>
                                 <div class="col-6 mb-2">
-                                    <label class="f-11 text-lightest">Bonus / anything agreed</label>
+                                    <label class="f-11 text-lightest">{{ __('Bonus / anything agreed') }}</label>
                                     <input type="number" step="0.01" min="0" class="form-control form-control-sm f-13 adjust" id="s-bonus">
                                 </div>
                                 <div class="col-6 mb-2">
-                                    <label class="f-11 text-lightest">Anything else to recover</label>
+                                    <label class="f-11 text-lightest">{{ __('Anything else to recover') }}</label>
                                     <input type="number" step="0.01" min="0" class="form-control form-control-sm f-13 adjust" id="s-recover">
                                 </div>
                                 <div class="col-12 mb-2">
-                                    <label class="f-11 text-lightest">Note on the statement</label>
+                                    <label class="f-11 text-lightest">{{ __('Note on the statement') }}</label>
                                     <input type="text" class="form-control form-control-sm f-13" id="s-note" maxlength="500">
                                 </div>
                                 <div class="col-12">
@@ -133,9 +133,9 @@
         {{-- Everything on record --}}
         <div class="card bg-white border-0 b-shadow-4">
             <div class="card-header bg-white border-bottom p-3">
-                <h6 class="mb-0 f-14">Settlements</h6>
+                <h6 class="mb-0 f-14">{{ __('Settlements') }}</h6>
                 <p class="mb-0 f-12 text-lightest">
-                    A draft is recomputed whenever it is opened. Agreeing one fixes the figures for good.
+                    {{ __('A draft is recomputed whenever it is opened. Agreeing one fixes the figures for good.') }}
                 </p>
             </div>
             <div class="table-responsive">
@@ -143,11 +143,11 @@
                     <thead>
                         <tr>
                             <th>@lang('app.employee')</th>
-                            <th>Last day</th>
-                            <th class="text-right">Owed</th>
-                            <th class="text-right">Recovered</th>
-                            <th class="text-right">Net</th>
-                            <th>Status</th>
+                            <th>{{ __('Last day') }}</th>
+                            <th class="text-right">{{ __('Owed') }}</th>
+                            <th class="text-right">{{ __('Recovered') }}</th>
+                            <th class="text-right">{{ __('Net') }}</th>
+                            <th>{{ __('Status') }}</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -171,21 +171,21 @@
                                     @endif
                                 </td>
                                 <td class="text-right">
-                                    <a href="{{ route('settlements.statement', ['id' => $row->id]) }}" class="f-12 mr-2">Statement</a>
+                                    <a href="{{ route('settlements.statement', ['id' => $row->id]) }}" class="f-12 mr-2">{{ __('Statement') }}</a>
                                     @if ($row->status === 'draft')
-                                        <a href="#" class="f-12 mr-2 agree-settlement" data-id="{{ $row->id }}">Agree</a>
+                                        <a href="#" class="f-12 mr-2 agree-settlement" data-id="{{ $row->id }}">{{ __('Agree') }}</a>
                                     @elseif ($row->status === 'agreed')
-                                        <a href="#" class="f-12 mr-2 pay-settlement" data-id="{{ $row->id }}">Mark paid</a>
+                                        <a href="#" class="f-12 mr-2 pay-settlement" data-id="{{ $row->id }}">{{ __('Mark paid') }}</a>
                                     @endif
                                     @if (in_array($row->status, ['draft', 'agreed']))
-                                        <a href="#" class="f-12 text-red cancel-settlement" data-id="{{ $row->id }}">Withdraw</a>
+                                        <a href="#" class="f-12 text-red cancel-settlement" data-id="{{ $row->id }}">{{ __('Withdraw') }}</a>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="7" class="text-center text-lightest p-5 f-13">
-                                    Nobody has been settled yet.
+                                    {{ __('Nobody has been settled yet.') }}
                                 </td>
                             </tr>
                         @endforelse

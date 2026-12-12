@@ -42,8 +42,8 @@ class GstInvoice
 
     public static function canUse(): bool
     {
-        return user() && ((bool) array_intersect(['admin', 'manager_admin', 'ceo', 'vice_president', 'cfo', 'hr'], user_roles())
-            || user()->permission('view_invoices') === 'all');
+        return \App\Services\Access\Permit::has('finance_access', ['admin', 'manager_admin', 'ceo', 'vice_president', 'cfo', 'hr'])
+            || (user() && user()->permission('view_invoices') === 'all');
     }
 
     /** The company's invoice settings, with India's defaults. */
@@ -242,6 +242,7 @@ class GstInvoice
             'dueDate' => !empty($meta['due_date']) ? Carbon::parse($meta['due_date']) : null,
             'status' => $meta['status'] ?? 'draft',
             'project' => $meta['project'] ?? null,
+            'irn' => $meta['irn'] ?? null,
             'logo' => OfferLetter::logo($forPdf),
             'stamp' => $c['show_stamp'] ? OfferLetter::stamp($letter, $forPdf) : null,
             'states' => self::STATES,

@@ -14,19 +14,19 @@
         @if ($canEdit)<a href="#" class="crm-muted ml-auto" onclick="event.preventDefault(); crmDelete('{{ route('crm.tenders.tasks.destroy', [$t->id, $k->id]) }}', 'Remove this task.', '{{ $tabUrl('team') }}')"><i class="fa fa-times"></i></a>@endif
     </div>
 @empty
-    <p class="crm-muted">No tasks yet. Give each document to someone with a date; they see it on their My Day.</p>
+    <p class="crm-muted">{{ __('No tasks yet. Give each document to someone with a date; they see it on their My Day.') }}</p>
 @endforelse
 @if ($canEdit)
     <form id="tn-task" class="crm-form row mt-3" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.tenders.tasks.store', $t->id) }}', {panel: '{{ $tabUrl('team') }}'})">
         @csrf
-        <div class="col-md-4 form-group"><label>Document</label>
-            <select name="document" class="form-control"><option value="">-- other task --</option>
+        <div class="col-md-4 form-group"><label>{{ __('Document') }}</label>
+            <select name="document" class="form-control"><option value="">-- {{ __('other task') }} --</option>
                 @foreach (Options::pairs('tender_document') as $dk => $dv)<option value="{{ $dk }}">{{ $dv }}</option>@endforeach</select></div>
-        <div class="col-md-4 form-group"><label>Task</label><input type="text" name="title" class="form-control" maxlength="191" placeholder="Empty = Prepare: the document"></div>
-        <div class="col-md-2 form-group"><label>Who <sup>*</sup></label>
+        <div class="col-md-4 form-group"><label>{{ __('Task') }}</label><input type="text" name="title" class="form-control" maxlength="191" placeholder="{{ __('Empty = Prepare: the document') }}"></div>
+        <div class="col-md-2 form-group"><label>{{ __('Who') }} <sup>*</sup></label>
             <select name="assignee_id" class="form-control"><option value="">--</option>@foreach ($staffList as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach</select></div>
-        <div class="col-md-2 form-group"><label>By</label><input type="date" name="due_date" class="form-control" min="{{ now($tz)->toDateString() }}"></div>
-        <div class="col-12"><button class="btn btn-primary btn-sm">Add task</button></div>
+        <div class="col-md-2 form-group"><label>{{ __('By') }}</label><input type="date" name="due_date" class="form-control" min="{{ now($tz)->toDateString() }}"></div>
+        <div class="col-12"><button class="btn btn-primary btn-sm">{{ __('Add task') }}</button></div>
     </form>
 @endif
 <script>

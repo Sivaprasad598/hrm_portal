@@ -1,13 +1,13 @@
 <div class="row">
     <div class="col-sm-12">
         <div class="bg-white rounded">
-            <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Import Assets</h4>
+            <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Import Assets') }}</h4>
 
             <div class="p-20" id="import-upload">
                 <ol class="f-14 text-dark-grey pl-3 mb-3">
-                    <li><a href="{{ route('assets.import.template') }}" class="font-weight-600"><i class="fa fa-download mr-1"></i>Download the template</a>
+                    <li><a href="{{ route('assets.import.template') }}" class="font-weight-600"><i class="fa fa-download mr-1"></i>{{ __('Download the template') }}</a>
                         and fill one row per asset. The second sheet explains each column.</li>
-                    <li>To load assets that people already hold, put their <strong>Employee ID</strong> and the <strong>Assigned On</strong> date.</li>
+                    <li>{{ __('To load assets that people already hold, put their') }} <strong>{{ __('Employee ID') }}</strong> {{ __('and the') }} <strong>{{ __('Assigned On') }}</strong> {{ __('date.') }}</li>
                     <li>Upload it. Every row is checked and shown to you first; nothing is saved until you press Import.</li>
                 </ol>
 
@@ -16,7 +16,7 @@
                         :fieldRequired="true" fieldHeight="110" />
                 </x-form>
 
-                <x-forms.button-primary id="check-import" class="mr-3" icon="search">Check the File</x-forms.button-primary>
+                <x-forms.button-primary id="check-import" class="mr-3" icon="search">{{ __('Check the File') }}</x-forms.button-primary>
                 <x-forms.button-secondary id="cancel-import">@lang('app.cancel')</x-forms.button-secondary>
             </div>
 

@@ -23,21 +23,21 @@
         @include('biometric.nav', ['active' => $activeTab])
 
         <div class="alert alert-info f-13">
-            <strong>Shifts come from the ERP.</strong>
-            The biometric system exposes no shift, roster or week-off data, so each attended day is measured
+            <strong>{{ __('Shifts come from the ERP.') }}</strong>
+            {{ __('The biometric system exposes no shift, roster or week-off data, so each attended day is measured') }}
             against the employee's ERP schedule, or the default shift
             <strong>{{ Calendar::label($defaultShift) }}</strong> where none is rostered.
-            The detected pattern is inferred from punches and only suggests — nothing here changes a roster.
+            {{ __('The detected pattern is inferred from punches and only suggests — nothing here changes a roster.') }}
         </div>
 
         @if ($shiftConflict)
             <div class="alert alert-warning f-13">
-                <strong>Conflicting office hours.</strong>
+                <strong>{{ __('Conflicting office hours.') }}</strong>
                 Attendance settings say <strong>{{ $shiftConflict['settings'][0] }}–{{ $shiftConflict['settings'][1] }}</strong>,
                 but the default shift <strong>{{ $shiftConflict['shift_name'] }}</strong> is
                 <strong>{{ $shiftConflict['shift'][0] }}–{{ $shiftConflict['shift'][1] }}</strong>.
                 These figures follow the shift record, which is what the ERP's attendance code uses.
-                Aligning the two is recommended.
+                {{ __('Aligning the two is recommended.') }}
             </div>
         @endif
 
@@ -69,9 +69,9 @@
 
         @if ($s['assumed'] > 0)
             <p class="f-12 text-lightest mb-3">
-                {{ $s['assumed'] }} of {{ $s['employees'] }} biometric code(s) are not linked to an ERP employee, so they are
-                measured against the default shift and without leave or division holidays.
-                <a href="{{ route('biometric.employees') }}">Link them</a> for exact figures.
+                {{ $s['assumed'] }} of {{ $s['employees'] }} {{ __('biometric code(s) are not linked to an ERP employee, so they are') }}
+                {{ __('measured against the default shift and without leave or division holidays.') }}
+                <a href="{{ route('biometric.employees') }}">{{ __('Link them') }}</a> for exact figures.
             </p>
         @endif
 
@@ -87,7 +87,7 @@
                         <input type="date" name="end_date" value="{{ $endDate }}" class="form-control f-14">
                     </div>
                     <div class="col-md-3 mb-2">
-                        <label class="f-12 text-dark-grey">Pattern</label>
+                        <label class="f-12 text-dark-grey">{{ __('Pattern') }}</label>
                         <select name="match" class="form-control f-14">
                             <option value="">@lang('app.all')</option>
                             @foreach (Detector::MATCH_LABELS as $key => $label)
@@ -96,7 +96,7 @@
                         </select>
                     </div>
                     <div class="col-md-3 mb-2">
-                        <label class="f-12 text-dark-grey">Device</label>
+                        <label class="f-12 text-dark-grey">{{ __('Device') }}</label>
                         <select name="controller_code" class="form-control f-14">
                             <option value="">@lang('app.all')</option>
                             @foreach ($devices as $code => $name)
@@ -116,14 +116,14 @@
                     <thead>
                         <tr>
                             <th class="f-12">@lang('app.employee')</th>
-                            <th class="f-12">Assigned Shift</th>
-                            <th class="f-12">Detected Pattern</th>
-                            <th class="f-12">Days</th>
-                            <th class="f-12">On Time</th>
-                            <th class="f-12">Late</th>
-                            <th class="f-12">Early Exits</th>
-                            <th class="f-12">Overtime</th>
-                            <th class="f-12">Short</th>
+                            <th class="f-12">{{ __('Assigned Shift') }}</th>
+                            <th class="f-12">{{ __('Detected Pattern') }}</th>
+                            <th class="f-12">{{ __('Days') }}</th>
+                            <th class="f-12">{{ __('On Time') }}</th>
+                            <th class="f-12">{{ __('Late') }}</th>
+                            <th class="f-12">{{ __('Early Exits') }}</th>
+                            <th class="f-12">{{ __('Overtime') }}</th>
+                            <th class="f-12">{{ __('Short') }}</th>
                             <th class="f-12"></th>
                         </tr>
                     </thead>
@@ -143,14 +143,14 @@
                                 <td class="f-13">
                                     {{ Calendar::label($row['assigned']) }}
                                     @if ($row['assumed'])
-                                        <div class="f-11 text-lightest">default, assumed</div>
+                                        <div class="f-11 text-lightest">{{ __('default, assumed') }}</div>
                                     @endif
                                 </td>
                                 <td class="f-13">
                                     {{ $d['label'] }}
                                     <div class="f-11">
                                         @if ($d['start'])
-                                            <span class="text-lightest">median {{ $d['start'] }}–{{ $d['end'] ?? '?' }}</span>
+                                            <span class="text-lightest">{{ __('median') }} {{ $d['start'] }}–{{ $d['end'] ?? '?' }}</span>
                                         @endif
                                         <span class="badge badge-{{ $confidenceColours[$d['confidence']] ?? 'secondary' }} f-10">{{ $d['confidence'] }}</span>
                                         <span class="badge badge-{{ $matchColours[$row['match']] ?? 'secondary' }} f-10">{{ Detector::MATCH_LABELS[$row['match']] }}</span>
@@ -159,7 +159,7 @@
                                 <td class="f-13">
                                     {{ $row['days_attended'] }}
                                     @if ($row['off_day_days'])
-                                        <div class="f-11 text-lightest">{{ $row['off_day_days'] }} off-day</div>
+                                        <div class="f-11 text-lightest">{{ $row['off_day_days'] }} {{ __('off-day') }}</div>
                                     @endif
                                 </td>
                                 <td class="f-13">{{ $row['on_time_pct'] !== null ? $row['on_time_pct'] . '%' : '--' }}</td>
@@ -184,7 +184,7 @@
                                 <td class="text-right">
                                     @if (isset($employeeIds['c:' . $row['emp_code']]))
                                         <a href="{{ route('biometric.profile', ['employee' => $employeeIds['c:' . $row['emp_code']], 'start_date' => $startDate, 'end_date' => $endDate]) }}"
-                                           class="btn btn-sm btn-outline-secondary f-11">Employee 360</a>
+                                           class="btn btn-sm btn-outline-secondary f-11">{{ __('Employee 360') }}</a>
                                     @endif
                                 </td>
                             </tr>
@@ -192,7 +192,7 @@
                             <tr>
                                 <td colspan="10" class="text-center py-5">
                                     <p class="mb-1 f-15 text-dark-grey">@lang('messages.noRecordFound')</p>
-                                    <p class="mb-0 f-13 text-lightest">No attendance in this period.</p>
+                                    <p class="mb-0 f-13 text-lightest">{{ __('No attendance in this period.') }}</p>
                                 </td>
                             </tr>
                         @endforelse
@@ -202,10 +202,10 @@
 
             <p class="f-11 text-lightest px-3 py-2 mb-0 border-top-grey">
                 Late follows the ERP rule: strict shifts only, after start plus the shift's late-mark grace. Half days
-                count as late. Detected patterns use median first-in and last-out: arrival must fall within
+                {{ __('count as late. Detected patterns use median first-in and last-out: arrival must fall within') }}
                 {{ Detector::TOLERANCE_MINUTES }} minutes of an ERP shift's start, while departure may differ by up to
-                {{ intdiv(Detector::END_TOLERANCE_MINUTES, 60) }} hours, since staying late is overtime rather than
-                a different shift. Confidence rises with more days and steadier arrival.
+                {{ intdiv(Detector::END_TOLERANCE_MINUTES, 60) }} {{ __('hours, since staying late is overtime rather than') }}
+                {{ __('a different shift. Confidence rises with more days and steadier arrival.') }}
             </p>
         </x-cards.data>
 

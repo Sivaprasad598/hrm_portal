@@ -4,7 +4,7 @@
     <div class="col-sm-12">
         <x-form id="assign-asset-form">
             <div class="add-client bg-white rounded">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Assign Asset</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Assign Asset') }}</h4>
 
                 <div class="row p-20">
                     <div class="col-md-6">
@@ -14,19 +14,19 @@
                             <input type="hidden" name="asset_id" value="{{ $asset->id }}">
                         @else
                             <x-forms.select fieldId="assign_asset_id" fieldLabel="Asset" fieldName="asset_id" :fieldRequired="true" search="true">
-                                <option value="">-- Choose an available asset --</option>
+                                <option value="">-- {{ __('Choose an available asset') }} --</option>
                                 @foreach ($availableAssets as $a)
                                     <option value="{{ $a->id }}" data-condition="{{ $a->condition }}">{{ $a->name }} ({{ $a->asset_code }}){{ $a->type ? ' · ' . $a->type->name : '' }}</option>
                                 @endforeach
                             </x-forms.select>
                             @if ($availableAssets->isEmpty())
-                                <small class="text-danger">No asset is available. Add one under Assets → Asset List.</small>
+                                <small class="text-danger">{{ __('No asset is available. Add one under Assets → Asset List.') }}</small>
                             @endif
                         @endif
                     </div>
                     <div class="col-md-6">
                         <x-forms.select fieldId="assign_user_id" fieldLabel="Employee" fieldName="user_id" :fieldRequired="true" search="true">
-                            <option value="">-- Choose the employee --</option>
+                            <option value="">-- {{ __('Choose the employee') }} --</option>
                             @foreach ($employees as $e)
                                 <option value="{{ $e->id }}" @selected($employeeId == $e->id)>{{ $e->name }}{{ $e->employee_id ? ' (' . $e->employee_id . ')' : '' }}</option>
                             @endforeach
@@ -52,12 +52,12 @@
                             fieldPlaceholder="Accessories handed over (charger, bag, case), purpose, anything to remember" />
                     </div>
                     <div class="col-12">
-                        <p class="f-12 text-dark-grey mb-0 mt-2"><i class="fa fa-info-circle mr-1"></i>The employee is notified by email and in the app.</p>
+                        <p class="f-12 text-dark-grey mb-0 mt-2"><i class="fa fa-info-circle mr-1"></i>{{ __('The employee is notified by email and in the app.') }}</p>
                     </div>
                 </div>
 
                 <x-form-actions>
-                    <x-forms.button-primary id="save-assign" class="mr-3" icon="check">Assign</x-forms.button-primary>
+                    <x-forms.button-primary id="save-assign" class="mr-3" icon="check">{{ __('Assign') }}</x-forms.button-primary>
                     <x-forms.button-secondary id="cancel-assign">@lang('app.cancel')</x-forms.button-secondary>
                 </x-form-actions>
             </div>

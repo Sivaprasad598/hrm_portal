@@ -3,7 +3,7 @@
         <x-form id="initiateExitForm">
             <div class="add-client bg-white rounded">
                 <h4 class="mb-0 p-20 f-21 font-weight-700 text-capitalize border-bottom-grey">
-                    Initiate Exit — {{ $employee->name }}
+                    {{ __('Initiate Exit') }} — {{ $employee->name }}
                 </h4>
 
                 <input type="hidden" name="user_id" value="{{ $employee->id }}">
@@ -21,7 +21,7 @@
                                 <strong class="f-15">{{ $employee->name }}</strong><br>
                                 <span class="text-muted f-13">{{ $employee->email }}</span><br>
                                 @if($employee->employeeDetail)
-                                    <span class="text-muted f-12">Employee ID: {{ $employee->employeeDetail->employee_id ?? '--' }}</span>
+                                    <span class="text-muted f-12">{{ __('Employee ID: :v1', ['v1' => $employee->employeeDetail->employee_id ?? '--']) }}</span>
                                 @endif
                             </div>
                         </div>
@@ -30,13 +30,13 @@
                     {{-- Exit Type --}}
                     <div class="col-lg-6 col-md-6">
                         <x-forms.select fieldId="exit_type" :fieldLabel="'Exit Type'" fieldName="exit_type" :fieldRequired="true">
-                            <option value="">-- Select Exit Type --</option>
-                            <option value="resignation">Resignation</option>
-                            <option value="termination">Termination</option>
-                            <option value="contract_end">Contract End</option>
-                            <option value="retirement">Retirement</option>
-                            <option value="absconded">Absconded</option>
-                            <option value="other">Other</option>
+                            <option value="">-- {{ __('Select Exit Type') }} --</option>
+                            <option value="resignation">{{ __('Resignation') }}</option>
+                            <option value="termination">{{ __('Termination') }}</option>
+                            <option value="contract_end">{{ __('Contract End') }}</option>
+                            <option value="retirement">{{ __('Retirement') }}</option>
+                            <option value="absconded">{{ __('Absconded') }}</option>
+                            <option value="other">{{ __('Other') }}</option>
                         </x-forms.select>
                     </div>
 
@@ -75,7 +75,7 @@
 
                 <x-form-actions>
                     <x-forms.button-primary id="initiateExitBtn" class="mr-3" icon="check">
-                        Initiate Exit
+                        {{ __('Initiate Exit') }}
                     </x-forms.button-primary>
                     <x-forms.button-secondary id="closeInitiateForm">
                         @lang('app.cancel')

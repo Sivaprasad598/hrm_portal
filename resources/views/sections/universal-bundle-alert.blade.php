@@ -7,12 +7,12 @@
             </div>
             <div class="flex-grow-1 min-w-0" style="min-width: 0;">
                 <div class="d-flex align-items-center flex-wrap mb-1">
-                    <h5 class="mb-0 mr-2 ">Universal Bundle Available</h5>
-                    <span class="badge badge-primary">Best Value</span>
+                    <h5 class="mb-0 mr-2 ">{{ __('Universal Bundle Available') }}</h5>
+                    <span class="badge badge-primary">{{ __('Best Value') }}</span>
                 </div>
                 <p class="mb-2 text-muted" style="overflow-wrap: break-word;">
-                    Get all current and future modules with a single purchase.
-                    <a href="{{ $universalBundleLink }}" target="_blank" class="font-weight-bold">Learn more →</a>
+                    {{ __('Get all current and future modules with a single purchase.') }}
+                    <a href="{{ $universalBundleLink }}" target="_blank" class="font-weight-bold">{{ __('Learn more →') }}</a>
                 </p>
                 <div class="d-flex flex-wrap align-items-center">
                     <a href="{{ $universalBundleLink }}" target="_blank" class="btn btn-primary btn-sm">
@@ -26,7 +26,7 @@
                 </div>
             </div>
         </div>
-        <a href="{{ route('dashboard.universal_bundle_alert_dismiss') }}" id="universal-bundle-alert-dismiss" class="flex-shrink-0 ml-2 text-muted" data-toggle="tooltip" data-placement="left" data-original-title="Close permanently – will not show in future" title="Close permanently – will not show in future">
+        <a href="{{ route('dashboard.universal_bundle_alert_dismiss') }}" id="universal-bundle-alert-dismiss" class="flex-shrink-0 ml-2 text-muted" data-toggle="tooltip" data-placement="left" data-original-title="{{ __('Close permanently – will not show in future') }}" title="{{ __('Close permanently – will not show in future') }}">
             <i class="fa fa-times fa-lg"></i>
         </a>
     </div>
@@ -46,10 +46,10 @@
         <div class="modal-content overflow-hidden">
             <div class="modal-header">
                 <div>
-                    <h5 class="modal-title font-weight-bold" id="universalBundleModulesModalLabel">Universal Bundle - Included Modules</h5>
-                    <p class="mb-0 small text-muted">Get access to all these modules plus future releases.</p>
+                    <h5 class="modal-title font-weight-bold" id="universalBundleModulesModalLabel">{{ __('Universal Bundle - Included Modules') }}</h5>
+                    <p class="mb-0 small text-muted">{{ __('Get access to all these modules plus future releases.') }}</p>
                 </div>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -66,11 +66,11 @@
                                 <p class="mb-0 small text-muted text-truncate">{{ $item['summary'] ?? '' }}</p>
                                 <div class="d-flex align-items-center flex-wrap small mt-1">
                                     @if(isset($item['rating']))<span class="text-muted mr-2">{{ $item['rating'] ? number_format($item['rating'], 1) : '-' }} ★</span>@endif
-                                    @if(isset($item['number_of_sales']))<span class="text-muted mr-2">{{ $item['number_of_sales'] }} sales</span>@endif
+                                    @if(isset($item['number_of_sales']))<span class="text-muted mr-2">{{ $item['number_of_sales'] }} {{ __('sales') }}</span>@endif
                                     @if(isset($item['price']))<span class="font-weight-bold text-success">${{ number_format($item['price'], 2) }}</span>@endif
                                 </div>
                             </div>
-                            <a href="{{ $item['product_link'] ?? '#' }}" target="_blank" class="btn btn-link btn-sm flex-shrink-0 p-0">View →</a>
+                            <a href="{{ $item['product_link'] ?? '#' }}" target="_blank" class="btn btn-link btn-sm flex-shrink-0 p-0">{{ __('View →') }}</a>
                         </div>
                         @endforeach
                     </div>

@@ -20,7 +20,7 @@
 {{-- Anyone people report to: their team first --}}
 @if (\App\Services\Attendance\CorrectionApprovals::teamUserIds() || \App\Services\Leaves\LeaveApprovals::isApprover())
     @include('dashboard.employee.team')
-    <div class="pd-team-title">Me</div>
+    <div class="pd-team-title">{{ __('Me') }}</div>
 @endif
 
 <div class="row">
@@ -28,16 +28,16 @@
     <div class="col-xl-3 col-md-6 mb-3">
         @php $a = $d['attendance']; @endphp
         <a href="{{ $attendanceUrl ?: 'javascript:;' }}" class="pd-card">
-            <div class="pd-label">This month <i class="bi bi-calendar-check"></i></div>
+            <div class="pd-label">{{ __('This month') }} <i class="bi bi-calendar-check"></i></div>
             @if ($a)
-                <div class="pd-big">{{ $fmt($a['paid']) }} <small>/ {{ $a['counted'] }} days paid</small></div>
+                <div class="pd-big">{{ $fmt($a['paid']) }} <small>{{ __('/ :v1 days paid', ['v1' => $a['counted']]) }}</small></div>
                 <div class="pd-sub">
                     <span class="{{ $a['lop'] > 0 ? 'bad' : '' }}">{{ $fmt($a['lop']) }} LOP</span> ·
-                    <span class="{{ $a['late'] > 0 ? 'bad' : '' }}">{{ $a['late'] }} late</span>
+                    <span class="{{ $a['late'] > 0 ? 'bad' : '' }}">{{ $a['late'] }} {{ __('late') }}</span>
                 </div>
                 <div class="pd-muted f-11 mt-1">{{ $a['cycle']->start->format('d M') }} – {{ $a['cycle']->end->format('d M') }}</div>
             @else
-                <div class="pd-muted">Not available</div>
+                <div class="pd-muted">{{ __('Not available') }}</div>
             @endif
         </a>
     </div>
@@ -45,7 +45,7 @@
     {{-- Leave balance --}}
     <div class="col-xl-3 col-md-6 mb-3">
         <a href="{{ $leavesUrl }}" class="pd-card">
-            <div class="pd-label">Leave balance <i class="bi bi-calendar2-heart"></i></div>
+            <div class="pd-label">{{ __('Leave balance') }} <i class="bi bi-calendar2-heart"></i></div>
             @if ($d['leave'])
                 {{-- Each type by name: what is left of what was given, and a bar of it --}}
                 <div class="pd-lbal">
@@ -59,11 +59,11 @@
                     @endforeach
                 </div>
             @else
-                <div class="pd-muted">No leave types assigned</div>
+                <div class="pd-muted">{{ __('No leave types assigned') }}</div>
             @endif
             @php $pending = collect($d['requests'] ?? [])->where('status', 'pending')->count(); @endphp
             @if ($pending)
-                <div class="pd-sub mt-2">{{ $pending }} request{{ $pending > 1 ? 's' : '' }} pending</div>
+                <div class="pd-sub mt-2">{{ __(':v1 request:v2 pending', ['v1' => $pending, 'v2' => $pending > 1 ? 's' : '']) }}</div>
             @endif
         </a>
     </div>
@@ -71,12 +71,12 @@
     {{-- Last payslip --}}
     <div class="col-xl-3 col-md-6 mb-3">
         <a href="{{ $d['payslip'] ? route('my-payslips.show', $d['payslip']['id']) : route('my-payslips.index') }}" class="pd-card">
-            <div class="pd-label">Last payslip <i class="bi bi-receipt"></i></div>
+            <div class="pd-label">{{ __('Last payslip') }} <i class="bi bi-receipt"></i></div>
             @if ($d['payslip'])
                 <div class="pd-big">{{ $money($d['payslip']['net']) }}</div>
-                <div class="pd-sub">{{ $d['payslip']['month'] }} · net pay</div>
+                <div class="pd-sub">{{ __(':v1 · net pay', ['v1' => $d['payslip']['month']]) }}</div>
             @else
-                <div class="pd-muted">No payslip issued yet</div>
+                <div class="pd-muted">{{ __('No payslip issued yet') }}</div>
             @endif
         </a>
     </div>
@@ -84,13 +84,13 @@
     {{-- My assets --}}
     <div class="col-xl-3 col-md-6 mb-3">
         <a href="{{ $assetsUrl }}" class="pd-card">
-            <div class="pd-label">My assets <i class="bi bi-laptop"></i></div>
+            <div class="pd-label">{{ __('My assets') }} <i class="bi bi-laptop"></i></div>
             @if ($d['assets'])
-                <div class="pd-big">{{ count($d['assets']) }} <small>held</small></div>
+                <div class="pd-big">{{ count($d['assets']) }} <small>{{ __('held') }}</small></div>
                 <div class="pd-sub text-truncate" title="{{ implode(', ', $d['assets']) }}">{{ implode(', ', array_slice($d['assets'], 0, 3)) }}</div>
             @else
                 <div class="pd-big">0</div>
-                <div class="pd-sub">No assets assigned to you</div>
+                <div class="pd-sub">{{ __('No assets assigned to you') }}</div>
             @endif
         </a>
     </div>
@@ -101,7 +101,7 @@
     <div class="col-xl-7 mb-3">
         <div class="pd-card">
             <div class="pd-head">This week
-                @if ($attendanceUrl)<a href="{{ $attendanceUrl }}">Full calendar</a>@endif
+                @if ($attendanceUrl)<a href="{{ $attendanceUrl }}">{{ __('Full calendar') }}</a>@endif
             </div>
             @if ($d['week'])
                 <div class="pd-week">
@@ -128,7 +128,7 @@
                     @endforeach
                 </div>
             @else
-                <div class="pd-muted">Not available</div>
+                <div class="pd-muted">{{ __('Not available') }}</div>
             @endif
         </div>
     </div>
@@ -136,7 +136,7 @@
     {{-- My leave requests --}}
     <div class="col-xl-5 mb-3">
         <div class="pd-card">
-            <div class="pd-head">My leave requests <a href="{{ $leavesUrl }}">All</a></div>
+            <div class="pd-head">{{ __('My leave requests') }} <a href="{{ $leavesUrl }}">{{ __('All') }}</a></div>
             @if ($d['requests'])
                 <ul class="pd-list">
                     @foreach ($d['requests'] as $r)
@@ -147,7 +147,7 @@
                     @endforeach
                 </ul>
             @else
-                <div class="pd-muted">No leave requests yet. <a href="{{ $leavesUrl }}">Apply for leave</a></div>
+                <div class="pd-muted">{{ __('No leave requests yet.') }} <a href="{{ $leavesUrl }}">{{ __('Apply for leave') }}</a></div>
             @endif
         </div>
     </div>
@@ -157,7 +157,7 @@
     {{-- Upcoming holidays --}}
     <div class="col-xl-4 col-md-6 mb-3">
         <div class="pd-card">
-            <div class="pd-head">Upcoming holidays</div>
+            <div class="pd-head">{{ __('Upcoming holidays') }}</div>
             @if ($d['holidays'])
                 <ul class="pd-list">
                     @foreach ($d['holidays'] as $h)
@@ -165,7 +165,7 @@
                     @endforeach
                 </ul>
             @else
-                <div class="pd-muted">No holidays coming up</div>
+                <div class="pd-muted">{{ __('No holidays coming up') }}</div>
             @endif
         </div>
     </div>
@@ -173,7 +173,7 @@
     {{-- Colleagues this week: names only --}}
     <div class="col-xl-{{ $d['otBank'] !== null ? '5' : '8' }} col-md-6 mb-3">
         <div class="pd-card">
-            <div class="pd-head">Celebrations this week</div>
+            <div class="pd-head">{{ __('Celebrations this week') }}</div>
             @if ($d['celebrations'])
                 <ul class="pd-list">
                     @foreach ($d['celebrations'] as $c)
@@ -184,7 +184,7 @@
                     @endforeach
                 </ul>
             @else
-                <div class="pd-muted">No birthdays or work anniversaries this week</div>
+                <div class="pd-muted">{{ __('No birthdays or work anniversaries this week') }}</div>
             @endif
         </div>
     </div>
@@ -193,9 +193,9 @@
     @if ($d['otBank'] !== null)
         <div class="col-xl-3 col-md-6 mb-3">
             <a href="{{ route('employees.show', $me->id) }}?tab=ot-bank" class="pd-card">
-                <div class="pd-label">Overtime balance <i class="bi bi-hourglass-split"></i></div>
-                <div class="pd-big">{{ $fmt($d['otBank']) }} <small>hours</small></div>
-                <div class="pd-sub">available to use</div>
+                <div class="pd-label">{{ __('Overtime balance') }} <i class="bi bi-hourglass-split"></i></div>
+                <div class="pd-big">{{ $fmt($d['otBank']) }} <small>{{ __('hours') }}</small></div>
+                <div class="pd-sub">{{ __('available to use') }}</div>
             </a>
         </div>
     @endif

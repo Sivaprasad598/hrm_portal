@@ -31,8 +31,8 @@
     <div class="border rounded p-3 mb-4" id="sandwich-rule">
         <div class="d-flex align-items-start justify-content-between flex-wrap">
             <div class="mr-3" style="max-width: 760px">
-                <h4 class="f-15 font-weight-bold text-dark mb-1">Sandwich rule</h4>
-                <p class="f-12 text-dark-grey mb-2">When on, weekly offs, holidays and roster Day Offs that fall <b>between</b> days of one leave
+                <h4 class="f-15 font-weight-bold text-dark mb-1">{{ __('Sandwich rule') }}</h4>
+                <p class="f-12 text-dark-grey mb-2">{{ __('When on, weekly offs, holidays and roster Day Offs that fall') }} <b>{{ __('between') }}</b> days of one leave
                     request count as leave: they are taken from that leave's balance, and inside unpaid (LOP) leave they are unpaid.
                     Off days at the start or end of a request, or just next to a leave, are never counted.</p>
                 <p class="f-12 text-lightest mb-0">Example (Sunday weekly off): leave Saturday to Monday is 3 days with the rule on, 2 days with it off.
@@ -41,7 +41,7 @@
             <div class="custom-control custom-switch mt-1">
                 <input type="checkbox" class="custom-control-input" id="sandwich_rule"
                        @checked((bool) (\Illuminate\Support\Facades\DB::table('leave_settings')->value('sandwich_rule') ?? false))>
-                <label class="custom-control-label f-14" for="sandwich_rule">Use the sandwich rule</label>
+                <label class="custom-control-label f-14" for="sandwich_rule">{{ __('Use the sandwich rule') }}</label>
             </div>
         </div>
     </div>
@@ -57,9 +57,9 @@
         ];
     @endphp
     <div class="border rounded p-3 mb-4" id="approval-steps">
-        <h4 class="f-15 font-weight-bold text-dark mb-1">Leave approval steps</h4>
+        <h4 class="f-15 font-weight-bold text-dark mb-1">{{ __('Leave approval steps') }}</h4>
         <p class="f-12 text-dark-grey mb-3">A leave goes through the ticked steps in this order and counts only after the last one approves it.
-            A step with nobody for it (no manager or division head set, or the applicant themselves) is skipped.
+            {{ __('A step with nobody for it (no manager or division head set, or the applicant themselves) is skipped.') }}
             HR can approve ahead of a step, with a note.</p>
         {{-- The CEO step goes with the manager step (a manager's own leave), so it has no box of its own --}}
         @foreach (array_diff_key(\App\Services\Leaves\LeaveApprovals::STEPS, ['ceo' => 1]) as $key => $label)
@@ -70,12 +70,12 @@
             </label>
         @endforeach
         <div class="d-flex align-items-center flex-wrap mt-3">
-            <span class="f-14 mr-2">If the manager or division head has not decided in</span>
+            <span class="f-14 mr-2">{{ __('If the manager or division head has not decided in') }}</span>
             <input type="number" min="0" max="30" id="escalate_after_days" class="form-control height-35 f-14 mr-2" style="width: 80px"
                    value="{{ (int) ($chainSetting->escalate_after_days ?? 2) }}">
-            <span class="f-14">day(s), move it on to the next step <span class="text-lightest f-12">(0: wait)</span></span>
+            <span class="f-14">{{ __('day(s), move it on to the next step') }} <span class="text-lightest f-12">{{ __('(0: wait)') }}</span></span>
         </div>
-        <button type="button" class="btn btn-primary btn-sm mt-3" id="save-approval-steps"><i class="fa fa-check mr-1"></i>Save approval steps</button>
+        <button type="button" class="btn btn-primary btn-sm mt-3" id="save-approval-steps"><i class="fa fa-check mr-1"></i>{{ __('Save approval steps') }}</button>
     </div>
 
     {{-- Replaced by the approval steps above: the old "reporting manager can pre-approve" choice (kept, hidden).

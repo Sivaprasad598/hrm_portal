@@ -1,7 +1,7 @@
 <x-form id="editCurrency">
     <div class="modal-header">
         <h5 class="modal-title" id="modelHeading">@lang('app.editCurrency')</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span
                 aria-hidden="true">×</span></button>
     </div>
     <div class="modal-body">
@@ -88,7 +88,7 @@
                                     fieldName="currency_position"
                                     :popover="__('messages.currency.currencyPosition')">
                         <option
-                            @if ($currency->currency_position == 'left') selected @endif
+                            @if ($currency->currency_position == 'left') {{ __('selected') }} @endif
                         value="left">@lang('modules.currencySettings.left')</option>
                         <option @if ($currency->currency_position == 'right') selected
                                 @endif value="right">@lang('modules.currencySettings.right')</option>

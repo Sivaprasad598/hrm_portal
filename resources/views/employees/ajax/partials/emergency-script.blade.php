@@ -19,15 +19,15 @@
 
     // ── Dynamic Emergency Contact rows ───────────────────────
     var ecRelationOptions =
-        '<option value="">-- Select --</option>' +
-        '<option value="Spouse">Spouse</option>' +
-        '<option value="Father">Father</option>' +
-        '<option value="Mother">Mother</option>' +
-        '<option value="Brother">Brother</option>' +
-        '<option value="Sister">Sister</option>' +
-        '<option value="Friend">Friend</option>' +
-        '<option value="Colleague">Colleague</option>' +
-        '<option value="Other">Other</option>';
+        '<option value="">-- {{ __('Select') }} --</option>' +
+        '<option value="Spouse">{{ __('Spouse') }}</option>' +
+        '<option value="Father">{{ __('Father') }}</option>' +
+        '<option value="Mother">{{ __('Mother') }}</option>' +
+        '<option value="Brother">{{ __('Brother') }}</option>' +
+        '<option value="Sister">{{ __('Sister') }}</option>' +
+        '<option value="Friend">{{ __('Friend') }}</option>' +
+        '<option value="Colleague">{{ __('Colleague') }}</option>' +
+        '<option value="Other">{{ __('Other') }}</option>';
 
     function renumberEcRows() {
         $('#emergencyContactRows tr').each(function (i) {
@@ -41,7 +41,7 @@
             '<td><input type="hidden" name="emergency_id[]" value=""><input type="text" name="emergency_name[]" class="form-control ec-name" maxlength="100"></td>' +
             '<td><select name="emergency_relation[]" class="form-control ec-relation">' + ecRelationOptions + '</select></td>' +
             '<td><input type="text" name="emergency_number[]" class="form-control ec-number" maxlength="20"></td>' +
-            '<td class="align-middle text-center"><button type="button" class="btn btn-sm btn-outline-danger ec-remove-row" title="Remove row"><i class="fa fa-trash"></i></button></td>' +
+            '<td class="align-middle text-center"><button type="button" class="btn btn-sm btn-outline-danger ec-remove-row" title="{{ __('Remove row') }}"><i class="fa fa-trash"></i></button></td>' +
             '</tr>';
         $('#emergencyContactRows').append(row);
         renumberEcRows();

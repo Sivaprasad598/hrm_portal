@@ -19,12 +19,12 @@
                     <span class="text-lightest font-weight-normal">· {{ $from->format('d M Y') }} – {{ $to->format('d M Y') }}</span></h6>
                 {{-- Any dates (up to today); opens on this salary period --}}
                 <div class="d-flex align-items-center flex-wrap" style="gap:8px;">
-                    <label class="mb-0 f-13 text-dark-grey" for="ta-range">Duration</label>
+                    <label class="mb-0 f-13 text-dark-grey" for="ta-range">{{ __('Duration') }}</label>
                     <input type="text" id="ta-range" readonly
                            class="form-control form-control-sm f-13" style="width:240px; cursor:pointer; background-color:#fff !important;"
                            value="{{ $from->format(company()->date_format) }} @lang('app.to') {{ $to->format(company()->date_format) }}">
                     @unless ($defaultRange)
-                        <a href="{{ route('my-team.attendance') }}" class="btn btn-secondary btn-sm f-13">This period</a>
+                        <a href="{{ route('my-team.attendance') }}" class="btn btn-secondary btn-sm f-13">{{ __('This period') }}</a>
                     @endunless
                 </div>
             </div>
@@ -33,13 +33,13 @@
                 <table class="table table-hover mb-0 f-13">
                     <thead>
                         <tr>
-                            <th>Employee</th>
-                            @if ($isCurrent)<th>Today</th>@endif
-                            <th class="text-right">Paid days</th>
+                            <th>{{ __('Employee') }}</th>
+                            @if ($isCurrent)<th>{{ __('Today') }}</th>@endif
+                            <th class="text-right">{{ __('Paid days') }}</th>
                             <th class="text-right">LOP</th>
-                            <th class="text-right">Late</th>
-                            <th class="text-right">Leave days</th>
-                            <th class="text-right">Pending leave</th>
+                            <th class="text-right">{{ __('Late') }}</th>
+                            <th class="text-right">{{ __('Leave days') }}</th>
+                            <th class="text-right">{{ __('Pending leave') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -75,7 +75,7 @@
                                 <td class="text-right">{{ $r['leave'] }}</td>
                                 <td class="text-right">
                                     @if ($pending)
-                                        <a href="{{ route('leaves.index') }}" class="badge badge-warning" title="Waiting for you or for HR">{{ $pending }} pending</a>
+                                        <a href="{{ route('leaves.index') }}" class="badge badge-warning" title="{{ __('Waiting for you or for HR') }}">{{ $pending }} {{ __('pending') }}</a>
                                     @else
                                         <span class="text-lightest">—</span>
                                     @endif

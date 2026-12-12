@@ -8,20 +8,20 @@
     <div class="bg-white rounded b-shadow-4 p-20 mb-3">
         <div class="d-flex flex-wrap justify-content-between align-items-start">
             <div class="mb-2">
-                <a href="{{ route('job-positions.index') }}" class="f-13 text-dark-grey"><i class="fa fa-arrow-left mr-1"></i>Positions</a>
+                <a href="{{ route('job-positions.index') }}" class="f-13 text-dark-grey"><i class="fa fa-arrow-left mr-1"></i>{{ __('Positions') }}</a>
                 <h4 class="f-21 font-weight-normal mb-1 mt-1">{{ $position->title }} {!! $position->statusBadge() !!}</h4>
                 <div class="f-13 text-dark-grey">
                     {{ $position->code }}
                     · {{ \App\Models\JobPosition::TYPES[$position->employment_type] ?? $position->employment_type }}
                     · {{ $position->experienceText() }}
                     @if ($position->salaryText()) · {{ $position->salaryText() }} @endif
-                    @if ($position->closing_date) · closes {{ $position->closing_date->format($fmt) }} @endif
+                    @if ($position->closing_date) · {{ __('closes') }} {{ $position->closing_date->format($fmt) }} @endif
                 </div>
             </div>
             @if ($canManage)
                 <div class="mb-2">
-                    <a href="{{ route('candidates.create', ['position_id' => $position->id]) }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-user-plus mr-1"></i>Add Candidate</a>
-                    <a href="{{ route('job-positions.edit', $position->id) }}" class="btn btn-secondary rounded f-14 openRightModal ml-1"><i class="fa fa-edit mr-1"></i>Edit</a>
+                    <a href="{{ route('candidates.create', ['position_id' => $position->id]) }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-user-plus mr-1"></i>{{ __('Add Candidate') }}</a>
+                    <a href="{{ route('job-positions.edit', $position->id) }}" class="btn btn-secondary rounded f-14 openRightModal ml-1"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>
                 </div>
             @endif
         </div>
@@ -63,8 +63,8 @@
                         <div class="text-dark-grey">{{ $round->isTest() ? 'Test' : 'Interview' }} · {{ $round->passText() }}</div>
                         <div class="text-dark-grey">{{ $panel ?: 'Panel chosen at confirm' }}</div>
                         @if ($results->isNotEmpty())
-                            <div class="mt-1"><span class="text-success">{{ $results->where('result', 'passed')->count() }} cleared</span>
-                                · <span class="text-danger">{{ $results->where('result', 'failed')->count() }} not</span></div>
+                            <div class="mt-1"><span class="text-success">{{ $results->where('result', 'passed')->count() }} {{ __('cleared') }}</span>
+                                · <span class="text-danger">{{ $results->where('result', 'failed')->count() }} {{ __('not') }}</span></div>
                         @endif
                     </div>
                 @endforeach
@@ -73,13 +73,13 @@
 
         @if ($position->description)
             <details class="mt-2">
-                <summary class="f-13 text-primary cursor-pointer">Job description</summary>
+                <summary class="f-13 text-primary cursor-pointer">{{ __('Job description') }}</summary>
                 <div class="rc-pre mt-2">{{ $position->description }}</div>
             </details>
         @endif
     </div>
 
-    <h5 class="f-16 font-weight-600 mb-2">Candidates</h5>
+    <h5 class="f-16 font-weight-600 mb-2">{{ __('Candidates') }}</h5>
     <div class="rc-board mb-3">
         @foreach (array_merge(\App\Models\JobApplication::ACTIVE, ['joined', 'rejected', 'on_hold', 'withdrawn']) as $stage)
             @php $inStage = $applications->where('stage', $stage); @endphp

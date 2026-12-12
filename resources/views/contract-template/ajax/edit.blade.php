@@ -72,7 +72,7 @@ $manageContractTypePermission = user()->permission('manage_contract_type');
                                 <select class="form-control select-picker" name="currency_id" id="currency_id">
                                     @foreach ($currencies as $currency)
                                     <option
-                                        @if ($currency->id == $contract->currency_id) selected @endif
+                                        @if ($currency->id == $contract->currency_id) {{ __('selected') }} @endif
                                         value="{{ $currency->id }}">
                                         {{ $currency->currency_code . ' (' . $currency->currency_symbol . ')' }}
                                     </option>

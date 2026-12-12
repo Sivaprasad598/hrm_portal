@@ -2,8 +2,8 @@
     <div class="modal-dialog d-flex justify-content-center align-items-center modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="modelHeading">Approval Message</h5>
-                <button type="button"  class="close" data-dismiss="modal" aria-label="Close"><span
+                <h5 class="modal-title" id="modelHeading">{{ __('Approval Message') }}</h5>
+                <button type="button"  class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span
                         aria-hidden="true">×</span></button>
             </div>
             <div class="modal-body">

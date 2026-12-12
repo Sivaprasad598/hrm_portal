@@ -149,20 +149,20 @@
             <form method="GET" action="{{ route('payroll-dashboard.index') }}">
                 <div class="pd-filter__row">
                     <div class="pd-field pd-field--wide">
-                        <label for="pd-preset">Period</label>
+                        <label for="pd-preset">{{ __('Period') }}</label>
                         <select id="pd-preset" name="preset" class="form-control" onchange="this.form.from.value=''; this.form.to.value=''; this.form.submit();">
                             @foreach ($presets as $key => $label)
                                 <option value="{{ $key }}" @selected($preset === $key)>{{ $label }}</option>
                             @endforeach
-                            <option value="custom" @selected($preset === 'custom')>Chosen dates</option>
+                            <option value="custom" @selected($preset === 'custom')>{{ __('Chosen dates') }}</option>
                         </select>
                     </div>
                     <div class="pd-field">
-                        <label for="pd-from">From</label>
+                        <label for="pd-from">{{ __('From') }}</label>
                         <input id="pd-from" type="date" name="from" class="form-control" value="{{ $from->toDateString() }}">
                     </div>
                     <div class="pd-field">
-                        <label for="pd-to">To</label>
+                        <label for="pd-to">{{ __('To') }}</label>
                         <input id="pd-to" type="date" name="to" class="form-control" value="{{ $to->toDateString() }}">
                     </div>
                     <button type="submit" class="btn-primary rounded f-14 pd-btn"><i class="fa fa-check mr-1"></i>@lang('app.apply')</button>
@@ -173,11 +173,11 @@
                 <div class="pd-filter__foot">
                     <label class="pd-check">
                         <input type="checkbox" name="include_drafts" value="1" @checked($includeDrafts) onchange="this.form.submit()">
-                        <span>Include payslips still in draft</span>
+                        <span>{{ __('Include payslips still in draft') }}</span>
                     </label>
                     <span class="pd-filter__note">
-                        <i class="fa fa-info-circle mr-1"></i>A payslip counts here when its pay period <strong>started</strong> between these dates,
-                        so no payslip is ever counted twice.
+                        <i class="fa fa-info-circle mr-1"></i>{{ __('A payslip counts here when its pay period') }} <strong>{{ __('started') }}</strong> between these dates,
+                        {{ __('so no payslip is ever counted twice.') }}
                     </span>
                 </div>
             </form>
@@ -186,22 +186,22 @@
         @if ($rows === [])
             <div class="card bg-white border-0 b-shadow-4">
                 <div class="card-body text-center p-5">
-                    <h6 class="f-16 mb-2">No payslips in this stretch</h6>
+                    <h6 class="f-16 mb-2">{{ __('No payslips in this stretch') }}</h6>
                     <p class="f-13 text-lightest mb-3">
                         {{ $from->format('d M Y') }} to {{ $to->format('d M Y') }}{{ $includeDrafts ? '' : ' — drafts are left out; tick "Include payslips still in draft" to see them' }}.
                     </p>
-                    <a href="{{ route('payroll-run.index') }}" class="btn btn-sm btn-primary">Run payroll</a>
+                    <a href="{{ route('payroll-run.index') }}" class="btn btn-sm btn-primary">{{ __('Run payroll') }}</a>
                 </div>
             </div>
         @else
             <div class="pd-strip mb-3">
                 <span class="pd-chip pd-chip--dark"><i class="fa fa-calendar-alt mr-1"></i>{{ implode(' · ', $periods) }}</span>
-                <span class="pd-chip">{{ $totals['payslips'] }} payslip(s) · {{ $totals['employees'] }} employee(s)</span>
-                <span class="pd-chip">{{ $totals['paid_count'] }} paid</span>
+                <span class="pd-chip">{{ __(':v1 payslip(s) · :v2 employee(s)', ['v1' => $totals['payslips'], 'v2' => $totals['employees']]) }}</span>
+                <span class="pd-chip">{{ $totals['paid_count'] }} {{ __('paid') }}</span>
                 @if ($includeDrafts)
-                    <span class="pd-chip pd-chip--warn">drafts included</span>
+                    <span class="pd-chip pd-chip--warn">{{ __('drafts included') }}</span>
                 @endif
-                <span class="ml-auto f-12 text-lightest">Click any card for the full list</span>
+                <span class="ml-auto f-12 text-lightest">{{ __('Click any card for the full list') }}</span>
             </div>
 
             @foreach ($sections as $section)
@@ -224,7 +224,7 @@
                             <div class="pd-mini__body">
                                 <div class="pd-mini__label" title="{{ $element['name'] }}">{{ $element['name'] }}</div>
                                 <div class="pd-mini__value">{{ $money($element['total']) }}</div>
-                                <div class="pd-mini__sub">{{ $element['people'] }} employee(s)</div>
+                                <div class="pd-mini__sub">{{ __(':v1 employee(s)', ['v1' => $element['people']]) }}</div>
                             </div>
                         </div>
                     @endforeach
@@ -236,15 +236,15 @@
                 <div class="pd-returns mb-4">
                     <div class="pd-returns__head">
                         <div>
-                            <h6>Statutory reports</h6>
-                            <p>The returns for one pay period, built from its {{ $includeDrafts ? 'payslips, drafts included' : 'approved and paid payslips' }}.</p>
+                            <h6>{{ __('Statutory reports') }}</h6>
+                            <p>{{ __('The returns for one pay period, built from its :v1.', ['v1' => $includeDrafts ? 'payslips, drafts included' : 'approved and paid payslips']) }}</p>
                         </div>
                         <select id="pd-return-period" class="form-control">
                             @foreach ($returnPeriods as $p)
                                 <option value="{{ $p['month'] }}|{{ $p['year'] }}">{{ $p['label'] }}</option>
                             @endforeach
                         </select>
-                        <a href="javascript:;" class="btn btn-primary btn-sm f-13 pd-download" data-what="bundle"><i class="fa fa-file-archive mr-1"></i>Download all (ZIP)</a>
+                        <a href="javascript:;" class="btn btn-primary btn-sm f-13 pd-download" data-what="bundle"><i class="fa fa-file-archive mr-1"></i>{{ __('Download all (ZIP)') }}</a>
                     </div>
                     <div class="pd-returns__grid">
                         @foreach ([
@@ -262,7 +262,7 @@
                                     <span class="pd-return__fmt">{{ $fmt }}</span>
                                 </div>
                                 <div class="pd-return__desc">{{ $desc }}</div>
-                                <a href="javascript:;" class="pd-download" data-what="{{ $what }}"><i class="fa fa-download mr-1"></i>Download</a>
+                                <a href="javascript:;" class="pd-download" data-what="{{ $what }}"><i class="fa fa-download mr-1"></i>{{ __('Download') }}</a>
                             </div>
                         @endforeach
                     </div>
@@ -275,17 +275,17 @@
                 <div class="col-12 mb-3">
                     <div class="pd-panel">
                         <div class="pd-panel__head">
-                            <h6>By division</h6>
-                            <p>Largest cost first.</p>
+                            <h6>{{ __('By division') }}</h6>
+                            <p>{{ __('Largest cost first.') }}</p>
                         </div>
                         <div class="table-responsive">
                             <table class="table mb-0 dash-table">
                                 <thead>
                                     <tr>
-                                        <th>Division</th>
-                                        <th class="num">Payslips</th>
-                                        <th class="num">Paid</th>
-                                        <th class="num">Cost</th>
+                                        <th>{{ __('Division') }}</th>
+                                        <th class="num">{{ __('Payslips') }}</th>
+                                        <th class="num">{{ __('Paid') }}</th>
+                                        <th class="num">{{ __('Cost') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -307,8 +307,8 @@
                 <div class="col-12 mb-3">
                     <div class="pd-panel">
                         <div class="pd-panel__head">
-                            <h6>Individual payouts</h6>
-                            <p>{{ count($rows) }} payslip(s) · highest paid first</p>
+                            <h6>{{ __('Individual payouts') }}</h6>
+                            <p>{{ __(':v1 payslip(s) · highest paid first', ['v1' => count($rows)]) }}</p>
                         </div>
                         <div class="table-responsive" style="max-height: 52vh">
                             <table class="table table-hover mb-0 dash-table">
@@ -316,10 +316,10 @@
                                     <tr>
                                         <th>@lang('app.employee')</th>
                                         <th>@lang('app.month')</th>
-                                        <th class="num">Gross</th>
-                                        <th class="num">Deductions</th>
-                                        <th class="num">Extras</th>
-                                        <th class="num">Paid</th>
+                                        <th class="num">{{ __('Gross') }}</th>
+                                        <th class="num">{{ __('Deductions') }}</th>
+                                        <th class="num">{{ __('Extras') }}</th>
+                                        <th class="num">{{ __('Paid') }}</th>
                                         <th class="num"></th>
                                     </tr>
                                 </thead>
@@ -369,15 +369,15 @@
                         <h5 class="modal-title mb-0" id="pd-title">—</h5>
                         <p class="mb-0 f-12" id="pd-range"></p>
                     </div>
-                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="{{ __('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body p-0">
                     <div class="p-3 border-bottom d-flex flex-wrap align-items-center" style="gap: 10px">
                         <div id="pd-summary" class="d-flex flex-wrap mr-auto" style="gap: 16px"></div>
-                        <input type="search" id="pd-search" class="form-control form-control-sm" placeholder="Search employee" style="width: 200px">
-                        <button type="button" class="btn btn-sm btn-success" id="pd-csv"><i class="fa fa-download mr-1"></i>Export CSV</button>
+                        <input type="search" id="pd-search" class="form-control form-control-sm" placeholder="{{ __('Search employee') }}" style="width: 200px">
+                        <button type="button" class="btn btn-sm btn-success" id="pd-csv"><i class="fa fa-download mr-1"></i>{{ __('Export CSV') }}</button>
                     </div>
                     <div class="table-responsive" style="max-height: 62vh">
                         <table class="table table-hover mb-0 f-13 pd-table">
@@ -386,7 +386,7 @@
                             <tfoot id="pd-foot"></tfoot>
                         </table>
                     </div>
-                    <p class="p-4 mb-0 text-center f-13 text-lightest" id="pd-empty" style="display:none">Nothing in this list for the dates chosen.</p>
+                    <p class="p-4 mb-0 text-center f-13 text-lightest" id="pd-empty" style="display:none">{{ __('Nothing in this list for the dates chosen.') }}</p>
                 </div>
             </div>
         </div>

@@ -58,16 +58,16 @@
                     <div>
                         <h5 class="f-15 f-w-500 mb-0">Today, {{ $todayStats['date']->format('D d M') }}
                             @if ($todayStats['holiday'])
-                                <span class="badge badge-info ml-1 f-12">Holiday: {{ $todayStats['holiday'] }}</span>
+                                <span class="badge badge-info ml-1 f-12">{{ __('Holiday: :v1', ['v1' => $todayStats['holiday']]) }}</span>
                             @elseif ($todayStats['week_off'])
-                                <span class="badge badge-light border ml-1 f-12">Weekly off</span>
+                                <span class="badge badge-light border ml-1 f-12">{{ __('Weekly off') }}</span>
                             @endif
                         </h5>
-                        <span class="f-12 text-lightest">Punches up to {{ $fmt($lastPull?->finished_at ?? $lastPull?->started_at) }}</span>
-                        <a href="{{ route('biometric.punch-log') }}" class="f-12 ml-2">Punch Log →</a>
+                        <span class="f-12 text-lightest">{{ __('Punches up to :v1', ['v1' => $fmt($lastPull?->finished_at ?? $lastPull?->started_at)]) }}</span>
+                        <a href="{{ route('biometric.punch-log') }}" class="f-12 ml-2">{{ __('Punch Log →') }}</a>
                     </div>
                     @if ($access['resolve'])
-                        <button type="button" id="bio-latest" class="btn btn-secondary btn-sm"><i class="fa fa-sync-alt mr-1"></i> Get latest punches</button>
+                        <button type="button" id="bio-latest" class="btn btn-secondary btn-sm"><i class="fa fa-sync-alt mr-1"></i> {{ __('Get latest punches') }}</button>
                     @endif
                 </div>
                 <div class="bio-today">
@@ -86,12 +86,12 @@
             <div class="card-body p-3 d-flex flex-wrap align-items-center justify-content-between">
                 <div class="mb-2 mb-md-0">
                     @if ($status->schedulerRunning())
-                        <span class="badge badge-success p-2 f-12"><i class="fa fa-sync-alt mr-1"></i> Automation running</span>
-                        <span class="f-12 text-lightest ml-1">scheduler last ran {{ $ago($status->schedulerLastTick()) }}</span>
+                        <span class="badge badge-success p-2 f-12"><i class="fa fa-sync-alt mr-1"></i> {{ __('Automation running') }}</span>
+                        <span class="f-12 text-lightest ml-1">{{ __('scheduler last ran :v1', ['v1' => $ago($status->schedulerLastTick())]) }}</span>
                     @else
-                        <span class="badge badge-danger p-2 f-12"><i class="fa fa-pause-circle mr-1"></i> Automation stopped</span>
+                        <span class="badge badge-danger p-2 f-12"><i class="fa fa-pause-circle mr-1"></i> {{ __('Automation stopped') }}</span>
                         <span class="f-12 text-dark-grey ml-1">
-                            The scheduler {{ $status->schedulerLastTick() ? 'last ran ' . $ago($status->schedulerLastTick()) : 'has not run' }} —
+                            {{ __('The scheduler') }} {{ $status->schedulerLastTick() ? 'last ran ' . $ago($status->schedulerLastTick()) : 'has not run' }} —
                             nothing pulls, writes attendance or makes payslips until it runs again. Use the buttons below meanwhile.
                         </span>
                     @endif
@@ -100,7 +100,7 @@
                     @foreach ([['Nightly run ' . ($setting?->stepTime('pull_time') ?? '01:00') . '–' . ($setting?->stepTime('reconcile_time') ?? '03:00'), $status->autoPull()], ['Write to ERP attendance', $status->autoPush()], ['Draft payslips', $status->autoPayslips()]] as [$label, $on])
                         <span class="bio-switch"><span class="bio-dot" style="background: {{ $on ? '#12b76a' : '#98a2b3' }}"></span>{{ $label }}: <strong>{{ $on ? 'On' : 'Off' }}</strong></span>
                     @endforeach
-                    <a href="{{ route('biometric-settings.index') }}" class="f-12"><i class="fa fa-cog"></i> Settings</a>
+                    <a href="{{ route('biometric-settings.index') }}" class="f-12"><i class="fa fa-cog"></i> {{ __('Settings') }}</a>
                 </div>
             </div>
         </div>
@@ -109,11 +109,11 @@
         <div class="bio-flow mb-3">
             <div class="card bg-white border-0 b-shadow-4 bio-step {{ $pullState }}">
                 <div class="card-body p-3">
-                    <div class="d-flex align-items-center mb-2"><span class="bio-step-no mr-2">1</span><span class="f-14 f-w-500">Pull from device</span></div>
+                    <div class="d-flex align-items-center mb-2"><span class="bio-step-no mr-2">1</span><span class="f-14 f-w-500">{{ __('Pull from device') }}</span></div>
                     <div class="bio-big text-dark">{{ $dataThrough ? $dataThrough->format('d M') : '—' }}</div>
-                    <div class="f-12 text-lightest mb-2">punches complete up to this day</div>
+                    <div class="f-12 text-lightest mb-2">{{ __('punches complete up to this day') }}</div>
                     <div class="f-12 text-dark-grey">
-                        Last pull: {{ $fmt($lastPull?->finished_at ?? $lastPull?->started_at) }}
+                        {{ __('Last pull') }}: {{ $fmt($lastPull?->finished_at ?? $lastPull?->started_at) }}
                         @if ($lastPull)
                             <span class="badge {{ $lastPull->status === 'failed' ? 'badge-danger' : 'badge-light border' }}">{{ ucfirst($lastPull->status) }}</span>
                         @endif
@@ -121,61 +121,61 @@
                     @if ($lastPull && $lastPull->status === 'failed')
                         <div class="f-11 text-red mt-1">{{ \Illuminate\Support\Str::limit($lastPull->message, 120) }}</div>
                     @endif
-                    <a href="{{ route('biometric.punch-log') }}" class="f-12 d-inline-block mt-2">Punch Log →</a>
+                    <a href="{{ route('biometric.punch-log') }}" class="f-12 d-inline-block mt-2">{{ __('Punch Log →') }}</a>
                 </div>
             </div>
 
             <div class="card bg-white border-0 b-shadow-4 bio-step {{ $exceptionDays > 0 ? 'bio-warn' : 'bio-ok' }}">
                 <div class="card-body p-3">
-                    <div class="d-flex align-items-center mb-2"><span class="bio-step-no mr-2">2</span><span class="f-14 f-w-500">Review device days</span></div>
+                    <div class="d-flex align-items-center mb-2"><span class="bio-step-no mr-2">2</span><span class="f-14 f-w-500">{{ __('Review device days') }}</span></div>
                     <div class="bio-big {{ $exceptionDays > 0 ? 'text-warning' : 'text-dark' }}">{{ $exceptionDays }}</div>
-                    <div class="f-12 text-lightest mb-2">device day(s) this cycle need a look (missing exit, single punch…)</div>
+                    <div class="f-12 text-lightest mb-2">{{ __('device day(s) this cycle need a look (missing exit, single punch…)') }}</div>
                     <div class="f-12 text-dark-grey mb-1">
                         Yesterday: <strong>{{ $openReviews }}</strong> open exception(s) for all employees
-                        (absent, late, short hours…)
+                        ({{ __('absent, late, short hours…') }})
                     </div>
-                    <div class="f-12 text-dark-grey">Built automatically after every pull.</div>
-                    <a href="{{ route('biometric.review') }}" class="f-12 d-inline-block mt-2 mr-2">Daily Review →</a>
-                    <a href="{{ route('biometric.exceptions') }}" class="f-12 d-inline-block mt-2 mr-2">Exceptions →</a>
-                    <a href="{{ route('biometric.attendance') }}" class="f-12 d-inline-block mt-2">Device Attendance →</a>
+                    <div class="f-12 text-dark-grey">{{ __('Built automatically after every pull.') }}</div>
+                    <a href="{{ route('biometric.review') }}" class="f-12 d-inline-block mt-2 mr-2">{{ __('Daily Review →') }}</a>
+                    <a href="{{ route('biometric.exceptions') }}" class="f-12 d-inline-block mt-2 mr-2">{{ __('Exceptions →') }}</a>
+                    <a href="{{ route('biometric.attendance') }}" class="f-12 d-inline-block mt-2">{{ __('Device Attendance →') }}</a>
                 </div>
             </div>
 
             <div class="card bg-white border-0 b-shadow-4 bio-step {{ $pushState }}">
                 <div class="card-body p-3">
-                    <div class="d-flex align-items-center mb-2"><span class="bio-step-no mr-2">3</span><span class="f-14 f-w-500">ERP attendance</span></div>
+                    <div class="d-flex align-items-center mb-2"><span class="bio-step-no mr-2">3</span><span class="f-14 f-w-500">{{ __('ERP attendance') }}</span></div>
                     <div class="bio-big {{ $pendingPush > 0 ? 'text-warning' : 'text-dark' }}">{{ $pendingPush }}</div>
-                    <div class="f-12 text-lightest mb-2">device day(s) not written to attendance yet</div>
+                    <div class="f-12 text-lightest mb-2">{{ __('device day(s) not written to attendance yet') }}</div>
                     <div class="f-12 text-dark-grey">
                         @if ($status->autoPush())
-                            Written automatically after each pull.
+                            {{ __('Written automatically after each pull.') }}
                         @else
-                            Automatic writing is <strong>off</strong> — use Attendance Sync.
+                            Automatic writing is <strong>{{ __('off') }}</strong> — use Attendance Sync.
                         @endif
-                        Last write: {{ $fmt($lastPush?->finished_at) }}
+                        {{ __('Last write') }}: {{ $fmt($lastPush?->finished_at) }}
                     </div>
-                    <a href="{{ route('biometric.attendance-sync') }}" class="f-12 d-inline-block mt-2">Attendance Sync →</a>
+                    <a href="{{ route('biometric.attendance-sync') }}" class="f-12 d-inline-block mt-2">{{ __('Attendance Sync →') }}</a>
                 </div>
             </div>
 
             <div class="card bg-white border-0 b-shadow-4 bio-step {{ $payState }}">
                 <div class="card-body p-3">
-                    <div class="d-flex align-items-center mb-2"><span class="bio-step-no mr-2">4</span><span class="f-14 f-w-500">Payslips</span></div>
+                    <div class="d-flex align-items-center mb-2"><span class="bio-step-no mr-2">4</span><span class="f-14 f-w-500">{{ __('Payslips') }}</span></div>
                     <div class="bio-big text-dark">{{ $lastCycle->label }}</div>
                     <div class="f-12 text-lightest mb-2">{{ $lastCycle->describe() }}</div>
                     <div class="f-12 text-dark-grey">
-                        {{ $draft }} to approve · {{ $approved }} approved · {{ $paid }} paid
+                        {{ $draft }} {{ __('to approve') }} · {{ $approved }} {{ __('approved') }} · {{ $paid }} {{ __('paid') }}
                     </div>
                     <div class="f-12 text-lightest mt-1">
                         Current cycle {{ $currentCycle->label }} ends {{ $currentCycle->end->format('d M') }};
                         @if ($status->autoPayslips())
-                            drafts are made automatically on {{ $currentCycle->end->copy()->addDay()->format('d M') }}.
+                            {{ __('drafts are made automatically on') }} {{ $currentCycle->end->copy()->addDay()->format('d M') }}.
                         @else
-                            automatic drafts are off.
+                            {{ __('automatic drafts are off.') }}
                         @endif
                     </div>
-                    <a href="{{ route('payslips.generated') }}" class="f-12 d-inline-block mt-2 mr-2">Payslips Issued →</a>
-                    <a href="{{ route('payroll-run.index') }}" class="f-12 d-inline-block mt-2">Payroll Run →</a>
+                    <a href="{{ route('payslips.generated') }}" class="f-12 d-inline-block mt-2 mr-2">{{ __('Payslips Issued →') }}</a>
+                    <a href="{{ route('payroll-run.index') }}" class="f-12 d-inline-block mt-2">{{ __('Payroll Run →') }}</a>
                 </div>
             </div>
         </div>
@@ -187,41 +187,41 @@
             <div class="col-lg-6 mb-3">
                 <div class="card bg-white border-0 b-shadow-4 h-100">
                     <div class="card-body p-3">
-                        <h5 class="f-15 f-w-500 mb-1">Pull now</h5>
+                        <h5 class="f-15 f-w-500 mb-1">{{ __('Pull now') }}</h5>
                         <p class="f-12 text-lightest mb-3">
-                            Runs steps 1–3 straight away: pulls from the device, rebuilds the device days and
+                            {{ __('Runs steps 1–3 straight away: pulls from the device, rebuilds the device days and') }}
                             {{ $status->autoPush() ? 'writes them into ERP attendance' : 'stops there (automatic writing is off)' }}.
-                            A day that already has attendance from somewhere else (web clock-in, manual entry) is left as it is.
+                            {{ __('A day that already has attendance from somewhere else (web clock-in, manual entry) is left as it is.') }}
                         </p>
 
                         <form id="bio-pull-form" class="row" autocomplete="off">
                             @csrf
                             <div class="col-md-12 mb-2">
-                                <label class="f-13 text-dark-grey mb-1">Employee</label>
+                                <label class="f-13 text-dark-grey mb-1">{{ __('Employee') }}</label>
                                 <select name="emp_code" id="bio-emp" class="form-control select-picker" data-live-search="true" data-size="8">
-                                    <option value="">Everybody</option>
+                                    <option value="">{{ __('Everybody') }}</option>
                                     @foreach ($mappedEmployees as $employee)
                                         <option value="{{ $employee->emp_code }}">{{ $employee->user?->name ?? $employee->employee_name }} ({{ $employee->emp_code }})</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="col-6 mb-2">
-                                <label class="f-13 text-dark-grey mb-1">From</label>
+                                <label class="f-13 text-dark-grey mb-1">{{ __('From') }}</label>
                                 <input type="date" name="start_date" class="form-control height-35 f-14" value="{{ $status->today()->copy()->subDays(3)->toDateString() }}">
                             </div>
                             <div class="col-6 mb-2">
-                                <label class="f-13 text-dark-grey mb-1">To</label>
+                                <label class="f-13 text-dark-grey mb-1">{{ __('To') }}</label>
                                 <input type="date" name="end_date" class="form-control height-35 f-14" value="{{ $status->today()->toDateString() }}">
                             </div>
                             <div class="col-md-12">
-                                <p class="f-11 text-lightest mb-2">Up to 31 days for everybody, 92 days for one employee.</p>
-                                <button type="button" id="bio-pull" class="btn btn-primary f-14"><i class="fa fa-download mr-1"></i> Pull now</button>
+                                <p class="f-11 text-lightest mb-2">{{ __('Up to 31 days for everybody, 92 days for one employee.') }}</p>
+                                <button type="button" id="bio-pull" class="btn btn-primary f-14"><i class="fa fa-download mr-1"></i> {{ __('Pull now') }}</button>
                             </div>
                         </form>
 
                         @if ($lastRun)
                             <div class="f-12 mt-3 p-2 rounded {{ $lastRun['ok'] ? 'bg-light' : 'alert-danger' }}">
-                                <strong>Last run</strong> ({{ $lastRun['trigger'] }}, {{ \Carbon\Carbon::parse($lastRun['at'])->diffForHumans() }}): {{ $lastRun['message'] }}
+                                <strong>{{ __('Last run') }}</strong> ({{ $lastRun['trigger'] }}, {{ \Carbon\Carbon::parse($lastRun['at'])->diffForHumans() }}): {{ $lastRun['message'] }}
                             </div>
                         @endif
                     </div>
@@ -233,7 +233,7 @@
             <div class="{{ $access['system'] ? 'col-lg-6' : 'col-lg-12' }} mb-3">
                 <div class="card bg-white border-0 b-shadow-4 h-100">
                     <div class="card-body p-3">
-                        <h5 class="f-15 f-w-500 mb-3">Needs attention</h5>
+                        <h5 class="f-15 f-w-500 mb-3">{{ __('Needs attention') }}</h5>
                         @php $attention = 0; @endphp
 
                         @if (!$dailyRun || $dailyRun->status !== 'reviewed' || $openReviews > 0 || !$dailyRun->device_complete)
@@ -242,18 +242,18 @@
                                 <i class="fa fa-clipboard-check {{ $openReviews > 0 ? 'text-warning' : 'text-primary' }} mt-1 mr-2"></i>
                                 <div class="f-13">
                                     @if (!$dailyRun || $dailyRun->status !== 'reviewed')
-                                        Yesterday ({{ $yesterday->format('D d M') }}) has not been reviewed yet.
+                                        {{ __('Yesterday') }} ({{ $yesterday->format('D d M') }}) {{ __('has not been reviewed yet.') }}
                                         @if ($access['system'])
                                             {{ $dailyRun?->last_error ? \Illuminate\Support\Str::limit($dailyRun->last_error, 90) . '.' : '' }}
                                             The night runs from {{ $setting?->stepTime('pull_time') ?? '01:00' }}; a pull that fails is retried every 15 minutes until {{ $setting?->stepTime('notify_time') ?? '09:00' }}.
                                         @endif
                                     @else
-                                        {{ $openReviews }} attendance exception(s) from {{ $yesterday->format('D d M') }} still open.
+                                        {{ $openReviews }} {{ __('attendance exception(s) from') }} {{ $yesterday->format('D d M') }} {{ __('still open.') }}
                                         @if (!$dailyRun->device_complete && $access['system'])
                                             <span class="text-warning">Device data was incomplete; it is pulled again automatically.</span>
                                         @endif
                                     @endif
-                                    <a href="{{ route('biometric.review', ['date' => $yesterday->toDateString()]) }}" class="f-12 d-block">Daily Review →</a>
+                                    <a href="{{ route('biometric.review', ['date' => $yesterday->toDateString()]) }}" class="f-12 d-block">{{ __('Daily Review →') }}</a>
                                 </div>
                             </div>
                         @endif
@@ -263,7 +263,7 @@
                             <div class="d-flex mb-3">
                                 <i class="fa fa-exclamation-triangle text-warning mt-1 mr-2"></i>
                                 <div class="f-13">{{ $exceptionDays }} day(s) this salary month need a look - a missing exit or a single punch.
-                                    <a href="{{ route('biometric.exceptions') }}" class="f-12 d-block">Exceptions →</a>
+                                    <a href="{{ route('biometric.exceptions') }}" class="f-12 d-block">{{ __('Exceptions →') }}</a>
                                 </div>
                             </div>
                         @endif
@@ -273,7 +273,7 @@
                             <div class="d-flex mb-3">
                                 <i class="fa fa-exclamation-circle text-red mt-1 mr-2"></i>
                                 <div class="f-13">The scheduler is not running, so nothing happens on its own.
-                                    <div class="f-12 text-lightest">On this PC: enable the Windows task "HRM Portal Scheduler". On the server: a cron entry running <code>php artisan schedule:run</code> every minute.</div>
+                                    <div class="f-12 text-lightest">{{ __('On this PC: enable the Windows task "HRM Portal Scheduler". On the server: a cron entry running') }} <code>php artisan schedule:run</code> {{ __('every minute.') }}</div>
                                 </div>
                             </div>
                         @endif
@@ -283,9 +283,9 @@
                             <div class="d-flex mb-3">
                                 <i class="fa fa-calendar-times text-danger mt-1 mr-2"></i>
                                 <div class="f-13">{{ number_format($unwrittenDays) }} employee-day(s) since {{ \Carbon\Carbon::parse($unwrittenFrom)->format('d M') }} have punches
-                                    but were never written into attendance, so payroll does not see them.
+                                    {{ __('but were never written into attendance, so payroll does not see them.') }}
                                     @if ($access['fetch'] ?? false)
-                                        <a href="{{ route('biometric.calendar') }}" class="f-12 d-block">Write them: Fetch Attendance over those dates →</a>
+                                        <a href="{{ route('biometric.calendar') }}" class="f-12 d-block">{{ __('Write them: Fetch Attendance over those dates →') }}</a>
                                     @endif
                                 </div>
                             </div>
@@ -296,7 +296,7 @@
                             <div class="d-flex mb-3">
                                 <i class="fa fa-user-slash text-warning mt-1 mr-2"></i>
                                 <div class="f-13">{{ $unmapped->count() }} active employee(s) are not linked to a device code, so their punches are not counted.
-                                    <a href="{{ route('biometric.employees') }}" class="f-12 d-block">Link them →</a>
+                                    <a href="{{ route('biometric.employees') }}" class="f-12 d-block">{{ __('Link them →') }}</a>
                                 </div>
                             </div>
                         @endif
@@ -306,7 +306,7 @@
                             <div class="d-flex mb-3">
                                 <i class="fa fa-file-invoice text-primary mt-1 mr-2"></i>
                                 <div class="f-13">{{ $draft }} draft payslip(s) for {{ $lastCycle->label }} are waiting for approval.
-                                    <a href="{{ route('payslips.generated') }}" class="f-12">Review →</a>
+                                    <a href="{{ route('payslips.generated') }}" class="f-12">{{ __('Review →') }}</a>
                                 </div>
                             </div>
                         @endif
@@ -330,13 +330,13 @@
                             <div class="d-flex mb-3">
                                 <i class="fa fa-door-open text-warning mt-1 mr-2"></i>
                                 <div class="f-13">{{ $departed }} person(s) who have left are still enrolled on a device.
-                                    <a href="{{ route('biometric.actions') }}" class="f-12">Notice →</a>
+                                    <a href="{{ route('biometric.actions') }}" class="f-12">{{ __('Notice →') }}</a>
                                 </div>
                             </div>
                         @endif
 
                         @if ($attention === 0)
-                            <p class="f-13 text-dark-grey mb-0"><i class="fa fa-check-circle text-success mr-1"></i> Nothing needs attention.</p>
+                            <p class="f-13 text-dark-grey mb-0"><i class="fa fa-check-circle text-success mr-1"></i> {{ __('Nothing needs attention.') }}</p>
                         @endif
                     </div>
                 </div>

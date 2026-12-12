@@ -61,7 +61,7 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="mr-2 mb-2 height-35 d-inline-flex align-items-center px-3">
-                                    Order Custom Logo apps
+                                    {{ __('Order Custom Logo apps') }}
                                 </x-forms.link-primary>
 
                             </div>

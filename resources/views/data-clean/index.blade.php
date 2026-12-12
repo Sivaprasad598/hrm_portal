@@ -25,24 +25,24 @@
         <x-setting-card>
             <x-slot name="header">
                 <div class="s-b-n-header" id="tabs">
-                    <h2 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Data Clean</h2>
+                    <h2 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Data Clean') }}</h2>
                 </div>
             </x-slot>
 
             <div class="col-lg-12 col-md-12 w-100 p-4">
 
                 <div class="alert alert-danger f-13">
-                    <strong>This permanently removes data.</strong>
+                    <strong>{{ __('This permanently removes data.') }}</strong>
                     Only the tables you tick are emptied; nothing else is added. A full database backup is taken first
                     (in <code>storage/app/backups</code>); if it fails, nothing is removed.
                 </div>
 
                 <div class="alert alert-info f-13">
-                    <strong>Always kept:</strong> the Super Admin login
+                    <strong>{{ __('Always kept:') }}</strong> the Super Admin login
                     ({{ $keptUsers->map(fn ($u) => $u->name . ' - ' . $u->email)->implode(', ') }}),
-                    company and module settings, <strong>payroll settings</strong> (Payslip Calculation), leave types and the leave policy,
-                    notice periods, holidays, <strong>General Shift</strong> and Day Off, biometric devices and connection settings,
-                    and the Super Admin, Employee and Client roles.
+                    company and module settings, <strong>{{ __('payroll settings') }}</strong> (Payslip Calculation), leave types and the leave policy,
+                    notice periods, holidays, <strong>{{ __('General Shift') }}</strong> and Day Off, biometric devices and connection settings,
+                    {{ __('and the Super Admin, Employee and Client roles.') }}
                 </div>
 
                 {{-- A div, not a form: the settings page already sits in a form, and a form inside a form is
@@ -53,10 +53,10 @@
                         @php $groupItems = $items[$key]; @endphp
                         <div class="dc-group" data-group="{{ $key }}">
                             <div class="dc-group-head">
-                                <input type="checkbox" class="dc-group-box mr-3 mt-1" title="Tick every table in this group">
+                                <input type="checkbox" class="dc-group-box mr-3 mt-1" title="{{ __('Tick every table in this group') }}">
                                 <div>
                                     <span class="f-15 font-weight-bold text-dark">{{ $label }}</span>
-                                    <span class="badge badge-light ml-2 f-12">{{ number_format(collect($groupItems)->sum(fn ($i) => $counts[$i] ?? 0)) }} rows</span>
+                                    <span class="badge badge-light ml-2 f-12">{{ number_format(collect($groupItems)->sum(fn ($i) => $counts[$i] ?? 0)) }} {{ __('rows') }}</span>
                                     <span class="badge badge-light ml-1 f-12 dc-picked d-none"></span>
                                     <span class="d-block f-12 text-dark-grey mt-1">{{ $description }}</span>
                                 </div>
@@ -83,9 +83,9 @@
                     @endforeach
 
                     <div class="mt-2">
-                        <a href="javascript:;" id="expand-all" class="f-13 mr-3">Show all tables</a>
-                        <a href="javascript:;" id="tick-all" class="f-13 mr-3">Tick everything (full fresh start)</a>
-                        <a href="javascript:;" id="tick-none" class="f-13">Untick all</a>
+                        <a href="javascript:;" id="expand-all" class="f-13 mr-3">{{ __('Show all tables') }}</a>
+                        <a href="javascript:;" id="tick-all" class="f-13 mr-3">{{ __('Tick everything (full fresh start)') }}</a>
+                        <a href="javascript:;" id="tick-none" class="f-13">{{ __('Untick all') }}</a>
                     </div>
 
                     <div class="row mt-4">
@@ -97,7 +97,7 @@
                     <div class="w-100 border-top-grey mt-3">
                         <x-setting-form-actions>
                             <x-forms.button-primary id="run-data-clean" class="btn-danger" icon="trash">
-                                Review and clean
+                                {{ __('Review and clean') }}
                             </x-forms.button-primary>
                         </x-setting-form-actions>
                     </div>

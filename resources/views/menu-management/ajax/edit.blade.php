@@ -6,27 +6,27 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group">
-                <label>Menu Type <span class="text-danger">*</span></label>
+                <label>{{ __('Menu Type') }} <span class="text-danger">*</span></label>
                 <select name="menu_type" id="menuType" class="form-control">
-                    <option value="main"    {{ $menu->level == 0 ? 'selected' : '' }}>Main Menu</option>
-                    <option value="submenu" {{ $menu->level == 1 ? 'selected' : '' }}>Sub Menu</option>
-                    <option value="child"   {{ $menu->level == 2 ? 'selected' : '' }}>Child Menu</option>
+                    <option value="main"    {{ $menu->level == 0 ? 'selected' : '' }}>{{ __('Main Menu') }}</option>
+                    <option value="submenu" {{ $menu->level == 1 ? 'selected' : '' }}>{{ __('Sub Menu') }}</option>
+                    <option value="child"   {{ $menu->level == 2 ? 'selected' : '' }}>{{ __('Child Menu') }}</option>
                 </select>
             </div>
         </div>
 
         <div class="col-md-6">
             <div class="form-group">
-                <label>Menu Name <span class="text-danger">*</span></label>
+                <label>{{ __('Menu Name') }} <span class="text-danger">*</span></label>
                 <input type="text" name="name" class="form-control" id="menuNameInput" value="{{ $menu->name }}" required>
             </div>
         </div>
     </div>
 
     <div class="form-group menu-type-parent" id="parentWrap" style="display:none;">
-        <label>Select Main Menu <span class="text-danger">*</span></label>
+        <label>{{ __('Select Main Menu') }} <span class="text-danger">*</span></label>
         <select name="parent_id" id="parentSelect" class="form-control">
-            <option value="">— Select Main Menu —</option>
+            <option value="">{{ __('— Select Main Menu —') }}</option>
             @foreach ($mainMenus as $m)
                 <option value="{{ $m->id }}" {{ $menu->level == 1 && $menu->parent_id == $m->id ? 'selected' : '' }}>
                     {{ $m->name }}
@@ -38,9 +38,9 @@
     <div class="row menu-type-child" id="childWrap" style="display:none;">
         <div class="col-md-6">
             <div class="form-group">
-                <label>Select Main Menu <span class="text-danger">*</span></label>
+                <label>{{ __('Select Main Menu') }} <span class="text-danger">*</span></label>
                 <select name="main_id" id="mainSelect" class="form-control">
-                    <option value="">— Select Main Menu —</option>
+                    <option value="">{{ __('— Select Main Menu —') }}</option>
                     @foreach ($mainMenus as $m)
                         <option value="{{ $m->id }}" {{ $mainMenuId == $m->id ? 'selected' : '' }}>{{ $m->name }}</option>
                     @endforeach
@@ -49,9 +49,9 @@
         </div>
         <div class="col-md-6">
             <div class="form-group">
-                <label>Select Sub Menu <span class="text-danger">*</span></label>
+                <label>{{ __('Select Sub Menu') }} <span class="text-danger">*</span></label>
                 <select name="submenu_id" id="submenuSelect" class="form-control">
-                    <option value="">— Select Sub Menu —</option>
+                    <option value="">{{ __('— Select Sub Menu —') }}</option>
                 </select>
             </div>
         </div>
@@ -60,14 +60,14 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group">
-                <label>Route / URL</label>
+                <label>{{ __('Route / URL') }}</label>
                 <input type="text" name="route" class="form-control" value="{{ $menu->route }}">
             </div>
         </div>
 
         <div class="col-md-6">
             <div class="form-group">
-                <label>Icon (Font Awesome)</label>
+                <label>{{ __('Icon (Font Awesome)') }}</label>
                 <input type="text" name="icon" class="form-control" value="{{ $menu->icon }}">
             </div>
         </div>
@@ -77,14 +77,14 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group">
-                <label>Tab group <small class="text-lightest">(optional)</small></label>
-                <input type="text" name="tab_group" class="form-control" maxlength="100" placeholder="e.g. Attendance Register" value="{{ $menu->tab_group }}">
-                <small class="text-lightest">Pages with the same group name appear together as tabs, under that name in the sidebar.</small>
+                <label>{{ __('Tab group') }} <small class="text-lightest">{{ __('(optional)') }}</small></label>
+                <input type="text" name="tab_group" class="form-control" maxlength="100" placeholder="{{ __('e.g. Attendance Register') }}" value="{{ $menu->tab_group }}">
+                <small class="text-lightest">{{ __('Pages with the same group name appear together as tabs, under that name in the sidebar.') }}</small>
             </div>
         </div>
         <div class="col-md-6">
             <div class="form-group">
-                <label>Tab label <small class="text-lightest">(optional)</small></label>
+                <label>{{ __('Tab label') }} <small class="text-lightest">{{ __('(optional)') }}</small></label>
                 <input type="text" name="tab_label" class="form-control" maxlength="100" placeholder="Text on the tab; the menu name if empty" value="{{ $menu->tab_label }}">
             </div>
         </div>
@@ -93,19 +93,19 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group">
-                <label>Priority / Order <span class="text-danger">*</span></label>
+                <label>{{ __('Priority / Order') }} <span class="text-danger">*</span></label>
                 <input type="number" name="sort_order" id="sortOrder" class="form-control"
                        value="{{ $menu->sort_order }}" min="1" required>
                 <small class="text-muted" id="sortOrderHint">
                     <i class="fa fa-info-circle"></i>
-                    Must be unique per level.
+                    {{ __('Must be unique per level.') }}
                 </small>
             </div>
         </div>
     </div>
 
     <div class="modal-footer px-0 pb-0">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Cancel') }}</button>
         <button type="submit" class="btn btn-primary" id="saveMenuBtn">
             <i class="fa fa-save"></i> Update Menu
         </button>

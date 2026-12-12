@@ -44,7 +44,7 @@
                         </select>
                     </div>
                     <div class="col-md mb-2">
-                        <label class="f-12 text-dark-grey">Device</label>
+                        <label class="f-12 text-dark-grey">{{ __('Device') }}</label>
                         <select name="controller_code" class="form-control f-14">
                             <option value="">@lang('app.all')</option>
                             @foreach ($controllers as $code => $name)
@@ -65,11 +65,11 @@
                     <thead>
                         <tr>
                             <th class="f-12">@lang('app.employee')</th>
-                            <th class="f-12">Emp Code</th>
-                            <th class="f-12">Card ID</th>
-                            <th class="f-12">Punch Time</th>
-                            <th class="f-12">Direction</th>
-                            <th class="f-12">Controller</th>
+                            <th class="f-12">{{ __('Emp Code') }}</th>
+                            <th class="f-12">{{ __('Card ID') }}</th>
+                            <th class="f-12">{{ __('Punch Time') }}</th>
+                            <th class="f-12">{{ __('Direction') }}</th>
+                            <th class="f-12">{{ __('Controller') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -79,7 +79,7 @@
                                     @if ($punch->user)
                                         {{ $punch->user->name }}
                                     @else
-                                        <span class="badge badge-danger f-11">Unmatched</span>
+                                        <span class="badge badge-danger f-11">{{ __('Unmatched') }}</span>
                                     @endif
                                 </td>
                                 <td class="f-13">{{ $punch->emp_code ?: '--' }}</td>
@@ -93,7 +93,7 @@
                                     @elseif ($punch->punch_direction === 'out')
                                         <span class="badge badge-primary f-11">OUT</span>
                                     @else
-                                        <span class="badge badge-secondary f-11">Unknown</span>
+                                        <span class="badge badge-secondary f-11">{{ __('Unknown') }}</span>
                                     @endif
                                 </td>
                                 <td class="f-13">{{ $punch->controller_code ?: '--' }}</td>
@@ -103,7 +103,7 @@
                                 <td colspan="6" class="text-center py-5">
                                     <p class="mb-1 f-15 text-dark-grey">@lang('messages.noRecordFound')</p>
                                     <p class="mb-0 f-13 text-lightest">
-                                        Raw device punches appear here once a device transaction sync has run.
+                                        {{ __('Raw device punches appear here once a device transaction sync has run.') }}
                                     </p>
                                 </td>
                             </tr>
@@ -118,17 +118,17 @@
                     @foreach (request()->except(['per_page', 'page']) as $k => $v)
                         @if (!is_array($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
                     @endforeach
-                    <span>Show</span>
+                    <span>{{ __('Show') }}</span>
                     <select name="per_page" class="form-control" onchange="this.form.submit()">
                         @foreach ([10, 25, 50, 100] as $n)
                             <option value="{{ $n }}" @selected($punches->perPage() === $n)>{{ $n }}</option>
                         @endforeach
                     </select>
-                    <span>entries</span>
+                    <span>{{ __('entries') }}</span>
                 </form>
                 <div class="pl-pager__info">
                     @if ($punches->total())
-                        Showing {{ $punches->firstItem() }} to {{ $punches->lastItem() }} of {{ number_format($punches->total()) }} entries
+                        {{ __('Showing') }} {{ $punches->firstItem() }} to {{ $punches->lastItem() }} of {{ number_format($punches->total()) }} {{ __('entries') }}
                     @endif
                 </div>
                 @if ($punches->hasPages())

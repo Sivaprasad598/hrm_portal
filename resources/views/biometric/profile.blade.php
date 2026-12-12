@@ -39,7 +39,7 @@
                         <label class="f-12 text-dark-grey">@lang('app.employee')</label>
                         <select name="employee" id="employee-picker" class="form-control f-14"
                                 data-live-search="true" data-size="12">
-                            <option value="">-- select an employee --</option>
+                            <option value="">-- {{ __('select an employee') }} --</option>
                             @foreach ($candidates as $candidate)
                                 <option value="{{ $candidate->id }}" @selected($selected?->id === $candidate->id)
                                         data-subtext="{{ $candidate->emp_code }} &middot; {{ number_format($candidate->punch_count) }} punches">
@@ -63,9 +63,9 @@
         @if (!$selected)
             <x-cards.data>
                 <div class="text-center py-5">
-                    <p class="mb-1 f-15 text-dark-grey">Choose an employee to see their attendance profile.</p>
+                    <p class="mb-1 f-15 text-dark-grey">{{ __('Choose an employee to see their attendance profile.') }}</p>
                     <p class="mb-0 f-13 text-lightest">
-                        Search by name or biometric code, then pick from the list.
+                        {{ __('Search by name or biometric code, then pick from the list.') }}
                     </p>
                 </div>
             </x-cards.data>
@@ -81,7 +81,7 @@
                             @if ($selected->user)
                                 &middot; linked to {{ $selected->user->name }}
                             @else
-                                &middot; <span class="text-red">not linked to an ERP employee</span>
+                                &middot; <span class="text-red">{{ __('not linked to an ERP employee') }}</span>
                             @endif
                         </p>
                     </div>
@@ -167,15 +167,15 @@
                 <div class="card-body p-3">
                     <div class="d-flex flex-wrap align-items-center">
                         <div class="mr-4 mb-1">
-                            <span class="f-12 text-lightest">Assigned shift</span>
+                            <span class="f-12 text-lightest">{{ __('Assigned shift') }}</span>
                             <div class="f-14 f-w-500">{{ $k['shift_assigned'] }}</div>
                             <div class="f-11 text-lightest">{{ $sourceLabel }}</div>
                         </div>
                         <div class="mr-4 mb-1">
-                            <span class="f-12 text-lightest">Detected from punches</span>
+                            <span class="f-12 text-lightest">{{ __('Detected from punches') }}</span>
                             <div class="f-14 f-w-500">{{ $k['shift_detected'] }}</div>
                             <div class="f-11">
-                                <span class="badge badge-secondary f-10">{{ $k['shift_confidence'] }} confidence</span>
+                                <span class="badge badge-secondary f-10">{{ $k['shift_confidence'] }} {{ __('confidence') }}</span>
                                 <span class="badge badge-{{ $matchColour }} f-10">{{ Detector::MATCH_LABELS[$k['shift_match']] }}</span>
                             </div>
                         </div>
@@ -191,12 +191,12 @@
 
                     @if ($k['absent_dates'])
                         <p class="f-12 mb-0 mt-2">
-                            <span class="text-red">Absent on working days:</span>
+                            <span class="text-red">{{ __('Absent on working days:') }}</span>
                             @foreach (array_slice($k['absent_dates'], 0, 12) as $absent)
                                 <span class="badge badge-light f-11 mr-1">{{ \Carbon\Carbon::parse($absent)->format('D d M') }}</span>
                             @endforeach
                             @if (count($k['absent_dates']) > 12)
-                                <span class="f-11 text-lightest">+{{ count($k['absent_dates']) - 12 }} more</span>
+                                <span class="f-11 text-lightest">+{{ count($k['absent_dates']) - 12 }} {{ __('more') }}</span>
                             @endif
                         </p>
                     @endif
@@ -233,10 +233,10 @@
                             <table class="table table-hover border-0 mb-0">
                                 <thead>
                                     <tr>
-                                        <th class="f-12">Device</th>
-                                        <th class="f-12">Visits</th>
-                                        <th class="f-12">Events</th>
-                                        <th class="f-12">Last Seen</th>
+                                        <th class="f-12">{{ __('Device') }}</th>
+                                        <th class="f-12">{{ __('Visits') }}</th>
+                                        <th class="f-12">{{ __('Events') }}</th>
+                                        <th class="f-12">{{ __('Last Seen') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -252,7 +252,7 @@
                                             </td>
                                         </tr>
                                     @empty
-                                        <tr><td colspan="4" class="text-center py-4 f-13 text-lightest">No activity in range.</td></tr>
+                                        <tr><td colspan="4" class="text-center py-4 f-13 text-lightest">{{ __('No activity in range.') }}</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -261,8 +261,8 @@
                         {{-- A controller covers several doors and the punch feed does
                              not say which, so this is honest about its granularity. --}}
                         <p class="f-11 text-lightest px-3 py-2 mb-0 border-top-grey">
-                            Each device may control several doors. The punch feed reports the device,
-                            not the individual door, so room-level detail is not available.
+                            {{ __('Each device may control several doors. The punch feed reports the device,') }}
+                            {{ __('not the individual door, so room-level detail is not available.') }}
                         </p>
                     </x-cards.data>
                 </div>
@@ -302,17 +302,17 @@
                         <thead>
                             <tr>
                                 <th class="f-12">@lang('app.date')</th>
-                                <th class="f-12">First In</th>
-                                <th class="f-12">Last Out</th>
-                                <th class="f-12">Check-ins</th>
-                                <th class="f-12">Check-outs</th>
-                                <th class="f-12">Inside</th>
-                                <th class="f-12">Outside</th>
-                                <th class="f-12">Shift</th>
-                                <th class="f-12">Status</th>
-                                <th class="f-12">Late</th>
-                                <th class="f-12">Early / OT</th>
-                                <th class="f-12">Places</th>
+                                <th class="f-12">{{ __('First In') }}</th>
+                                <th class="f-12">{{ __('Last Out') }}</th>
+                                <th class="f-12">{{ __('Check-ins') }}</th>
+                                <th class="f-12">{{ __('Check-outs') }}</th>
+                                <th class="f-12">{{ __('Inside') }}</th>
+                                <th class="f-12">{{ __('Outside') }}</th>
+                                <th class="f-12">{{ __('Shift') }}</th>
+                                <th class="f-12">{{ __('Status') }}</th>
+                                <th class="f-12">{{ __('Late') }}</th>
+                                <th class="f-12">{{ __('Early / OT') }}</th>
+                                <th class="f-12">{{ __('Places') }}</th>
                                 <th class="f-12"></th>
                             </tr>
                         </thead>
@@ -325,7 +325,7 @@
                                         @if ($day['last_out'])
                                             {{ $day['last_out'] }}
                                         @else
-                                            <span class="text-yellow" title="No exit punch">--</span>
+                                            <span class="text-yellow" title="{{ __('No exit punch') }}">--</span>
                                         @endif
                                     </td>
                                     <td class="f-13">{{ $day['check_ins'] }}</td>
@@ -352,9 +352,9 @@
                                     <td class="f-13">
                                         {{ $sh['label'] }}
                                         @if ($sh['source'] === 'assumed')
-                                            <div class="f-11 text-lightest">default, assumed</div>
+                                            <div class="f-11 text-lightest">{{ __('default, assumed') }}</div>
                                         @elseif ($sh['source'] === 'schedule')
-                                            <div class="f-11 text-lightest">rostered</div>
+                                            <div class="f-11 text-lightest">{{ __('rostered') }}</div>
                                         @endif
                                     </td>
                                     <td>
@@ -372,7 +372,7 @@
                                     </td>
                                     <td class="f-13">
                                         @if (!$sh['exit_known'])
-                                            <span class="text-lightest">exit missing</span>
+                                            <span class="text-lightest">{{ __('exit missing') }}</span>
                                         @elseif ($sh['early_minutes'] > 0)
                                             <span class="text-yellow">&minus;{{ Profile::humanMinutes($sh['early_minutes']) }}</span>
                                         @elseif ($sh['overtime_minutes'] > 0)
@@ -381,7 +381,7 @@
                                             --
                                         @endif
                                         @if ($sh['short_hours'])
-                                            <div><span class="badge badge-warning f-10">short</span></div>
+                                            <div><span class="badge badge-warning f-10">{{ __('short') }}</span></div>
                                         @endif
                                     </td>
                                     <td class="f-13">
@@ -401,7 +401,7 @@
                                                 title="{{ ($day['repeat_events'] ?? 0) > 0
                                                     ? $day['repeat_events'] . ' of these repeat the punch before them, so ' . $day['total_events'] . ' are counted'
                                                     : '' }}">
-                                            {{ $day['recorded_events'] ?? $day['total_events'] }} events
+                                            {{ $day['recorded_events'] ?? $day['total_events'] }} {{ __('events') }}
                                         </button>
                                     </td>
                                 </tr>
@@ -411,14 +411,14 @@
                                     <td colspan="13" class="bg-light">
                                         <div class="p-2">
                                             <p class="f-12 text-dark-grey mb-2">
-                                                <strong>Sessions:</strong>
+                                                <strong>{{ __('Sessions:') }}</strong>
                                                 @forelse ($day['sessions'] as $session)
                                                     <span class="badge badge-light f-11 mr-1">
                                                         {{ $session['in'] }} &rarr; {{ $session['out'] ?? 'open' }}
                                                         ({{ Profile::humanMinutes($session['minutes']) }})
                                                     </span>
                                                 @empty
-                                                    <span class="text-lightest">none paired</span>
+                                                    <span class="text-lightest">{{ __('none paired') }}</span>
                                                 @endforelse
                                             </p>
 
@@ -432,11 +432,11 @@
 
                                             @if ($repeatCount > 0)
                                                 <p class="f-11 text-lightest mb-2">
-                                                    {{ $day['recorded_events'] }} punches recorded, of which
+                                                    {{ $day['recorded_events'] }} {{ __('punches recorded, of which') }}
                                                     {{ $repeatCount }} {{ $repeatCount === 1 ? 'is a repeat' : 'are repeats' }}
-                                                    of the punch before — same direction, same controller, within
-                                                    {{ \App\Services\Iapp\Timeline\DayTimeline::COLLAPSE_SECONDS }} seconds.
-                                                    Repeats are shown faded and do not count towards the figures above.
+                                                    {{ __('of the punch before — same direction, same controller, within') }}
+                                                    {{ \App\Services\Iapp\Timeline\DayTimeline::COLLAPSE_SECONDS }} {{ __('seconds.') }}
+                                                    {{ __('Repeats are shown faded and do not count towards the figures above.') }}
                                                 </p>
                                             @endif
 
@@ -468,7 +468,7 @@
                                     <td colspan="13" class="text-center py-5">
                                         <p class="mb-1 f-15 text-dark-grey">@lang('messages.noRecordFound')</p>
                                         <p class="mb-0 f-13 text-lightest">
-                                            No punches for this employee in the selected period.
+                                            {{ __('No punches for this employee in the selected period.') }}
                                         </p>
                                     </td>
                                 </tr>

@@ -12,11 +12,11 @@
                 <div class="s-b-n-header assign-menus-page-header" id="tabs">
                     <div class="assign-menus-title-row">
                         <h2 class="mb-0 p-20 f-21 font-weight-normal">
-                            Menu Access
+                            {{ __('Menu Access') }}
                         </h2>
-                        <div class="assign-menus-tabs" role="tablist" aria-label="Menu management">
+                        <div class="assign-menus-tabs" role="tablist" aria-label="{{ __('Menu management') }}">
                             <button type="button" class="assign-menus-tab active" data-menu-tab="assign" role="tab" aria-selected="true">
-                                Roles
+                                {{ __('Roles') }}
                             </button>
                             @if ($unlimited)
                                 <button type="button" class="assign-menus-tab" data-menu-tab="modules" role="tab" aria-selected="false">
@@ -29,7 +29,7 @@
                         </div>
                     </div>
                     <p class="mb-0 px-4 pt-2 text-muted f-13">
-                        Control which main menus, submenus and child menus each role can access.
+                        {{ __('Control which main menus, submenus and child menus each role can access.') }}
                         @unless ($unlimited)
                             As Admin you can give other roles any menu your own role has; the Super Admin role and your own role are changed by the Super Admin.
                         @endunless
@@ -46,11 +46,11 @@
                             <thead class="thead-light">
                                 <tr>
                                     <th style="width: 60px;">#</th>
-                                    <th>Role Name</th>
-                                    <th>Display Name</th>
-                                    <th>Description</th>
-                                    <th style="width: 260px;">Assigned Menus</th>
-                                    <th class="text-center" style="width: 180px;">Action</th>
+                                    <th>{{ __('Role Name') }}</th>
+                                    <th>{{ __('Display Name') }}</th>
+                                    <th>{{ __('Description') }}</th>
+                                    <th style="width: 260px;">{{ __('Assigned Menus') }}</th>
+                                    <th class="text-center" style="width: 180px;">{{ __('Action') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -83,7 +83,7 @@
                                             @endif
                                             <details class="assigned-menu-details">
                                                 <summary>
-                                                    {{ $role->menus_count ?? 0 }} assigned
+                                                    {{ $role->menus_count ?? 0 }} {{ __('assigned') }}
                                                 </summary>
                                                 @if ($role->menus->isNotEmpty())
                                                     <ul class="assigned-menu-list mb-0 mt-2">
@@ -92,7 +92,7 @@
                                                         @endforeach
                                                     </ul>
                                                 @else
-                                                    <p class="text-muted small mb-0 mt-2">No menu records assigned.</p>
+                                                    <p class="text-muted small mb-0 mt-2">{{ __('No menu records assigned.') }}</p>
                                                 @endif
                                             </details>
                                         </td>
@@ -100,12 +100,12 @@
                                         <td class="text-center">
                                             @if ($role->id == 1)
                                                 <button type="button" class="btn btn-secondary btn-sm" disabled
-                                                        title="Admin role always has full access">
+                                                        title="{{ __('Admin role always has full access') }}">
                                                     <i class="fa fa-lock"></i> Full Access
                                                 </button>
                                             @elseif (!in_array($role->id, $editable))
                                                 <button type="button" class="btn btn-secondary btn-sm" disabled
-                                                        title="Your own role: changed by the Super Admin">
+                                                        title="{{ __('Your own role: changed by the Super Admin') }}">
                                                     <i class="fa fa-lock"></i> Your role
                                                 </button>
                                             @else
@@ -126,7 +126,7 @@
 
                     <div class="text-center py-5 text-muted">
                         <i class="fa fa-inbox fa-3x mb-3"></i>
-                        <p class="f-14">No roles found.</p>
+                        <p class="f-14">{{ __('No roles found.') }}</p>
                     </div>
 
                 @endif
@@ -138,12 +138,12 @@
             <div id="modulesTabContent" class="col-lg-12 col-md-12 w-100 p-4 d-none">
                 @if (!$unlimited)
                 @elseif (!$comingSoonReady)
-                    <div class="alert alert-warning mb-0">Run the database migrations to use this (sidebar_menus.coming_soon is missing).</div>
+                    <div class="alert alert-warning mb-0">{{ __('Run the database migrations to use this (sidebar_menus.coming_soon is missing).') }}</div>
                 @else
                     <p class="text-muted f-13 mb-3">
-                        Mark a module that is still being built as <b>Coming soon</b>. People keep seeing it in the sidebar with a
-                        <span class="cs-soon-demo">Soon</span> tag, and its pages show a Coming soon page instead of the work in progress.
-                        The Super Admin still sees the real pages, to build and check them.
+                        Mark a module that is still being built as <b>{{ __('Coming soon') }}</b>. People keep seeing it in the sidebar with a
+                        <span class="cs-soon-demo">{{ __('Soon') }}</span> tag, and its pages show a Coming soon page instead of the work in progress.
+                        {{ __('The Super Admin still sees the real pages, to build and check them.') }}
                     </p>
                     <div class="cs-modules">
                         @foreach ($menuParents as $module)
@@ -155,10 +155,10 @@
                                     <small>{{ $pages ? $pages . ' ' . \Illuminate\Support\Str::plural('page', $pages) : 'one page' }}</small>
                                 </div>
                                 @if ($module->slug === 'settings')
-                                    <span class="cs-module-state text-muted" title="This page lives in Settings">Always open</span>
+                                    <span class="cs-module-state text-muted" title="{{ __('This page lives in Settings') }}">{{ __('Always open') }}</span>
                                 @else
                                     <span class="cs-module-state">{{ $module->coming_soon ? 'Coming soon' : 'Open' }}</span>
-                                    <label class="cs-switch" title="Coming soon">
+                                    <label class="cs-switch" title="{{ __('Coming soon') }}">
                                         <input type="checkbox" class="cs-toggle" data-url="{{ route('assign-menus.coming-soon', $module->id) }}" @checked($module->coming_soon)>
                                         <span></span>
                                     </label>
@@ -172,8 +172,8 @@
             <section id="assignMenusPanel" class="assign-menus-panel d-none" aria-live="polite">
                 <div class="assign-menus-panel-header">
                     <div>
-                        <h3 id="assignMenusPanelTitle" class="mb-1">Manage Menu Access</h3>
-                        <p class="mb-0 text-muted">Choose the menus available to this role.</p>
+                        <h3 id="assignMenusPanelTitle" class="mb-1">{{ __('Manage Menu Access') }}</h3>
+                        <p class="mb-0 text-muted">{{ __('Choose the menus available to this role.') }}</p>
                     </div>
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="closeAssignMenusPanel">
                         <i class="fa fa-times mr-1"></i> Close
@@ -182,7 +182,7 @@
                 <div id="assignMenusPanelBody">
                     <div class="text-center py-5">
                         <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
-                        <p class="mt-2 text-muted">Loading menus...</p>
+                        <p class="mt-2 text-muted">{{ __('Loading menus...') }}</p>
                     </div>
                 </div>
             </section>

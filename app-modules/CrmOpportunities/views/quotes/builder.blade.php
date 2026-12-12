@@ -11,46 +11,46 @@
 @endphp
 {{-- The quote builder (SRS 5.4): lines, discount, tax, the margin panel and live totals. --}}
 <div class="crm-panel">
-    <div class="crm-panel-head"><h4>{{ $q->id ? 'Edit ' . $q->number : 'New quote' }}</h4><span class="crm-muted">{{ $o->number }} · {{ $o->name }} · {{ $o->client_name }}</span></div>
+    <div class="crm-panel-head"><h4>{{ $q->id ? 'Edit ' . $q->number : __('New quote') }}</h4><span class="crm-muted">{{ $o->number }} · {{ $o->name }} · {{ $o->client_name }}</span></div>
     @if ($q->id && $q->status === 'rejected')
-        <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>Rejected: {{ $q->approval_comments }}. Change it and submit again.</span></div>
+        <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>{{ __('Rejected: :v1. Change it and submit again.', ['v1' => $q->approval_comments]) }}</span></div>
     @endif
-    @if (($q->version ?? 1) > 1)<div class="op-banner is-info"><i class="fa fa-code-branch"></i><span>Version {{ $q->version }} - {{ $q->revision_reason }}</span></div>@endif
+    @if (($q->version ?? 1) > 1)<div class="op-banner is-info"><i class="fa fa-code-branch"></i><span>{{ __('Version :v1 - :v2', ['v1' => $q->version, 'v2' => $q->revision_reason]) }}</span></div>@endif
     <form id="qt-form" class="crm-form" onsubmit="event.preventDefault(); qtSave(this)">
         @csrf
         @if ($q->id)<input type="hidden" name="_method" value="PUT">@endif
         <input type="hidden" name="opportunity_id" value="{{ $o->id }}">
-        <div class="form-group"><label for="qt-intro">Introduction</label><textarea name="intro" id="qt-intro" class="form-control" rows="2">{{ $q->intro }}</textarea></div>
-        <div class="crm-section">Lines ({{ $o->currency }})</div>
+        <div class="form-group"><label for="qt-intro">{{ __('Introduction') }}</label><textarea name="intro" id="qt-intro" class="form-control" rows="2">{{ $q->intro }}</textarea></div>
+        <div class="crm-section">{{ __('Lines (:v1)', ['v1' => $o->currency]) }}</div>
         <div class="table-responsive">
             <table class="crm-table qt-lines" id="qt-lines">
-                <thead><tr><th style="min-width: 220px">Service / description</th><th>SAC</th><th>Unit</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th></th></tr></thead>
+                <thead><tr><th style="min-width: 220px">{{ __('Service / description') }}</th><th>SAC</th><th>{{ __('Unit') }}</th><th class="n">{{ __('Qty') }}</th><th class="n">{{ __('Rate') }}</th><th class="n">{{ __('Amount') }}</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($lines as $i => $l)
                         <tr>
-                            <td><input type="text" class="form-control mb-1" name="lines[{{ $i }}][service]" value="{{ $l->service }}" maxlength="191" placeholder="Service">
-                                <textarea class="form-control" name="lines[{{ $i }}][description]" rows="1" placeholder="Description">{{ $l->description }}</textarea></td>
+                            <td><input type="text" class="form-control mb-1" name="lines[{{ $i }}][service]" value="{{ $l->service }}" maxlength="191" placeholder="{{ __('Service') }}">
+                                <textarea class="form-control" name="lines[{{ $i }}][description]" rows="1" placeholder="{{ __('Description') }}">{{ $l->description }}</textarea></td>
                             <td style="width: 100px"><input type="text" class="form-control" name="lines[{{ $i }}][sac]" value="{{ $l->sac }}" maxlength="20"></td>
                             <td style="width: 120px"><select class="form-control" name="lines[{{ $i }}][unit]"><option value="">--</option>@foreach ($units as $k => $v)<option value="{{ $k }}" @selected($l->unit === $k)>{{ $v }}</option>@endforeach</select></td>
                             <td style="width: 90px"><input type="text" class="form-control text-right qt-qty" name="lines[{{ $i }}][qty]" value="{{ $num($l->qty) }}"></td>
                             <td style="width: 130px"><input type="text" class="form-control text-right qt-rate" name="lines[{{ $i }}][rate]" value="{{ $num($l->rate) }}"></td>
                             <td class="n qt-amt" style="width: 120px"></td>
-                            <td style="width: 30px"><a href="#" class="text-danger qt-del" title="Remove line"><i class="fa fa-times"></i></a></td>
+                            <td style="width: 30px"><a href="#" class="text-danger qt-del" title="{{ __('Remove line') }}"><i class="fa fa-times"></i></a></td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
-        <a href="#" id="qt-add" class="f-13"><i class="fa fa-plus mr-1"></i>Add line</a>
+        <a href="#" id="qt-add" class="f-13"><i class="fa fa-plus mr-1"></i>{{ __('Add line') }}</a>
         <div class="row mt-3">
             <div class="col-md-6">
                 <div class="row">
-                    <div class="col-6 form-group"><label for="qt-dpct">Discount %</label><input type="text" name="discount_pct" id="qt-dpct" class="form-control qt-calc" value="{{ $num($q->discount_pct) }}"></div>
-                    <div class="col-6 form-group"><label for="qt-damt">or amount</label><input type="text" name="discount_amount" id="qt-damt" class="form-control qt-calc" value="{{ (float) $q->discount_amount > 0 ? $num($q->discount_amount) : '' }}"></div>
-                    <div class="col-6 form-group"><label for="qt-tax">GST %</label>
+                    <div class="col-6 form-group"><label for="qt-dpct">{{ __('Discount %') }}</label><input type="text" name="discount_pct" id="qt-dpct" class="form-control qt-calc" value="{{ $num($q->discount_pct) }}"></div>
+                    <div class="col-6 form-group"><label for="qt-damt">{{ __('or amount') }}</label><input type="text" name="discount_amount" id="qt-damt" class="form-control qt-calc" value="{{ (float) $q->discount_amount > 0 ? $num($q->discount_amount) : '' }}"></div>
+                    <div class="col-6 form-group"><label for="qt-tax">{{ __('GST %') }}</label>
                         <select name="tax_pct" id="qt-tax" class="form-control qt-calc">@foreach (Quotes::TAX_RATES as $r)<option value="{{ $r }}" @selected((int) $q->tax_pct === $r)>{{ $r }}%</option>@endforeach</select></div>
-                    <div class="col-6 form-group"><label class="d-flex align-items-center mt-4" style="gap: 8px"><input type="checkbox" name="export_lut" value="1" id="qt-lut" class="qt-calc" @checked($q->export_lut)> Export under LUT (0%)</label></div>
-                    <div class="col-12 form-group" id="qt-lut-row" @if (!$q->export_lut) style="display: none" @endif><label for="qt-lutref">LUT reference <sup>*</sup></label>
+                    <div class="col-6 form-group"><label class="d-flex align-items-center mt-4" style="gap: 8px"><input type="checkbox" name="export_lut" value="1" id="qt-lut" class="qt-calc" @checked($q->export_lut)> {{ __('Export under LUT (0%)') }}</label></div>
+                    <div class="col-12 form-group" id="qt-lut-row" @if (!$q->export_lut) style="display: none" @endif><label for="qt-lutref">{{ __('LUT reference') }} <sup>*</sup></label>
                         <input type="text" name="lut_reference" id="qt-lutref" class="form-control" maxlength="120" value="{{ $q->lut_reference ?? '' }}"></div>
                 </div>
             </div>
@@ -59,29 +59,29 @@
             </div>
         </div>
         <div class="qt-margin mt-3">
-                <div class="crm-section mt-0">{{ $margins ? 'Cost and margin' : 'Estimated cost' }} (internal - not on the quote)</div>
+                <div class="crm-section mt-0">{{ __(':v1 (internal - not on the quote)', ['v1' => $margins ? __('Cost and margin') : __('Estimated cost')]) }}</div>
                 <div class="row">
-                    <div class="col-md-4 col-6 form-group"><label for="qt-ci">Internal cost <sup>*</sup></label><input type="text" name="cost_internal" id="qt-ci" class="form-control qt-calc" value="{{ $num($q->cost_internal) }}"></div>
-                    <div class="col-md-4 col-6 form-group"><label for="qt-co">Outsourcing cost</label><input type="text" name="cost_outsource" id="qt-co" class="form-control qt-calc" value="{{ $num($q->cost_outsource) }}"></div>
-                    @if ($margins)<div class="col-md-4 col-12 form-group"><label>Margin (before tax)</label><div class="f-18" id="qt-margin">--</div></div>@endif
+                    <div class="col-md-4 col-6 form-group"><label for="qt-ci">{{ __('Internal cost') }} <sup>*</sup></label><input type="text" name="cost_internal" id="qt-ci" class="form-control qt-calc" value="{{ $num($q->cost_internal) }}"></div>
+                    <div class="col-md-4 col-6 form-group"><label for="qt-co">{{ __('Outsourcing cost') }}</label><input type="text" name="cost_outsource" id="qt-co" class="form-control qt-calc" value="{{ $num($q->cost_outsource) }}"></div>
+                    @if ($margins)<div class="col-md-4 col-12 form-group"><label>{{ __('Margin (before tax)') }}</label><div class="f-18" id="qt-margin">--</div></div>@endif
                 </div>
                 <div id="qt-approval" class="f-13"></div>
         </div>
-        <div class="crm-section">Terms</div>
+        <div class="crm-section">{{ __('Terms') }}</div>
         <div class="row">
-            <div class="col-md-4 form-group"><label for="qt-valid">Valid until <sup>*</sup></label><input type="date" name="validity_date" id="qt-valid" class="form-control" value="{{ $q->validity_date }}"></div>
-            <div class="col-md-4 form-group"><label for="qt-pay">Payment terms <sup>*</sup></label>
-                <select name="payment_terms" id="qt-pay" class="form-control"><option value="">Choose</option>
+            <div class="col-md-4 form-group"><label for="qt-valid">{{ __('Valid until') }} <sup>*</sup></label><input type="date" name="validity_date" id="qt-valid" class="form-control" value="{{ $q->validity_date }}"></div>
+            <div class="col-md-4 form-group"><label for="qt-pay">{{ __('Payment terms') }} <sup>*</sup></label>
+                <select name="payment_terms" id="qt-pay" class="form-control"><option value="">{{ __('Choose') }}</option>
                     @foreach (Options::pairs('payment_terms') as $k => $v)<option value="{{ $k }}" @selected((string) $q->payment_terms === (string) $k)>{{ $v }}</option>@endforeach</select></div>
-            <div class="col-md-4 form-group"><label for="qt-del">Delivery terms</label>
+            <div class="col-md-4 form-group"><label for="qt-del">{{ __('Delivery terms') }}</label>
                 <input type="text" name="delivery_terms" id="qt-del" class="form-control" maxlength="500" list="qt-del-list" value="{{ $q->delivery_terms }}">
                 <datalist id="qt-del-list">@foreach (Options::pairs('delivery_terms') as $v)<option value="{{ $v }}">@endforeach</datalist></div>
-            <div class="col-12 form-group"><label for="qt-notes">Notes / terms and conditions</label><textarea name="notes" id="qt-notes" class="form-control" rows="3">{{ $q->notes }}</textarea></div>
+            <div class="col-12 form-group"><label for="qt-notes">{{ __('Notes / terms and conditions') }}</label><textarea name="notes" id="qt-notes" class="form-control" rows="3">{{ $q->notes }}</textarea></div>
         </div>
         <div class="crm-actions">
-            <button type="submit" class="btn btn-primary" data-submit="1"><i class="fa fa-paper-plane mr-1"></i>Save &amp; submit for approval</button>
-            <button type="submit" class="btn btn-secondary" data-submit="0">Save draft</button>
-            <a href="#" class="btn btn-link" onclick="event.preventDefault(); crmReloadPanel('{{ $q->id ? route('crm.quotes.show', $q->id) : route('crm.opportunities.show', $o->id) . '?tab=quotes' }}')">Cancel</a>
+            <button type="submit" class="btn btn-primary" data-submit="1"><i class="fa fa-paper-plane mr-1"></i>{{ __('Save & submit for approval') }}</button>
+            <button type="submit" class="btn btn-secondary" data-submit="0">{{ __('Save draft') }}</button>
+            <a href="#" class="btn btn-link" onclick="event.preventDefault(); crmReloadPanel('{{ $q->id ? route('crm.quotes.show', $q->id) : route('crm.opportunities.show', $o->id) . '?tab=quotes' }}')">{{ __('Cancel') }}</a>
         </div>
     </form>
 </div>

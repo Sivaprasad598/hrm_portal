@@ -8,43 +8,43 @@
     <form method="GET" action="{{ route('job-positions.index') }}" id="rc-filter-form" class="bg-white rounded b-shadow-4 p-3 mb-3">
         <div class="row align-items-end">
             <div class="col-md-3 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Division</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Division') }}</label>
                 <select name="department_id" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @include('departments.partials.tree-options', ['departments' => $departments, 'selected' => request('department_id')])
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Type</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Type') }}</label>
                 <select name="type" class="form-control select-picker">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach (\App\Models\JobPosition::TYPES as $key => $label)
                         <option value="{{ $key }}" @selected(request('type') === $key)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Status</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Status') }}</label>
                 <select name="status" class="form-control select-picker">
-                    <option value="">Not closed</option>
+                    <option value="">{{ __('Not closed') }}</option>
                     @foreach (\App\Models\JobPosition::STATUSES as $key => [$label])
                         <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }} ({{ $statusCounts[$key] ?? 0 }})</option>
                     @endforeach
                 </select>
             </div>
             <div class="col-md-5 col-12 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Search job positions</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Title, code, location, skill">
+                <label class="f-13 text-dark-grey mb-1">{{ __('Search job positions') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Title, code, location, skill') }}">
             </div>
             <div class="col-md-2 mb-2 text-right">
-                <button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-filter mr-1"></i>Filter</button>
-                <a href="{{ route('job-positions.index') }}" class="btn btn-secondary rounded f-14">Clear</a>
+                <button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-filter mr-1"></i>{{ __('Filter') }}</button>
+                <a href="{{ route('job-positions.index') }}" class="btn btn-secondary rounded f-14">{{ __('Clear') }}</a>
             </div>
         </div>
     </form>
 
     @if ($canManage)
-        <a href="{{ route('job-positions.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>Add Position</a>
+        <a href="{{ route('job-positions.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Add Position') }}</a>
     @endif
 
     <div class="row">
@@ -76,24 +76,24 @@
                     </div>
 
                     <div class="rc-pos-stats">
-                        <div><b>{{ $position->openings }}</b>Openings</div>
-                        <a href="{{ $applicants }}" class="{{ $position->new_count ? 'is-hot' : '' }}"><b>{{ $position->new_count }}</b>New</a>
-                        <a href="{{ $applicants }}"><b>{{ $position->interview_count }}</b>Interview</a>
-                        <a href="{{ $applicants }}"><b>{{ $position->joined_count }}</b>Joined</a>
+                        <div><b>{{ $position->openings }}</b>{{ __('Openings') }}</div>
+                        <a href="{{ $applicants }}" class="{{ $position->new_count ? 'is-hot' : '' }}"><b>{{ $position->new_count }}</b>{{ __('New') }}</a>
+                        <a href="{{ $applicants }}"><b>{{ $position->interview_count }}</b>{{ __('Interview') }}</a>
+                        <a href="{{ $applicants }}"><b>{{ $position->joined_count }}</b>{{ __('Joined') }}</a>
                     </div>
 
                     <div class="rc-pos-fill">
                         <div class="rc-pos-fill-bar"><span style="width: {{ $position->openings ? round($filled / max(1, $position->openings) * 100) : 0 }}%"></span></div>
-                        <div class="rc-pos-fill-text"><span>{{ (int) $position->joined_count }} of {{ $position->openings }} filled</span><span>{{ $position->applications_count }} applicant(s)</span></div>
+                        <div class="rc-pos-fill-text"><span>{{ __(':v1 of :v2 filled', ['v1' => (int) $position->joined_count, 'v2' => $position->openings]) }}</span><span>{{ __(':v1 applicant(s)', ['v1' => $position->applications_count]) }}</span></div>
                     </div>
 
                     <div class="rc-pos-foot">
                         <span class="rc-pos-close {{ $late ? 'is-late' : '' }}"><i class="fa fa-calendar-alt mr-1"></i>{{ $position->closing_date ? ($late ? 'Closed for applications ' : 'Closes ') . $position->closing_date->format($fmt) : 'No closing date' }}</span>
                         <span class="d-inline-flex" style="gap: 6px">
                             @if ($canManage)
-                                <a href="{{ route('job-positions.edit', $position->id) }}" class="btn btn-outline-secondary openRightModal" title="Edit the position"><i class="fa fa-edit"></i></a>
+                                <a href="{{ route('job-positions.edit', $position->id) }}" class="btn btn-outline-secondary openRightModal" title="{{ __('Edit the position') }}"><i class="fa fa-edit"></i></a>
                             @endif
-                            <a href="{{ $applicants }}" class="btn btn-outline-primary">Applicants <i class="fa fa-arrow-right ml-1"></i></a>
+                            <a href="{{ $applicants }}" class="btn btn-outline-primary">{{ __('Applicants') }} <i class="fa fa-arrow-right ml-1"></i></a>
                         </span>
                     </div>
                 </div>
@@ -101,7 +101,7 @@
         @empty
             <div class="col-12">
                 <div class="bg-white rounded b-shadow-4 p-4">
-                    <x-cards.no-record icon="briefcase" message="No positions here. Add the first opening to start receiving candidates for it." />
+                    <x-cards.no-record icon="briefcase" message="{{ __('No positions here. Add the first opening to start receiving candidates for it.') }}" />
                 </div>
             </div>
         @endforelse

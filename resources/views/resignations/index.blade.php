@@ -10,18 +10,18 @@
                      style="width:60px;height:60px;background:#fff3cd;">
                     <i class="fa fa-hourglass-half text-warning f-24"></i>
                 </div>
-                <h5 class="font-weight-700 mb-2">Resignation request pending review</h5>
+                <h5 class="font-weight-700 mb-2">{{ __('Resignation request pending review') }}</h5>
                 <p class="text-muted mb-0">
-                    You submitted a resignation on
+                    {{ __('You submitted a resignation on') }}
                     {{ $pendingResignation->resignation_date->format(company()->date_format) }}.
-                    HR will review it shortly.
+                    {{ __('HR will review it shortly.') }}
                 </p>
             </div>
         </div>
     @elseif(in_array($employmentStatus, ['notice_period', 'off_boarded']))
         <div class="card border-0 shadow-sm">
             <div class="card-body text-center py-5">
-                <p class="text-muted mb-0">Your exit is already being processed by HR. Please contact HR for details.</p>
+                <p class="text-muted mb-0">{{ __('Your exit is already being processed by HR. Please contact HR for details.') }}</p>
             </div>
         </div>
     @else
@@ -31,7 +31,7 @@
 
                     {{-- (no Employee Information block: it is their own record) --}}
                     {{-- Resignation Details --}}
-                    <h6 class="font-weight-700 mb-3">Resignation Details</h6>
+                    <h6 class="font-weight-700 mb-3">{{ __('Resignation Details') }}</h6>
 
                     <div class="row">
                         <div class="col-lg-6 col-md-6">
@@ -45,21 +45,21 @@
                         </div>
 
                         <div class="col-lg-6 col-md-6">
-                            <label class="d-block">Notice Period Served?</label>
+                            <label class="d-block">{{ __('Notice Period Served?') }}</label>
                             <x-forms.radio fieldId="noticeServedYes" fieldLabel="Yes" fieldName="notice_served" fieldValue="yes" />
                             <x-forms.radio fieldId="noticeServedNo" fieldLabel="No" fieldName="notice_served" fieldValue="no" :checked="true" />
                         </div>
 
                         <div class="col-lg-6 col-md-6">
                             <x-forms.select fieldId="reason" :fieldLabel="'Reason for Resignation'" fieldName="reason" :fieldRequired="true">
-                                <option value="">Select reason</option>
-                                <option>Better Opportunity</option>
-                                <option>Personal Reasons</option>
-                                <option>Relocation</option>
-                                <option>Higher Studies</option>
-                                <option>Health / Family Reasons</option>
-                                <option>Career Change</option>
-                                <option>Other</option>
+                                <option value="">{{ __('Select reason') }}</option>
+                                <option>{{ __('Better Opportunity') }}</option>
+                                <option>{{ __('Personal Reasons') }}</option>
+                                <option>{{ __('Relocation') }}</option>
+                                <option>{{ __('Higher Studies') }}</option>
+                                <option>{{ __('Health / Family Reasons') }}</option>
+                                <option>{{ __('Career Change') }}</option>
+                                <option>{{ __('Other') }}</option>
                             </x-forms.select>
                         </div>
 
@@ -72,7 +72,7 @@
 
                 <x-form-actions class="justify-content-end">
                     <x-forms.button-primary id="submitResignationBtn" icon="check">
-                        Submit Resignation
+                        {{ __('Submit Resignation') }}
                     </x-forms.button-primary>
                 </x-form-actions>
             </div>
@@ -83,18 +83,18 @@
     @if($resignations->isNotEmpty())
         <div class="d-flex flex-column w-tables rounded mt-4 bg-white">
             <div class="p-3 border-bottom">
-                <span class="f-14 font-weight-600">Your Resignation History</span>
+                <span class="f-14 font-weight-600">{{ __('Your Resignation History') }}</span>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover border-0 w-100 mb-0">
                     <thead>
                         <tr>
-                            <th>Submitted On</th>
-                            <th>Resignation Date</th>
-                            <th>Last Working Date</th>
-                            <th>Reason</th>
-                            <th>Status</th>
-                            <th>Action</th>
+                            <th>{{ __('Submitted On') }}</th>
+                            <th>{{ __('Resignation Date') }}</th>
+                            <th>{{ __('Last Working Date') }}</th>
+                            <th>{{ __('Reason') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th>{{ __('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody>

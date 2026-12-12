@@ -3,7 +3,7 @@
 @if (!empty($leaveRange))
     @php $dateFormat = company()->date_format; @endphp
     <div class="col-12 px-0 pb-3 d-lg-flex d-md-flex d-block">
-        <p class="mb-0 text-lightest f-14 w-30 d-inline-block">From – To</p>
+        <p class="mb-0 text-lightest f-14 w-30 d-inline-block">{{ __('From – To') }}</p>
         <p class="mb-0 text-dark-grey f-14">
             {{ $leaveRange['from']->translatedFormat($dateFormat) }}
             @if (!$leaveRange['from']->isSameDay($leaveRange['to']))
@@ -16,7 +16,7 @@
 
 @isset($tasksInLeave)
     <div class="col-12 px-0 pb-3 d-lg-flex d-md-flex d-block">
-        <p class="mb-0 text-lightest f-14 w-30 d-inline-block">Tasks in this period</p>
+        <p class="mb-0 text-lightest f-14 w-30 d-inline-block">{{ __('Tasks in this period') }}</p>
         <div class="text-dark-grey f-14 flex-grow-1">
             @forelse ($tasksInLeave as $task)
                 <div class="d-flex align-items-center flex-wrap mb-1">
@@ -26,14 +26,14 @@
                         <span class="f-12 text-lightest mr-2">{{ $task->project->project_name }}</span>
                     @endif
                     <span class="f-12 {{ $task->due_date->between($leaveRange['from'], $leaveRange['to']) ? 'text-danger' : 'text-dark-grey' }}">
-                        Due {{ $task->due_date->translatedFormat(company()->date_format) }}
+                        {{ __('Due') }} {{ $task->due_date->translatedFormat(company()->date_format) }}
                     </span>
                     @if ($task->boardColumn)
                         <span class="badge badge-light border ml-2 f-11">{{ $task->boardColumn->column_name }}</span>
                     @endif
                 </div>
             @empty
-                <span class="text-lightest">No open tasks during this leave</span>
+                <span class="text-lightest">{{ __('No open tasks during this leave') }}</span>
             @endforelse
         </div>
     </div>

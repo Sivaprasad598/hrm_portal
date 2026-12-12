@@ -11,10 +11,10 @@
             <x-slot name="header">
                 <div class="s-b-n-header" id="tabs">
                     <h2 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">
-                        App Launcher Settings
+                        {{ __('App Launcher Settings') }}
                     </h2>
                     <p class="mb-0 px-4 pt-2 text-muted f-13">
-                        Add, edit, delete, and reorder the launcher tiles shown in the header popup.
+                        {{ __('Add, edit, delete, and reorder the launcher tiles shown in the header popup.') }}
                     </p>
                 </div>
             </x-slot>
@@ -26,11 +26,11 @@
                     <div>
                         <span class="badge badge-primary p-2 mr-1">
                             <i class="fa fa-th"></i>
-                            Total: {{ $launchers->count() }}
+                            {{ __('Total') }}: {{ $launchers->count() }}
                         </span>
                         <span class="badge badge-success p-2">
                             <i class="fa fa-check-circle"></i>
-                            Active: {{ $launchers->where('is_active', 1)->count() }}
+                            {{ __('Active') }}: {{ $launchers->where('is_active', 1)->count() }}
                         </span>
                     </div>
 
@@ -45,9 +45,9 @@
                         <div class="launcher-card {{ !$l->is_active ? 'inactive' : '' }}">
                             <span class="launcher-status-badge">
                                 @if ($l->is_active)
-                                    <span class="badge badge-success">Active</span>
+                                    <span class="badge badge-success">{{ __('Active') }}</span>
                                 @else
-                                    <span class="badge badge-danger">Inactive</span>
+                                    <span class="badge badge-danger">{{ __('Inactive') }}</span>
                                 @endif
                             </span>
 
@@ -56,19 +56,19 @@
                             </div>
 
                             <div class="launcher-name">{{ $l->name }}</div>
-                            <div class="launcher-order">Priority #{{ $l->sort_order }}</div>
+                            <div class="launcher-order">{{ __('Priority #:v1', ['v1' => $l->sort_order]) }}</div>
 
                             <div class="launcher-actions">
                                 <button type="button" class="btn btn-xs btn-outline-primary edit-launcher-btn"
-                                        data-id="{{ $l->id }}" title="Edit">
+                                        data-id="{{ $l->id }}" title="{{ __('Edit') }}">
                                     <i class="fa fa-pencil-alt"></i>
                                 </button>
                                 <button type="button" class="btn btn-xs btn-outline-warning toggle-active-btn"
-                                        data-id="{{ $l->id }}" title="Toggle Active">
+                                        data-id="{{ $l->id }}" title="{{ __('Toggle Active') }}">
                                     <i class="fa fa-power-off"></i>
                                 </button>
                                 <button type="button" class="btn btn-xs btn-outline-danger delete-launcher-btn"
-                                        data-id="{{ $l->id }}" title="Delete">
+                                        data-id="{{ $l->id }}" title="{{ __('Delete') }}">
                                     <i class="fa fa-trash"></i>
                                 </button>
                             </div>
@@ -76,7 +76,7 @@
                     @empty
                         <div class="text-center py-5 text-muted w-100">
                             <i class="fa fa-th fa-3x mb-3"></i>
-                            <p>No launchers found. Click <b>"+ Add Launcher"</b> to begin.</p>
+                            <p>{{ __('No launchers found. Click') }} <b>{{ __('"+ Add Launcher"') }}</b> {{ __('to begin.') }}</p>
                         </div>
                     @endforelse
                 </div>
@@ -95,14 +95,14 @@
                     <h5 class="modal-title" id="launcherModalLabel">
                         <i class="fa fa-th mr-2"></i> App Launcher
                     </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body" id="launcherModalBody">
                     <div class="text-center py-5">
                         <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
-                        <p class="mt-2 text-muted">Loading...</p>
+                        <p class="mt-2 text-muted">{{ __('Loading...') }}</p>
                     </div>
                 </div>
             </div>

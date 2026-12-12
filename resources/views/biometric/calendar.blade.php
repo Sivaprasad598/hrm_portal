@@ -31,32 +31,32 @@
              into attendance (BackfillRunner). --}}
         <div class="card bg-white border-0 b-shadow-4 mb-3 fa-fetch">
             <div class="card-header bg-white border-bottom p-3">
-                <h6 class="mb-0 f-15">Fetch attendance for a date range</h6>
+                <h6 class="mb-0 f-15">{{ __('Fetch attendance for a date range') }}</h6>
                 <p class="mb-0 f-12 text-lightest">
-                    Pulls the punches, builds each day and writes it into attendance (Attendance Register and payroll).
+                    {{ __('Pulls the punches, builds each day and writes it into attendance (Attendance Register and payroll).') }}
                     Only days with nothing recorded are filled; a day already on a payslip is never changed.
                 </p>
             </div>
             <div class="card-body p-3">
                 <div class="row align-items-end">
                     <div class="col-lg-3 col-md-3 col-6 mb-2">
-                        <label class="f-12 text-dark-grey mb-1">From</label>
+                        <label class="f-12 text-dark-grey mb-1">{{ __('From') }}</label>
                         <input type="date" class="form-control f-14" id="range-from"
                                min="{{ $earliest->toDateString() }}" max="{{ now()->toDateString() }}"
                                value="{{ $month->copy()->startOfMonth()->toDateString() }}">
                     </div>
                     <div class="col-lg-3 col-md-3 col-6 mb-2">
-                        <label class="f-12 text-dark-grey mb-1">To</label>
+                        <label class="f-12 text-dark-grey mb-1">{{ __('To') }}</label>
                         <input type="date" class="form-control f-14" id="range-to"
                                min="{{ $earliest->toDateString() }}" max="{{ now()->toDateString() }}"
                                value="{{ $month->copy()->endOfMonth()->min(now())->toDateString() }}">
                     </div>
                     <div class="col-lg-4 col-md-6 col-12 mb-2">
-                        <label class="f-12 text-dark-grey mb-1">Devices</label>
+                        <label class="f-12 text-dark-grey mb-1">{{ __('Devices') }}</label>
                         {{-- Searchable multi-select; ticked as on Biometric Settings --}}
                         <select id="fetch-devices" class="form-control select-picker" multiple data-live-search="true"
                                 data-actions-box="true" data-selected-text-format="count > 2" data-count-selected-text="{0} devices"
-                                title="Choose devices">
+                                title="{{ __('Choose devices') }}">
                             @foreach ($deviceOptions as $code => $label)
                                 <option value="{{ $code }}" data-subtext="{{ $code }}" @selected(in_array((string) $code, $selectedDevices, true))>{{ $label }}</option>
                             @endforeach
@@ -69,8 +69,8 @@
                     </div>
                 </div>
                 <p class="f-11 text-lightest mb-0">
-                    Device history starts {{ $earliest->format('d M Y') }}. Roughly two minutes per day.
-                    Devices start as chosen on <a href="{{ route('biometric-settings.index') }}">Biometric Settings</a>;
+                    {{ __('Device history starts') }} {{ $earliest->format('d M Y') }}{{ __('. Roughly two minutes per day.') }}
+                    Devices start as chosen on <a href="{{ route('biometric-settings.index') }}">{{ __('Biometric Settings') }}</a>;
                     add another to pull its history too (the regular pulls keep following Settings).
                 </p>
             </div>
@@ -80,7 +80,7 @@
         <div class="card bg-white border-0 b-shadow-4 mb-3" id="run-panel" @if (!$activeRun) style="display:none" @endif>
             <div class="card-body p-3">
                 <div class="d-flex align-items-center flex-wrap mb-2">
-                    <span class="badge badge-info mr-2" id="run-status">Running</span>
+                    <span class="badge badge-info mr-2" id="run-status">{{ __('Running') }}</span>
                     <span class="f-13 text-dark-grey mr-auto" id="run-message"></span>
 
                     <button type="button" class="btn btn-sm btn-outline-secondary ml-2" id="run-pause">
@@ -132,7 +132,7 @@
         <div class="card bg-white border-0 b-shadow-4 mb-3">
             <div class="card-header bg-white border-bottom d-flex align-items-center flex-wrap p-3">
                 <div class="fa-month mr-3">
-                    <a href="{{ route('biometric.calendar', ['month' => $prevMonth]) }}" class="btn-secondary rounded fa-arrow" title="Previous month">
+                    <a href="{{ route('biometric.calendar', ['month' => $prevMonth]) }}" class="btn-secondary rounded fa-arrow" title="{{ __('Previous month') }}">
                         <i class="fa fa-chevron-left"></i>
                     </a>
                     <select class="form-control f-14" id="month-picker">
@@ -141,11 +141,11 @@
                         @endforeach
                     </select>
                     @if ($canGoForward)
-                        <a href="{{ route('biometric.calendar', ['month' => $nextMonth]) }}" class="btn-secondary rounded fa-arrow" title="Next month">
+                        <a href="{{ route('biometric.calendar', ['month' => $nextMonth]) }}" class="btn-secondary rounded fa-arrow" title="{{ __('Next month') }}">
                             <i class="fa fa-chevron-right"></i>
                         </a>
                     @else
-                        <span class="btn-secondary rounded fa-arrow disabled" title="Nothing to pull past today"><i class="fa fa-chevron-right"></i></span>
+                        <span class="btn-secondary rounded fa-arrow disabled" title="{{ __('Nothing to pull past today') }}"><i class="fa fa-chevron-right"></i></span>
                     @endif
                 </div>
 
@@ -154,7 +154,7 @@
                     <button type="button" class="btn-primary rounded f-14" id="sync-selected" style="display:none">
                         <i class="fa fa-download mr-1"></i> Fetch selected days
                     </button>
-                    <button type="button" class="btn-secondary rounded f-14" id="clear-selection" style="display:none">Clear</button>
+                    <button type="button" class="btn-secondary rounded f-14" id="clear-selection" style="display:none">{{ __('Clear') }}</button>
                     <button type="button" class="btn-secondary rounded f-14" id="sync-month">
                         <i class="fa fa-calendar mr-1"></i> Fetch whole month
                     </button>
@@ -163,8 +163,8 @@
 
             <div class="card-body p-3">
                 <p class="f-11 text-lightest mb-2">
-                    Click a day to select it. Drag across days, or shift-click, to select a span.
-                    Double-click syncs a single day straight away.
+                    {{ __('Click a day to select it. Drag across days, or shift-click, to select a span.') }}
+                    {{ __('Double-click syncs a single day straight away.') }}
                 </p>
 
                 <div class="table-responsive">
@@ -206,20 +206,20 @@
                                                 @if ($selectable)
                                                     <div class="cell-body mt-1">
                                                         @if (!empty($cell['low']))
-                                                            <p class="mb-0 f-11 text-red font-weight-bold" title="{{ $cell['status_label'] }}">Looks incomplete</p>
-                                                            <p class="mb-0 f-11 text-lightest">{{ number_format($cell['punches']) }} punches</p>
+                                                            <p class="mb-0 f-11 text-red font-weight-bold" title="{{ $cell['status_label'] }}">{{ __('Looks incomplete') }}</p>
+                                                            <p class="mb-0 f-11 text-lightest">{{ number_format($cell['punches']) }} {{ __('punches') }}</p>
                                                         @elseif ($cell['status'] === IappDaySync::STATUS_NEVER)
-                                                            <p class="mb-0 f-11 text-lightest">Not synced</p>
+                                                            <p class="mb-0 f-11 text-lightest">{{ __('Not synced') }}</p>
                                                         @elseif ($cell['status'] === IappDaySync::STATUS_EMPTY)
-                                                            <p class="mb-0 f-11 text-yellow">No punches</p>
+                                                            <p class="mb-0 f-11 text-yellow">{{ __('No punches') }}</p>
                                                         @elseif ($cell['status'] === IappDaySync::STATUS_FAILED)
-                                                            <p class="mb-0 f-11 text-red" title="{{ $cell['error'] }}">Failed</p>
+                                                            <p class="mb-0 f-11 text-red" title="{{ $cell['error'] }}">{{ __('Failed') }}</p>
                                                         @else
                                                             <p class="mb-0 f-11 text-dark-grey">
-                                                                {{ number_format($cell['punches']) }} punches
+                                                                {{ number_format($cell['punches']) }} {{ __('punches') }}
                                                             </p>
                                                             <p class="mb-0 f-11 text-lightest">
-                                                                {{ $cell['employees'] }} staff
+                                                                {{ $cell['employees'] }} {{ __('staff') }}
                                                             </p>
                                                         @endif
                                                     </div>
@@ -240,10 +240,10 @@
                 </div>
 
                 <div class="d-flex flex-wrap mt-3 f-11 text-lightest">
-                    <span class="mr-3"><span class="status-dot bg-success mr-1"></span> Synced, has punches</span>
-                    <span class="mr-3"><span class="status-dot bg-warning mr-1"></span> Pulled, day was empty</span>
-                    <span class="mr-3"><span class="status-dot bg-secondary mr-1"></span> Never synced</span>
-                    <span class="mr-3"><span class="status-dot bg-danger mr-1"></span> Failed, or looks incomplete (few or no punches on a working day)</span>
+                    <span class="mr-3"><span class="status-dot bg-success mr-1"></span> {{ __('Synced, has punches') }}</span>
+                    <span class="mr-3"><span class="status-dot bg-warning mr-1"></span> {{ __('Pulled, day was empty') }}</span>
+                    <span class="mr-3"><span class="status-dot bg-secondary mr-1"></span> {{ __('Never synced') }}</span>
+                    <span class="mr-3"><span class="status-dot bg-danger mr-1"></span> {{ __('Failed, or looks incomplete (few or no punches on a working day)') }}</span>
                 </div>
             </div>
         </div>

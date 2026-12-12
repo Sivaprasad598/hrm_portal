@@ -26,7 +26,7 @@
                 <select class="form-control select-picker" name="employee_id" id="employee_id" data-live-search="true"
                     data-size="8">
                     @if (!empty($managerView))
-                        <option value="all">All team members</option>
+                        <option value="all">{{ __('All team members') }}</option>
                     @elseif ($employees->count() > 1 || in_array('admin', user_roles()))
                         <option value="all">@lang('app.all')</option>
                     @endif
@@ -83,7 +83,7 @@
                         </span>
                     </div>
                     <input type="text" class="form-control f-14 p-1 border-additional-grey" id="search-text-field"
-                        placeholder="Search by name">
+                        placeholder="{{ __('Search by name') }}">
                 </div>
             </form>
         </div>
@@ -136,7 +136,7 @@ $addLeavePermission = user()->permission('add_leave');
                 @include('leaves.partials.view-switch', ['active' => 'calendar', 'class' => 'ml-0'])
                 {{-- Filters in the right corner, as on the other pages --}}
                 <button type="button" id="lc-filters" class="btn-secondary rounded f-14 lc-filter-btn" aria-expanded="false">
-                    <i class="fa fa-filter mr-1"></i>Filters<span class="lc-filter-dot d-none"></span>
+                    <i class="fa fa-filter mr-1"></i>{{ __('Filters') }}<span class="lc-filter-dot d-none"></span>
                 </button>
             </div>
         </div>

@@ -20,7 +20,7 @@
 	.ea-st12{fill:#A1616A;}
 	.ea-st13{fill:#D0CDE1;}
 </style>
-<title>social influencer</title>
+<title>{{ __('social influencer') }}</title>
 <path class="ea-st0" d="M1400.3,119c0,117.9-70.1,159-156.5,159c-86.4,0-156.5-41.2-156.5-159s156.5-267.8,156.5-267.8
 	S1400.3,1.1,1400.3,119z"/>
 <polygon class="ea-st1" points="1238.1,260 1239.8,161.4 1306.5,39.3 1240,145.9 1240.7,101.5 1286.7,13.2 1240.9,89.8 1240.9,89.8 

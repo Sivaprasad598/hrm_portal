@@ -39,14 +39,14 @@
 @endphp
 
 <div class="pd-team mb-1">
-    <div class="pd-team-title">My Team <span>{{ count($teamIds) }} {{ count($teamIds) === 1 ? 'person reports' : 'people report' }} to you</span></div>
+    <div class="pd-team-title">{{ __('My Team') }} <span>{{ __(':v1 :v2 to you', ['v1' => count($teamIds), 'v2' => count($teamIds) === 1 ? 'person reports' : 'people report']) }}</span></div>
     <div class="row">
         {{-- Waiting for the manager's decision --}}
         <div class="col-xl-5 mb-3">
             <div class="pd-card">
                 <div class="pd-head">Waiting for you
                     @if ($leavesWaiting->count() + $correctionsWaiting->count())
-                        <span class="pd-pill pending">{{ $leavesWaiting->count() + $correctionsWaiting->count() }} to decide</span>
+                        <span class="pd-pill pending">{{ __(':v1 to decide', ['v1' => $leavesWaiting->count() + $correctionsWaiting->count()]) }}</span>
                     @endif
                 </div>
                 @if ($leavesWaiting->isEmpty() && $correctionsWaiting->isEmpty())
@@ -58,19 +58,19 @@
                             <li>
                                 <span><strong>{{ $l->user?->name }}</strong> · {{ $l->type?->type_name ?: 'Leave' }} ·
                                     {{ $l->leave_date->format('d M') }}{{ $days > 1 ? ' (+' . ($days - 1) . ')' : '' }}</span>
-                                <a href="{{ route('leaves.show', $l->unique_id ?: $l->id) }}" class="pd-act">Review</a>
+                                <a href="{{ route('leaves.show', $l->unique_id ?: $l->id) }}" class="pd-act">{{ __('Review') }}</a>
                             </li>
                         @endforeach
                         @foreach ($correctionsWaiting->take(3) as $c)
                             <li>
-                                <span><strong>{{ $c->user?->name }}</strong> · attendance correction · {{ \Carbon\Carbon::parse($c->date)->format('d M') }}</span>
-                                <a href="{{ route('attendances.by_request') }}?waiting=me" class="pd-act">Review</a>
+                                <span><strong>{{ $c->user?->name }}</strong> {{ __('· attendance correction · :v1', ['v1' => \Carbon\Carbon::parse($c->date)->format('d M')]) }}</span>
+                                <a href="{{ route('attendances.by_request') }}?waiting=me" class="pd-act">{{ __('Review') }}</a>
                             </li>
                         @endforeach
                     </ul>
                     <div class="pd-links">
-                        @if ($leavesWaiting->isNotEmpty())<a href="{{ route('leaves.index') }}?waiting=me">All leave requests ({{ $leavesWaiting->count() }})</a>@endif
-                        @if ($correctionsWaiting->isNotEmpty())<a href="{{ route('attendances.by_request') }}?waiting=me">All corrections ({{ $correctionsWaiting->count() }})</a>@endif
+                        @if ($leavesWaiting->isNotEmpty())<a href="{{ route('leaves.index') }}?waiting=me">{{ __('All leave requests (:v1)', ['v1' => $leavesWaiting->count()]) }}</a>@endif
+                        @if ($correctionsWaiting->isNotEmpty())<a href="{{ route('attendances.by_request') }}?waiting=me">{{ __('All corrections (:v1)', ['v1' => $correctionsWaiting->count()]) }}</a>@endif
                     </div>
                 @endif
             </div>
@@ -79,27 +79,27 @@
         {{-- The team today --}}
         <div class="col-xl-3 col-md-6 mb-3">
             <a href="{{ route('my-team.attendance') }}" class="pd-card">
-                <div class="pd-label">Team today <i class="bi bi-people"></i></div>
+                <div class="pd-label">{{ __('Team today') }} <i class="bi bi-people"></i></div>
                 <div class="pd-today">
-                    <div class="ok"><b>{{ count($teamToday['in']) }}</b>In</div>
-                    <div class="leave"><b>{{ count($teamToday['leave']) }}</b>On leave</div>
-                    <div class="lop"><b>{{ count($teamToday['out']) }}</b>Not in</div>
+                    <div class="ok"><b>{{ count($teamToday['in']) }}</b>{{ __('In') }}</div>
+                    <div class="leave"><b>{{ count($teamToday['leave']) }}</b>{{ __('On leave') }}</div>
+                    <div class="lop"><b>{{ count($teamToday['out']) }}</b>{{ __('Not in') }}</div>
                 </div>
                 @if ($teamToday['leave'])
-                    <div class="pd-sub text-truncate" title="{{ implode(', ', $teamToday['leave']) }}">On leave: {{ implode(', ', $teamToday['leave']) }}</div>
+                    <div class="pd-sub text-truncate" title="{{ implode(', ', $teamToday['leave']) }}">{{ __('On leave: :v1', ['v1' => implode(', ', $teamToday['leave'])]) }}</div>
                 @elseif ($teamToday['out'])
-                    <div class="pd-sub text-truncate" title="{{ implode(', ', $teamToday['out']) }}">Not in: {{ implode(', ', $teamToday['out']) }}</div>
+                    <div class="pd-sub text-truncate" title="{{ implode(', ', $teamToday['out']) }}">{{ __('Not in: :v1', ['v1' => implode(', ', $teamToday['out'])]) }}</div>
                 @endif
-                <div class="pd-muted f-11 mt-1">Team attendance &rarr;</div>
+                <div class="pd-muted f-11 mt-1">{{ __('Team attendance') }} &rarr;</div>
             </a>
         </div>
 
         {{-- The team's leave this week --}}
         <div class="col-xl-4 col-md-6 mb-3">
             <div class="pd-card">
-                <div class="pd-head">Team leave this week <a href="{{ route('leaves.index') }}">Team leaves</a></div>
+                <div class="pd-head">{{ __('Team leave this week') }} <a href="{{ route('leaves.index') }}">{{ __('Team leaves') }}</a></div>
                 @if ($weekLeave->isEmpty())
-                    <div class="pd-muted">Nobody is on leave this week</div>
+                    <div class="pd-muted">{{ __('Nobody is on leave this week') }}</div>
                 @else
                     <ul class="pd-list">
                         @foreach ($weekLeave as $w)

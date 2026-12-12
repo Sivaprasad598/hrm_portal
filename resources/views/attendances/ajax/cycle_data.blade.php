@@ -17,7 +17,7 @@
         @endforeach
         {{-- where the day's attendance came from (AttendanceSource): the small letter on a day --}}
         <div class="mt-1">
-            <span class="mr-2 text-lightest">Source:</span>
+            <span class="mr-2 text-lightest">{{ __('Source:') }}</span>
             @foreach ($sourceMeta ?? [] as $key => [$label, $icon, $colour, $letter])
                 <span class="mr-3 text-nowrap"><span class="cycle-src" style="color: {{ $colour }}">{{ $letter }}</span> {{ $label }}</span>
             @endforeach
@@ -37,8 +37,8 @@
                         {{ $date->day }}<br><span class="f-10 text-lightest">{{ $date->format('D')[0] }}{{ $date->day === 1 ? ' ' . $date->format('M') : '' }}</span>
                     </th>
                 @endforeach
-                <th class="text-right" title="Days paid (Days Present on the payslip)">Paid</th>
-                <th class="text-right" title="Days counted so far (Working Days on the payslip)">Days</th>
+                <th class="text-right" title="{{ __('Days paid (Days Present on the payslip)') }}">{{ __('Paid') }}</th>
+                <th class="text-right" title="{{ __('Days counted so far (Working Days on the payslip)') }}">{{ __('Days') }}</th>
                 <th class="text-right">LOP</th>
             </tr>
         </thead>
@@ -53,7 +53,7 @@
                     <td class="cycle-name text-nowrap">
                         @if ($canOpenPayrollView)
                             <a href="{{ route('payroll.attendance', ['userId' => $employee->id, 'month' => $month, 'year' => $year]) }}"
-                               class="openRightModal text-darkest-grey" title="Day by day, as payroll counts it">{{ $employee->name }}</a>
+                               class="openRightModal text-darkest-grey" title="{{ __('Day by day, as payroll counts it') }}">{{ $employee->name }}</a>
                         @else
                             {{ $employee->name }}
                         @endif
@@ -91,7 +91,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="{{ $cycleDates->count() + 4 }}" class="text-center text-lightest py-4">No employees for these filters.</td>
+                    <td colspan="{{ $cycleDates->count() + 4 }}" class="text-center text-lightest py-4">{{ __('No employees for these filters.') }}</td>
                 </tr>
             @endforelse
         </tbody>

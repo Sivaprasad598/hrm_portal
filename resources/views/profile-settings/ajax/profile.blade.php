@@ -10,8 +10,8 @@
             </x-forms.file>
             {{-- After cropping: save the picture on its own, without the rest of the form --}}
             <div id="photo-save-bar" class="photo-save-bar d-none">
-                <span class="f-13 text-dark-grey"><i class="fa fa-crop-alt mr-1"></i>New picture ready</span>
-                <button type="button" id="save-photo" class="btn btn-primary rounded f-14"><i class="fa fa-check mr-1"></i>Save photo</button>
+                <span class="f-13 text-dark-grey"><i class="fa fa-crop-alt mr-1"></i>{{ __('New picture ready') }}</span>
+                <button type="button" id="save-photo" class="btn btn-primary rounded f-14"><i class="fa fa-check mr-1"></i>{{ __('Save photo') }}</button>
             </div>
             <style>
                 .photo-save-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 10px 14px;
@@ -263,7 +263,7 @@
         @if (function_exists('sms_setting') && sms_setting()->telegram_status)
             <div class="col-md-6">
                 <x-forms.number fieldName="telegram_user_id" fieldId="telegram_user_id"
-                                fieldLabel="<i class='fab fa-telegram'></i> {{ __('sms::modules.telegramUserId') }}"
+                                fieldLabel="<i class='fab fa-telegram'></i> sms::modules.telegramUserId"
                                 :fieldValue="$user->telegram_user_id" :popover="__('sms::modules.userIdInfo')"/>
                 <p class="text-bold text-danger">
                     @lang('sms::modules.telegramBotNameInfo')

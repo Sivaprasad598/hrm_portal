@@ -97,7 +97,7 @@
     @unless ($globalSetting->login_background_url)
         <div class="epic-auth-art d-none d-lg-block">
             {{-- The company's line, from its logo, over the illustration --}}
-            <p class="epic-auth-art__tagline">Precision <i>&#9650;</i> Innovation <i>&#9650;</i> Success</p>
+            <p class="epic-auth-art__tagline">{{ __('Precision') }} <i>&#9650;</i> {{ __('Innovation') }} <i>&#9650;</i> {{ __('Success') }}</p>
             <p class="epic-auth-art__name">{{ $globalSetting->global_app_name ?? $globalSetting->app_name }}</p>
             @include('sections.epic-login-art')
             <p class="epic-auth-art__foot">&copy; {{ now()->year }} {{ $globalSetting->global_app_name ?? $globalSetting->app_name }}</p>

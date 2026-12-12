@@ -6,7 +6,7 @@
 @php use AppModules\CrmEngage\Services\Dashboards; use AppModules\CrmEngage\Services\Targets; $money = fn ($v) => Dashboards::money((float) $v); @endphp
 <div class="content-wrapper" data-swap-links>
     <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 10px">
-        <a href="{{ route('crm.dashboard') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-arrow-left mr-1"></i>Dashboard</a>
+        <a href="{{ route('crm.dashboard') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-arrow-left mr-1"></i>{{ __('Dashboard') }}</a>
         <form method="GET" action="{{ route('crm.targets') }}" class="d-flex ml-auto" style="gap: 8px">
             <select name="fy" class="form-control" onchange="PageSwap.submit(this.form)">
                 @foreach ($years as $y)<option value="{{ $y }}" @selected($fy === $y)>FY {{ $y }}-{{ substr((string) ($y + 1), 2) }}</option>@endforeach
@@ -18,7 +18,7 @@
     </div>
 
     <div class="crm-card mb-3">
-        <div class="crm-card-head"><h5>Targets · {{ $label }}</h5>
+        <div class="crm-card-head"><h5>{{ __('Targets · :v1', ['v1' => __t($label)]) }}</h5>
             <p>One target per sales person per quarter. Achieved = the value of the leads they converted in the quarter; once Purchase Orders are built, PO value counts instead.
                 Foreign currencies count at the rates below.</p></div>
         <form id="eg-targets" class="crm-form" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.targets.save') }}')">
@@ -26,7 +26,7 @@
             <input type="hidden" name="fy" value="{{ $fy }}"><input type="hidden" name="q" value="{{ $q }}">
             <div class="table-responsive">
                 <table class="crm-table">
-                    <thead><tr><th>Sales person</th><th style="width: 180px">Target</th><th style="width: 120px">Currency</th><th>Achieved</th><th>Reason for a change</th></tr></thead>
+                    <thead><tr><th>{{ __('Sales person') }}</th><th style="width: 180px">{{ __('Target') }}</th><th style="width: 120px">{{ __('Currency') }}</th><th>{{ __('Achieved') }}</th><th>{{ __('Reason for a change') }}</th></tr></thead>
                     <tbody>
                         @forelse ($people as $p)
                             @php
@@ -36,7 +36,7 @@
                                 $pct = $tInr ? (int) round($got['value'] / $tInr * 100) : null;
                             @endphp
                             <tr>
-                                <td class="f-w-500">{{ $p->name }}@if ($t && $t->revision_reason)<div class="crm-muted">Changed: {{ $t->revision_reason }}</div>@endif</td>
+                                <td class="f-w-500">{{ $p->name }}@if ($t && $t->revision_reason)<div class="crm-muted">{{ __('Changed: :v1', ['v1' => $t->revision_reason]) }}</div>@endif</td>
                                 <td><input type="number" step="0.01" min="0" name="amount[{{ $p->id }}]" class="form-control" value="{{ $t ? (float) $t->amount : '' }}" @disabled(!$canManage) placeholder="--"></td>
                                 <td><select name="currency[{{ $p->id }}]" class="form-control" @disabled(!$canManage)>
                                     @foreach ($currencies as $code => $name)<option value="{{ $code }}" @selected(($t->currency ?? 'INR') === $code)>{{ $code }}</option>@endforeach
@@ -48,27 +48,27 @@
                                     <div class="crm-muted">{{ $money($got['value']) }} from {{ $got['count'] }} converted lead(s){{ $got['unpriced'] ? ' · ' . $got['unpriced'] . ' without a rate' : '' }}
                                         @if ($tInr) · balance {{ $money(max(0, $tInr - $got['value'])) }}@endif</div>
                                 </td>
-                                <td><input type="text" name="reason[{{ $p->id }}]" class="form-control" maxlength="255" @disabled(!$canManage) placeholder="{{ $t ? 'Needed if you change it' : '' }}"></td>
+                                <td><input type="text" name="reason[{{ $p->id }}]" class="form-control" maxlength="255" @disabled(!$canManage) placeholder="{{ $t ? __('Needed if you change it') : '' }}"></td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="text-center crm-muted py-4">Nobody holds a sales role (Sales Person / Sales Manager) yet.</td></tr>
+                            <tr><td colspan="5" class="text-center crm-muted py-4">{{ __('Nobody holds a sales role (Sales Person / Sales Manager) yet.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-            @if ($canManage && $people->isNotEmpty())<div class="crm-card-body pt-3"><button type="submit" class="btn btn-primary">Save targets</button></div>@endif
+            @if ($canManage && $people->isNotEmpty())<div class="crm-card-body pt-3"><button type="submit" class="btn btn-primary">{{ __('Save targets') }}</button></div>@endif
         </form>
     </div>
 
     @if ($canManage)
         <div class="crm-card">
-            <div class="crm-card-head"><h5>Currency rates</h5><p>INR for one unit, used to add up foreign-currency values on the dashboards and targets. Leave empty to leave that currency out.</p></div>
+            <div class="crm-card-head"><h5>{{ __('Currency rates') }}</h5><p>{{ __('INR for one unit, used to add up foreign-currency values on the dashboards and targets. Leave empty to leave that currency out.') }}</p></div>
             <form id="eg-rates" class="crm-form crm-card-body d-flex flex-wrap align-items-end" style="gap: 12px" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.targets.rates') }}')">
                 @csrf
                 @foreach ($rates as $code => $rate)
                     <div class="form-group mb-0" style="width: 150px"><label>1 {{ $code }} =</label><input type="number" step="0.0001" min="0" name="rate[{{ $code }}]" class="form-control" value="{{ $rate }}" placeholder="INR"></div>
                 @endforeach
-                <button type="submit" class="btn btn-secondary" style="height: 40px">Save rates</button>
+                <button type="submit" class="btn btn-secondary" style="height: 40px">{{ __('Save rates') }}</button>
             </form>
         </div>
     @endif

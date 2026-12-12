@@ -158,7 +158,7 @@ $overrideCredit = ['present' => 1, 'wfh' => 1, 'late' => 1, 'halfday' => 0.5, 'c
 </div>
 {{-- where each day's attendance came from (AttendanceSource): the letter under a day --}}
 <div class="f-11 text-dark-grey mt-2 px-2">
-    <span class="mr-2 text-lightest">Source:</span>
+    <span class="mr-2 text-lightest">{{ __('Source:') }}</span>
     @foreach ($sourceMeta ?? [] as [$label, $icon, $colour, $letter])
         <span class="mr-3 text-nowrap"><b style="color: {{ $colour }}">{{ $letter }}</b> {{ $label }}</span>
     @endforeach

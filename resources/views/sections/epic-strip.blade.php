@@ -112,7 +112,7 @@
         </a>
         @unless ($solo)
         <a href="javascript:;" class="epic-strip__link" id="epic-menu-toggle"
-           data-toggle="tooltip" data-placement="right" data-boundary="window" title="Show / hide menu">
+           data-toggle="tooltip" data-placement="right" data-boundary="window" title="{{ __('Show / hide menu') }}">
             <i class="bi bi-text-left"></i>
         </a>
         @endunless

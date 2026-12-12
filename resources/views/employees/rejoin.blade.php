@@ -38,32 +38,32 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h4 class="mb-0 f-21 font-weight-normal">Rejoin — {{ $employee->name }}</h4>
-            <p class="f-13 text-lightest mb-0">The same employee, a new employment: its own joining date, terms, probation, leave and documents.</p>
+            <h4 class="mb-0 f-21 font-weight-normal">{{ __('Rejoin — :v1', ['v1' => $employee->name]) }}</h4>
+            <p class="f-13 text-lightest mb-0">{{ __('The same employee, a new employment: its own joining date, terms, probation, leave and documents.') }}</p>
         </div>
-        <a href="{{ route('employees.show', $employee->id) }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-arrow-left mr-1"></i> Back to profile</a>
+        <a href="{{ route('employees.show', $employee->id) }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-arrow-left mr-1"></i> {{ __('Back to profile') }}</a>
     </div>
 
     {{-- The employment that ended --}}
     <div class="rejoin-card">
-        <h5><i class="fa fa-history mr-1 text-primary"></i> Last employment</h5>
+        <h5><i class="fa fa-history mr-1 text-primary"></i> {{ __('Last employment') }}</h5>
         <div class="rejoin-facts mt-3">
-            <div><span>Joined</span><strong>{{ $date($period->joined_on ?? $ed->joining_date) ?: '—' }}</strong></div>
-            <div><span>Last working day</span><strong>{{ $date($period->left_on ?? $ed->last_date) ?: '—' }}</strong></div>
-            <div><span>Exit</span><strong>{{ ucfirst($period->exit_type ?? '—') }}</strong></div>
-            <div><span>Reason</span><strong>{{ $period->exit_reason ?: '—' }}</strong></div>
-            <div><span>Final settlement</span><strong>
+            <div><span>{{ __('Joined') }}</span><strong>{{ $date($period->joined_on ?? $ed->joining_date) ?: '—' }}</strong></div>
+            <div><span>{{ __('Last working day') }}</span><strong>{{ $date($period->left_on ?? $ed->last_date) ?: '—' }}</strong></div>
+            <div><span>{{ __('Exit') }}</span><strong>{{ ucfirst($period->exit_type ?? '—') }}</strong></div>
+            <div><span>{{ __('Reason') }}</span><strong>{{ $period->exit_reason ?: '—' }}</strong></div>
+            <div><span>{{ __('Final settlement') }}</span><strong>
                 @if ($settlement)
                     {{ ucfirst($settlement->status) }}{{ $settlement->status === 'paid' && $settlement->paid_at ? ' on ' . $date($settlement->paid_at) : '' }}
                     · {{ company()->currency->currency_symbol }}{{ number_format((float) $settlement->net_payable, 2) }}
                 @else
-                    None made
+                    {{ __('None made') }}
                 @endif
             </strong></div>
-            <div><span>Eligible for rehire</span><strong>
-                @if ($period && $period->eligible_for_rehire === null) Not decided
-                @elseif ($notEligible) <span class="text-red">No</span>
-                @else Yes @endif
+            <div><span>{{ __('Eligible for rehire') }}</span><strong>
+                @if ($period && $period->eligible_for_rehire === null) {{ __('Not decided') }}
+                @elseif ($notEligible) <span class="text-red">{{ __('No') }}</span>
+                @else {{ __('Yes') }} @endif
             </strong></div>
         </div>
     </div>
@@ -78,9 +78,9 @@
     <x-form id="rejoin-form">
         <div class="rejoin-card">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fa fa-user-plus mr-1 text-primary"></i> New employment</h5>
+                <h5 class="mb-0"><i class="fa fa-user-plus mr-1 text-primary"></i> {{ __('New employment') }}</h5>
                 @if ($d)
-                    <span class="badge badge-warning f-12">Draft saved {{ \Carbon\Carbon::parse($d->updated_at)->diffForHumans() }}</span>
+                    <span class="badge badge-warning f-12">{{ __('Draft saved :v1', ['v1' => \Carbon\Carbon::parse($d->updated_at)->diffForHumans()]) }}</span>
                 @endif
             </div>
 
@@ -100,7 +100,7 @@
                 </div>
                 <div class="col-lg-3 col-md-6">
                     <x-forms.select fieldId="iapp_emp_code" fieldLabel="Biometric Code" fieldName="iapp_emp_code" search="true">
-                        <option value="">— not on the device —</option>
+                        <option value="">{{ __('— not on the device —') }}</option>
                         @foreach ($deviceCodes as $code)
                             <option value="{{ $code->emp_code }}" @selected($val('iapp_emp_code', $ed->iapp_emp_code) == $code->emp_code)>
                                 {{ $code->emp_code }}{{ $code->employee_name ? ' — ' . $code->employee_name : '' }}{{ $code->user_id && $code->user_id != $employee->id ? ' (linked to someone else)' : '' }}
@@ -172,13 +172,13 @@
                     <x-forms.input-group>
                         <x-slot name="prepend"><span class="input-group-text f-14 bg-white-shade">%</span></x-slot>
                         <input type="number" step="1" min="0" max="100" class="form-control height-35 f-14" id="basic_for_payroll" name="basic_for_payroll"
-                            value="{{ $val('basic_for_payroll', $employee->basic_for_payroll) }}" placeholder="Payroll default">
+                            value="{{ $val('basic_for_payroll', $employee->basic_for_payroll) }}" placeholder="{{ __('Payroll default') }}">
                     </x-forms.input-group>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
                     <x-forms.select fieldId="employee_shift_id" fieldLabel="Work Shift" fieldName="employee_shift_id">
-                        <option value="">Company default</option>
+                        <option value="">{{ __('Company default') }}</option>
                         @foreach ($shifts as $item)
                             <option value="{{ $item->id }}" @selected($val('employee_shift_id', $currentShiftId) == $item->id)>
                                 {{ $item->shift_name }} ({{ substr($item->office_start_time, 0, 5) }}–{{ substr($item->office_end_time, 0, 5) }})
@@ -196,10 +196,10 @@
         {{-- Probation --}}
         <div class="rejoin-card">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="fa fa-hourglass-half mr-1 text-primary"></i> Probation</h5>
+                <h5 class="mb-0"><i class="fa fa-hourglass-half mr-1 text-primary"></i> {{ __('Probation') }}</h5>
                 <div class="custom-control custom-switch">
                     <input type="checkbox" class="custom-control-input" id="probation_applies" name="probation_applies" value="1" @checked($probationOn)>
-                    <label class="custom-control-label f-14" for="probation_applies">Applies</label>
+                    <label class="custom-control-label f-14" for="probation_applies">{{ __('Applies') }}</label>
                 </div>
             </div>
             <div class="row" id="probation-on" @if (!$probationOn) style="display:none" @endif>
@@ -212,7 +212,7 @@
                         :fieldValue="$date($val('probation_end_date', null))" :fieldPlaceholder="__('placeholders.date')" />
                 </div>
                 <div class="col-lg-6 col-md-12 d-flex align-items-end">
-                    <p class="f-12 text-lightest mb-3">Default from Settings → Probation ({{ $probationMonths ?: 6 }} months), counted from the rejoining date.</p>
+                    <p class="f-12 text-lightest mb-3">{{ __('Default from Settings → Probation (:v1 months), counted from the rejoining date.', ['v1' => $probationMonths ?: 6]) }}</p>
                 </div>
             </div>
             <div class="row" id="probation-off" @if ($probationOn) style="display:none" @endif>
@@ -242,11 +242,11 @@
                     <i class="fa fa-check mr-1"></i> Confirm rejoin
                 </button>
                 @if ($d)
-                    <button type="button" class="btn btn-outline-danger mb-2" id="rejoin-cancel"><i class="fa fa-times mr-1"></i> Cancel draft</button>
+                    <button type="button" class="btn btn-outline-danger mb-2" id="rejoin-cancel"><i class="fa fa-times mr-1"></i> {{ __('Cancel draft') }}</button>
                 @endif
                 <p class="f-12 text-lightest mb-2 ml-md-3">
-                    Confirming brings them back from the rejoining date: account and sign-in on, leave started afresh, probation set,
-                    shift from that date. Joining documents for the new employment are then collected on Edit Employee.
+                    {{ __('Confirming brings them back from the rejoining date: account and sign-in on, leave started afresh, probation set,') }}
+                    {{ __('shift from that date. Joining documents for the new employment are then collected on Edit Employee.') }}
                 </p>
             </div>
         </div>
@@ -254,7 +254,7 @@
 
     {{-- Every employment --}}
     <div class="rejoin-card">
-        <h5 class="mb-3"><i class="fa fa-stream mr-1 text-primary"></i> Employment history</h5>
+        <h5 class="mb-3"><i class="fa fa-stream mr-1 text-primary"></i> {{ __('Employment history') }}</h5>
         @include('employees.partials.employment-history', ['periods' => $periods, 'employeeId' => $employee->id])
     </div>
 </div>

@@ -1,0 +1,101 @@
+{{-- Add / edit an expense (side panel, ExpenseController::create / edit). A company expense (Finance) or an employee's
+     claim. The amount includes GST; the GST part can be worked out from a rate. --}}
+@include('finance-expenses.styles')
+@php
+    use AppModules\Finance\Services\Expenses;
+    $e = $expense;
+    $claim = $e->kind === 'claim';
+    $url = $e->id ? route('finance.expenses.update', $e->id) : route('finance.expenses.store');
+    $paidMode = $e->id ? ($e->paid_at ? $e->paid_mode : 'unpaid') : 'bank';
+@endphp
+<div class="row">
+    <div class="col-sm-12">
+        <x-form id="fx-exp-form" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="kind" value="{{ $e->kind }}">
+            <div class="add-client bg-white rounded rc-form">
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $e->id ? 'Edit' : ($claim ? 'New expense claim' : 'Add expense') }}</h4>
+                <div class="p-20">
+                    @if ($claim)
+                        <div class="rc-form-intro">{{ __('Something you paid for yourself for work. It goes to your reporting manager to approve, then Finance pays it back. Attach the bill (needed above ₹500).') }}</div>
+                    @endif
+                    <div class="row">
+                        <div class="col-md-8">
+                            <x-forms.text fieldId="fx_item" fieldLabel="What it was for" fieldName="item_name" :fieldValue="$e->item_name" :fieldRequired="true"
+                                fieldPlaceholder="{{ $claim ? 'e.g. Bus fare to site, Vijayawada' : 'e.g. Office rent, December' }}" />
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Date') }}<sup>*</sup></label>
+                                <input type="date" name="purchase_date" class="form-control" value="{{ $e->purchase_date }}" max="{{ now()->toDateString() }}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <x-forms.select fieldId="fx_cat" fieldLabel="Category" fieldName="category_id" :fieldRequired="true">
+                                <option value="">{{ __('Choose') }}</option>
+                                @foreach ($categories as $c)<option value="{{ $c->id }}" @selected((string) $e->category_id === (string) $c->id)>{{ $c->category_name }}{{ $c->cost_type === 'shared' ? ' (overhead)' : '' }}</option>@endforeach
+                            </x-forms.select>
+                        </div>
+                        <div class="col-md-6">
+                            <x-forms.select fieldId="fx_project" fieldLabel="Project (if for one)" fieldName="project_id" search="true">
+                                <option value="">{{ __('None') }}</option>
+                                @foreach ($projects as $p)<option value="{{ $p->id }}" @selected((string) $e->project_id === (string) $p->id)>{{ $p->project_name }}</option>@endforeach
+                            </x-forms.select>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Amount, GST included (₹)') }}<sup>*</sup></label>
+                                <input type="number" step="0.01" min="0" name="price" id="fx_price" class="form-control" value="{{ $e->price }}" placeholder="0.00"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-1"><label data-label class="f-14 text-dark-grey">{{ __('GST in it (₹)') }}</label>
+                                <input type="number" step="0.01" min="0" name="gst_amount" id="fx_gst" class="form-control" value="{{ (float) $e->gst_amount ?: '' }}" placeholder="{{ __('0 if none') }}"></div>
+                            <div class="fx-rates mb-3"><span class="fx-muted mr-1">{{ __('Work out at') }}</span>
+                                @foreach ([5, 12, 18, 28] as $r)<button type="button" data-fx-rate="{{ $r }}">{{ $r }}%</button>@endforeach</div>
+                        </div>
+                        <div class="col-md-6">
+                            <x-forms.text fieldId="fx_from" fieldLabel="{{ $claim ? 'Paid to (shop, vendor)' : 'Vendor / paid to' }}" fieldName="purchase_from" :fieldValue="$e->purchase_from" fieldPlaceholder="Name" />
+                        </div>
+                        <div class="col-md-6">
+                            <x-forms.text fieldId="fx_billno" fieldLabel="Bill / invoice no." fieldName="bill_no" :fieldValue="$e->bill_no" fieldPlaceholder="As on the bill" />
+                        </div>
+                        @unless ($claim)
+                            <div class="col-md-6">
+                                <x-forms.text fieldId="fx_gstin" fieldLabel="Vendor GSTIN" fieldName="vendor_gstin" :fieldValue="$e->vendor_gstin" fieldPlaceholder="For GST input credit" />
+                            </div>
+                            <div class="col-md-6">
+                                <x-forms.select fieldId="fx_paid" fieldLabel="Paid by" fieldName="paid_mode">
+                                    @foreach (Expenses::MODES as $k => $l)<option value="{{ $k }}" @selected($paidMode === $k)>{{ $l }}</option>@endforeach
+                                    <option value="unpaid" @selected($paidMode === 'unpaid')>{{ __('Not paid yet (to pay later)') }}</option>
+                                </x-forms.select>
+                            </div>
+                        @endunless
+                        <div class="col-md-12">
+                            <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Bill (photo or PDF)') }}</label>
+                                <input type="file" name="bill" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx">
+                                @if ($e->bill)<span class="rc-help">{{ __('Attached:') }} <a href="{{ route('finance.expenses.bill', $e->id) }}" target="_blank">{{ $e->bill_name ?: 'the bill' }}</a> {{ __('— choose a file to replace it.') }}</span>@else<span class="rc-help">{{ __('Up to :v1 MB. Kept privately; only Finance and the approver see it.', ['v1' => Expenses::MAX_MB]) }}</span>@endif
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <x-forms.textarea fieldId="fx_desc" fieldLabel="Notes" fieldName="description" :fieldValue="$e->description" fieldPlaceholder="Anything Finance should know" />
+                        </div>
+                    </div>
+                </div>
+                <x-form-actions>
+                    <x-forms.button-primary id="fx-exp-save" class="mr-3" icon="check">{{ $e->id ? 'Save' : ($claim ? 'Send for approval' : 'Add expense') }}</x-forms.button-primary>
+                    <x-forms.button-cancel id="fx-exp-cancel" class="border-0">@lang('app.cancel')</x-forms.button-cancel>
+                </x-form-actions>
+            </div>
+        </x-form>
+    </div>
+</div>
+
+@include('recruitment.partials.submit-js')
+<script>
+    $(function () {
+        $('[data-fx-rate]').on('click', function () {
+            var total = parseFloat($('#fx_price').val()) || 0, rate = parseFloat($(this).data('fx-rate'));
+            if (total > 0) { $('#fx_gst').val((total * rate / (100 + rate)).toFixed(2)); }
+        });
+        $('#fx_gstin').on('input', function () { this.value = this.value.toUpperCase().trim(); });
+        $('#fx-exp-save').on('click', function () { recruitSubmit('fx-exp-form', @json($url), 'fx-exp-save'); });
+        $('#fx-exp-cancel').on('click', function () { recruitClose(@json($isFinance ? route('finance.expenses.index') : route('finance.claims.mine'))); });
+        init(RIGHT_MODAL);
+    });
+</script>

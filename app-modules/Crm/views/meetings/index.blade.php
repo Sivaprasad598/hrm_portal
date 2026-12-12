@@ -10,18 +10,18 @@
 <div class="content-wrapper" data-swap-links>
     <div class="crm-chips">
         @foreach (['upcoming' => 'Upcoming', 'past' => 'Done', 'cancelled' => 'Cancelled'] as $k => $label)
-            <a href="{{ $u(['when' => $k]) }}" class="crm-chip {{ $when === $k ? 'is-active' : '' }}">{{ $label }}</a>
+            <a href="{{ $u(['when' => $k]) }}" class="crm-chip {{ $when === $k ? 'is-active' : '' }}">{{ __t($label) }}</a>
         @endforeach
         @if ($canSeeAll)
             <span class="mx-2"></span>
-            <a href="{{ $u(['scope' => 'mine']) }}" class="crm-chip {{ $scope === 'mine' ? 'is-active' : '' }}">Mine</a>
-            <a href="{{ $u(['scope' => 'all']) }}" class="crm-chip {{ $scope === 'all' ? 'is-active' : '' }}">Everyone's</a>
+            <a href="{{ $u(['scope' => 'mine']) }}" class="crm-chip {{ $scope === 'mine' ? 'is-active' : '' }}">{{ __('Mine') }}</a>
+            <a href="{{ $u(['scope' => 'all']) }}" class="crm-chip {{ $scope === 'all' ? 'is-active' : '' }}">{{ __('Everyone\'s') }}</a>
         @endif
     </div>
     <div class="crm-card rc-list-card">
         <div class="table-responsive">
             <table class="crm-table">
-                <thead><tr><th>When</th><th>Meeting</th><th>For</th><th>Where</th><th>Organiser</th>@if ($when !== 'upcoming')<th>Result</th>@endif</tr></thead>
+                <thead><tr><th>{{ __('When') }}</th><th>{{ __('Meeting') }}</th><th>{{ __('For') }}</th><th>{{ __('Where') }}</th><th>{{ __('Organiser') }}</th>@if ($when !== 'upcoming')<th>{{ __('Result') }}</th>@endif</tr></thead>
                 <tbody>
                     @forelse ($meetings as $m)
                         @php $s = \Carbon\Carbon::parse($m->starts_at)->timezone($tz); @endphp
@@ -34,7 +34,7 @@
                             @if ($when !== 'upcoming')<td class="crm-muted">{{ $m->status === 'cancelled' ? $m->cancel_reason : $m->result_notes }}</td>@endif
                         </tr>
                     @empty
-                        <tr><td colspan="6"><x-cards.no-record icon="calendar" message="No meetings here. Schedule one from a lead or an account (Meetings tab)." /></td></tr>
+                        <tr><td colspan="6"><x-cards.no-record icon="calendar" message="{{ __('No meetings here. Schedule one from a lead or an account (Meetings tab).') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

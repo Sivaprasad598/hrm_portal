@@ -11,13 +11,13 @@
         <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
             <div class="mb-2 d-flex align-items-center flex-wrap">
                 @if (($letter->source ?? '') === 'manual')
-                    <a href="{{ route('offer-letters.index') }}" class="f-13 text-dark-grey mr-3"><i class="fa fa-arrow-left mr-1"></i>Issued Letters</a>
+                    <a href="{{ route('offer-letters.index') }}" class="f-13 text-dark-grey mr-3"><i class="fa fa-arrow-left mr-1"></i>{{ __('Issued Letters') }}</a>
                 @else
-                    <a href="{{ route('employee-exit.index') }}" class="f-13 text-dark-grey mr-3"><i class="fa fa-arrow-left mr-1"></i>Exited Employees</a>
+                    <a href="{{ route('employee-exit.index') }}" class="f-13 text-dark-grey mr-3"><i class="fa fa-arrow-left mr-1"></i>{{ __('Exited Employees') }}</a>
                 @endif
                 <span class="f-15 font-weight-bold">{{ $employee->name }}</span>
-                <span class="f-13 text-dark-grey ml-2">{{ $label }} dated {{ \Carbon\Carbon::parse($letter->letter_date)->format(company()->date_format) }}</span>
-                @if (($letter->source ?? '') === 'manual')<span class="badge badge-light ml-2">From the form</span>@endif
+                <span class="f-13 text-dark-grey ml-2">{{ $label }} {{ __('dated') }} {{ \Carbon\Carbon::parse($letter->letter_date)->format(company()->date_format) }}</span>
+                @if (($letter->source ?? '') === 'manual')<span class="badge badge-light ml-2">{{ __('From the form') }}</span>@endif
             </div>
             <div class="mb-2">
                 <a href="{{ route('offer-letters.generate', ['type' => $mine, 'duplicate' => $letter->id]) }}" class="btn btn-secondary rounded f-14 p-2 mr-2">

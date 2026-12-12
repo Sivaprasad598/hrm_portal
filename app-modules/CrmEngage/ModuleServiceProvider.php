@@ -38,6 +38,11 @@ class ModuleServiceProvider extends ServiceProvider
         });
 
         foreach (array_unique([app()->getLocale(), 'eng', 'en']) as $locale) {
+            // load the language files first: addLines alone marks the whole group as loaded and the files are then never read
+            foreach (['modules', 'permissions'] as $group) {
+                app('translator')->load('*', $group, $locale);
+            }
+
             app('translator')->addLines([
                 'permissions.view_crm_dashboards' => 'View Sales Dashboards',
                 'permissions.manage_crm_targets' => 'Set Sales Targets',

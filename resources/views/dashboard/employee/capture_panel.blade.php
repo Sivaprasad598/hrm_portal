@@ -17,11 +17,11 @@
         @if ($captureRules['photo'] !== 'off')
             <div class="col-md-6 mb-2">
                 <label class="f-12 text-dark-grey d-block">
-                    Photo
+                    {{ __('Photo') }}
                     @if ($captureRules['photo'] === 'mandatory')
                         <span class="text-red">*</span>
                     @else
-                        <span class="text-lightest f-11">(optional)</span>
+                        <span class="text-lightest f-11">{{ __('(optional)') }}</span>
                     @endif
                 </label>
                 <div class="border rounded position-relative"
@@ -33,15 +33,15 @@
                     <div id="capture-message"
                          class="d-flex align-items-center justify-content-center text-center p-2 f-12 text-lightest"
                          style="width:100%; height:100%">
-                        Starting the camera…
+                        {{ __('Starting the camera…') }}
                     </div>
                 </div>
                 <canvas id="capture-canvas" style="display:none"></canvas>
                 <div class="mt-1">
                     <button type="button" class="btn btn-sm btn-outline-secondary f-12"
-                            id="capture-take" style="display:none">Take photo</button>
+                            id="capture-take" style="display:none">{{ __('Take photo') }}</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary f-12"
-                            id="capture-again" style="display:none">Take it again</button>
+                            id="capture-again" style="display:none">{{ __('Take it again') }}</button>
                 </div>
             </div>
         @endif
@@ -53,15 +53,15 @@
                     @if ($captureRules['location'] === 'mandatory')
                         <span class="text-red">*</span>
                     @else
-                        <span class="text-lightest f-11">(optional)</span>
+                        <span class="text-lightest f-11">{{ __('(optional)') }}</span>
                     @endif
                 </label>
                 <div class="border rounded p-2 f-12" style="background:#f8fafc; min-height:72px">
-                    <div id="place-status" class="text-lightest">Finding where you are…</div>
+                    <div id="place-status" class="text-lightest">{{ __('Finding where you are…') }}</div>
                     <div id="place-coords" class="mt-1" style="display:none">
                         <i class="fa fa-map-marker-alt text-red mr-1"></i>
                         <span id="place-text"></span>
-                        <a href="#" id="place-map" target="_blank" class="d-block f-11 mt-1">See it on a map</a>
+                        <a href="#" id="place-map" target="_blank" class="d-block f-11 mt-1">{{ __('See it on a map') }}</a>
                     </div>
                 </div>
             </div>

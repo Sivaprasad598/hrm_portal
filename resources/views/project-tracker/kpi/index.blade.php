@@ -13,28 +13,28 @@
     <form method="GET" action="{{ route('project-tracker.kpis') }}" id="rc-filter-form" class="bg-white rounded b-shadow-4 p-3 mb-3">
         <div class="row align-items-end">
             <div class="col-md-3 mb-2 rc-col-wide">
-                <label class="f-13 text-dark-grey mb-1">Month</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Month') }}</label>
                 <select name="month" class="form-control select-picker" data-size="8">
                     @foreach ($months as $m)<option value="{{ $m->format('Y-m') }}" @selected($m->format('Y-m') === $month->format('Y-m'))>{{ $m->format('F Y') }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Division</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Division') }}</label>
                 <select name="division" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @include('departments.partials.tree-options', ['departments' => $divisions, 'selected' => request('division')])
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Designation</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Designation') }}</label>
                 <select name="designation" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($designations as $d)<option value="{{ $d->id }}" @selected(request('designation') == $d->id)>{{ $d->name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Name or employee ID">
+                <label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Name or employee ID') }}">
             </div>
         </div>
     </form>
@@ -43,15 +43,15 @@
     <div class="row">
         <div class="col-xl-7 mb-3">
             <div class="kx-tiles h-100">
-                <div class="kx-tile"><span>People</span><b>{{ $summary['people'] }}</b><small>worked on projects in {{ $month->format('M Y') }}</small></div>
-                <div class="kx-tile"><span>Average score</span><b style="color: {{ \App\Services\Tracker\EmployeeKpi::band($summary['avg'])[1] }}">{{ $summary['avg'] ?? '—' }}</b><small>{{ $summary['scored'] }} with enough data to score</small></div>
-                <div class="kx-tile"><span>Utilisation</span><b>{{ $summary['utilisation'] !== null ? $summary['utilisation'] . '%' : '—' }}</b><small>hours logged of hours available</small></div>
-                <div class="kx-tile"><span>Hours logged</span><b>{{ $num($summary['hours']) }}</b><small>{{ $summary['rework'] }} {{ \Illuminate\Support\Str::plural('item', $summary['rework']) }} sent back for rework</small></div>
+                <div class="kx-tile"><span>{{ __('People') }}</span><b>{{ $summary['people'] }}</b><small>{{ __('worked on projects in :v1', ['v1' => $month->format('M Y')]) }}</small></div>
+                <div class="kx-tile"><span>{{ __('Average score') }}</span><b style="color: {{ \App\Services\Tracker\EmployeeKpi::band($summary['avg'])[1] }}">{{ $summary['avg'] ?? '—' }}</b><small>{{ __(':v1 with enough data to score', ['v1' => $summary['scored']]) }}</small></div>
+                <div class="kx-tile"><span>{{ __('Utilisation') }}</span><b>{{ $summary['utilisation'] !== null ? $summary['utilisation'] . '%' : '—' }}</b><small>{{ __('hours logged of hours available') }}</small></div>
+                <div class="kx-tile"><span>{{ __('Hours logged') }}</span><b>{{ $num($summary['hours']) }}</b><small>{{ __(':v1 :v2 sent back for rework', ['v1' => $summary['rework'], 'v2' => \Illuminate\Support\Str::plural('item', $summary['rework'])]) }}</small></div>
             </div>
         </div>
         <div class="col-xl-5 mb-3">
             <div class="pd-card h-100">
-                <div class="pd-head"><h5><i class="fa fa-chart-bar mr-1"></i>How the scores spread</h5><span class="text-dark-grey f-12">people by score</span></div>
+                <div class="pd-head"><h5><i class="fa fa-chart-bar mr-1"></i>{{ __('How the scores spread') }}</h5><span class="text-dark-grey f-12">{{ __('people by score') }}</span></div>
                 @include('project-tracker.partials.chart', ['id' => 'kx-bands', 'type' => 'bar', 'labels' => array_keys($bands),
                     'datasets' => [['People', array_values($bands)]], 'colors' => ['#3d78e3'], 'height' => 170])
             </div>
@@ -64,10 +64,10 @@
                 <thead>
                     <tr>
                         <th class="kx-rank">#</th>
-                        <th>Employee</th>
-                        <th class="text-center">Score</th>
+                        <th>{{ __('Employee') }}</th>
+                        <th class="text-center">{{ __('Score') }}</th>
                         @foreach (\App\Services\Tracker\EmployeeKpi::METRICS as [$label, $hint])<th class="text-center" title="{{ $hint }}">{{ $label }}</th>@endforeach
-                        <th class="text-right">Hours</th>
+                        <th class="text-right">{{ __('Hours') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -95,7 +95,7 @@
                             <td class="text-right">{{ $num($k['hours'] ?? 0) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ count($metricKeys) + 4 }}" class="p-4"><x-cards.no-record icon="chart-bar" message="No project work recorded for this month." /></td></tr>
+                        <tr><td colspan="{{ count($metricKeys) + 4 }}" class="p-4"><x-cards.no-record icon="chart-bar" message="{{ __('No project work recorded for this month.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -14,15 +14,15 @@
     <form method="GET" action="{{ route('project-tracker.my-work') }}" id="rc-filter-form" class="bg-white rounded b-shadow-4 p-3 mb-3">
         <div class="row align-items-end">
             <div class="col-md-4 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Project</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Project') }}</label>
                 <select name="project" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($projectsList as $p)<option value="{{ $p->id }}" @selected(request('project') == $p->id)>{{ $p->project_name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-8 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Search in my work">
+                <label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Search in my work') }}">
             </div>
         </div>
     </form>
@@ -35,18 +35,18 @@
     @endphp
     <div class="mw-strip">
         <div class="mw-stat">
-            <span>Today</span>
-            <b>{{ $num($t['logged']) }} <small>of {{ $num($t['day']) }} h logged</small></b>
+            <span>{{ __('Today') }}</span>
+            <b>{{ $num($t['logged']) }} <small>{{ __('of :v1 h logged', ['v1' => $num($t['day'])]) }}</small></b>
             <i class="mw-meter"><em style="width: {{ $dayFill }}%"></em></i>
         </div>
         <div class="mw-stat">
-            <span>This week</span>
+            <span>{{ __('This week') }}</span>
             <b>{{ $num($t['week_logged']) }} <small>of {{ $num($t['week_capacity']) }} h</small></b>
             <i class="mw-meter"><em style="width: {{ $weekFill }}%"></em></i>
         </div>
-        <div class="mw-stat"><span>Open</span><b>{{ $t['open'] }}</b><small>items on me</small></div>
-        <div class="mw-stat {{ $t['late'] ? 'is-bad' : '' }}"><span>Late</span><b>{{ $t['late'] }}</b><small>past the due date</small></div>
-        <div class="mw-stat {{ $t['blocked'] ? 'is-warn' : '' }}"><span>Held up</span><b>{{ $t['blocked'] }}</b><small>waiting on someone</small></div>
+        <div class="mw-stat"><span>{{ __('Open') }}</span><b>{{ $t['open'] }}</b><small>{{ __('items on me') }}</small></div>
+        <div class="mw-stat {{ $t['late'] ? 'is-bad' : '' }}"><span>{{ __('Late') }}</span><b>{{ $t['late'] }}</b><small>{{ __('past the due date') }}</small></div>
+        <div class="mw-stat {{ $t['blocked'] ? 'is-warn' : '' }}"><span>{{ __('Held up') }}</span><b>{{ $t['blocked'] }}</b><small>{{ __('waiting on someone') }}</small></div>
     </div>
 
     @if ($t['open'] === 0)
@@ -86,9 +86,9 @@
                             @endif
 
                             @if ($block)
-                                <p class="mw-note mw-note--warn"><i class="fa fa-hand-paper mr-1"></i>Waiting on {{ $block->pluck('name')->filter()->implode(', ') }}: {{ \Illuminate\Support\Str::limit($block->first()->need, 120) }}</p>
+                                <p class="mw-note mw-note--warn"><i class="fa fa-hand-paper mr-1"></i>{{ __('Waiting on :v1: :v2', ['v1' => $block->pluck('name')->filter()->implode(', '), 'v2' => \Illuminate\Support\Str::limit($block->first()->need, 120)]) }}</p>
                             @elseif ($back && $back->note)
-                                <p class="mw-note mw-note--bad"><i class="fa fa-undo mr-1"></i>Sent back {{ \Carbon\Carbon::parse($back->logged_at)->diffForHumans() }}: {{ \Illuminate\Support\Str::limit($back->note, 140) }}</p>
+                                <p class="mw-note mw-note--bad"><i class="fa fa-undo mr-1"></i>{{ __('Sent back :v1: :v2', ['v1' => \Carbon\Carbon::parse($back->logged_at)->diffForHumans(), 'v2' => \Illuminate\Support\Str::limit($back->note, 140)]) }}</p>
                             @endif
                         </div>
 
@@ -104,12 +104,12 @@
                         </div>
 
                         <div class="mw-actions">
-                            <a href="{{ route('project-tracker.my-work.edit', $task->id) }}" class="btn btn-primary btn-sm openRightModal"><i class="fa fa-pen mr-1"></i>Update</a>
+                            <a href="{{ route('project-tracker.my-work.edit', $task->id) }}" class="btn btn-primary btn-sm openRightModal"><i class="fa fa-pen mr-1"></i>{{ __('Update') }}</a>
                             @if ($next && !$block)
                                 <button type="button" class="btn btn-secondary btn-sm mw-next" data-url="{{ route('project-tracker.my-work.update', $task->id) }}" data-stage="{{ $next->id }}" title="Move to {{ $next->name }}">{{ $next->name }} <i class="fa fa-arrow-right ml-1"></i></button>
                             @endif
                             @unless ($block)
-                                <button type="button" class="btn btn-link btn-sm mw-block" data-task="{{ $task->id }}" title="Raise a roadblock: you are waiting on someone"><i class="fa fa-hand-paper mr-1"></i>Held up</button>
+                                <button type="button" class="btn btn-link btn-sm mw-block" data-task="{{ $task->id }}" title="{{ __('Raise a roadblock: you are waiting on someone') }}"><i class="fa fa-hand-paper mr-1"></i>{{ __('Held up') }}</button>
                             @endunless
                         </div>
                     </div>

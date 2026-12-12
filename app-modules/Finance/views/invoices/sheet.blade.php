@@ -84,6 +84,7 @@
     </tr>
 </table>
 <div class="rule"></div>
+@includeIf('finance-money.irn-block')
 
 {{-- Who and when --}}
 <table class="box">

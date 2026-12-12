@@ -19,11 +19,11 @@
         @include('recruitment.partials.round-plan-row', ['idx' => '__IDX__', 'r' => null])
     </template>
 
-    <button type="button" class="btn btn-sm btn-outline-primary rp-add mt-1"><i class="fa fa-plus mr-1"></i>Add round</button>
+    <button type="button" class="btn btn-sm btn-outline-primary rp-add mt-1"><i class="fa fa-plus mr-1"></i>{{ __('Add round') }}</button>
     <p class="f-12 text-dark-grey mt-2 mb-0">
-        <strong>Test / exam:</strong> marks out of the total; at or over the cut-off clears it, under it rejects the candidate.
-        <strong>Face-to-face:</strong> each person on the panel scores 1–5; the average at or over the pass mark clears it.
-        Leave the cut-off / pass mark empty for HR to decide that round.
+        <strong>{{ __('Test / exam:') }}</strong> marks out of the total; at or over the cut-off clears it, under it rejects the candidate.
+        <strong>{{ __('Face-to-face:') }}</strong> each person on the panel scores 1–5; the average at or over the pass mark clears it.
+        {{ __('Leave the cut-off / pass mark empty for HR to decide that round.') }}
     </p>
 </div>
 

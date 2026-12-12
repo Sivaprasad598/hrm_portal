@@ -13,28 +13,28 @@
 
 @if ($planRounds->isNotEmpty() || $extras->isNotEmpty())
     <div class="qv-sec">
-        <h6>Rounds</h6>
+        <h6>{{ __('Rounds') }}</h6>
 
         {{-- What is next --}}
         @if ($live && $planRounds->isNotEmpty() && in_array($application->stage, ['shortlisted', 'interview'], true))
             @if ($open->isEmpty())
                 <div class="qv-next qv-next--ok">
-                    <span><i class="fa fa-check-circle mr-1"></i>Every round is cleared. The applicant can be moved to <strong>Selected</strong>.</span>
+                    <span><i class="fa fa-check-circle mr-1"></i>{{ __('Every round is cleared. The applicant can be moved to') }} <strong>{{ __('Selected') }}</strong>.</span>
                     @if ($canManage)
-                        <a href="{{ route('job-applications.move-form', $application->id) }}?to=selected" class="btn btn-sm btn-success openRightModal {{ $inside }}">Move to Selected</a>
+                        <a href="{{ route('job-applications.move-form', $application->id) }}?to=selected" class="btn btn-sm btn-success openRightModal {{ $inside }}">{{ __('Move to Selected') }}</a>
                     @endif
                 </div>
             @elseif ($toDecide->isNotEmpty())
                 @php $first = $toDecide->first(); @endphp
                 <div class="qv-next qv-next--warn">
-                    <span><i class="fa fa-gavel mr-1"></i><strong>{{ $first->round->name }}</strong> is waiting for your decision ({{ $automation->scoreText($first->interview) }}{{ $first->round->cut_off === null ? ', no pass mark set' : '' }}). Selected opens once every round is cleared or waived.</span>
+                    <span><i class="fa fa-gavel mr-1"></i><strong>{{ $first->round->name }}</strong> {{ __('is waiting for your decision (:v1:v2). Selected opens once every round is cleared or waived.', ['v1' => $automation->scoreText($first->interview), 'v2' => $first->round->cut_off === null ? ', no pass mark set' : '']) }}</span>
                     @if ($canManage)
-                        <a href="{{ route('recruit-interviews.decide-form', $first->interview->id) }}" class="btn btn-sm btn-primary openRightModal {{ $inside }}">Decide</a>
+                        <a href="{{ route('recruit-interviews.decide-form', $first->interview->id) }}" class="btn btn-sm btn-primary openRightModal {{ $inside }}">{{ __('Decide') }}</a>
                     @endif
                 </div>
             @else
                 <div class="qv-next">
-                    <span><i class="fa fa-info-circle mr-1"></i>Selected opens once every round is cleared or waived. Still open: {{ $open->map(fn ($r) => $r->round->name)->implode(', ') }}.</span>
+                    <span><i class="fa fa-info-circle mr-1"></i>{{ __('Selected opens once every round is cleared or waived. Still open: :v1.', ['v1' => $open->map(fn ($r) => $r->round->name)->implode(', ')]) }}</span>
                 </div>
             @endif
         @endif
@@ -59,11 +59,11 @@
                             <span><i class="fa {{ \App\Models\RecruitInterview::MODES[$iv->mode][1] ?? 'fa-circle' }}"></i>{{ $iv->modeLabel() }}{{ $iv->location ? ' · ' . $iv->location : '' }}</span>
                             <span><i class="fa fa-users"></i>{{ $iv->interviewers()->pluck('name')->implode(', ') ?: 'no panel yet' }}</span>
                             @if (!$round->isTest() && in_array($iv->status, ['scheduled', 'completed']))
-                                <span><i class="fa fa-clipboard-check"></i>scorecards {{ $iv->feedback->count() }}/{{ count($iv->interviewer_ids ?: []) }}</span>
+                                <span><i class="fa fa-clipboard-check"></i>{{ __('scorecards') }} {{ $iv->feedback->count() }}/{{ count($iv->interviewer_ids ?: []) }}</span>
                             @endif
                         </div>
                         @if ($iv->score !== null || $iv->marks !== null)
-                            <div class="qv-round-score">Score: {{ $automation->scoreText($iv) }}</div>
+                            <div class="qv-round-score">{{ __('Score: :v1', ['v1' => $automation->scoreText($iv)]) }}</div>
                         @endif
                         @foreach ($iv->feedback as $card)
                             <div class="qv-round-card"><strong>{{ $card->user?->name }}</strong> · {{ $card->overall }}/5 {!! $card->recommendationBadge() !!}
@@ -78,7 +78,7 @@
                                 @if ($state === 'proposed')
                                     @include('recruitment.partials.confirm-slot', ['interview' => $iv, 'confirmInModal' => true])
                                 @elseif ($iv->status === 'scheduled' && !in_array($state, ['passed', 'failed', 'waived'], true))
-                                    <a href="{{ route('recruit-interviews.edit', $iv->id) }}" class="btn btn-sm btn-outline-secondary openRightModal {{ $inside }}">Reschedule</a>
+                                    <a href="{{ route('recruit-interviews.edit', $iv->id) }}" class="btn btn-sm btn-outline-secondary openRightModal {{ $inside }}">{{ __('Reschedule') }}</a>
                                 @endif
                                 @if (in_array($iv->status, ['scheduled', 'completed']))
                                     <a href="{{ route('recruit-interviews.feedback', $iv->id) }}" class="btn btn-sm btn-outline-secondary">{{ $round->isTest() ? ($iv->marks === null ? 'Enter marks' : 'Marks') : 'Scorecards' }}</a>
@@ -100,7 +100,7 @@
             <div class="qv-round qv-round--extra">
                 <span class="qv-round-no"><i class="fa fa-plus"></i></span>
                 <div class="qv-round-body">
-                    <div class="qv-round-head"><strong>{{ $iv->round }}</strong><span class="text-dark-grey">extra interview</span>{!! $iv->statusBadge() !!}</div>
+                    <div class="qv-round-head"><strong>{{ $iv->round }}</strong><span class="text-dark-grey">{{ __('extra interview') }}</span>{!! $iv->statusBadge() !!}</div>
                     <div class="qv-round-meta">
                         <span><i class="fa fa-calendar"></i>{{ $iv->whenText() }}</span>
                         <span><i class="fa fa-users"></i>{{ $iv->interviewers()->pluck('name')->implode(', ') ?: 'no panel yet' }}</span>

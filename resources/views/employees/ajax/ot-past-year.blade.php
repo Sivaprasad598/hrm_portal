@@ -9,10 +9,10 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
         <div>
             <h5 class="f-16 mb-0">{{ $employee->name }} <span class="f-13 text-lightest">{{ $employee->employee_id }}</span></h5>
-            <span class="f-12 text-dark-grey">Bank hours each month, as kept before the system: already times the rate. 12.5 or 12:30.</span>
+            <span class="f-12 text-dark-grey">{{ __('Bank hours each month, as kept before the system: already times the rate. 12.5 or 12:30.') }}</span>
         </div>
         <div class="d-flex align-items-center">
-            <label class="f-13 text-dark-grey mb-0 mr-2">Year</label>
+            <label class="f-13 text-dark-grey mb-0 mr-2">{{ __('Year') }}</label>
             <select name="year" id="ot-past-year" class="form-control form-control-sm" style="width:100px">
                 @foreach ($years as $y)<option value="{{ $y }}" @selected($y == $year)>{{ $y }}</option>@endforeach
             </select>
@@ -23,15 +23,15 @@
         <table class="table table-sm table-bordered f-13 mb-0 ot-past-grid">
             <thead class="bg-light">
                 <tr>
-                    <th>Salary month</th>
-                    <th class="text-right" style="width:105px">OT banked <span class="text-red">*</span></th>
-                    <th class="text-right" style="width:95px">OT worked</th>
-                    <th class="text-right" style="width:95px">Used for LOP (h)</th>
-                    <th class="text-right" style="width:80px">LOP days</th>
-                    <th class="text-right" style="width:95px">Encashed (h)</th>
-                    <th class="text-right" style="width:105px">Amount paid</th>
-                    <th>Note</th>
-                    <th class="text-right" style="width:70px">Net</th>
+                    <th>{{ __('Salary month') }}</th>
+                    <th class="text-right" style="width:105px">{{ __('OT banked') }} <span class="text-red">*</span></th>
+                    <th class="text-right" style="width:95px">{{ __('OT worked') }}</th>
+                    <th class="text-right" style="width:95px">{{ __('Used for LOP (h)') }}</th>
+                    <th class="text-right" style="width:80px">{{ __('LOP days') }}</th>
+                    <th class="text-right" style="width:95px">{{ __('Encashed (h)') }}</th>
+                    <th class="text-right" style="width:105px">{{ __('Amount paid') }}</th>
+                    <th>{{ __('Note') }}</th>
+                    <th class="text-right" style="width:70px">{{ __('Net') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -47,7 +47,7 @@
                         <br><span class="f-11 text-lightest">{{ $p->start->format('d M') }} – {{ $p->end->format('d M') }}</span>
                     </td>
                     @if ($g['day_count'])
-                        <td colspan="8" class="text-dark-grey">Entered day by day: {{ $g['day_count'] }} day(s), {{ \App\Services\Payroll\OtBank::fmt($g['day_hours']) }}h. Change it in the list of days.</td>
+                        <td colspan="8" class="text-dark-grey">{{ __('Entered day by day: :v1 day(s), :v2h. Change it in the list of days.', ['v1' => $g['day_count'], 'v2' => \App\Services\Payroll\OtBank::fmt($g['day_hours'])]) }}</td>
                     @elseif ($closed && !$r)
                         <td colspan="8" class="text-lightest">{{ $closed }}</td>
                     @else
@@ -74,7 +74,7 @@
     </div>
     <p class="f-12 text-lightest mt-2 mb-0">
         Net = banked − used − encashed; it adds to the balance. Empty a month to remove it. The system counts overtime from
-        {{ $goLive->format('d M Y') }}, so months from then on are closed here.
+        {{ $goLive->format('d M Y') }}, {{ __('so months from then on are closed here.') }}
     </p>
 </form>
 

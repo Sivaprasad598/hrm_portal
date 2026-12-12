@@ -90,9 +90,9 @@
 
         var download = link.data('download') || link.attr('href');
         modal.find('.modal-title').text(link.data('name'));
-        modal.find('.modal-body').html('<p class="mb-3">This type of file cannot be shown in the browser.</p>'
+        modal.find('.modal-body').html('<p class="mb-3">{{ __('This type of file cannot be shown in the browser.') }}</p>'
             + '<a class="btn btn-primary" href="' + obEscape(download) + '" download="' + obEscape(link.data('name')) + '">'
-            + '<i class="fa fa-download mr-1"></i> Download</a>');
+            + '<i class="fa fa-download mr-1"></i> {{ __('Download') }}</a>');
         modal.modal('show');
     });
 
@@ -269,7 +269,7 @@
         var button = $(this);
 
         if (!input.files.length) {
-            $('#resume-extract-result').html('<span class="text-red">Choose the resume PDF first.</span>');
+            $('#resume-extract-result').html('<span class="text-red">{{ __('Choose the resume PDF first.') }}</span>');
             return;
         }
 
@@ -278,7 +278,7 @@
         data.append('_token', '{{ csrf_token() }}');
 
         button.prop('disabled', true).find('i').attr('class', 'fa fa-spinner fa-spin mr-1');
-        $('#resume-extract-result').html('<span class="text-lightest">Reading the resume — this can take up to a minute…</span>');
+        $('#resume-extract-result').html('<span class="text-lightest">{{ __('Reading the resume — this can take up to a minute…') }}</span>');
 
         $.ajax({
             url: "{{ route('employees.onboarding.resume') }}",
@@ -390,7 +390,7 @@
         var html = filled.length
             ? '<span class="text-success"><i class="fa fa-check-circle mr-1"></i>Read with ' + obEscape(provider) + '. Filled: '
                 + obEscape(filled.join(', ')) + '. Check the highlighted fields.</span>'
-            : '<span class="text-dark-grey">Nothing new to fill from the resume.</span>';
+            : '<span class="text-dark-grey">{{ __('Nothing new to fill from the resume.') }}</span>';
 
         if (kept.length) {
             html += '<br><span class="text-lightest">Kept what was already entered for: ' + obEscape(kept.join(', ')) + '.</span>';
@@ -447,12 +447,12 @@
                     '<div class="border rounded p-2 mb-3 bg-white">'
                     + '<p class="f-12 text-lightest mb-1">One month, fully worked — Basic ' + obEscape(r.basic_pct) + '% of gross, by the payroll settings (Payroll → Payslips → Payslip Calculation).</p>'
                     + '<div class="row f-13">'
-                    + '<div class="col-md-4"><table class="w-100"><tr><td colspan="2" class="f-w-500">Earnings</td></tr>' + rows(r.earnings)
-                    + '<tr class="f-w-500 border-top"><td>Gross</td><td class="text-right">' + obMoney(r.monthly) + '</td></tr></table></div>'
-                    + '<div class="col-md-4"><table class="w-100"><tr><td colspan="2" class="f-w-500">Deductions</td></tr>' + rows(r.deductions)
-                    + '<tr class="border-top"><td>Total deductions</td><td class="text-right">' + obMoney(r.total_deductions) + '</td></tr>'
-                    + '<tr class="f-w-500 text-success"><td>Net Salary</td><td class="text-right">' + obMoney(r.net) + '</td></tr></table></div>'
-                    + '<div class="col-md-4"><table class="w-100"><tr><td colspan="2" class="f-w-500">Per day <span class="text-lightest f-11">(Net ÷ days in the pay cycle)</span></td></tr>' + rows(r.per_day)
+                    + '<div class="col-md-4"><table class="w-100"><tr><td colspan="2" class="f-w-500">{{ __('Earnings') }}</td></tr>' + rows(r.earnings)
+                    + '<tr class="f-w-500 border-top"><td>{{ __('Gross') }}</td><td class="text-right">' + obMoney(r.monthly) + '</td></tr></table></div>'
+                    + '<div class="col-md-4"><table class="w-100"><tr><td colspan="2" class="f-w-500">{{ __('Deductions') }}</td></tr>' + rows(r.deductions)
+                    + '<tr class="border-top"><td>{{ __('Total deductions') }}</td><td class="text-right">' + obMoney(r.total_deductions) + '</td></tr>'
+                    + '<tr class="f-w-500 text-success"><td>{{ __('Net Salary') }}</td><td class="text-right">' + obMoney(r.net) + '</td></tr></table></div>'
+                    + '<div class="col-md-4"><table class="w-100"><tr><td colspan="2" class="f-w-500">{{ __('Per day') }} <span class="text-lightest f-11">{{ __('(Net ÷ days in the pay cycle)') }}</span></td></tr>' + rows(r.per_day)
                     + '<tr><td colspan="2" class="f-11 text-lightest pt-1">The pay cycle runs 21st to 20th, so a month has 30 or 31 days; unpaid days are taken off at that month\'s rate.</td></tr></table></div>'
                     + '</div></div>'
                 );
@@ -492,7 +492,7 @@
 
         if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(code)) {
             ifscState = { code: null, status: null, message: '' };
-            result.removeClass('ok bad').html('<span class="text-lightest">Enter the 11-character IFSC to see the bank and branch.</span>');
+            result.removeClass('ok bad').html('<span class="text-lightest">{{ __('Enter the 11-character IFSC to see the bank and branch.') }}</span>');
             return;
         }
 
@@ -709,7 +709,7 @@
 
         var resumeInput = obEl('resume_file');
         if (resumeInput && resumeInput.files.length) {
-            h += row('Resume', obChipForFile(resumeInput.files[0]) + ' <span class="f-11 text-lightest">replaces the one on file</span>');
+            h += row('Resume', obChipForFile(resumeInput.files[0]) + ' <span class="f-11 text-lightest">{{ __('replaces the one on file') }}</span>');
         } else {
             h += row('Resume', $('#resume-box .ob-doc-link').map(function () { return obChipForLink(this); }).get().join(''));
         }
@@ -724,11 +724,11 @@
             var value;
 
             if (!ticked && !onFile.length && !picked.length) {
-                value = '<span class="review-check-no"><i class="fa fa-times-circle mr-1"></i>Not received</span>';
+                value = '<span class="review-check-no"><i class="fa fa-times-circle mr-1"></i>{{ __('Not received') }}</span>';
             } else if (ticked && !onFile.length && !picked.length) {
-                value = '<span class="text-red"><i class="fa fa-exclamation-circle mr-1"></i>Ticked, document missing</span>';
+                value = '<span class="text-red"><i class="fa fa-exclamation-circle mr-1"></i>{{ __('Ticked, document missing') }}</span>';
             } else {
-                value = '<span class="review-check-yes mr-2"><i class="fa fa-check-circle mr-1"></i>Received</span>'
+                value = '<span class="review-check-yes mr-2"><i class="fa fa-check-circle mr-1"></i>{{ __('Received') }}</span>'
                     + onFile.concat(picked).join('');
             }
 

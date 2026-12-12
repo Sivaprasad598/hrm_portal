@@ -80,7 +80,7 @@
     <div id="table-actions" class="dv-tab-actions">
         @if ($addDepartmentPermission == 'all')
             <x-forms.link-primary :link="route('departments.create')" class="openRightModal" icon="plus">
-                Add Division
+                {{ __('Add Division') }}
             </x-forms.link-primary>
         @endif
     </div>
@@ -93,10 +93,10 @@
 
         {{-- The filter card (hidden until "Filters"): the search, the whole width --}}
         <div id="dv-filter-card">
-            <label class="f-14 text-dark-grey" for="search-text-field">Search in the table</label>
+            <label class="f-14 text-dark-grey" for="search-text-field">{{ __('Search in the table') }}</label>
             <div class="dv-search">
                 <i class="fa fa-search"></i>
-                <input type="text" id="search-text-field" placeholder="Search division or sub division" autocomplete="off">
+                <input type="text" id="search-text-field" placeholder="{{ __('Search division or sub division') }}" autocomplete="off">
             </div>
         </div>
 
@@ -109,19 +109,19 @@
 
         {{-- One card per division, its sub divisions inside it --}}
         <div class="dv-summary">
-            <span><b>{{ $divisionCards->count() }}</b> divisions</span>
-            <span><b>{{ $divisionCards->sum(fn ($d) => $d['subs']->count()) }}</b> sub divisions</span>
-            <span><b>{{ $divisionCards->sum('people') }}</b> employees</span>
+            <span><b>{{ $divisionCards->count() }}</b> {{ __('divisions') }}</span>
+            <span><b>{{ $divisionCards->sum(fn ($d) => $d['subs']->count()) }}</b> {{ __('sub divisions') }}</span>
+            <span><b>{{ $divisionCards->sum('people') }}</b> {{ __('employees') }}</span>
         </div>
 
         <div class="dv-table-wrap">
             <table class="dv-table" id="dv-grid">
                 <thead>
                     <tr>
-                        <th style="width:28%">Division</th>
-                        <th>Sub divisions</th>
-                        <th class="text-right" style="width:110px">Employees</th>
-                        <th class="text-right" style="width:100px">Action</th>
+                        <th style="width:28%">{{ __('Division') }}</th>
+                        <th>{{ __('Sub divisions') }}</th>
+                        <th class="text-right" style="width:110px">{{ __('Employees') }}</th>
+                        <th class="text-right" style="width:100px">{{ __('Action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -132,7 +132,7 @@
                                 <span class="dv-card__avatar">{{ $initials($d['name']) }}</span>
                                 <div class="dv-card__title">
                                     <a href="{{ route('departments.show', $d['id']) }}" class="openRightModal">{{ $d['name'] }}</a>
-                                    <small>{{ $d['subs']->count() }} sub division{{ $d['subs']->count() == 1 ? '' : 's' }}</small>
+                                    <small>{{ __(':v1 sub division:v2', ['v1' => $d['subs']->count(), 'v2' => $d['subs']->count() == 1 ? '' : 's']) }}</small>
                                 </div>
                             </div>
                         </td>
@@ -141,12 +141,12 @@
                                 @forelse ($d['subs'] as $sub)
                                     <span class="dv-chip" data-find="{{ strtolower($sub['name']) }}">
                                         <a href="{{ route('departments.show', $sub['id']) }}" class="openRightModal">{{ $sub['name'] }}</a>
-                                        <span class="dv-chip__n" title="Employees">{{ $sub['people'] }}</span>
+                                        <span class="dv-chip__n" title="{{ __('Employees') }}">{{ $sub['people'] }}</span>
                                         @if ($canEditDiv)
-                                            <a href="{{ route('departments.edit', $sub['id']) }}" class="openRightModal dv-chip__act" title="Edit"><i class="fa fa-pen"></i></a>
+                                            <a href="{{ route('departments.edit', $sub['id']) }}" class="openRightModal dv-chip__act" title="{{ __('Edit') }}"><i class="fa fa-pen"></i></a>
                                         @endif
                                         @if ($canDeleteDiv)
-                                            <a href="javascript:;" class="delete-table-row dv-chip__act dv-danger" data-department-id="{{ $sub['id'] }}" title="Delete"><i class="fa fa-times"></i></a>
+                                            <a href="javascript:;" class="delete-table-row dv-chip__act dv-danger" data-department-id="{{ $sub['id'] }}" title="{{ __('Delete') }}"><i class="fa fa-times"></i></a>
                                         @endif
                                     </span>
                                 @empty
@@ -156,16 +156,16 @@
                         </td>
                         <td class="text-right">
                             <b class="dv-num">{{ $d['people'] }}</b>
-                            @if ($d['own'] && $d['subs']->isNotEmpty())<div class="dv-none">{{ $d['own'] }} direct</div>@endif
+                            @if ($d['own'] && $d['subs']->isNotEmpty())<div class="dv-none">{{ $d['own'] }} {{ __('direct') }}</div>@endif
                         </td>
                         <td class="text-right">
                             <div class="dv-card__actions justify-content-end">
-                                <a href="{{ route('departments.show', $d['id']) }}" class="openRightModal" title="View" data-toggle="tooltip"><i class="fa fa-eye"></i></a>
+                                <a href="{{ route('departments.show', $d['id']) }}" class="openRightModal" title="{{ __('View') }}" data-toggle="tooltip"><i class="fa fa-eye"></i></a>
                                 @if ($canEditDiv)
-                                    <a href="{{ route('departments.edit', $d['id']) }}" class="openRightModal" title="Edit" data-toggle="tooltip"><i class="fa fa-pen"></i></a>
+                                    <a href="{{ route('departments.edit', $d['id']) }}" class="openRightModal" title="{{ __('Edit') }}" data-toggle="tooltip"><i class="fa fa-pen"></i></a>
                                 @endif
                                 @if ($canDeleteDiv)
-                                    <a href="javascript:;" class="delete-table-row dv-danger" data-department-id="{{ $d['id'] }}" title="Delete" data-toggle="tooltip"><i class="fa fa-trash"></i></a>
+                                    <a href="javascript:;" class="delete-table-row dv-danger" data-department-id="{{ $d['id'] }}" title="{{ __('Delete') }}" data-toggle="tooltip"><i class="fa fa-trash"></i></a>
                                 @endif
                             </div>
                         </td>
@@ -174,7 +174,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="dv-empty d-none" id="dv-empty">No division or sub division matches.</p>
+        <p class="dv-empty d-none" id="dv-empty">{{ __('No division or sub division matches.') }}</p>
 
         <!-- The table is kept (hidden) for its Excel export -->
         <div class="d-none">

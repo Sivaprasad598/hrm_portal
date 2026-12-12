@@ -25,13 +25,13 @@
             <p>{{ $person->employeeDetail?->designation?->name ?? '—' }}{{ $person->employeeDetail?->department ? ' · ' . $person->employeeDetail->department->team_name : '' }}</p>
             <span class="kpi-band" style="--c: {{ $bandColour }}">{{ $bandLabel }}</span>
             @if ($kp['teamScore'] !== null)
-                <span class="kpi-vs">Division average {{ $kp['teamScore'] }} · {{ $kp['teamSize'] }} {{ \Illuminate\Support\Str::plural('person', $kp['teamSize']) }}</span>
+                <span class="kpi-vs">{{ __('Division average :v1 · :v2 :v3', ['v1' => $kp['teamScore'], 'v2' => $kp['teamSize'], 'v3' => \Illuminate\Support\Str::plural('person', $kp['teamSize'])]) }}</span>
             @endif
         </div>
         <div class="kpi-month">
-            <label class="f-12 text-dark-grey mb-1 d-block">Month</label>
-            <select class="form-control f-14 kpi-month-pick" aria-label="Month" data-live-search="true" data-size="8"
-                data-live-search-placeholder="Search month">
+            <label class="f-12 text-dark-grey mb-1 d-block">{{ __('Month') }}</label>
+            <select class="form-control f-14 kpi-month-pick" aria-label="{{ __('Month') }}" data-live-search="true" data-size="8"
+                data-live-search-placeholder="{{ __('Search month') }}">
                 @foreach ($months as $m)
                     <option value="{{ $monthUrl($m) }}" @selected($m->format('Y-m') === $month->format('Y-m'))>{{ $m->format('F Y') }}</option>
                 @endforeach
@@ -40,7 +40,7 @@
     </div>
 
     @if (!$k || ($k['hours'] <= 0 && $score === null))
-        <div class="kpi-none"><i class="fa fa-chart-bar"></i><p>No project work recorded for {{ $month->format('F Y') }}. KPIs come from hours logged on projects and the work moved on the project tracker.</p></div>
+        <div class="kpi-none"><i class="fa fa-chart-bar"></i><p>{{ __('No project work recorded for :v1. KPIs come from hours logged on projects and the work moved on the project tracker.', ['v1' => $month->format('F Y')]) }}</p></div>
     @else
         <div class="kpi-grid">
             @foreach (\App\Services\Tracker\EmployeeKpi::METRICS as $key => [$label, $hint])
@@ -52,7 +52,7 @@
                     $low = $v !== null && ($key === 'utilisation' ? ($v < 60 || $v > 125) : $v < 60);
                 @endphp
                 <div class="kpi-card {{ $v === null ? 'is-empty' : ($good ? 'is-good' : ($low ? 'is-low' : '')) }}">
-                    <div class="kpi-card-head"><span>{{ $label }}</span><small title="Share of the score">{{ $w ? $w . '%' : 'not scored' }}</small></div>
+                    <div class="kpi-card-head"><span>{{ $label }}</span><small title="{{ __('Share of the score') }}">{{ $w ? $w . '%' : 'not scored' }}</small></div>
                     <b>{{ $v === null ? '—' : $v . '%' }}</b>
                     <div class="kpi-bar"><i style="width: {{ min(100, (int) $v) }}%"></i>@if ($avg !== null)<em style="left: {{ min(100, $avg) }}%" title="Division average {{ $avg }}%"></em>@endif</div>
                     <p>{{ $detail[$key] ?? $hint }}</p>
@@ -60,18 +60,18 @@
                 </div>
             @endforeach
             <div class="kpi-card kpi-card--plain">
-                <div class="kpi-card-head"><span>Held up</span><small>not scored</small></div>
+                <div class="kpi-card-head"><span>{{ __('Held up') }}</span><small>{{ __('not scored') }}</small></div>
                 <b>{{ $k['blocked_days'] }} <small class="f-13 font-weight-normal">{{ \Illuminate\Support\Str::plural('day', $k['blocked_days']) }}</small></b>
-                <p>Days their open work was blocked</p>
+                <p>{{ __('Days their open work was blocked') }}</p>
             </div>
         </div>
         @if ($k['type'])
-            <p class="kpi-note"><i class="fa fa-info-circle mr-1"></i>Weighted as <b>{{ $k['type']->name }}</b> work, where most of their hours went. The weights are set per project type in Settings → Project Tracker.</p>
+            <p class="kpi-note"><i class="fa fa-info-circle mr-1"></i>{{ __('Weighted as') }} <b>{{ $k['type']->name }}</b> {{ __('work, where most of their hours went. The weights are set per project type in Settings → Project Tracker.') }}</p>
         @endif
     @endif
 
     <div class="kpi-trend">
-        <div class="pd-head"><h5><i class="fa fa-chart-line mr-1"></i>Last six months</h5><span class="text-dark-grey f-12">score and utilisation</span></div>
+        <div class="pd-head"><h5><i class="fa fa-chart-line mr-1"></i>{{ __('Last six months') }}</h5><span class="text-dark-grey f-12">{{ __('score and utilisation') }}</span></div>
         @include('project-tracker.partials.chart', ['id' => $chartId, 'type' => 'axis-mixed', 'labels' => array_column($kp['trend'], 'month'),
             'datasets' => [['Score', array_map(fn ($r) => $r['score'] ?? 0, $kp['trend']), 'bar'], ['Utilisation %', array_map(fn ($r) => $r['utilisation'] ?? 0, $kp['trend']), 'line']],
             'colors' => ['#3d78e3', '#f79009'], 'height' => 220, 'fill' => false])

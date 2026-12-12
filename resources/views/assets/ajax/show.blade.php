@@ -20,13 +20,13 @@
         <div class="text-right">
             @if ($asset->status === 'available')
                 <a href="{{ route('assets.assign-form', ['asset_id' => $asset->id]) }}" class="btn btn-primary rounded f-14 openRightModal">
-                    <i class="fa fa-user-plus mr-1"></i> Assign</a>
+                    <i class="fa fa-user-plus mr-1"></i> {{ __('Assign') }}</a>
             @elseif ($current)
                 <a href="{{ route('assets.return-form', $current->id) }}" class="btn btn-primary rounded f-14 openRightModal">
-                    <i class="fa fa-undo mr-1"></i> Take Return</a>
+                    <i class="fa fa-undo mr-1"></i> {{ __('Take Return') }}</a>
             @endif
             <a href="{{ route('assets.edit', $asset->id) }}" class="btn btn-secondary rounded f-14 openRightModal ml-1">
-                <i class="fa fa-edit mr-1"></i> Edit</a>
+                <i class="fa fa-edit mr-1"></i> {{ __('Edit') }}</a>
         </div>
     </div>
 
@@ -48,7 +48,7 @@
                 @endforeach
                 @if ($asset->notes)
                     <div class="col-12 mb-3">
-                        <p class="f-12 text-dark-grey mb-1">Notes</p>
+                        <p class="f-12 text-dark-grey mb-1">{{ __('Notes') }}</p>
                         <p class="f-14 mb-0">{!! nl2br(e($asset->notes)) !!}</p>
                     </div>
                 @endif
@@ -61,15 +61,15 @@
 
             @if ($current && $current->user)
                 <div class="border rounded p-3 mt-3" style="background:#f8f9fa">
-                    <p class="f-12 text-dark-grey mb-1">Held by</p>
+                    <p class="f-12 text-dark-grey mb-1">{{ __('Held by') }}</p>
                     <a href="{{ route('employees.show', $current->user_id) }}?tab=assets" class="f-15 font-weight-600 text-darkest-grey">{{ $current->user->name }}</a>
-                    <p class="f-13 mb-0 mt-1">Since {{ $current->assigned_on->format($fmt) }}</p>
+                    <p class="f-13 mb-0 mt-1">{{ __('Since :v1', ['v1' => $current->assigned_on->format($fmt)]) }}</p>
                     @if ($current->expected_return_on)
                         <p class="f-13 mb-0 {{ $current->isOverdue() ? 'text-danger font-weight-600' : '' }}">
                             Return by {{ $current->expected_return_on->format($fmt) }}{{ $current->isOverdue() ? ' (overdue)' : '' }}</p>
                     @endif
                     <a href="{{ route('assets.handover', ['assignment' => $current->id]) }}" target="_blank" class="f-13 d-inline-block mt-2">
-                        <i class="fa fa-print mr-1"></i>Print handover acknowledgement</a>
+                        <i class="fa fa-print mr-1"></i>{{ __('Print handover acknowledgement') }}</a>
                 </div>
             @endif
         </div>
@@ -78,14 +78,14 @@
     @include('assets.ajax.upkeep')
 
     <div class="px-20 pb-20">
-        <h5 class="f-14 font-weight-600 text-dark-grey border-top-grey pt-3">Hand-over History</h5>
+        <h5 class="f-14 font-weight-600 text-dark-grey border-top-grey pt-3">{{ __('Hand-over History') }}</h5>
         @if ($asset->assignments->isEmpty())
-            <p class="f-13 text-dark-grey">Never assigned.</p>
+            <p class="f-13 text-dark-grey">{{ __('Never assigned.') }}</p>
         @else
             <div class="table-responsive">
                 <table class="table table-bordered f-13 mb-0">
                     <thead class="bg-light"><tr>
-                        <th>Employee</th><th>Assigned</th><th>Condition Out</th><th>Returned</th><th>Condition In</th><th>Recovery</th><th>Notes</th>
+                        <th>{{ __('Employee') }}</th><th>{{ __('Assigned') }}</th><th>{{ __('Condition Out') }}</th><th>{{ __('Returned') }}</th><th>{{ __('Condition In') }}</th><th>{{ __('Recovery') }}</th><th>{{ __('Notes') }}</th>
                     </tr></thead>
                     <tbody>
                     @foreach ($asset->assignments as $a)
@@ -97,7 +97,7 @@
                                 @if ($a->returned_on)
                                     {{ $a->returned_on->format($fmt) }}
                                 @else
-                                    <span class="badge badge-primary">With employee</span>
+                                    <span class="badge badge-primary">{{ __('With employee') }}</span>
                                 @endif
                             </td>
                             <td>{{ $a->condition_in === 'lost' ? 'Lost' : (\App\Models\Asset::CONDITIONS[$a->condition_in] ?? ($a->condition_in ?: '--')) }}</td>
@@ -110,7 +110,7 @@
             </div>
         @endif
 
-        <h5 class="f-14 font-weight-600 text-dark-grey mt-4">Timeline</h5>
+        <h5 class="f-14 font-weight-600 text-dark-grey mt-4">{{ __('Timeline') }}</h5>
         <ul class="list-unstyled mb-0">
             @foreach ($asset->histories as $h)
                 @php [$icon, $colour] = $actionIcons[$h->action] ?? ['fa-circle', 'text-dark-grey']; @endphp

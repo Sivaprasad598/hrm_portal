@@ -42,14 +42,14 @@
             </h4>
             <p class="f-13 text-dark-grey mb-0">
                 Salary period <strong>{{ $cycle->start->format('d M Y') }} – {{ $cycle->end->format('d M Y') }}</strong>
-                ({{ \Carbon\Carbon::create($year, $month, 1)->format('F Y') }} payroll, {{ $daysInCycle }} days)
+                ({{ \Carbon\Carbon::create($year, $month, 1)->format('F Y') }} {{ __('payroll') }}, {{ $daysInCycle }} {{ __('days') }})
             </p>
         </div>
         <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0">
-            <a href="{{ $periodUrl($previousPeriod) }}" class="{{ $btn }} mr-1 pa-step" title="Previous salary period">
+            <a href="{{ $periodUrl($previousPeriod) }}" class="{{ $btn }} mr-1 pa-step" title="{{ __('Previous salary period') }}">
                 <i class="fa fa-chevron-left"></i> {{ \Carbon\Carbon::create($previousPeriod->year, $previousPeriod->month, 1)->format('M Y') }}
             </a>
-            <a href="{{ $periodUrl($nextPeriod) }}" class="{{ $btn }} mr-2 pa-step" title="Next salary period">
+            <a href="{{ $periodUrl($nextPeriod) }}" class="{{ $btn }} mr-2 pa-step" title="{{ __('Next salary period') }}">
                 {{ \Carbon\Carbon::create($nextPeriod->year, $nextPeriod->month, 1)->format('M Y') }} <i class="fa fa-chevron-right"></i>
             </a>
             <a href="{{ route('attendances.index', ['period' => 'cycle', 'month' => $month, 'year' => $year, 'employee' => $employee->id]) }}"
@@ -62,7 +62,7 @@
 
     @if ($basis === 'exempt')
         <div class="alert alert-secondary f-13 py-2"><i class="fa fa-user-tie mr-1"></i>
-            <strong>Salary not based on attendance:</strong> every working day is paid; only leave applied for changes a day (unpaid leave deducts).</div>
+            <strong>{{ __('Salary not based on attendance:') }}</strong> every working day is paid; only leave applied for changes a day (unpaid leave deducts).</div>
     @elseif ($basis === 'hours_off')
         <div class="alert alert-secondary f-13 py-2"><i class="fa fa-building mr-1"></i>
             <strong>{{ $employee->department }}</strong> does not consider attendance hours: any punch on a working day is a full day; no punch and no leave is absent.</div>
@@ -72,23 +72,23 @@
             Counted {{ $rules->withinShiftOnly() ? 'within the shift timings' : 'from first to last punch' }};
             a full day is the shift's length less its breaks (only the part of a break inside the time in office is taken off),
             grace {{ $rules->s->wh_grace_minutes }} min. After the half-day mark a day is a half day; every
-            {{ \Illuminate\Support\Facades\DB::table('attendance_settings')->value('half_day_late_threshold') ?? 3 }} lates cost a deduction.
+            {{ \Illuminate\Support\Facades\DB::table('attendance_settings')->value('half_day_late_threshold') ?? 3 }} {{ __('lates cost a deduction.') }}
         </div></div>
     @endif
 
     @if ($running)
         <div class="alert alert-warning f-13 py-2">
-            The period runs until {{ $cycle->end->format('d M Y') }}: {{ $count['working_days'] }} of {{ $daysInCycle }} days are counted so far,
-            and the rest are counted as they happen.
+            {{ __('The period runs until') }} {{ $cycle->end->format('d M Y') }}: {{ $count['working_days'] }} of {{ $daysInCycle }} {{ __('days are counted so far') }},
+            {{ __('and the rest are counted as they happen.') }}
         </div>
     @endif
 
     @if ($payslip)
         <div class="alert alert-info f-13 py-2">
             Payslip <strong>{{ $payslip->payslip_number }}</strong> ({{ $payslip->approval_status }}) was issued for this period with
-            {{ $fmt($payslip->working_days) }} working days, {{ $fmt($payslip->days_present) }} paid and {{ $fmt($payslip->lop_days) }} LOP.
+            {{ $fmt($payslip->working_days) }} {{ __('working days') }}, {{ $fmt($payslip->days_present) }} {{ __('paid and') }} {{ $fmt($payslip->lop_days) }} {{ __('LOP.') }}
             @if (abs((float) $payslip->days_present - $count['days_present']) >= 0.5 || (int) $payslip->working_days !== $count['working_days'])
-                <span class="text-red">Attendance now gives {{ $count['working_days'] }} counted and {{ $fmt($count['days_present']) }} paid — it has changed since.</span>
+                <span class="text-red">{{ __('Attendance now gives :v1 counted and :v2 paid — it has changed since.', ['v1' => $count['working_days'], 'v2' => $fmt($count['days_present'])]) }}</span>
             @endif
         </div>
     @endif
@@ -118,21 +118,21 @@
     <div class="{{ $asPage ? 'card bg-white border-0 b-shadow-4 mb-3' : '' }}">
     @if ($asPage)
         <div class="card-header bg-white border-bottom p-3">
-            <h6 class="mb-0 f-14">Day by day</h6>
-            <p class="mb-0 f-12 text-lightest">How each day of {{ $cycle->start->format('d M') }} – {{ $cycle->end->format('d M Y') }} was counted for pay.</p>
+            <h6 class="mb-0 f-14">{{ __('Day by day') }}</h6>
+            <p class="mb-0 f-12 text-lightest">{{ __('How each day of :v1 – :v2 was counted for pay.', ['v1' => $cycle->start->format('d M'), 'v2' => $cycle->end->format('d M Y')]) }}</p>
         </div>
     @endif
     <div class="table-responsive {{ $asPage ? '' : 'mt-2' }}">
         <table class="table {{ $asPage ? '' : 'table-sm' }} table-hover mb-0 f-13">
             <thead class="thead-light">
                 <tr>
-                    <th>Date</th>
-                    <th>Shift</th>
-                    <th>First in</th>
-                    <th>Last out</th>
-                    <th>Hours</th>
-                    <th>Counted as</th>
-                    <th class="text-right">Paid</th>
+                    <th>{{ __('Date') }}</th>
+                    <th>{{ __('Shift') }}</th>
+                    <th>{{ __('First in') }}</th>
+                    <th>{{ __('Last out') }}</th>
+                    <th>{{ __('Hours') }}</th>
+                    <th>{{ __('Counted as') }}</th>
+                    <th class="text-right">{{ __('Paid') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -153,8 +153,8 @@
                             @if (!empty($day['note']))<span class="f-11 text-lightest ml-1">{{ $day['note'] }}</span>@endif
                             @if (!empty($day['late']))<span class="badge badge-warning f-10 ml-1">{{ $day['late'] === 'late' ? 'Late' : 'Late: after half-day mark' }}</span>@endif
                             @if (!empty($day['ot_minutes']))<span class="badge badge-primary f-10 ml-1">OT {{ $hours($day['ot_minutes'] * 60) }}</span>@endif
-                            @if (($day['leave_paid'] ?? 0) > 0 && $day['status'] !== 'paid_leave')<span class="f-11 text-primary ml-1">+ {{ $fmt($day['leave_paid']) }} paid leave</span>@endif
-                            @if (($day['leave_unpaid'] ?? 0) > 0 && $day['status'] !== 'lop_leave')<span class="f-11 text-red ml-1">+ {{ $fmt($day['leave_unpaid']) }} unpaid leave</span>@endif
+                            @if (($day['leave_paid'] ?? 0) > 0 && $day['status'] !== 'paid_leave')<span class="f-11 text-primary ml-1">{{ __('+ :v1 paid leave', ['v1' => $fmt($day['leave_paid'])]) }}</span>@endif
+                            @if (($day['leave_unpaid'] ?? 0) > 0 && $day['status'] !== 'lop_leave')<span class="f-11 text-red ml-1">{{ __('+ :v1 unpaid leave', ['v1' => $fmt($day['leave_unpaid'])]) }}</span>@endif
                         </td>
                         <td class="text-right {{ $day['paid'] < 1 && $day['status'] !== 'upcoming' ? 'text-red font-weight-bold' : '' }}">
                             {{ $day['status'] === 'upcoming' ? '' : $fmt($day['paid']) }}
@@ -164,7 +164,7 @@
             </tbody>
             <tfoot>
                 <tr class="font-weight-bold">
-                    <td colspan="6" class="text-right">Days paid / counted</td>
+                    <td colspan="6" class="text-right">{{ __('Days paid / counted') }}</td>
                     <td class="text-right">{{ $fmt($count['days_present']) }} / {{ $count['working_days'] }}</td>
                 </tr>
             </tfoot>

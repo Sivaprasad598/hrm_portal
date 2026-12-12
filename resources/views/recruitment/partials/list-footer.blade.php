@@ -9,18 +9,18 @@
             @foreach (request()->except(['per_page', 'page']) as $key => $value)
                 @if (!is_array($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
             @endforeach
-            <label for="rc-per-page">Show</label>
+            <label for="rc-per-page">{{ __('Show') }}</label>
             <select id="rc-per-page" name="per_page" class="form-control" onchange="PageSwap.submit(this.form)">
                 @foreach ($sizes as $size)
                     <option value="{{ $size }}" @selected($paginator->perPage() === $size)>{{ $size }}</option>
                 @endforeach
             </select>
-            <span>entries</span>
+            <span>{{ __('entries') }}</span>
         </form>
         <div class="rc-foot-right">
-            <span class="rc-foot-info">Showing {{ $paginator->firstItem() }} to {{ $paginator->lastItem() }} of {{ $paginator->total() }} entries</span>
+            <span class="rc-foot-info">{{ __('Showing :v1 to :v2 of :v3 entries', ['v1' => $paginator->firstItem(), 'v2' => $paginator->lastItem(), 'v3' => $paginator->total()]) }}</span>
             @if ($paginator->hasPages())
-                <nav class="rc-foot-pages" aria-label="Pages">
+                <nav class="rc-foot-pages" aria-label="{{ __('Pages') }}">
                     @foreach ($paginator->onEachSide(1)->linkCollection() as $link)
                         @php
                             $label = str_contains($link['label'], 'Previous') ? 'Previous' : (str_contains($link['label'], 'Next') ? 'Next' : $link['label']);

@@ -24,5 +24,5 @@
             @endforeach
         </div>
     @endif
-    <div class="pd-card__more"><span>View list</span><i class="fa fa-arrow-right"></i></div>
+    <div class="pd-card__more"><span>{{ __('View list') }}</span><i class="fa fa-arrow-right"></i></div>
 </div>

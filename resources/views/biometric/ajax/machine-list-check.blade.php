@@ -55,13 +55,13 @@
 
     <div class="mlc-sec">
         <p class="mlc-lead">
-            <strong>{{ $c['read'] }}</strong> entries on the device list, checked against <strong>{{ $c['employees'] }}</strong> active employees
-            by <strong>code and name together</strong>. Nothing is saved until you click <strong>Apply</strong>.
+            <strong>{{ $c['read'] }}</strong> {{ __('entries on the device list, checked against') }} <strong>{{ $c['employees'] }}</strong> active employees
+            by <strong>{{ __('code and name together') }}</strong>{{ __('. Nothing is saved until you click') }} <strong>{{ __('Apply') }}</strong>.
         </p>
     </div>
 
     <div class="mlc-sec">
-        <h6>Locations to read</h6>
+        <h6>{{ __('Locations to read') }}</h6>
         <div class="mlc-locs">
             @foreach ($fileLocations as $loc => $n)
                 <label class="mlc-loc {{ $isChosen($loc) ? 'is-on' : '' }}">
@@ -86,7 +86,7 @@
     </div>
 
     <div class="mlc-sec">
-        <input type="search" class="mlc-search" placeholder="Search name or code in this list" autocomplete="off">
+        <input type="search" class="mlc-search" placeholder="{{ __('Search name or code in this list') }}" autocomplete="off">
 
         {{-- Will link --}}
         <div class="mlc-list is-active" data-list="link">
@@ -94,14 +94,14 @@
                 differently: initials, word order, a letter off). <strong>{{ $c['link_new'] }}</strong> will be linked;
                 {{ $c['link'] - $c['link_new'] }} are already linked.</div>
             <div class="mlc-scroll"><table class="table table-sm">
-                <thead><tr><th>Device code</th><th>Name on device</th><th>Employee</th><th></th></tr></thead>
+                <thead><tr><th>{{ __('Device code') }}</th><th>{{ __('Name on device') }}</th><th>{{ __('Employee') }}</th><th></th></tr></thead>
                 <tbody>
                 @forelse (collect($check['link'])->sortBy('already') as $r)
                     <tr class="mlc-row"><td>{{ $r['code'] }}</td><td>{{ $r['device_name'] }}</td>
                         <td>{{ $r['name'] }} <div class="mlc-sub">{{ $r['employee_id'] }}@if ($r['division']) · {{ $r['division'] }}@endif</div></td>
-                        <td class="text-right">@if ($r['already'])<span class="mlc-tag mlc-tag--ok">Linked</span>@else<span class="mlc-tag">New</span>@endif</td></tr>
+                        <td class="text-right">@if ($r['already'])<span class="mlc-tag mlc-tag--ok">{{ __('Linked') }}</span>@else<span class="mlc-tag">{{ __('New') }}</span>@endif</td></tr>
                 @empty
-                    <tr><td colspan="4" class="text-center mlc-sub py-3">None.</td></tr>
+                    <tr><td colspan="4" class="text-center mlc-sub py-3">{{ __('None.') }}</td></tr>
                 @endforelse
                 </tbody>
             </table></div>
@@ -109,17 +109,17 @@
 
         {{-- Name mismatch --}}
         <div class="mlc-list" data-list="conflict">
-            <div class="mlc-note mlc-note--warn">The code is this employee's ID, but the device has <strong>another person</strong> under it.
-                These are <strong>not linked</strong> (their punches would be paid to the wrong person). Correct the Employee ID here,
+            <div class="mlc-note mlc-note--warn">The code is this employee's ID, but the device has <strong>{{ __('another person') }}</strong> under it.
+                These are <strong>{{ __('not linked') }}</strong> (their punches would be paid to the wrong person). Correct the Employee ID here,
                 or the code on the device, then upload again.</div>
             <div class="mlc-scroll"><table class="table table-sm">
-                <thead><tr><th>Device code</th><th>Name on device</th><th>Employee with this ID</th></tr></thead>
+                <thead><tr><th>{{ __('Device code') }}</th><th>{{ __('Name on device') }}</th><th>{{ __('Employee with this ID') }}</th></tr></thead>
                 <tbody>
                 @forelse ($check['conflict'] as $r)
                     <tr class="mlc-row"><td>{{ $r['code'] }}</td><td>{{ $r['device_name'] }}</td>
                         <td>{{ $r['name'] }} <div class="mlc-sub">{{ $r['employee_id'] }}@if ($r['division']) · {{ $r['division'] }}@endif</div></td></tr>
                 @empty
-                    <tr><td colspan="3" class="text-center mlc-sub py-3">None.</td></tr>
+                    <tr><td colspan="3" class="text-center mlc-sub py-3">{{ __('None.') }}</td></tr>
                 @endforelse
                 </tbody>
             </table></div>
@@ -128,16 +128,16 @@
         {{-- Name match only --}}
         <div class="mlc-list" data-list="suggest">
             <div class="mlc-note">The device code is nobody's Employee ID, but the full name matches exactly one employee who has no code yet.
-                Probably enrolled under an old or different code. <strong>Tick the ones that are the same person</strong>; only those are linked.</div>
+                Probably enrolled under an old or different code. <strong>{{ __('Tick the ones that are the same person') }}</strong>; only those are linked.</div>
             <div class="mlc-scroll"><table class="table table-sm">
-                <thead><tr><th style="width:34px"><input type="checkbox" class="mlc-suggest-all" title="Tick all"></th><th>Device code</th><th>Name on device</th><th>Employee</th></tr></thead>
+                <thead><tr><th style="width:34px"><input type="checkbox" class="mlc-suggest-all" title="{{ __('Tick all') }}"></th><th>{{ __('Device code') }}</th><th>{{ __('Name on device') }}</th><th>{{ __('Employee') }}</th></tr></thead>
                 <tbody>
                 @forelse ($check['suggest'] as $r)
                     <tr class="mlc-row"><td><input type="checkbox" class="mlc-suggest" value="{{ $r['code'] }}|{{ $r['user_id'] }}"></td>
                         <td>{{ $r['code'] }}</td><td>{{ $r['device_name'] }} <div class="mlc-sub">{{ $r['location'] }}</div></td>
                         <td>{{ $r['name'] }} <div class="mlc-sub">{{ $r['employee_id'] }}@if ($r['division']) · {{ $r['division'] }}@endif</div></td></tr>
                 @empty
-                    <tr><td colspan="4" class="text-center mlc-sub py-3">None.</td></tr>
+                    <tr><td colspan="4" class="text-center mlc-sub py-3">{{ __('None.') }}</td></tr>
                 @endforelse
                 </tbody>
             </table></div>
@@ -146,15 +146,15 @@
         {{-- Not on device --}}
         <div class="mlc-list" data-list="missing">
             <div class="mlc-note mlc-note--warn">Active employees found on the device list neither by code nor by name, and not linked
-                through their punches. Enroll them on the device with their <strong>Employee ID as the code</strong>, then upload a fresh list.
+                through their punches. Enroll them on the device with their <strong>{{ __('Employee ID as the code') }}</strong>, then upload a fresh list.
                 (People who joined after this list was exported are here too.)</div>
             <div class="mlc-scroll"><table class="table table-sm">
-                <thead><tr><th>Employee</th><th>Employee ID</th><th>Division</th></tr></thead>
+                <thead><tr><th>{{ __('Employee') }}</th><th>{{ __('Employee ID') }}</th><th>{{ __('Division') }}</th></tr></thead>
                 <tbody>
                 @forelse ($check['missing'] as $r)
                     <tr class="mlc-row"><td>{{ $r['name'] }}</td><td>{{ $r['employee_id'] ?: '—' }}</td><td>{{ $r['division'] ?: '—' }}</td></tr>
                 @empty
-                    <tr><td colspan="3" class="text-center mlc-sub py-3">Everyone is on the device.</td></tr>
+                    <tr><td colspan="3" class="text-center mlc-sub py-3">{{ __('Everyone is on the device.') }}</td></tr>
                 @endforelse
                 </tbody>
             </table></div>
@@ -165,12 +165,12 @@
             <div class="mlc-note">On the device, but neither code nor name is an active employee here: mostly people who have left (still
                 enrolled), or not on the payroll. Nothing is done with them.</div>
             <div class="mlc-scroll"><table class="table table-sm">
-                <thead><tr><th>Device code</th><th>Name on device</th><th>Location</th></tr></thead>
+                <thead><tr><th>{{ __('Device code') }}</th><th>{{ __('Name on device') }}</th><th>{{ __('Location') }}</th></tr></thead>
                 <tbody>
                 @forelse ($check['device_only'] as $r)
                     <tr class="mlc-row"><td>{{ $r['code'] }}</td><td>{{ $r['device_name'] }}</td><td>{{ $r['location'] }}</td></tr>
                 @empty
-                    <tr><td colspan="3" class="text-center mlc-sub py-3">None.</td></tr>
+                    <tr><td colspan="3" class="text-center mlc-sub py-3">{{ __('None.') }}</td></tr>
                 @endforelse
                 </tbody>
             </table></div>
@@ -178,14 +178,14 @@
 
         {{-- Shared cards --}}
         <div class="mlc-list" data-list="shared">
-            <div class="mlc-note">Temporary, guest, visitor, security and test cards: not a person, never linked.</div>
+            <div class="mlc-note">{{ __('Temporary, guest, visitor, security and test cards: not a person, never linked.') }}</div>
             <div class="mlc-scroll"><table class="table table-sm">
-                <thead><tr><th>Device code</th><th>Name on device</th><th>Location</th></tr></thead>
+                <thead><tr><th>{{ __('Device code') }}</th><th>{{ __('Name on device') }}</th><th>{{ __('Location') }}</th></tr></thead>
                 <tbody>
                 @forelse ($check['shared'] as $r)
                     <tr class="mlc-row"><td>{{ $r['code'] }}</td><td>{{ $r['device_name'] }}</td><td>{{ $r['location'] }}</td></tr>
                 @empty
-                    <tr><td colspan="3" class="text-center mlc-sub py-3">None.</td></tr>
+                    <tr><td colspan="3" class="text-center mlc-sub py-3">{{ __('None.') }}</td></tr>
                 @endforelse
                 </tbody>
             </table></div>
@@ -194,13 +194,13 @@
 
     <div class="mlc-foot">
         <button type="button" class="btn btn-primary rounded f-14 mlc-apply" @disabled($c['link_new'] === 0 && $c['suggest'] === 0)>
-            <i class="fa fa-link mr-1"></i> Apply: link <span class="mlc-apply-n">{{ $c['link_new'] }}</span>
+            <i class="fa fa-link mr-1"></i> {{ __('Apply: link') }} <span class="mlc-apply-n">{{ $c['link_new'] }}</span>
         </button>
         <a class="btn btn-secondary rounded f-14 no-swap" download
            href="{{ route('biometric.employees.machine-list.export', ['token' => $token] + $query) }}">
             <i class="fa fa-file-excel mr-1"></i> Download Excel
         </a>
-        <span class="mlc-foot-note">Links made by hand are never changed.</span>
+        <span class="mlc-foot-note">{{ __('Links made by hand are never changed.') }}</span>
     </div>
 </div>
 

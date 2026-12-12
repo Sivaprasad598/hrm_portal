@@ -9,7 +9,7 @@
             @if ($required)
                 <sup class="text-red f-14">*</sup>
             @else
-                <span class="fd-optional">(optional)</span>
+                <span class="fd-optional">{{ __('(optional)') }}</span>
             @endif
         </h6>
         <p class="fd-hint">Scan or photograph the signed declaration. PDF, JPG or PNG, up to 5 MB.
@@ -34,7 +34,7 @@
                                    data-download="{{ route('employee-docs.download', md5($onFile->id)) }}">
                                     <i class="fa fa-paperclip"></i> {{ $onFile->filename }}
                                 </a>
-                                <span class="f-12 text-lightest">on file — choosing a new file replaces it</span>
+                                <span class="f-12 text-lightest">{{ __('on file — choosing a new file replaces it') }}</span>
                             </div>
                         @endif
                         <input type="file" class="form-control height-35 f-14 declaration-file" id="{{ $field }}" name="{{ $field }}"

@@ -16,12 +16,12 @@
     #doc-preview-body iframe { width: 100%; height: 100%; border: 0; background: #fff; }
 </style>
 
-<div id="doc-preview-overlay" role="dialog" aria-modal="true" aria-label="Document preview">
+<div id="doc-preview-overlay" role="dialog" aria-modal="true" aria-label="{{ __('Document preview') }}">
     <div id="doc-preview-box">
         <div id="doc-preview-bar">
             <span class="name" id="doc-preview-name"></span>
-            <a id="doc-preview-open" href="#" target="_blank" rel="noopener">Open in new tab</a>
-            <button type="button" class="close-x" id="doc-preview-close" aria-label="Close">&times;</button>
+            <a id="doc-preview-open" href="#" target="_blank" rel="noopener">{{ __('Open in new tab') }}</a>
+            <button type="button" class="close-x" id="doc-preview-close" aria-label="{{ __('Close') }}">&times;</button>
         </div>
         <div id="doc-preview-body"></div>
     </div>

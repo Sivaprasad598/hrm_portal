@@ -2,7 +2,7 @@
     <h5 class="modal-title" id="modelHeading">
         @lang('clan.attendance.attendanceRegularisation')
     </h5>
-    <button type="button"  class="close" data-dismiss="modal" aria-label="Close"><span
+    <button type="button"  class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span
             aria-hidden="true">×</span></button>
 </div>
 
@@ -94,7 +94,7 @@
                 {{-- Who did what: the reporting manager, then HR (CorrectionApprovals) --}}
                 @if (isset($approvalTrail) && $approvalTrail->isNotEmpty())
                     <div class="mt-3">
-                        <p class="f-14 text-dark-grey mb-2 font-weight-bold">Approval</p>
+                        <p class="f-14 text-dark-grey mb-2 font-weight-bold">{{ __('Approval') }}</p>
                         <ul class="list-unstyled mb-0 f-13">
                             @foreach ($approvalTrail as $step)
                                 <li class="py-1 border-bottom-grey">
@@ -107,7 +107,7 @@
                             @endforeach
                         </ul>
                         @if ($row->status === 'pending')
-                            <p class="f-13 text-dark-grey mt-2 mb-0">Waiting for: <strong>{{ \App\Services\Attendance\CorrectionApprovals::label($row->approval_step ?: 'hr') }}</strong></p>
+                            <p class="f-13 text-dark-grey mt-2 mb-0">{{ __('Waiting for:') }} <strong>{{ \App\Services\Attendance\CorrectionApprovals::label($row->approval_step ?: 'hr') }}</strong></p>
                         @endif
                     </div>
                 @endif

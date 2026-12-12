@@ -7,10 +7,10 @@
 @section('filter-section')
     <x-filters.filter-box>
         <div class="select-box py-2 d-flex pr-2 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Status</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Status') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" id="filter_status">
-                    <option value="all">All</option>
+                    <option value="all">{{ __('All') }}</option>
                     @foreach (\App\Models\Asset::STATUSES as $key => [$label])
                         {{-- ?status= preselects it (the dashboard's counts link here) --}}
                         <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
@@ -20,10 +20,10 @@
         </div>
 
         <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Type</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Type') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" id="filter_type" data-live-search="true">
-                    <option value="all">All</option>
+                    <option value="all">{{ __('All') }}</option>
                     @foreach ($types as $type)
                         <option value="{{ $type->id }}">{{ $type->name }}</option>
                     @endforeach
@@ -32,10 +32,10 @@
         </div>
 
         <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Held By</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Held By') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" id="filter_holder" data-live-search="true" data-size="8">
-                    <option value="all">All</option>
+                    <option value="all">{{ __('All') }}</option>
                     @foreach ($holders as $holder)
                         <option value="{{ $holder->id }}">{{ $holder->name }}{{ $holder->employee_id ? ' (' . $holder->employee_id . ')' : '' }}</option>
                     @endforeach
@@ -44,34 +44,34 @@
         </div>
 
         <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Warranty</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Warranty') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" id="filter_warranty">
-                    <option value="all">All</option>
-                    <option value="soon">Ends within 30 days</option>
-                    <option value="expired">Expired</option>
+                    <option value="all">{{ __('All') }}</option>
+                    <option value="soon">{{ __('Ends within 30 days') }}</option>
+                    <option value="expired">{{ __('Expired') }}</option>
                 </select>
             </div>
         </div>
 
         <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Due</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Due') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" id="filter_due">
-                    <option value="all">All</option>
-                    <option value="overdue">Overdue</option>
-                    <option value="soon">Within 30 days</option>
-                    <option value="service">Service due (30 days)</option>
+                    <option value="all">{{ __('All') }}</option>
+                    <option value="overdue">{{ __('Overdue') }}</option>
+                    <option value="soon">{{ __('Within 30 days') }}</option>
+                    <option value="service">{{ __('Service due (30 days)') }}</option>
                 </select>
             </div>
         </div>
 
         @if ($branches->count() > 1)
             <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-                <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Branch</p>
+                <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Branch') }}</p>
                 <div class="select-status">
                     <select class="form-control select-picker" id="filter_branch">
-                        <option value="all">All</option>
+                        <option value="all">{{ __('All') }}</option>
                         @foreach ($branches as $branch)
                             <option value="{{ $branch->id }}">{{ $branch->branch_name }}</option>
                         @endforeach
@@ -87,7 +87,7 @@
                         <span class="input-group-text border-0 bg-additional-grey"><i class="fa fa-search f-13 text-dark-grey"></i></span>
                     </div>
                     <input type="text" class="form-control f-14 p-1 border-additional-grey" id="search-text-field"
-                           placeholder="Name, code, serial, employee">
+                           placeholder="{{ __('Name, code, serial, employee') }}">
                 </div>
             </form>
         </div>
@@ -131,7 +131,7 @@
     @if ($overdue)
         <div class="alert alert-warning f-14">
             <i class="fa fa-clock mr-1"></i> {{ $overdue }} asset(s) are past their expected return date.
-            <a href="{{ route('assets.assigned', ['overdue' => 1]) }}" class="font-weight-600">See them</a>
+            <a href="{{ route('assets.assigned', ['overdue' => 1]) }}" class="font-weight-600">{{ __('See them') }}</a>
         </div>
     @endif
 
@@ -140,11 +140,11 @@
             <i class="fa fa-calendar-times mr-1"></i>
             @if ($dueOverdue)
                 <strong>{{ $dueOverdue }}</strong> asset(s) have a service, renewal or warranty past its date.
-                <a href="javascript:;" class="font-weight-600" onclick="$('#filter_due').val('overdue').selectpicker('refresh').trigger('change')">See them</a>
+                <a href="javascript:;" class="font-weight-600" onclick="$('#filter_due').val('overdue').selectpicker('refresh').trigger('change')">{{ __('See them') }}</a>
             @endif
             @if ($dueSoon)
                 {{ $dueOverdue ? ' · ' : '' }}<strong>{{ $dueSoon }}</strong> due within 30 days.
-                <a href="javascript:;" class="font-weight-600" onclick="$('#filter_due').val('soon').selectpicker('refresh').trigger('change')">See them</a>
+                <a href="javascript:;" class="font-weight-600" onclick="$('#filter_due').val('soon').selectpicker('refresh').trigger('change')">{{ __('See them') }}</a>
             @endif
         </div>
     @endif
@@ -152,20 +152,20 @@
     @if ($warrantySoon)
         <div class="alert alert-info f-14">
             <i class="fa fa-shield-alt mr-1"></i> The warranty on {{ $warrantySoon }} asset(s) ends within 30 days.
-            <a href="javascript:;" class="font-weight-600" onclick="$('#filter_warranty').val('soon').selectpicker('refresh').trigger('change')">See them</a>
+            <a href="javascript:;" class="font-weight-600" onclick="$('#filter_warranty').val('soon').selectpicker('refresh').trigger('change')">{{ __('See them') }}</a>
         </div>
     @endif
 
     <div class="d-flex justify-content-between action-bar">
         <div id="table-actions" class="d-block d-lg-flex align-items-center">
             <x-forms.link-primary :link="route('assets.create')" class="mr-3 openRightModal float-left mb-2 mb-lg-0" icon="plus">
-                Add Asset
+                {{ __('Add Asset') }}
             </x-forms.link-primary>
             <x-forms.link-secondary :link="route('assets.assign-form')" class="mr-3 openRightModal float-left mb-2 mb-lg-0" icon="user-plus">
-                Assign Asset
+                {{ __('Assign Asset') }}
             </x-forms.link-secondary>
             <x-forms.link-secondary :link="route('assets.import')" class="mr-3 openRightModal float-left mb-2 mb-lg-0" icon="file-upload">
-                Import
+                {{ __('Import') }}
             </x-forms.link-secondary>
         </div>
     </div>

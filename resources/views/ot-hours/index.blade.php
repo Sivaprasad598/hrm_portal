@@ -26,39 +26,39 @@
             <form method="GET" action="{{ route('ot-hours.index') }}" id="ot-filter-form">
                 <div class="row align-items-end">
                     <div class="col-lg-2 col-md-4 col-6 mb-2">
-                        <label class="f-12 text-dark-grey">Year</label>
+                        <label class="f-12 text-dark-grey">{{ __('Year') }}</label>
                         <select name="year" class="form-control f-14 select-picker">
                             @foreach ($years as $y)<option value="{{ $y }}" @selected($y == $year)>{{ $y }}</option>@endforeach
                         </select>
                     </div>
                     <div class="col-lg-2 col-md-4 col-6 mb-2">
-                        <label class="f-12 text-dark-grey">Month</label>
+                        <label class="f-12 text-dark-grey">{{ __('Month') }}</label>
                         <select name="month" class="form-control f-14 select-picker">
-                            <option value="">Whole year</option>
+                            <option value="">{{ __('Whole year') }}</option>
                             @foreach (range(1, 12) as $m)<option value="{{ $m }}" @selected($m == $month)>{{ \Carbon\Carbon::create($year, $m, 1)->format('F') }}</option>@endforeach
                         </select>
                     </div>
                     <div class="col-lg-2 col-md-4 col-6 mb-2">
-                        <label class="f-12 text-dark-grey">Division</label>
+                        <label class="f-12 text-dark-grey">{{ __('Division') }}</label>
                         <select name="department" class="form-control f-14 select-picker" data-live-search="true">
-                            <option value="">All</option>
+                            <option value="">{{ __('All') }}</option>
                             @foreach ($departments as $id => $name)<option value="{{ $id }}" @selected($id == $departmentId)>{{ $name }}</option>@endforeach
                         </select>
                     </div>
                     <div class="col-lg-2 col-md-4 col-6 mb-2">
-                        <label class="f-12 text-dark-grey">Show</label>
+                        <label class="f-12 text-dark-grey">{{ __('Show') }}</label>
                         <select name="show" class="form-control f-14 select-picker">
-                            <option value="with_ot" @selected($show === 'with_ot')>Employees with OT</option>
-                            <option value="all" @selected($show === 'all')>Everyone</option>
+                            <option value="with_ot" @selected($show === 'with_ot')>{{ __('Employees with OT') }}</option>
+                            <option value="all" @selected($show === 'all')>{{ __('Everyone') }}</option>
                         </select>
                     </div>
                     <div class="col-lg-3 col-md-6 col-12 mb-2">
-                        <label class="f-12 text-dark-grey">Search</label>
+                        <label class="f-12 text-dark-grey">{{ __('Search') }}</label>
                         <input type="text" name="search" value="{{ $search }}" class="form-control f-14" id="ot-search"
-                               placeholder="Name or employee ID" autocomplete="off">
+                               placeholder="{{ __('Name or employee ID') }}" autocomplete="off">
                     </div>
                     <div class="col-lg-1 col-md-6 col-12 mb-2">
-                        <a href="{{ route('ot-hours.index') }}" class="btn btn-secondary f-14 w-100">Clear</a>
+                        <a href="{{ route('ot-hours.index') }}" class="btn btn-secondary f-14 w-100">{{ __('Clear') }}</a>
                     </div>
                 </div>
             </form>
@@ -66,14 +66,14 @@
     </div>
 
     @if (!$rules || !$rules->s->ot_enabled)
-        <div class="alert alert-warning f-13">Overtime is switched off. Turn it on under Settings → Attendance Settings → Overtime.</div>
+        <div class="alert alert-warning f-13">{{ __('Overtime is switched off. Turn it on under Settings → Attendance Settings → Overtime.') }}</div>
     @endif
 
     <div class="alert alert-info f-13 d-flex align-items-start">
         <i class="fa fa-info-circle mr-2 mt-1"></i>
-        <div>The system counts overtime from attendance from <strong>{{ $goLive->format('d M Y') }}</strong>.
-            Earlier months come from past records <span class="badge badge-info f-10">past</span>, entered on each employee's
-            Overtime Balance tab or uploaded with <strong>Import Past OT</strong> (Employee ID, Year, Jan … Dec).</div>
+        <div>{{ __('The system counts overtime from attendance from') }} <strong>{{ $goLive->format('d M Y') }}</strong>.
+            Earlier months come from past records <span class="badge badge-info f-10">{{ __('past') }}</span>, entered on each employee's
+            Overtime Balance tab or uploaded with <strong>{{ __('Import Past OT') }}</strong> {{ __('(Employee ID, Year, Jan … Dec).') }}</div>
     </div>
 
     {{-- Totals --}}
@@ -99,23 +99,23 @@
     {{-- The table --}}
     <div class="card bg-white border-0 b-shadow-4 mb-3">
         <div class="card-header bg-white border-bottom p-3">
-            <h6 class="mb-0 f-14">Overtime by month · {{ $month ? \Carbon\Carbon::create($year, $month, 1)->format('F Y') : $year }}</h6>
-            <p class="mb-0 f-12 text-lightest">{{ count($rows) }} employee(s) · bank hours per salary month · click a month to see its days</p>
+            <h6 class="mb-0 f-14">{{ __('Overtime by month · :v1', ['v1' => $month ? \Carbon\Carbon::create($year, $month, 1)->format('F Y') : $year]) }}</h6>
+            <p class="mb-0 f-12 text-lightest">{{ __(':v1 employee(s) · bank hours per salary month · click a month to see its days', ['v1' => count($rows)]) }}</p>
         </div>
         <div class="table-responsive" style="max-height:70vh">
             <table class="table table-hover mb-0 f-13 ot-table">
                 <thead>
                     <tr>
-                        <th class="ot-name">Employee</th>
+                        <th class="ot-name">{{ __('Employee') }}</th>
                         @foreach ($periods as $m => $p)
                             <th class="text-right" title="{{ $p->describe() }}">{{ $monthName($m) }}</th>
                         @endforeach
                         <th class="text-right">{{ $month ? 'Total' : 'Year' }}</th>
-                        <th class="text-right">Used for LOP</th>
-                        <th class="text-right">Encashed</th>
-                        <th class="text-right">Balance</th>
-                        <th class="text-right">In days</th>
-                        <th class="text-right">In amount</th>
+                        <th class="text-right">{{ __('Used for LOP') }}</th>
+                        <th class="text-right">{{ __('Encashed') }}</th>
+                        <th class="text-right">{{ __('Balance') }}</th>
+                        <th class="text-right">{{ __('In days') }}</th>
+                        <th class="text-right">{{ __('In amount') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -130,28 +130,28 @@
                                 @if ($c['hours'] > 0)
                                     <a href="#" class="ot-cell" data-user="{{ $r['id'] }}" data-month="{{ $m }}"
                                        title="{{ $c['past'] ? 'From past records' : $c['days'] . ' day(s), ' . \App\Services\Payroll\OtBank::fmt(round($c['ot'], 2)) . 'h of overtime' }}">{{ $h($c['hours']) }}</a>
-                                    @if ($c['past'])<br><span class="badge badge-info f-10">past</span>@endif
+                                    @if ($c['past'])<br><span class="badge badge-info f-10">{{ __('past') }}</span>@endif
                                 @else
                                     <span class="text-lightest">–</span>
                                 @endif
                             </td>
                         @endforeach
                         <td class="text-right font-weight-600">{{ $h($r['earned']) }}</td>
-                        <td class="text-right">{{ $h($r['used_hours']) }}@if ($r['used_days'] > 0)<br><span class="f-11 text-lightest">{{ \App\Services\Payroll\OtBank::fmt($r['used_days']) }} day(s)</span>@endif</td>
+                        <td class="text-right">{{ $h($r['used_hours']) }}@if ($r['used_days'] > 0)<br><span class="f-11 text-lightest">{{ __(':v1 day(s)', ['v1' => \App\Services\Payroll\OtBank::fmt($r['used_days'])]) }}</span>@endif</td>
                         <td class="text-right">{{ $h($r['encashed_hours']) }}@if ($r['encashed_amount'] > 0)<br><span class="f-11 text-lightest">₹{{ number_format($r['encashed_amount'], 2) }}</span>@endif</td>
                         <td class="text-right font-weight-bold text-success">{{ $h($r['balance']) }}</td>
                         <td class="text-right">{{ $r['balance'] > 0 ? \App\Services\Payroll\OtBank::fmt(round($r['balance_days'], 2)) : '–' }}</td>
                         <td class="text-right" title="at ₹{{ number_format($r['hourly'], 2) }} an hour">{{ $r['balance'] > 0 ? '₹' . number_format($r['balance_amount'], 2) : '–' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="{{ count($periods) + 7 }}"><x-cards.no-record icon="clock" message="No overtime for this selection." /></td></tr>
+                    <tr><td colspan="{{ count($periods) + 7 }}"><x-cards.no-record icon="clock" message="{{ __('No overtime for this selection.') }}" /></td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
         <p class="f-11 text-lightest mb-0 px-3 py-2 border-top">
-            Hours are bank hours: overtime × its rate (a week-off hour at {{ \App\Services\Payroll\OtBank::fmt((float) ($rules->s->ot_rate_weekend ?? 1.5)) }}× counts
-            {{ \App\Services\Payroll\OtBank::fmt((float) ($rules->s->ot_rate_weekend ?? 1.5)) }}h). Months are salary periods (21st to 20th).
+            {{ __('Hours are bank hours: overtime × its rate (a week-off hour at') }} {{ \App\Services\Payroll\OtBank::fmt((float) ($rules->s->ot_rate_weekend ?? 1.5)) }}{{ __('× counts') }}
+            {{ \App\Services\Payroll\OtBank::fmt((float) ($rules->s->ot_rate_weekend ?? 1.5)) }}{{ __('h). Months are salary periods (21st to 20th).') }}
             A day = {{ \App\Services\Payroll\OtBank::fmt($dayHours) }}h; the amount is at each employee's hourly rate today.
         </p>
     </div>
@@ -161,8 +161,8 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title f-16">Overtime</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h5 class="modal-title f-16">{{ __('Overtime') }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body" id="ot-day-body"></div>
         </div>
@@ -173,14 +173,14 @@
     <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title f-16">Import past OT</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h5 class="modal-title f-16">{{ __('Import past OT') }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
             </div>
             <div class="modal-body">
                 <div id="ot-import-upload">
                     <ol class="f-14 text-dark-grey pl-3 mb-3">
-                        <li><a href="{{ route('ot-past.import.template') }}" class="font-weight-600"><i class="fa fa-download mr-1"></i>Download the template</a>:
-                            <strong>Employee ID, Year, Jan … Dec</strong>, one row per employee per year with each month's OT hours
+                        <li><a href="{{ route('ot-past.import.template') }}" class="font-weight-600"><i class="fa fa-download mr-1"></i>{{ __('Download the template') }}</a>:
+                            <strong>{{ __('Employee ID, Year, Jan … Dec') }}</strong>, one row per employee per year with each month's OT hours
                             (leave a month empty when there was none; two years of history = two rows).</li>
                         <li>Months up to {{ $goLive->copy()->subDay()->format('F Y') }} only (from {{ $goLive->format('d M Y') }} OT comes from attendance).
                             For an opening balance only, put the total in {{ $goLive->copy()->subDay()->format('M Y') }}. The second sheet explains each column.</li>
@@ -190,7 +190,7 @@
                         @csrf
                         <input type="file" name="import_file" accept=".xlsx,.xls,.csv" class="form-control-file mb-3">
                     </form>
-                    <button type="button" class="btn btn-primary rounded f-14" id="ot-import-check"><i class="fa fa-search mr-1"></i>Check the file</button>
+                    <button type="button" class="btn btn-primary rounded f-14" id="ot-import-check"><i class="fa fa-search mr-1"></i>{{ __('Check the file') }}</button>
                 </div>
                 <div id="ot-import-review"></div>
             </div>

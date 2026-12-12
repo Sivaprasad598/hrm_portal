@@ -10,7 +10,7 @@
 
     {{-- Which interviews (tabs) on the left, the filters on the right, one bar --}}
     <div class="rc-toolbar mb-3">
-        <nav class="rc-tabs" aria-label="Interviews">
+        <nav class="rc-tabs" aria-label="{{ __('Interviews') }}">
             @foreach (['confirm' => ['Slots to confirm', 'fa-hourglass-half'], 'upcoming' => ['Upcoming', 'fa-calendar-alt'], 'today' => ['Today', 'fa-calendar-day'],
                        'past' => ['Past', 'fa-history'], 'feedback' => ['Waiting for scores', 'fa-star-half-alt']] as $key => [$label, $icon])
                 <a href="{{ route('recruit-interviews.index', array_merge(request()->except('page'), ['when' => $key])) }}"
@@ -22,21 +22,21 @@
         </nav>
         <form method="GET" action="{{ route('recruit-interviews.index') }}" class="rc-filters">
             <input type="hidden" name="when" value="{{ $when }}">
-            <select name="position_id" class="form-control f-13" onchange="PageSwap.submit(this.form)" aria-label="Position">
-                <option value="">All positions</option>
+            <select name="position_id" class="form-control f-13" onchange="PageSwap.submit(this.form)" aria-label="{{ __('Position') }}">
+                <option value="">{{ __('All positions') }}</option>
                 @foreach ($positions as $position)
                     <option value="{{ $position->id }}" @selected(request('position_id') == $position->id)>{{ $position->title }}</option>
                 @endforeach
             </select>
-            <select name="status" class="form-control f-13" onchange="PageSwap.submit(this.form)" aria-label="Status">
-                <option value="">Any status</option>
+            <select name="status" class="form-control f-13" onchange="PageSwap.submit(this.form)" aria-label="{{ __('Status') }}">
+                <option value="">{{ __('Any status') }}</option>
                 @foreach (\App\Models\RecruitInterview::STATUSES as $key => [$label])
                     <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
                 @endforeach
             </select>
             <label class="rc-check mb-0">
                 <input type="checkbox" name="mine" value="1" @checked(request('mine')) onchange="PageSwap.submit(this.form)">
-                <span>I am on the panel</span>
+                <span>{{ __('I am on the panel') }}</span>
             </label>
         </form>
     </div>
@@ -53,7 +53,7 @@
             <div class="iv-day {{ $day === $todayDate ? 'is-today' : '' }}">
                 <span class="iv-day-name">{{ $day === $todayDate ? 'Today' : ($day === $tomorrowDate ? 'Tomorrow' : $d->format('l')) }}</span>
                 <span class="iv-day-date">{{ $d->format($fmt) }}</span>
-                <span class="iv-day-n">{{ $list->count() }} interview{{ $list->count() > 1 ? 's' : '' }}</span>
+                <span class="iv-day-n">{{ $list->count() }} {{ __('interview') }}{{ $list->count() > 1 ? 's' : '' }}</span>
             </div>
             @foreach ($list as $interview)
                 @php
@@ -70,7 +70,7 @@
                 <div class="iv-row {{ $done ? 'is-done' : '' }} {{ $overdue ? 'is-late' : '' }}">
                     <div class="iv-time">
                         <b>{{ $start->format(company()->time_format) }}</b>
-                        <span>{{ $interview->duration }} min</span>
+                        <span>{{ $interview->duration }} {{ __('min') }}</span>
                     </div>
                     <div class="iv-who">
                         <span class="rc-avatar">{{ $candidate->initials() }}</span>
@@ -84,7 +84,7 @@
                         <div class="iv-chips">
                             <span><i class="fa {{ $interview->isTest() ? 'fa-file-alt' : 'fa-comments' }}"></i>{{ $interview->isTest() ? 'Test' : 'Interview' }}</span>
                             <span><i class="fa {{ \App\Models\RecruitInterview::MODES[$interview->mode][1] ?? 'fa-circle' }}"></i>{{ $interview->modeLabel() }}</span>
-                            @if ($interview->meeting_link)<a href="{{ $interview->meeting_link }}" target="_blank" class="no-swap"><i class="fa fa-video"></i>Join</a>@endif
+                            @if ($interview->meeting_link)<a href="{{ $interview->meeting_link }}" target="_blank" class="no-swap"><i class="fa fa-video"></i>{{ __('Join') }}</a>@endif
                         </div>
                     </div>
                     <div class="iv-panel" title="{{ collect($panelIds)->map(fn ($id) => $interviewerNames[$id] ?? '')->filter()->implode(', ') }}">
@@ -92,25 +92,25 @@
                             @php $pname = $interviewerNames[$pid] ?? '?'; @endphp
                             <span class="iv-face {{ $interview->feedback->contains('user_id', $pid) ? 'has-card' : '' }}">{{ collect(preg_split('/\s+/', trim($pname)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}</span>
                         @empty
-                            <span class="iv-sub">no panel</span>
+                            <span class="iv-sub">{{ __('no panel') }}</span>
                         @endforelse
                         <span class="iv-panel-names">{{ collect($panelIds)->map(fn ($id) => $interviewerNames[$id] ?? '')->filter()->implode(', ') }}</span>
                     </div>
                     <div class="iv-state">
                         <div>{!! $interview->statusBadge() !!} {!! $interview->resultBadge() !!}</div>
-                        @if ($overdue)<div class="iv-warn">Time passed — record the outcome</div>@endif
+                        @if ($overdue)<div class="iv-warn">{{ __('Time passed — record the outcome') }}</div>@endif
                     </div>
                     <div class="iv-score">
                         @if ($interview->isTest())
                             <b>{{ $interview->marks !== null ? \App\Models\RecruitRound::num($interview->marks) . ' / ' . \App\Models\RecruitRound::num($interview->max_marks ?: 100) : '—' }}</b>
-                            <span>marks</span>
+                            <span>{{ __('marks') }}</span>
                         @else
                             <b>{{ $interview->score !== null ? \App\Models\RecruitRound::num($interview->score) . ' / 5' : '—' }}</b>
-                            <span>{{ $cards }}/{{ count($panelIds) }} scorecards</span>
+                            <span>{{ $cards }}/{{ count($panelIds) }} {{ __('scorecards') }}</span>
                             <div class="iv-bar"><span style="width: {{ count($panelIds) ? round($cards / count($panelIds) * 100) : 0 }}%"></span></div>
                         @endif
                         @if (!$interview->isTest() && $interview->status === 'completed' && $missing)
-                            <div class="iv-warn">waiting for {{ collect($missing)->map(fn ($id) => $interviewerNames[$id] ?? '')->filter()->implode(', ') }}</div>
+                            <div class="iv-warn">{{ __('waiting for :v1', ['v1' => collect($missing)->map(fn ($id) => $interviewerNames[$id] ?? '')->filter()->implode(', ')]) }}</div>
                         @endif
                     </div>
                     <div class="iv-act">
@@ -120,17 +120,17 @@
                             @if ($myTurn)
                                 <a href="{{ route('recruit-interviews.feedback', $interview->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-clipboard-check mr-1"></i>{{ $interview->isTest() ? 'Enter marks' : 'Give scorecard' }}</a>
                             @else
-                                <a href="{{ route('recruit-interviews.feedback', $interview->id) }}" class="btn btn-sm btn-outline-secondary">Open</a>
+                                <a href="{{ route('recruit-interviews.feedback', $interview->id) }}" class="btn btn-sm btn-outline-secondary">{{ __('Open') }}</a>
                             @endif
                             @if ($canManage && $interview->status === 'scheduled')
-                                <a href="{{ route('recruit-interviews.close-form', $interview->id) }}" class="btn btn-sm {{ $overdue ? 'btn-primary' : 'btn-outline-secondary' }} openRightModal">Outcome</a>
+                                <a href="{{ route('recruit-interviews.close-form', $interview->id) }}" class="btn btn-sm {{ $overdue ? 'btn-primary' : 'btn-outline-secondary' }} openRightModal">{{ __('Outcome') }}</a>
                             @endif
                         @endif
                     </div>
                 </div>
             @endforeach
         @empty
-            <div class="p-4"><x-cards.no-record icon="calendar" message="No interviews here." /></div>
+            <div class="p-4"><x-cards.no-record icon="calendar" message="{{ __('No interviews here.') }}" /></div>
         @endforelse
         @include('recruitment.partials.list-footer', ['paginator' => $interviews])
     </div>

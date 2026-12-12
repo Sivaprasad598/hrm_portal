@@ -7,7 +7,7 @@
             <div class="add-client bg-white rounded rc-form">
                 <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $application->candidate->name }}</h4>
                 <div class="p-20">
-                    <p class="f-14 mb-3">Now: {!! $application->stageBadge() !!} for <strong>{{ $application->positionLabel() }}</strong></p>
+                    <p class="f-14 mb-3">{{ __('Now') }}: {!! $application->stageBadge() !!} {{ __('for') }} <strong>{{ $application->positionLabel() }}</strong></p>
 
                     @if ($canChangePosition)
                         <x-forms.select fieldId="job_position_id" fieldLabel="Position" fieldName="job_position_id" search="true">
@@ -20,7 +20,7 @@
                     @endif
 
                     <x-forms.select fieldId="stage" fieldLabel="Move to" fieldName="stage">
-                        <option value="">-- stay at {{ $application->stageLabel() }} --</option>
+                        <option value="">{{ __('-- stay at :v1 --', ['v1' => $application->stageLabel()]) }}</option>
                         @foreach ($choices as $to)
                             <option value="{{ $to }}" @selected($preset === $to)>{{ \App\Models\JobApplication::STAGES[$to][0] }}</option>
                         @endforeach
@@ -32,15 +32,15 @@
                             @foreach ($reasons as $reason)
                                 <option value="{{ $reason }}">{{ $reason }}</option>
                             @endforeach
-                            <option value="__other">Other…</option>
+                            <option value="__other">{{ __('Other…') }}</option>
                         </x-forms.select>
-                        <input type="text" name="reason" id="reason" class="form-control f-14 d-none" maxlength="191" placeholder="The reason">
+                        <input type="text" name="reason" id="reason" class="form-control f-14 d-none" maxlength="191" placeholder="{{ __('The reason') }}">
                     </div>
 
                     <x-forms.textarea fieldId="notes" fieldLabel="Note" fieldName="notes" fieldPlaceholder="Kept on the candidate's timeline" />
 
                     <p class="f-12 text-dark-grey mb-0">
-                        <strong>Selected</strong> needs a completed interview with every scorecard in. Offered and Offer Accepted follow the offer;
+                        <strong>{{ __('Selected') }}</strong> needs a completed interview with every scorecard in. Offered and Offer Accepted follow the offer;
                         Joined follows "Register as Employee". Rejected, On Hold and Withdrawn need a reason.
                     </p>
                 </div>

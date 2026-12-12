@@ -90,11 +90,11 @@
 
         <!-- PERIOD: the calendar month, or the salary month payroll pays (the pay cycle) -->
         <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
-            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Period</p>
+            <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Period') }}</p>
             <div class="select-status">
                 <select class="form-control select-picker" name="period" id="period" data-size="8">
-                    <option value="month" @selected($period === 'month')>Calendar month</option>
-                    <option value="cycle" @selected($period === 'cycle')>Salary month (pay cycle)</option>
+                    <option value="month" @selected($period === 'month')>{{ __('Calendar month') }}</option>
+                    <option value="cycle" @selected($period === 'cycle')>{{ __('Salary month (pay cycle)') }}</option>
                 </select>
             </div>
         </div>
@@ -162,16 +162,16 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="attendanceExportModalLabel">@lang('app.exportExcel')</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
                     <button type="button" class="btn btn-primary w-100 mb-2" id="attendance-export-btn">
-                        Attendance export
+                        {{ __('Attendance export') }}
                     </button>
                     <button type="button" class="btn btn-secondary w-100" id="attendance-export-clock-btn">
-                        Attendance Time Export
+                        {{ __('Attendance Time Export') }}
                     </button>
                 </div>
             </div>

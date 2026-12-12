@@ -8,9 +8,9 @@
     {{-- Remaining leave by type: the same figures as the Leaves Quota cards below --}}
     <div class="lq-cards my-3">
         <div class="lq-card lq-card--total">
-            <span class="lq-card__label">Total Remaining Leaves</span>
+            <span class="lq-card__label">{{ __('Total Remaining Leaves') }}</span>
             <span class="lq-card__value">{{ $allowedLeaves }}</span>
-            <span class="lq-card__sub">all leave types</span>
+            <span class="lq-card__sub">{{ __('all leave types') }}</span>
         </div>
         @if ($hasLeaveQuotas)
             @foreach ($allowedEmployeeLeavesQuotas as $leavesQuota)
@@ -24,9 +24,9 @@
                     <span class="lq-card__value">{{ $lqUnlimited ? '∞' : ($lqBreakdown['total_remaining'] ?? 0) }}</span>
                     <span class="lq-card__sub">
                         @if ($lqUnlimited)
-                            {{ $leavesQuota->leaves_used }} used · unlimited
+                            {{ $leavesQuota->leaves_used }} {{ __('used · unlimited') }}
                         @else
-                            {{ $leavesQuota->leaves_used }} of {{ $lqBreakdown['total_allocated'] ?? 0 }} used
+                            {{ $leavesQuota->leaves_used }} of {{ $lqBreakdown['total_allocated'] ?? 0 }} {{ __('used') }}
                         @endif
                     </span>
                 </div>

@@ -2,7 +2,7 @@
     <div class="col-sm-12">
         <div class="add-client bg-white rounded">
             <h4 class="mb-0 p-20 f-21 font-weight-700 text-capitalize border-bottom-grey d-flex align-items-center justify-content-between">
-                <span>Offboarding Checklist</span>
+                <span>{{ __('Offboarding Checklist') }}</span>
                 <span class="f-14 font-weight-400 text-muted">{{ $exit->employee->name }}</span>
             </h4>
 
@@ -17,7 +17,7 @@
                     <div class="progress flex-grow-1 mr-3" style="height:12px;border-radius:6px;">
                         <div class="progress-bar bg-success" style="width:{{ $pct }}%;transition:width 0.4s ease;"></div>
                     </div>
-                    <span class="f-14 font-weight-700">{{ $pct }}% Complete</span>
+                    <span class="f-14 font-weight-700">{{ __(':v1% Complete', ['v1' => $pct]) }}</span>
                 </div>
 
                 <form id="checklistForm">
@@ -53,18 +53,18 @@
                                     <div class="flex-grow-1 f-13">
                                         {{ $item->item_label }}
                                         @if($item->completed_date && $item->status === 'completed')
-                                            <br><span class="f-11 text-muted">Completed on {{ $item->completed_date->format(company()->date_format) }}</span>
+                                            <br><span class="f-11 text-muted">{{ __('Completed on :v1', ['v1' => $item->completed_date->format(company()->date_format)]) }}</span>
                                         @endif
                                     </div>
                                     <div class="d-flex align-items-center">
                                         <select name="items[{{ $item->id }}][status]" class="form-control form-control-sm mr-2 checklist-status" style="width:130px;">
-                                            <option value="pending"         {{ $item->status === 'pending'         ? 'selected' : '' }}>Pending</option>
-                                            <option value="completed"       {{ $item->status === 'completed'       ? 'selected' : '' }}>Completed</option>
+                                            <option value="pending"         {{ $item->status === 'pending'         ? 'selected' : '' }}>{{ __('Pending') }}</option>
+                                            <option value="completed"       {{ $item->status === 'completed'       ? 'selected' : '' }}>{{ __('Completed') }}</option>
                                             <option value="not_applicable"  {{ $item->status === 'not_applicable'  ? 'selected' : '' }}>N/A</option>
                                         </select>
                                         <input type="text" name="items[{{ $item->id }}][remarks]"
                                                class="form-control form-control-sm" style="width:140px;"
-                                               placeholder="Remarks..."
+                                               placeholder="{{ __('Remarks...') }}"
                                                value="{{ $item->remarks ?? '' }}">
                                     </div>
                                 </div>
@@ -78,7 +78,7 @@
                             <i class="fa fa-save mr-1"></i> Save Checklist
                         </button>
                         <button type="button" class="btn btn-secondary" onclick="closeExitPanel()">
-                            Cancel
+                            {{ __('Cancel') }}
                         </button>
                     </div>
                 </form>

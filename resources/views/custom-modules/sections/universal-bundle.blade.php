@@ -20,7 +20,7 @@
                                     <div class="d-flex flex-column align-items-center">
                                         <h5 class="font-weight-bold mb-2">
                                             <i class="fa fa-exclamation-triangle mr-2"></i>
-                                            Update Available for {{ $universalBundle->getName() }}
+                                            {{ __('Update Available for') }} {{ $universalBundle->getName() }}
                                         </h5>
                                         <p>
                                             Current version: <span class="badge badge-danger">v{{ $currentVersion }}</span>
@@ -135,7 +135,7 @@
                                     <span class="badge badge-secondary">{{ $fetchSetting->license_type }}</span>
                                     @if (str_contains($fetchSetting->license_type, 'Regular'))
                                         <a href="{{ \Froiden\Envato\Helpers\FroidenApp::buyExtendedUrl(config(strtolower($universalBundle) . '.envato_item_id')) }}"
-                                            target="_blank">Upgrade now</a>
+                                            target="_blank">{{ __('Upgrade now') }}</a>
                                     @endif
                                 @endif
 
@@ -143,7 +143,7 @@
                                     $fetchSetting?->purchase_code &&
                                         $fetchSetting?->supported_until &&
                                         \Carbon\Carbon::parse($fetchSetting->supported_until)->isPast())
-                                    <span class="badge badge-danger">Support Expired</span>
+                                    <span class="badge badge-danger">{{ __('Support Expired') }}</span>
                                 @endif
 
                             </div>

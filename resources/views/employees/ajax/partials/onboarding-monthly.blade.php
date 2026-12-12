@@ -10,7 +10,7 @@
                value="{{ $monthlySalary ?? '' }}" readonly tabindex="-1">
     </x-forms.input-group>
     <a href="javascript:;" id="salary-breakdown-toggle" class="f-12 d-none">
-        <i class="fa fa-list-ul mr-1"></i><span>Show monthly breakdown</span>
+        <i class="fa fa-list-ul mr-1"></i><span>{{ __('Show monthly breakdown') }}</span>
     </a>
 </div>
 <div class="col-12 d-none salary-breakdown" id="salary-breakdown"></div>

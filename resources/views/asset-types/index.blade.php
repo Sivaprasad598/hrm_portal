@@ -4,18 +4,18 @@
 <div class="content-wrapper at">
     {{-- Count on the left; add a type on the right; then the list --}}
     <div class="at-bar">
-        <span class="at-count"><b>{{ $types->count() }}</b> asset types</span>
+        <span class="at-count"><b>{{ $types->count() }}</b> {{ __('asset types') }}</span>
         <form id="add-type-form" class="at-add" onsubmit="return false">
             @csrf
-            <input type="text" name="name" class="form-control" placeholder="New type, e.g. Tablet" maxlength="100">
-            <button type="button" id="add-type" class="btn-primary rounded f-14"><i class="fa fa-plus mr-1"></i>Add Type</button>
+            <input type="text" name="name" class="form-control" placeholder="{{ __('New type, e.g. Tablet') }}" maxlength="100">
+            <button type="button" id="add-type" class="btn-primary rounded f-14"><i class="fa fa-plus mr-1"></i>{{ __('Add Type') }}</button>
         </form>
     </div>
     <div class="row">
         <div class="col-12">
             <div class="at-card">
                 <table class="table mb-0 f-14">
-                    <thead><tr><th>Name</th><th class="text-center">Assets</th><th class="text-right pr-4">Action</th></tr></thead>
+                    <thead><tr><th>{{ __('Name') }}</th><th class="text-center">{{ __('Assets') }}</th><th class="text-right pr-4">{{ __('Action') }}</th></tr></thead>
                     <tbody>
                     @forelse ($types as $type)
                         <tr data-type-id="{{ $type->id }}">
@@ -27,14 +27,14 @@
                                 <a href="{{ route('assets.index') }}" class="text-darkest-grey">{{ $type->assets_count }}</a>
                             </td>
                             <td class="text-right pr-4 text-nowrap">
-                                <button type="button" class="btn btn-sm btn-outline-secondary rename-type"><i class="fa fa-edit"></i> Rename</button>
-                                <button type="button" class="btn btn-sm btn-primary save-type d-none"><i class="fa fa-check"></i> Save</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rename-type"><i class="fa fa-edit"></i> {{ __('Rename') }}</button>
+                                <button type="button" class="btn btn-sm btn-primary save-type d-none"><i class="fa fa-check"></i> {{ __('Save') }}</button>
                                 <button type="button" class="btn btn-sm btn-outline-danger delete-type at-icon" @disabled($type->assets_count)
                                     title="{{ $type->assets_count ? 'Assets are filed under this type' : 'Delete' }}"><i class="fa fa-trash"></i></button>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="3"><x-cards.no-record icon="list" message="No asset types yet." /></td></tr>
+                        <tr><td colspan="3"><x-cards.no-record icon="list" message="{{ __('No asset types yet.') }}" /></td></tr>
                     @endforelse
                     </tbody>
                 </table>

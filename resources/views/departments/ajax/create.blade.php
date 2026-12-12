@@ -18,7 +18,7 @@
                         <x-forms.input-group>
                             <select class="form-control select-picker mt" name="parent_id" id="parent_id"
                                 data-live-search="true">
-                                <option value="">-- None (main division) --</option>
+                                <option value="">-- {{ __('None (main division)') }} --</option>
                                 @foreach($departments->whereNull('parent_id')->sortBy('team_name') as $department)
                                     <option value="{{ $department->id }}" @selected(request('parent_id') == $department->id)>{{ $department->team_name }}</option>
                                 @endforeach
@@ -47,9 +47,9 @@
                         <input type="hidden" name="consider_attendance_hours" value="0">
                         <div class="custom-control custom-switch mt-3">
                             <input type="checkbox" class="custom-control-input" id="consider_attendance_hours" name="consider_attendance_hours" value="1" checked>
-                            <label class="custom-control-label f-14" for="consider_attendance_hours">Consider attendance hours</label>
+                            <label class="custom-control-label f-14" for="consider_attendance_hours">{{ __('Consider attendance hours') }}</label>
                         </div>
-                        <small class="text-dark-grey d-block mt-1">Off: for this division any punch on a working day is a full day (no hour minimum, no lates, no overtime). Days with no punch and no leave still count as absent.</small>
+                        <small class="text-dark-grey d-block mt-1">{{ __('Off: for this division any punch on a working day is a full day (no hour minimum, no lates, no overtime). Days with no punch and no leave still count as absent.') }}</small>
                     </div>
                 </div>
 

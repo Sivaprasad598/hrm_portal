@@ -100,7 +100,7 @@
                                 <option value="">--</option>
                                 @foreach ($contractTypes as $item)
                                     <option
-                                        @if ($contractTemplate && $item->id == $contractTemplate->contract_type_id) selected
+                                        @if ($contractTemplate && $item->id == $contractTemplate->contract_type_id) {{ __('selected') }}
                                         @endif value="{{ $item->id }}">
                                         {{ $item->name }}
                                     </option>
@@ -139,7 +139,7 @@
                                     @foreach ($currencies as $currency)
                                         <option @if(isset($contractTemplate))
                                             @if ($contractTemplate && $currency->id == $contractTemplate->currency_id) selected @endif
-                                            @elseif ($currency->id == company()->currency_id) selected
+                                            @elseif ($currency->id == company()->currency_id) {{ __('selected') }}
                                             @endif
                                             value="{{ $currency->id }}">
                                             {{ $currency->currency_code . ' (' . $currency->currency_symbol . ')' }}

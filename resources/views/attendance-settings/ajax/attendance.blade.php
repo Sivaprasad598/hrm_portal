@@ -11,8 +11,8 @@
 
             {{-- 1. Clocking in --}}
             <div class="att-section">
-                <h4>Clocking in</h4>
-                <p class="att-hint">How employees mark their own attendance from the web or mobile.</p>
+                <h4>{{ __('Clocking in') }}</h4>
+                <p class="att-hint">{{ __('How employees mark their own attendance from the web or mobile.') }}</p>
                 <div class="row">
                     <div class="col-lg-12 mb-2">
                         <x-forms.checkbox fieldLabel="Employees can clock in and out themselves" fieldName="employee_clock_in_out"
@@ -40,23 +40,23 @@
 
             {{-- 2. What a clock-in records --}}
             <div class="att-section">
-                <h4>What a clock-in records</h4>
-                <p class="att-hint">Proof kept with each clock-in.</p>
+                <h4>{{ __('What a clock-in records') }}</h4>
+                <p class="att-hint">{{ __('Proof kept with each clock-in.') }}</p>
                 <div class="row">
                     <div class="col-md-5 mb-3">
-                        <label class="f-14 text-dark-grey mb-2">Photo</label>
+                        <label class="f-14 text-dark-grey mb-2">{{ __('Photo') }}</label>
                         <select name="clock_in_photo" id="clock_in_photo" class="form-control f-14">
-                            <option value="off" @selected(($attendanceSetting->clock_in_photo ?? 'off') === 'off')>Not needed</option>
-                            <option value="optional" @selected(($attendanceSetting->clock_in_photo ?? '') === 'optional')>Ask, but not required</option>
-                            <option value="mandatory" @selected(($attendanceSetting->clock_in_photo ?? '') === 'mandatory')>Required to clock in</option>
+                            <option value="off" @selected(($attendanceSetting->clock_in_photo ?? 'off') === 'off')>{{ __('Not needed') }}</option>
+                            <option value="optional" @selected(($attendanceSetting->clock_in_photo ?? '') === 'optional')>{{ __('Ask, but not required') }}</option>
+                            <option value="mandatory" @selected(($attendanceSetting->clock_in_photo ?? '') === 'mandatory')>{{ __('Required to clock in') }}</option>
                         </select>
                     </div>
                     <div class="col-md-5 mb-3">
-                        <label class="f-14 text-dark-grey mb-2">Location (GPS)</label>
+                        <label class="f-14 text-dark-grey mb-2">{{ __('Location (GPS)') }}</label>
                         <select name="clock_in_location" id="clock_in_location" class="form-control f-14">
-                            <option value="off" @selected(($attendanceSetting->clock_in_location ?? 'off') === 'off')>Not needed</option>
-                            <option value="optional" @selected(($attendanceSetting->clock_in_location ?? '') === 'optional')>Ask, but not required</option>
-                            <option value="mandatory" @selected(($attendanceSetting->clock_in_location ?? '') === 'mandatory')>Required to clock in</option>
+                            <option value="off" @selected(($attendanceSetting->clock_in_location ?? 'off') === 'off')>{{ __('Not needed') }}</option>
+                            <option value="optional" @selected(($attendanceSetting->clock_in_location ?? '') === 'optional')>{{ __('Ask, but not required') }}</option>
+                            <option value="mandatory" @selected(($attendanceSetting->clock_in_location ?? '') === 'mandatory')>{{ __('Required to clock in') }}</option>
                         </select>
                     </div>
                     <div class="col-lg-12 mb-2">
@@ -64,15 +64,15 @@
                             fieldId="save_current_location" fieldValue="yes" :checked="$attendanceSetting->save_current_location" />
                     </div>
                     <div class="col-12 mb-3">
-                        <span class="f-12 text-dark-grey">Browsers share the camera and location only on a secure (https) site.</span>
+                        <span class="f-12 text-dark-grey">{{ __('Browsers share the camera and location only on a secure (https) site.') }}</span>
                     </div>
                 </div>
             </div>
 
             {{-- 3. Where they can clock in from --}}
             <div class="att-section">
-                <h4>Where they can clock in from</h4>
-                <p class="att-hint">Leave both off to allow clocking in from anywhere.</p>
+                <h4>{{ __('Where they can clock in from') }}</h4>
+                <p class="att-hint">{{ __('Leave both off to allow clocking in from anywhere.') }}</p>
                 <div class="row">
                     <div class="col-lg-12 mb-2">
                         <x-forms.checkbox fieldLabel="Only near the office (within a distance)" fieldName="radius_check" fieldId="radius_check" fieldValue="yes"
@@ -117,8 +117,8 @@
 
             {{-- 4. Shifts and week --}}
             <div class="att-section">
-                <h4>Shifts and week</h4>
-                <p class="att-hint">Shift timings themselves are on the Shifts tab.</p>
+                <h4>{{ __('Shifts and week') }}</h4>
+                <p class="att-hint">{{ __('Shift timings themselves are on the Shifts tab.') }}</p>
                 <div class="row">
                     <div class="col-lg-12 mb-2">
                         <x-forms.checkbox fieldLabel="Employees can ask to change their shift" fieldName="allow_shift_change"
@@ -136,7 +136,7 @@
 
             {{-- 5. Reminders and reports --}}
             <div class="att-section">
-                <h4>Reminders and reports</h4>
+                <h4>{{ __('Reminders and reports') }}</h4>
                 <div class="row">
                     <div class="col-lg-4">
                         <x-forms.toggle-switch class="mr-0 mr-lg-12" :checked="$attendanceSetting->alert_after_status" fieldLabel="Remind employees who have not clocked in"
@@ -156,7 +156,7 @@
                             @foreach ($roles as $item)
                                 <option
                                 @if (is_array($monthlyReportRoles) && in_array($item->id, $monthlyReportRoles))
-                                    selected
+                                    {{ __('selected') }}
                                 @endif
                                 value="{{ $item->id }}">{{ $item->display_name }}</option>
                             @endforeach

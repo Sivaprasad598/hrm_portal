@@ -44,14 +44,14 @@
                 <div class="d-flex align-items-center flex-wrap">
                     <span class="f-12 mr-3">
                         @if (!$run)
-                            <span class="badge badge-light border">Not reviewed yet</span>
-                            <span class="text-lightest">— runs automatically the next night ({{ $setting?->stepTime('pull_time') ?? '01:00' }}–{{ $setting?->stepTime('reconcile_time') ?? '03:00' }})</span>
+                            <span class="badge badge-light border">{{ __('Not reviewed yet') }}</span>
+                            <span class="text-lightest">{{ __('— runs automatically the next night (:v1–:v2)', ['v1' => $setting?->stepTime('pull_time') ?? '01:00', 'v2' => $setting?->stepTime('reconcile_time') ?? '03:00']) }}</span>
                         @else
                             <span class="badge {{ $run->status === 'reviewed' ? 'badge-success' : 'badge-warning' }}">{{ ucfirst($run->status) }}</span>
                             @if ($run->device_complete)
-                                <span class="text-lightest">device data complete</span>
+                                <span class="text-lightest">{{ __('device data complete') }}</span>
                             @else
-                                <span class="text-warning" title="{{ $run->last_error }}">device not reached ({{ $run->attempts }} attempt(s)) — retried automatically</span>
+                                <span class="text-warning" title="{{ $run->last_error }}">{{ __('device not reached (:v1 attempt(s)) — retried automatically', ['v1' => $run->attempts]) }}</span>
                             @endif
                             @if ($run->reviewed_at)
                                 <span class="text-lightest">· {{ $run->reviewed_at->timezone($tz)->format('d M h:i A') }}</span>
@@ -59,7 +59,7 @@
                         @endif
                     </span>
                     @if ($canAct)
-                        <button type="button" class="btn btn-secondary btn-sm mr-2 rv-run" data-pull="0"><i class="fa fa-redo mr-1"></i> Review again</button>
+                        <button type="button" class="btn btn-secondary btn-sm mr-2 rv-run" data-pull="0"><i class="fa fa-redo mr-1"></i> {{ __('Review again') }}</button>
                         <button type="button" class="btn btn-primary btn-sm rv-run" data-pull="1"><i class="fa fa-download mr-1"></i> Get latest punches &amp; review</button>
                     @endif
                 </div>
@@ -88,33 +88,33 @@
                 <form method="GET" action="{{ route('biometric.review') }}" class="row align-items-end" id="rv-filters">
                     <input type="hidden" name="date" value="{{ $date->toDateString() }}">
                     <div class="col-md-3 col-6 mb-2">
-                        <label class="f-13 text-dark-grey mb-1">Show</label>
+                        <label class="f-13 text-dark-grey mb-1">{{ __('Show') }}</label>
                         <select name="show" class="form-control select-picker" data-live-search="true">
-                            <option value="exceptions" @selected($show === 'exceptions')>Exceptions ({{ $counts['exceptions'] }})</option>
-                            <option value="all" @selected($show === 'all')>Everybody ({{ $counts['employees'] }})</option>
+                            <option value="exceptions" @selected($show === 'exceptions')>{{ __('Exceptions (:v1)', ['v1' => $counts['exceptions']]) }}</option>
+                            <option value="all" @selected($show === 'all')>{{ __('Everybody (:v1)', ['v1' => $counts['employees']]) }}</option>
                         </select>
                     </div>
                     <div class="col-md-3 col-6 mb-2">
-                        <label class="f-13 text-dark-grey mb-1">Status</label>
+                        <label class="f-13 text-dark-grey mb-1">{{ __('Status') }}</label>
                         <select name="status" class="form-control select-picker" data-live-search="true">
-                            <option value="">All</option>
+                            <option value="">{{ __('All') }}</option>
                             @foreach (AttendanceReview::STATUSES as $key => [$label])
                                 <option value="{{ $key }}" @selected($statusFilter === $key)>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-3 col-6 mb-2">
-                        <label class="f-13 text-dark-grey mb-1">Flag</label>
+                        <label class="f-13 text-dark-grey mb-1">{{ __('Flag') }}</label>
                         <select name="flag" class="form-control select-picker" data-live-search="true">
-                            <option value="">All</option>
+                            <option value="">{{ __('All') }}</option>
                             @foreach (AttendanceReview::FLAGS as $key => $label)
                                 <option value="{{ $key }}" @selected($flagFilter === $key)>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="col-md-3 col-6 mb-2">
-                        <button type="submit" class="btn btn-primary f-14 mr-2">Apply</button>
-                        <a href="{{ route('biometric.review', ['date' => $date->toDateString()]) }}" class="btn btn-secondary f-14">Reset</a>
+                        <button type="submit" class="btn btn-primary f-14 mr-2">{{ __('Apply') }}</button>
+                        <a href="{{ route('biometric.review', ['date' => $date->toDateString()]) }}" class="btn btn-secondary f-14">{{ __('Reset') }}</a>
                     </div>
                 </form>
             </div>
@@ -126,14 +126,14 @@
                 <table class="table table-hover mb-0 f-13 rv-table">
                     <thead class="thead-light">
                         <tr>
-                            <th class="pl-3">Employee</th>
-                            <th>Status</th>
-                            <th>In</th>
-                            <th>Out</th>
-                            <th>On site</th>
-                            <th>Day credit</th>
-                            <th>Source</th>
-                            <th class="text-right pr-3">Action</th>
+                            <th class="pl-3">{{ __('Employee') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th>{{ __('In') }}</th>
+                            <th>{{ __('Out') }}</th>
+                            <th>{{ __('On site') }}</th>
+                            <th>{{ __('Day credit') }}</th>
+                            <th>{{ __('Source') }}</th>
+                            <th class="text-right pr-3">{{ __('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -144,12 +144,12 @@
                                         <img src="{{ $review->user?->image_url }}" class="rounded-circle mr-2" width="28" height="28" alt="">
                                         <div>
                                             @if (isset($profileIds[$review->user_id]))
-                                                <a href="{{ route('biometric.profile', ['employee' => $profileIds[$review->user_id], 'start_date' => $date->toDateString(), 'end_date' => $date->toDateString()]) }}" class="text-darkest-grey f-w-500" title="Employee 360 for this day">{{ $review->user?->name }}</a>
+                                                <a href="{{ route('biometric.profile', ['employee' => $profileIds[$review->user_id], 'start_date' => $date->toDateString(), 'end_date' => $date->toDateString()]) }}" class="text-darkest-grey f-w-500" title="{{ __('Employee 360 for this day') }}">{{ $review->user?->name }}</a>
                                             @else
                                                 <span class="text-darkest-grey f-w-500">{{ $review->user?->name }}</span>
                                             @endif
                                             @if ($review->employee_notified_at)
-                                                <div class="f-11 text-lightest"><i class="fa fa-bell"></i> told {{ $review->employee_notified_at->timezone($tz)->format('d M h:i A') }}</div>
+                                                <div class="f-11 text-lightest"><i class="fa fa-bell"></i> {{ __('told') }} {{ $review->employee_notified_at->timezone($tz)->format('d M h:i A') }}</div>
                                             @endif
                                         </div>
                                     </div>
@@ -169,14 +169,14 @@
                                 <td class="text-capitalize">{{ $review->source ?? '--' }}</td>
                                 <td class="text-right pr-3">
                                     @if ($review->resolved_at)
-                                        <div class="f-11 text-lightest">Resolved by {{ $review->resolvedBy?->name ?? '--' }}</div>
+                                        <div class="f-11 text-lightest">{{ __('Resolved by :v1', ['v1' => $review->resolvedBy?->name ?? '--']) }}</div>
                                         @if ($review->note)
                                             <div class="f-11 text-dark-grey">{{ $review->note }}</div>
                                         @endif
                                     @endif
                                     {{-- No Resolve / Open again here (removed 2026-11-15): a day is put right in
                                          the attendance itself, which is what payroll counts. --}}
-                                    <a href="{{ route('attendances.index') }}" class="f-12 d-block mt-1">Attendance →</a>
+                                    <a href="{{ route('attendances.index') }}" class="f-12 d-block mt-1">{{ __('Attendance →') }}</a>
                                 </td>
                             </tr>
                         @empty
@@ -185,7 +185,7 @@
                                     @if ($counts['employees'] === 0)
                                         This day has not been reviewed yet. Use <strong>Pull &amp; review</strong>, or wait for the daily run.
                                     @else
-                                        Nothing to show for this filter.
+                                        {{ __('Nothing to show for this filter.') }}
                                     @endif
                                 </td>
                             </tr>
@@ -200,17 +200,17 @@
                     @foreach (request()->except(['per_page', 'page']) as $k => $v)
                         @if (!is_array($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
                     @endforeach
-                    <span>Show</span>
+                    <span>{{ __('Show') }}</span>
                     <select name="per_page" class="form-control" onchange="this.form.submit()">
                         @foreach ([10, 25, 50, 100] as $n)
                             <option value="{{ $n }}" @selected($reviews->perPage() === $n)>{{ $n }}</option>
                         @endforeach
                     </select>
-                    <span>entries</span>
+                    <span>{{ __('entries') }}</span>
                 </form>
                 <div class="pl-pager__info">
                     @if ($reviews->total())
-                        Showing {{ $reviews->firstItem() }} to {{ $reviews->lastItem() }} of {{ number_format($reviews->total()) }} entries
+                        {{ __('Showing') }} {{ $reviews->firstItem() }} to {{ $reviews->lastItem() }} of {{ number_format($reviews->total()) }} {{ __('entries') }}
                     @endif
                 </div>
                 @if ($reviews->hasPages())

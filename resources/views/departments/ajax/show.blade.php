@@ -24,7 +24,7 @@ $deleteDepartmentPermission = user()->permission('delete_department');
                                 @forelse ($path as $step)
                                     <a href="{{ route('departments.show', $step->id) }}" class="openRightModal">{{ $step->team_name }}</a> <span>›</span>
                                 @empty
-                                    <span>Top-level division</span>
+                                    <span>{{ __('Top-level division') }}</span>
                                 @endforelse
                                 @if ($path->isNotEmpty()) <b>{{ $department->team_name }}</b> @endif
                             </div>
@@ -32,14 +32,14 @@ $deleteDepartmentPermission = user()->permission('delete_department');
                     </div>
 
                     <div class="dvs-stats">
-                        <div><b>{{ $members->count() }}</b><span>employees in total</span></div>
-                        <div><b>{{ $subDivisions->count() }}</b><span>sub divisions</span></div>
-                        <div><b>{{ $ownCount }}</b><span>directly in {{ $department->team_name }}</span></div>
+                        <div><b>{{ $members->count() }}</b><span>{{ __('employees in total') }}</span></div>
+                        <div><b>{{ $subDivisions->count() }}</b><span>{{ __('sub divisions') }}</span></div>
+                        <div><b>{{ $ownCount }}</b><span>{{ __('directly in :v1', ['v1' => $department->team_name]) }}</span></div>
                     </div>
 
                     {{-- sub divisions, every level, with their people --}}
                     @if ($subDivisions->isNotEmpty())
-                        <h5 class="dvs-h">Sub divisions</h5>
+                        <h5 class="dvs-h">{{ __('Sub divisions') }}</h5>
                         <div class="dvs-subs">
                             @foreach ($subDivisions as $sub)
                                 <a href="{{ route('departments.show', $sub->id) }}" class="dvs-chip openRightModal" title="{{ $sub->path }}">
@@ -51,15 +51,15 @@ $deleteDepartmentPermission = user()->permission('delete_department');
 
                     {{-- the people --}}
                     <div class="dvs-h dvs-h--row">
-                        <h5 class="mb-0">Employees</h5>
+                        <h5 class="mb-0">{{ __('Employees') }}</h5>
                         @if ($members->count() > 8)
-                            <input type="search" class="dvs-search" placeholder="Search name or ID" oninput="
+                            <input type="search" class="dvs-search" placeholder="{{ __('Search name or ID') }}" oninput="
                                 var q = this.value.toLowerCase();
                                 document.querySelectorAll('.dvs-person').forEach(function (r) { r.style.display = r.dataset.q.indexOf(q) > -1 ? '' : 'none'; });">
                         @endif
                     </div>
                     @if ($members->isEmpty())
-                        <p class="dvs-none">No active employees here yet.</p>
+                        <p class="dvs-none">{{ __('No active employees here yet.') }}</p>
                     @else
                         <div class="dvs-people">
                             @foreach ($members as $m)

@@ -9,7 +9,7 @@
 @endphp
 
 @if ($locked)
-    <div class="alert alert-info f-13">The <strong>Super Admin</strong> always has every page and every action. Shown here for reference; nothing can be switched off.</div>
+    <div class="alert alert-info f-13">{{ __('The') }} <strong>{{ __('Super Admin') }}</strong> always has every page and every action. Shown here for reference; nothing can be switched off.</div>
 @endif
 
 @php
@@ -24,7 +24,7 @@
 
 @if ($other->isNotEmpty())
     <details class="acc-other mb-3">
-        <summary>Other modules ({{ $other->count() }}) — Leads, Clients, Work, Finance, Tickets, Reports … not used by the HR portal</summary>
+        <summary>{{ __('Other modules (:v1) — Leads, Clients, Work, Finance, Tickets, Reports … not used by the HR portal', ['v1' => $other->count()]) }}</summary>
         @foreach ($other as $area)
             {!! $renderArea($area) !!}
         @endforeach
@@ -33,7 +33,7 @@
 
 {{-- Who changed what --}}
 <div class="acc-area acc-history">
-    <div class="acc-area-head"><h5>Recent changes to {{ $role->name === 'admin' ? 'Super Admin' : $role->display_name }}</h5></div>
+    <div class="acc-area-head"><h5>{{ __('Recent changes to :v1', ['v1' => $role->name === 'admin' ? 'Super Admin' : $role->display_name]) }}</h5></div>
     @if ($history->isNotEmpty())
         <table class="table mb-0">
             <tbody>
@@ -48,6 +48,6 @@
             </tbody>
         </table>
     @else
-        <p class="f-13 text-lightest p-3 mb-0">No changes made on this screen yet.</p>
+        <p class="f-13 text-lightest p-3 mb-0">{{ __('No changes made on this screen yet.') }}</p>
     @endif
 </div>

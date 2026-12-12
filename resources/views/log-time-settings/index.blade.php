@@ -50,7 +50,7 @@
                             @foreach ($roles as $item)
                                 <option
                                 @if (is_array($dailyReportRoles) && in_array($item->id, $dailyReportRoles))
-                                    selected
+                                    {{ __('selected') }}
                                 @endif
                                 value="{{ $item->id }}">{{ $item->display_name }}</option>
                             @endforeach

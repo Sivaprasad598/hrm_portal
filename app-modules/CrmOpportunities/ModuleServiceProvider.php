@@ -39,6 +39,11 @@ class ModuleServiceProvider extends ServiceProvider
         Options::register('delivery_terms', 'Quote delivery terms', 'Offered on the quote builder.');
 
         foreach (array_unique([app()->getLocale(), 'eng', 'en']) as $locale) {
+            // load the language files first: addLines alone marks the whole group as loaded and the files are then never read
+            foreach (['modules', 'permissions'] as $group) {
+                app('translator')->load('*', $group, $locale);
+            }
+
             app('translator')->addLines([
                 'permissions.view_crm_opportunities' => 'View Opportunities & Quotes',
                 'permissions.add_crm_opportunities' => 'Add Opportunities',

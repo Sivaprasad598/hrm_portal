@@ -17,9 +17,9 @@
     @foreach (['present', 'half_day', 'paid_leave', 'lop_leave', 'absent', 'week_off', 'holiday'] as $key)
         <span><i class="mc-dot mc-{{ $tone[$key] }}"></i>{{ $statusMeta[$key][0] }}</span>
     @endforeach
-    <span><i class="mc-dot mc-late"></i>Late</span>
+    <span><i class="mc-dot mc-late"></i>{{ __('Late') }}</span>
     @if ($lop > 0)
-        <span class="ml-auto text-red f-w-500">LOP so far: {{ rtrim(rtrim(number_format($lop, 1), '0'), '.') }} day(s)</span>
+        <span class="ml-auto text-red f-w-500">{{ __('LOP so far: :v1 day(s)', ['v1' => rtrim(rtrim(number_format($lop, 1), '0'), '.')]) }}</span>
     @endif
 </div>
 

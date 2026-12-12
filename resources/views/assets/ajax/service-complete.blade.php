@@ -4,14 +4,14 @@
     <div class="col-sm-12">
         <x-form id="asset-service-complete-form">
             <div class="add-client bg-white rounded">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Complete {{ $service->kindLabel() }}: {{ $asset->name }}</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Complete :v1: :v2', ['v1' => $service->kindLabel(), 'v2' => $asset->name]) }}</h4>
 
                 <div class="row p-20">
                     <div class="col-12">
                         <div class="p-3 rounded f-13" style="background:#f8f9fa">
                             Sent on <strong>{{ $service->sent_on->format($fmt) }}</strong>
                             @if ($service->vendor) to <strong>{{ $service->vendor }}</strong>@endif
-                            @if ($service->reference) · Job {{ $service->reference }}@endif
+                            @if ($service->reference) · {{ __('Job') }} {{ $service->reference }}@endif
                             @if ($service->notes)<br><span class="text-dark-grey">{{ $service->notes }}</span>@endif
                         </div>
                     </div>
@@ -26,7 +26,7 @@
                         <x-forms.datepicker fieldId="complete_next_on" fieldLabel="Next Service Due" fieldName="next_service_on"
                             :fieldPlaceholder="__('placeholders.date')" />
                         @if ($service->kind === 'service' && $asset->service_interval_months)
-                            <small class="text-dark-grey">Empty = completed date + {{ $asset->service_interval_months }} month(s).</small>
+                            <small class="text-dark-grey">{{ __('Empty = completed date + :v1 month(s).', ['v1' => $asset->service_interval_months]) }}</small>
                         @endif
                     </div>
                     <div class="col-md-8">
@@ -39,13 +39,13 @@
                     </div>
                     @if ($service->kind === 'repair' && $asset->status === 'repair')
                         <div class="col-12">
-                            <p class="f-12 text-dark-grey mb-0"><i class="fa fa-info-circle mr-1"></i>The asset goes back in stock (Available).</p>
+                            <p class="f-12 text-dark-grey mb-0"><i class="fa fa-info-circle mr-1"></i>{{ __('The asset goes back in stock (Available).') }}</p>
                         </div>
                     @endif
                 </div>
 
                 <x-form-actions>
-                    <x-forms.button-primary id="save-complete" class="mr-3" icon="check">Complete</x-forms.button-primary>
+                    <x-forms.button-primary id="save-complete" class="mr-3" icon="check">{{ __('Complete') }}</x-forms.button-primary>
                     <x-forms.button-secondary id="cancel-complete">@lang('app.cancel')</x-forms.button-secondary>
                 </x-form-actions>
             </div>

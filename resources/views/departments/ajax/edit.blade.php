@@ -15,13 +15,13 @@
                         @if (\App\Models\Team::where('parent_id', $department->id)->exists())
                             {{-- A division with sub divisions stays a division --}}
                             <x-forms.label class="my-3" fieldId="parent_label" fieldLabel="Division" fieldName="parent_label"></x-forms.label>
-                            <p class="f-14 text-dark-grey mb-0">Main division (has sub divisions)</p>
+                            <p class="f-14 text-dark-grey mb-0">{{ __('Main division (has sub divisions)') }}</p>
                             <input type="hidden" name="parent_id" id="parent_id" value="">
                         @else
                             <x-forms.label class="my-3" fieldId="parent_label" fieldLabel="Division" fieldName="parent_label"></x-forms.label>
                             <x-forms.input-group>
                                 <select class="form-control select-picker mt" name="parent_id" id="parent_id" data-live-search="true">
-                                    <option value="">-- None (main division) --</option>
+                                    <option value="">-- {{ __('None (main division)') }} --</option>
                                     @foreach($departments->whereNull('parent_id')->sortBy('team_name') as $item)
                                         <option value="{{ $item->id }}" @selected($department->parent_id == $item->id)>{{ $item->team_name }}</option>
                                     @endforeach
@@ -51,9 +51,9 @@
                         <input type="hidden" name="consider_attendance_hours" value="0">
                         <div class="custom-control custom-switch mt-3">
                             <input type="checkbox" class="custom-control-input" id="consider_attendance_hours" name="consider_attendance_hours" value="1" @checked($department->consider_attendance_hours ?? true)>
-                            <label class="custom-control-label f-14" for="consider_attendance_hours">Consider attendance hours</label>
+                            <label class="custom-control-label f-14" for="consider_attendance_hours">{{ __('Consider attendance hours') }}</label>
                         </div>
-                        <small class="text-dark-grey d-block mt-1">Off: for this division any punch on a working day is a full day (no hour minimum, no lates, no overtime). Days with no punch and no leave still count as absent.</small>
+                        <small class="text-dark-grey d-block mt-1">{{ __('Off: for this division any punch on a working day is a full day (no hour minimum, no lates, no overtime). Days with no punch and no leave still count as absent.') }}</small>
                     </div>
                 </div>
 

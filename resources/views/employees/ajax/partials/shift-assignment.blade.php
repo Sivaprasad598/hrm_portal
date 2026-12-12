@@ -14,7 +14,7 @@
 @endphp
 <div class="col-lg-3 col-md-6">
     <x-forms.select fieldId="employee_shift_id" fieldLabel="Work Shift" fieldName="employee_shift_id">
-        <option value="">Company default{{ $defaultShiftRow ? ' — ' . $defaultShiftRow->shift_name . ' (' . $hours($defaultShiftRow) . ')' : '' }}</option>
+        <option value="">{{ __('Company default:v1', ['v1' => $defaultShiftRow ? ' — ' . $defaultShiftRow->shift_name . ' (' . $hours($defaultShiftRow) . ')' : '']) }}</option>
         @foreach ($shiftOptions as $option)
             <option value="{{ $option->id }}" @selected($currentAssignment && (int) $currentAssignment->employee_shift_id === (int) $option->id)>
                 {{ $option->shift_name }} ({{ $hours($option) }})
@@ -30,13 +30,13 @@
 </div>
 @if ($shiftHistory->isNotEmpty())
     <div class="col-12">
-        <p class="f-12 text-dark-grey mb-1 mt-2"><i class="fa fa-history mr-1"></i>Shift history</p>
+        <p class="f-12 text-dark-grey mb-1 mt-2"><i class="fa fa-history mr-1"></i>{{ __('Shift history') }}</p>
         <div class="d-flex flex-wrap">
             @foreach ($shiftHistory as $row)
                 <span class="badge badge-light border f-12 mr-2 mb-1 p-2 text-left">
                     <strong>{{ $row->shift_name }}</strong>
                     {{ substr((string) $row->office_start_time, 0, 5) }}–{{ substr((string) $row->office_end_time, 0, 5) }}
-                    · from {{ \Carbon\Carbon::parse($row->effective_from)->translatedFormat(company()->date_format) }}
+                    · {{ __('from') }} {{ \Carbon\Carbon::parse($row->effective_from)->translatedFormat(company()->date_format) }}
                     {{ $row->effective_to ? 'to ' . \Carbon\Carbon::parse($row->effective_to)->translatedFormat(company()->date_format) : '(current)' }}
                 </span>
             @endforeach

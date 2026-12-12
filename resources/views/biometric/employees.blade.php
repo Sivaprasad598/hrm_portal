@@ -24,19 +24,19 @@
 
         {{-- Counts (click to filter) · search · Link all suggested --}}
         <div class="em-bar">
-            <div class="em-chips" role="group" aria-label="Show">
-                <button type="button" class="em-chip is-active" data-filter="all"><b>{{ $total }}</b> All</button>
-                <button type="button" class="em-chip em-chip--ok" data-filter="linked"><i></i><b>{{ $linkedCount }}</b> Linked</button>
-                <button type="button" class="em-chip em-chip--warn" data-filter="unlinked"><i></i><b>{{ $notLinkedCount }}</b> Not linked</button>
-                <button type="button" class="em-chip em-chip--sug" data-filter="suggested"><i></i><b>{{ $suggestedCount }}</b> Suggested</button>
+            <div class="em-chips" role="group" aria-label="{{ __('Show') }}">
+                <button type="button" class="em-chip is-active" data-filter="all"><b>{{ $total }}</b> {{ __('All') }}</button>
+                <button type="button" class="em-chip em-chip--ok" data-filter="linked"><i></i><b>{{ $linkedCount }}</b> {{ __('Linked') }}</button>
+                <button type="button" class="em-chip em-chip--warn" data-filter="unlinked"><i></i><b>{{ $notLinkedCount }}</b> {{ __('Not linked') }}</button>
+                <button type="button" class="em-chip em-chip--sug" data-filter="suggested"><i></i><b>{{ $suggestedCount }}</b> {{ __('Suggested') }}</button>
                 @if ($mismatchCount > 0)
-                    <button type="button" class="em-chip em-chip--bad" data-filter="mismatch"><i></i><b>{{ $mismatchCount }}</b> Name mismatch</button>
+                    <button type="button" class="em-chip em-chip--bad" data-filter="mismatch"><i></i><b>{{ $mismatchCount }}</b> {{ __('Name mismatch') }}</button>
                 @endif
             </div>
 
             <div class="em-search">
                 <i class="fa fa-search"></i>
-                <input type="search" id="em-search" placeholder="Search name, ID or code" autocomplete="off">
+                <input type="search" id="em-search" placeholder="{{ __('Search name, ID or code') }}" autocomplete="off">
             </div>
 
             @if (count($confident) > 0)
@@ -49,13 +49,13 @@
             @if ($linkedCount < $total)
                 {{-- before any punch: each not-linked person to the device code equal to their Employee ID --}}
                 <button type="button" class="btn-primary rounded f-14 em-btn" id="prelink-employees"
-                        title="Link everyone not linked yet to the device code equal to their Employee ID - no punches needed">
+                        title="{{ __('Link everyone not linked yet to the device code equal to their Employee ID - no punches needed') }}">
                     <i class="fa fa-id-badge mr-1"></i> Link by Employee ID
                 </button>
             @endif
 
             <button type="button" class="btn-secondary rounded f-14 em-btn" id="sync-all-employees"
-                    title="Link every known device code to the employee whose Employee ID it is">
+                    title="{{ __('Link every known device code to the employee whose Employee ID it is') }}">
                 <i class="fa fa-sync-alt mr-1"></i> Sync all
             </button>
 
@@ -64,9 +64,9 @@
         @if ($unmappedCodes === [] && $linkedCount < $total)
             <div class="em-note">
                 <i class="fa fa-info-circle mr-1"></i>
-                No free device codes left: only codes that have punched are known here. To link people who have not
-                punched yet, use <strong>Link by Employee ID</strong> (everyone at once), or <strong>Type code</strong>
-                on a row for someone enrolled under a different code.
+                {{ __('No free device codes left: only codes that have punched are known here. To link people who have not') }}
+                punched yet, use <strong>{{ __('Link by Employee ID') }}</strong> {{ __('(everyone at once), or') }} <strong>{{ __('Type code') }}</strong>
+                {{ __('on a row for someone enrolled under a different code.') }}
             </div>
         @endif
 
@@ -74,9 +74,9 @@
             <table class="table mb-0 em-table">
                 <thead>
                     <tr>
-                        <th>Employee</th>
-                        <th>Device code</th>
-                        <th class="text-right">Action</th>
+                        <th>{{ __('Employee') }}</th>
+                        <th>{{ __('Device code') }}</th>
+                        <th class="text-right">{{ __('Action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -109,16 +109,16 @@
                                     <span class="em-sub">{{ $top['employee_name'] }} · {{ $top['reasons'][0] ?? 'close match' }}</span>
                                 @elseif ($mismatch !== null)
                                     <span class="em-code em-code--bad">{{ $row['employee_id'] }}</span>
-                                    <span class="em-sub">On the device this code is “{{ $mismatch }}”: correct the Employee ID or the device</span>
+                                    <span class="em-sub">{{ __('On the device this code is “:v1”: correct the Employee ID or the device', ['v1' => $mismatch]) }}</span>
                                 @else
-                                    <span class="em-sub">Not on the device yet (or never punched)</span>
+                                    <span class="em-sub">{{ __('Not on the device yet (or never punched)') }}</span>
                                 @endif
                             </td>
 
                             <td class="text-right em-act">
                                 @if ($linked)
                                     @foreach ($row['mapped'] as $mapped)
-                                        <button type="button" class="btn-secondary rounded f-13 em-btn em-btn--sm unlink-btn" data-id="{{ $mapped['id'] }}">Unlink</button>
+                                        <button type="button" class="btn-secondary rounded f-13 em-btn em-btn--sm unlink-btn" data-id="{{ $mapped['id'] }}">{{ __('Unlink') }}</button>
                                     @endforeach
                                 @else
                                     @if ($top)
@@ -150,13 +150,13 @@
             {{-- Show N entries · Showing x to y of z · pages --}}
             <div class="pl-pager">
                 <div class="pl-pager__size">
-                    <span>Show</span>
+                    <span>{{ __('Show') }}</span>
                     <select id="em-size" class="form-control">
                         @foreach ([10, 25, 50, 100] as $n)
                             <option value="{{ $n }}" @selected($n === 25)>{{ $n }}</option>
                         @endforeach
                     </select>
-                    <span>entries</span>
+                    <span>{{ __('entries') }}</span>
                 </div>
                 <div class="pl-pager__info" id="em-info"></div>
                 <ul class="pagination mb-0" id="em-pages"></ul>

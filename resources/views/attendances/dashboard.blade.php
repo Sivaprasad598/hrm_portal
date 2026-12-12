@@ -6,7 +6,7 @@
 @section('content')
     {{-- On the grey page like the Attendance Register: no white card around the frame --}}
     <div class="content-wrapper">
-        <iframe data-src="{{ $dashboardUrl }}" id="attendance-dashboard-frame" title="Attendance Dashboard"
+        <iframe data-src="{{ $dashboardUrl }}" id="attendance-dashboard-frame" title="{{ __('Attendance Dashboard') }}"
                 style="width: 100%; height: calc(100vh - 150px); min-height: 520px; border: 0; display: block; background: transparent;"></iframe>
     </div>
 @endsection

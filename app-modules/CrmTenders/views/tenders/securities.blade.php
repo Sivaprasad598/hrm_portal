@@ -6,12 +6,12 @@
 @php use AppModules\CrmTenders\Services\BidWork; $show = request('show', 'open'); @endphp
 <div class="content-wrapper" data-swap-links>
     <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 10px">
-        <a href="{{ route('crm.tenders.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-list mr-1"></i>Register</a>
-        <span class="crm-muted">EMD, bid securities and performance guarantees given on tenders: what is still with the clients, and what is due back.</span>
+        <a href="{{ route('crm.tenders.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-list mr-1"></i>{{ __('Register') }}</a>
+        <span class="crm-muted">{{ __('EMD, bid securities and performance guarantees given on tenders: what is still with the clients, and what is due back.') }}</span>
     </div>
     <div class="tn-kpis">
-        <div class="tn-kpi"><b>₹{{ number_format((float) $totals['held']) }}</b><span>Still with clients ({{ $totals['count'] }})</span></div>
-        <div class="tn-kpi"><b class="{{ $totals['due_count'] ? 'text-danger' : '' }}">₹{{ number_format((float) $totals['due']) }}</b><span>Refund due now ({{ $totals['due_count'] }})</span></div>
+        <div class="tn-kpi"><b>₹{{ number_format((float) $totals['held']) }}</b><span>{{ __('Still with clients (:v1)', ['v1' => $totals['count']]) }}</span></div>
+        <div class="tn-kpi"><b class="{{ $totals['due_count'] ? 'text-danger' : '' }}">₹{{ number_format((float) $totals['due']) }}</b><span>{{ __('Refund due now (:v1)', ['v1' => $totals['due_count']]) }}</span></div>
     </div>
     <div class="crm-chips">
         @foreach (['open' => 'Still with clients', 'due' => 'Refund due', 'expiring' => 'Validity ending in 30 days', 'all' => 'All'] as $k => $v)
@@ -21,12 +21,12 @@
     <div class="crm-card rc-list-card">
         <div class="table-responsive">
             <table class="crm-table">
-                <thead><tr><th>Tender</th><th>What · how</th><th class="text-right">Amount</th><th>Reference</th><th>Valid until</th><th>Refund due</th><th>Status</th></tr></thead>
+                <thead><tr><th>{{ __('Tender') }}</th><th>{{ __('What · how') }}</th><th class="text-right">{{ __('Amount') }}</th><th>{{ __('Reference') }}</th><th>{{ __('Valid until') }}</th><th>{{ __('Refund due') }}</th><th>{{ __('Status') }}</th></tr></thead>
                 <tbody>
                     @forelse ($rows as $s)
                         @php $due = $s->refund_due && $s->refund_due <= now()->toDateString() && in_array($s->status, ['held', 'refund_requested'], true); @endphp
                         <tr>
-                            <td><a href="{{ route('crm.tenders.show', $s->tender_id) }}?tab=emd" class="openRightModal text-dark f-w-500">{{ $s->title }}</a><div class="crm-muted">{{ $s->number }} · {{ \AppModules\CrmTenders\Services\Tenders::STATUSES[$s->tender_status][0] ?? '' }}</div></td>
+                            <td><a href="{{ route('crm.tenders.show', $s->tender_id) }}?tab=emd" class="openRightModal text-dark f-w-500">{{ $s->title }}</a><div class="crm-muted">{{ $s->number }} · {{ __t(\AppModules\CrmTenders\Services\Tenders::STATUSES[$s->tender_status][0] ?? '') }}</div></td>
                             <td>{{ BidWork::SECURITY_KINDS[$s->kind] ?? $s->kind }}<div class="crm-muted">{{ BidWork::SECURITY_MODES[$s->mode] ?? $s->mode }}{{ $s->bank ? ' · ' . $s->bank : '' }}</div></td>
                             <td class="text-right">{{ $s->amount !== null ? number_format((float) $s->amount, 2) : '--' }}</td>
                             <td>{{ $s->reference ?: '--' }}</td>
@@ -35,7 +35,7 @@
                             <td>{{ BidWork::SECURITY_STATUS[$s->status] ?? $s->status }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center crm-muted py-4">Nothing here.</td></tr>
+                        <tr><td colspan="7" class="text-center crm-muted py-4">{{ __('Nothing here.') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

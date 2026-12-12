@@ -5,8 +5,8 @@ $manageShiftPermission = user()->permission('manage_employee_shifts');
     <x-table class="table-bordered">
         <x-slot name="thead">
             <th>@lang('app.name')</th>
-            <th>Timing</th>
-            <th>Working days</th>
+            <th>{{ __('Timing') }}</th>
+            <th>{{ __('Working days') }}</th>
             @if ($manageShiftPermission == 'all')
                 <th>&nbsp;</th>
                 <th class="text-right pr-20">@lang('app.action')</th>
@@ -22,13 +22,13 @@ $manageShiftPermission = user()->permission('manage_employee_shifts');
                     <span class="badge badge-info f-12 p-1" style="background-color: {{ $shift->color }}">
                         {{ $shift->shift_name }}</span>
                     @if (\App\Services\Attendance\ShiftResolver::isOvernight($shift))
-                        <span class="badge badge-dark f-10 ml-1">overnight</span>
+                        <span class="badge badge-dark f-10 ml-1">{{ __('overnight') }}</span>
                     @endif
                     {{-- Employees given this shift as their own (Add / Edit Employee) --}}
                     @if (!empty($shiftUsage[$shift->id]))
-                        <div class="f-11 text-dark-grey mt-1"><i class="fa fa-users mr-1"></i>{{ $shiftUsage[$shift->id] }} employee(s) assigned</div>
+                        <div class="f-11 text-dark-grey mt-1"><i class="fa fa-users mr-1"></i>{{ __(':v1 employee(s) assigned', ['v1' => $shiftUsage[$shift->id]]) }}</div>
                     @elseif ($shift->id == attendance_setting()->default_employee_shift)
-                        <div class="f-11 text-lightest mt-1">Everyone without their own shift</div>
+                        <div class="f-11 text-lightest mt-1">{{ __('Everyone without their own shift') }}</div>
                     @endif
                 </td>
                 @php
@@ -38,14 +38,14 @@ $manageShiftPermission = user()->permission('manage_employee_shifts');
                 @endphp
                 <td class="f-13">
                     @if ($flexible)
-                        <span class="badge badge-light border f-11 mb-1">Flexible hours</span>
-                        <div>Full day after {{ $h($shift->flexible_total_hours) }} h including breaks, any time of day</div>
-                        <div class="text-dark-grey f-12">Half day: {{ $h($shift->flexible_half_day_hours ?: $shift->flexible_total_hours / 2) }} h &middot; no late marks</div>
+                        <span class="badge badge-light border f-11 mb-1">{{ __('Flexible hours') }}</span>
+                        <div>{{ __('Full day after :v1 h including breaks, any time of day', ['v1' => $h($shift->flexible_total_hours)]) }}</div>
+                        <div class="text-dark-grey f-12">{{ __('Half day') }}: {{ $h($shift->flexible_half_day_hours ?: $shift->flexible_total_hours / 2) }} h &middot; no late marks</div>
                     @else
-                        <span class="badge badge-light border f-11 mb-1">Fixed timing</span>
+                        <span class="badge badge-light border f-11 mb-1">{{ __('Fixed timing') }}</span>
                         <div>{{ $t($shift->office_start_time) }} &ndash; {{ $t($shift->office_end_time) }}</div>
                         <div class="text-dark-grey f-12">
-                            Late after {{ (int) $shift->late_mark_duration }} min{{ $t($shift->halfday_mark_time) ? ' · half day if in after ' . $t($shift->halfday_mark_time) : '' }}
+                            {{ __('Late after') }} {{ (int) $shift->late_mark_duration }} {{ __('min') }}{{ $t($shift->halfday_mark_time) ? ' · half day if in after ' . $t($shift->halfday_mark_time) : '' }}
                         </div>
                     @endif
                 </td>

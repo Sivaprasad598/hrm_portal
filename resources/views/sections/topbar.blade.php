@@ -22,7 +22,7 @@
                 }
             @endphp
             <div class="epic-welcome d-none d-lg-flex">
-                <span>Welcome, <b>{{ trim(($title ? $title . ' ' : '') . $me->name) }}</b></span>
+                <span>{{ __('Welcome') }}, <b>{{ trim(($title ? $title . ' ' : '') . $me->name) }}</b></span>
             </div>
         @endif
 
@@ -66,6 +66,9 @@
         </span>
 
         <ul>
+            @includeIf('language::switcher')
+            @includeIf('arowanaassist::navbar')
+
             {{-- Hidden: search and sticky notes are not used here (the code stays, to bring back).
 <!-- SEARCH START -->
             <li data-toggle="tooltip" data-placement="top" title="{{__('app.search')}}" class="d-none d-sm-block">
@@ -184,7 +187,7 @@
             <!-- CLOCK IN / CLOCK OUT END -->
 
         <!-- NOTIFICATIONS START -->
-            <li title="Notifications">
+            <li title="{{ __('Notifications') }}">
                 <div class="notification_box dropdown">
                     <a class="d-block dropdown-toggle header-icon-box show-user-notifications" type="link"
                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -197,7 +200,7 @@
                     <!-- DROPDOWN - INFORMATION -->
                     <div class="dropdown-menu dropdown-menu-right notification-dropdown border-0 shadow-lg py-0" tabindex="0">
                         <div class="nt-head">
-                            <span>Notifications</span>
+                            <span>{{ __('Notifications') }}</span>
                             <a href="{{ route('all-notifications') }}">@lang('app.showAll')</a>
                         </div>
                         <div id="notification-list"></div>

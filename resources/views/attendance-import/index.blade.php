@@ -89,7 +89,7 @@
 
         {{-- every upload, kept: who saved which sheet and what it wrote --}}
         <div class="d-flex justify-content-end mb-3">
-            <a href="{{ route('attendance-import.uploads') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-history mr-1"></i>Upload history</a>
+            <a href="{{ route('attendance-import.uploads') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-history mr-1"></i>{{ __('Upload history') }}</a>
         </div>
 
         {{-- the period, and where it stands --}}
@@ -97,27 +97,27 @@
             <div class="card-body p-3">
                 <div class="d-flex flex-wrap align-items-start justify-content-between" style="gap: 12px">
                     <div>
-                        <h6 class="f-16 mb-1">Attendance for {{ $cycle->describe() }}</h6>
+                        <h6 class="f-16 mb-1">{{ __('Attendance for :v1', ['v1' => $cycle->describe()]) }}</h6>
                         <p class="f-13 text-lightest mb-0">
-                            Pay period {{ $cycle->start->format('d M Y') }} to {{ $cycle->end->format('d M Y') }}
+                            {{ __('Pay period') }} {{ $cycle->start->format('d M Y') }} to {{ $cycle->end->format('d M Y') }}
                             @if ($lastDay < $cycle->end->toDateString())
-                                · running: days up to {{ \Carbon\Carbon::parse($lastDay)->format('d M') }} can be uploaded
+                                · {{ __('running: days up to') }} {{ \Carbon\Carbon::parse($lastDay)->format('d M') }} {{ __('can be uploaded') }}
                             @endif
                         </p>
                     </div>
                     <div class="ai-periods">
                         @foreach ($periods as $p)
                             <a href="{{ route('attendance-import.index', ['period' => $p['key']]) }}" class="{{ $p['key'] === $periodKey ? 'active' : '' }}">
-                                {{ $p['label'] }}@if ($p['running'])<small>(running)</small>@endif
+                                {{ $p['label'] }}@if ($p['running'])<small>{{ __('(running)') }}</small>@endif
                             </a>
                         @endforeach
                     </div>
                 </div>
 
                 <div class="ai-stats">
-                    <div class="ai-stat"><b>{{ $employeeCount }}</b><span>employees in the period</span></div>
-                    <div class="ai-stat"><b class="{{ max(0, $employeeCount - $lockedCount) ? 'text-success' : 'text-lightest' }}">{{ max(0, $employeeCount - $lockedCount) }}</b><span>open for upload</span></div>
-                    <div class="ai-stat"><b class="{{ $lockedCount ? 'text-red' : 'text-lightest' }}">{{ $lockedCount }}</b><span>payroll generated: days locked</span></div>
+                    <div class="ai-stat"><b>{{ $employeeCount }}</b><span>{{ __('employees in the period') }}</span></div>
+                    <div class="ai-stat"><b class="{{ max(0, $employeeCount - $lockedCount) ? 'text-success' : 'text-lightest' }}">{{ max(0, $employeeCount - $lockedCount) }}</b><span>{{ __('open for upload') }}</span></div>
+                    <div class="ai-stat"><b class="{{ $lockedCount ? 'text-red' : 'text-lightest' }}">{{ $lockedCount }}</b><span>{{ __('payroll generated: days locked') }}</span></div>
                 </div>
 
                 @if ($allLocked)
@@ -130,8 +130,8 @@
 
         @if ($otherPreview)
             <div class="alert alert-warning f-13">
-                A sheet for {{ $otherPreview['label'] ?? 'another period' }} ({{ $otherPreview['file'] ?? '' }}) is waiting to be saved.
-                <a href="{{ route('attendance-import.index', ['period' => $otherPreview['period']]) }}">Open it</a>, or upload here to replace it.
+                {{ __('A sheet for') }} {{ $otherPreview['label'] ?? 'another period' }} ({{ $otherPreview['file'] ?? '' }}) {{ __('is waiting to be saved.') }}
+                <a href="{{ route('attendance-import.index', ['period' => $otherPreview['period']]) }}">{{ __('Open it') }}</a>, or upload here to replace it.
             </div>
         @endif
 
@@ -139,7 +139,7 @@
         <div class="ai-progress">
             <span class="ai-p {{ $preview ? 'done' : 'now' }}"><i>{{ $preview ? '✓' : '1' }}</i> Download &amp; fill in</span>
             <span class="ai-line"></span>
-            <span class="ai-p {{ $preview ? 'done' : 'now' }}"><i>{{ $preview ? '✓' : '2' }}</i> Upload</span>
+            <span class="ai-p {{ $preview ? 'done' : 'now' }}"><i>{{ $preview ? '✓' : '2' }}</i> {{ __('Upload') }}</span>
             <span class="ai-line"></span>
             <span class="ai-p {{ $preview ? 'now' : '' }}"><i>3</i> Review &amp; save</span>
         </div>
@@ -150,16 +150,16 @@
                 <div class="col-lg-6 mb-3">
                     <div class="card bg-white border-0 b-shadow-4 h-100 ai-step-card">
                         <div class="card-body p-4">
-                            <h6><span class="text-lightest mr-1">1.</span> Download the sheet and fill it in</h6>
+                            <h6><span class="text-lightest mr-1">1.</span> {{ __('Download the sheet and fill it in') }}</h6>
                             <p class="f-13 text-lightest mb-0">
-                                Every employee and every day of the period so far, with what is on record already filled in.
+                                {{ __('Every employee and every day of the period so far, with what is on record already filled in.') }}
                                 Put a mark against the days you want to set; times are optional.
                             </p>
                             <div class="ai-marks">
-                                <span class="ai-mark"><b class="ai-c ai-c-p ai-changed mr-1">P</b> present · {{ $gs['start'] }}–{{ $gs['end'] }}</span>
-                                <span class="ai-mark"><b class="ai-c ai-c-hd ai-changed mr-1">HD1</b> half day, morning · {{ $gs['start'] }}–{{ $gs['half'] }}</span>
-                                <span class="ai-mark"><b class="ai-c ai-c-hd ai-changed mr-1">HD2</b> half day, afternoon · {{ $gs['half'] }}–{{ $gs['end'] }}</span>
-                                <span class="ai-mark"><b class="ai-c ai-c-a ai-changed mr-1">A</b> absent</span>
+                                <span class="ai-mark"><b class="ai-c ai-c-p ai-changed mr-1">P</b> {{ __('present') }} · {{ $gs['start'] }}–{{ $gs['end'] }}</span>
+                                <span class="ai-mark"><b class="ai-c ai-c-hd ai-changed mr-1">HD1</b> {{ __('half day, morning · :v1–:v2', ['v1' => $gs['start'], 'v2' => $gs['half']]) }}</span>
+                                <span class="ai-mark"><b class="ai-c ai-c-hd ai-changed mr-1">HD2</b> {{ __('half day, afternoon · :v1–:v2', ['v1' => $gs['half'], 'v2' => $gs['end']]) }}</span>
+                                <span class="ai-mark"><b class="ai-c ai-c-a ai-changed mr-1">A</b> {{ __('absent') }}</span>
                             </div>
                             <div class="ai-actions">
                                 <a href="{{ route('attendance-import.download', ['period' => $periodKey]) }}" class="btn btn-primary" download>
@@ -176,15 +176,15 @@
                 <div class="col-lg-6 mb-3">
                     <div class="card bg-white border-0 b-shadow-4 h-100 ai-step-card">
                         <div class="card-body p-4">
-                            <h6><span class="text-lightest mr-1">2.</span> Upload it</h6>
-                            <p class="f-13 text-lightest">Nothing is saved yet: the next screen shows the register as it will be, and you confirm.</p>
+                            <h6><span class="text-lightest mr-1">2.</span> {{ __('Upload it') }}</h6>
+                            <p class="f-13 text-lightest">{{ __('Nothing is saved yet: the next screen shows the register as it will be, and you confirm.') }}</p>
                             <form id="ai-upload" enctype="multipart/form-data">
                                 <input type="hidden" name="period" value="{{ $periodKey }}">
                                 <label class="ai-drop {{ $allLocked ? 'busy' : '' }}" id="ai-drop">
                                     <input type="file" name="sheet" accept=".xlsx,.xls,.csv" @disabled($allLocked)>
                                     <i class="fa fa-cloud-upload-alt"></i>
-                                    <strong id="ai-drop-title">Drop the Excel file here, or click to choose</strong>
-                                    <small id="ai-drop-note">.xlsx, .xls or .csv, up to 10 MB. It is checked as soon as it is chosen.</small>
+                                    <strong id="ai-drop-title">{{ __('Drop the Excel file here, or click to choose') }}</strong>
+                                    <small id="ai-drop-note">{{ __('.xlsx, .xls or .csv, up to 10 MB. It is checked as soon as it is chosen.') }}</small>
                                 </label>
                                 <div class="text-red f-13 mt-2" id="ai-upload-error"></div>
                             </form>
@@ -197,31 +197,31 @@
                 <div class="card-body p-4">
                     <div class="row">
                         <div class="col-lg-7 mb-3 mb-lg-0">
-                            <h6 class="f-14 mb-2">How each day is read</h6>
+                            <h6 class="f-14 mb-2">{{ __('How each day is read') }}</h6>
                             <div class="table-responsive">
                                 <table class="table table-sm f-13 mb-0 ai-how">
-                                    <thead><tr><th style="width: 38%">In the sheet</th><th>What is saved</th></tr></thead>
+                                    <thead><tr><th style="width: 38%">{{ __('In the sheet') }}</th><th>{{ __('What is saved') }}</th></tr></thead>
                                     <tbody>
-                                        <tr><td><b class="ai-c ai-c-p ai-changed mr-1">P</b> no times</td><td>{{ $gs['start'] }}–{{ $gs['end'] }} ({{ $gs['name'] }}, or the employee's own shift)</td></tr>
-                                        <tr><td><b class="ai-c ai-c-hd ai-changed mr-1">HD1</b> no times</td><td>half day, <strong>morning</strong>: {{ $gs['start'] }}–{{ $gs['half'] }}</td></tr>
-                                        <tr><td><b class="ai-c ai-c-hd ai-changed mr-1">HD2</b> no times</td><td>half day, <strong>afternoon</strong>: {{ $gs['half'] }}–{{ $gs['end'] }}</td></tr>
+                                        <tr><td><b class="ai-c ai-c-p ai-changed mr-1">P</b> {{ __('no times') }}</td><td>{{ __(':v1–:v2 (:v3, or the employee\'s own shift)', ['v1' => $gs['start'], 'v2' => $gs['end'], 'v3' => $gs['name']]) }}</td></tr>
+                                        <tr><td><b class="ai-c ai-c-hd ai-changed mr-1">HD1</b> {{ __('no times') }}</td><td>{{ __('half day,') }} <strong>{{ __('morning') }}</strong>: {{ $gs['start'] }}–{{ $gs['half'] }}</td></tr>
+                                        <tr><td><b class="ai-c ai-c-hd ai-changed mr-1">HD2</b> {{ __('no times') }}</td><td>{{ __('half day,') }} <strong>{{ __('afternoon') }}</strong>: {{ $gs['half'] }}–{{ $gs['end'] }}</td></tr>
                                         <tr><td><b class="ai-c ai-c-a ai-changed mr-1">A</b></td><td>the day's attendance is taken off</td></tr>
-                                        <tr><td>P, HD1 or HD2 with In / Out</td><td>the times you give</td></tr>
-                                        <tr><td>only In / Out</td><td>those times</td></tr>
-                                        <tr><td class="text-lightest">nothing</td><td class="text-lightest">the day is left as it is</td></tr>
+                                        <tr><td>{{ __('P, HD1 or HD2 with In / Out') }}</td><td>{{ __('the times you give') }}</td></tr>
+                                        <tr><td>{{ __('only In / Out') }}</td><td>{{ __('those times') }}</td></tr>
+                                        <tr><td class="text-lightest">{{ __('nothing') }}</td><td class="text-lightest">{{ __('the day is left as it is') }}</td></tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                         <div class="col-lg-5">
-                            <h6 class="f-14 mb-2">Good to know</h6>
+                            <h6 class="f-14 mb-2">{{ __('Good to know') }}</h6>
                             <ul class="f-13 text-dark-grey ai-rules pl-3 mb-0">
-                                <li><strong>Employee Code</strong> and <strong>Date</strong> (DD-MM-YYYY) are needed. Name is optional.</li>
-                                <li>Times as HH:MM, 24-hour. An Out earlier than In is the next morning (night shift).</li>
-                                <li>Only this pay period and the running one, and only days that have happened.</li>
+                                <li><strong>{{ __('Employee Code') }}</strong> {{ __('and') }} <strong>{{ __('Date') }}</strong> {{ __('(DD-MM-YYYY) are needed. Name is optional.') }}</li>
+                                <li>{{ __('Times as HH:MM, 24-hour. An Out earlier than In is the next morning (night shift).') }}</li>
+                                <li>{{ __('Only this pay period and the running one, and only days that have happened.') }}</li>
                                 <li><strong>Once an employee's payroll for the period is generated, their days cannot be changed.</strong>
                                     Revoking the payslip opens them again.</li>
-                                <li>Saved days show as <b style="color: #1d7044">E</b> (Excel upload) on the Attendance Register.</li>
+                                <li>{{ __('Saved days show as') }} <b style="color: #1d7044">E</b> {{ __('(Excel upload) on the Attendance Register.') }}</li>
                             </ul>
                         </div>
                     </div>
@@ -245,9 +245,9 @@
                             <h6 class="f-15 mb-1"><i class="fa fa-file-excel text-success mr-1"></i> {{ $preview['file'] ?? 'Uploaded sheet' }}</h6>
                             <p class="f-13 text-lightest mb-0">
                                 @if ($writes > 0)
-                                    Nothing is saved yet. Check the register below, then confirm.
+                                    {{ __('Nothing is saved yet. Check the register below, then confirm.') }}
                                 @else
-                                    Every day in this sheet is already as on record: there is nothing to save.
+                                    {{ __('Every day in this sheet is already as on record: there is nothing to save.') }}
                                 @endif
                             </p>
                         </div>
@@ -256,8 +256,8 @@
                             <button type="button" class="btn btn-secondary" id="ai-discard" title="Forget this sheet; nothing is saved">
                                 <i class="fa fa-times mr-2"></i>Discard
                             </button>
-                            <label class="btn btn-secondary mb-0" id="ai-reupload-btn" title="Choose another file: it is checked in place of this one">
-                                <i class="fa fa-upload mr-2"></i><span>Upload another sheet</span>
+                            <label class="btn btn-secondary mb-0" id="ai-reupload-btn" title="{{ __('Choose another file: it is checked in place of this one') }}">
+                                <i class="fa fa-upload mr-2"></i><span>{{ __('Upload another sheet') }}</span>
                                 <input type="file" id="ai-reupload" accept=".xlsx,.xls,.csv" hidden>
                             </label>
                             @if ($writes > 0)
@@ -269,12 +269,12 @@
                     </div>
 
                     <div class="ai-tiles mt-3">
-                        <div class="ai-tile {{ $s['new'] ? 'good' : 'quiet' }}"><b>{{ $s['new'] }}</b><span>days added</span></div>
-                        <div class="ai-tile {{ $s['changed'] ? 'good' : 'quiet' }}"><b>{{ $s['changed'] }}</b><span>days corrected</span></div>
-                        <div class="ai-tile {{ ($s['absent'] ?? 0) ? 'bad' : 'quiet' }}"><b>{{ $s['absent'] ?? 0 }}</b><span>marked absent</span></div>
-                        <div class="ai-tile quiet"><b>{{ $s['unchanged'] }}</b><span>already as on record</span></div>
-                        <div class="ai-tile {{ $s['locked'] ? 'bad' : 'quiet' }}"><b>{{ $s['locked'] }}</b><span>locked (payroll generated)</span></div>
-                        <div class="ai-tile {{ $s['problems'] ? 'bad' : 'quiet' }}"><b>{{ $s['problems'] }}</b><span>lines with a problem</span></div>
+                        <div class="ai-tile {{ $s['new'] ? 'good' : 'quiet' }}"><b>{{ $s['new'] }}</b><span>{{ __('days added') }}</span></div>
+                        <div class="ai-tile {{ $s['changed'] ? 'good' : 'quiet' }}"><b>{{ $s['changed'] }}</b><span>{{ __('days corrected') }}</span></div>
+                        <div class="ai-tile {{ ($s['absent'] ?? 0) ? 'bad' : 'quiet' }}"><b>{{ $s['absent'] ?? 0 }}</b><span>{{ __('marked absent') }}</span></div>
+                        <div class="ai-tile quiet"><b>{{ $s['unchanged'] }}</b><span>{{ __('already as on record') }}</span></div>
+                        <div class="ai-tile {{ $s['locked'] ? 'bad' : 'quiet' }}"><b>{{ $s['locked'] }}</b><span>{{ __('locked (payroll generated)') }}</span></div>
+                        <div class="ai-tile {{ $s['problems'] ? 'bad' : 'quiet' }}"><b>{{ $s['problems'] }}</b><span>{{ __('lines with a problem') }}</span></div>
                     </div>
 
                     @if ($preview['problems'])
@@ -283,11 +283,11 @@
                                 {{ $plural(count($preview['problems']), 'line') }} left out. The rest can still be saved; fix these in the sheet and upload again.</p>
                             @foreach (array_slice($preview['problems'], 0, 200) as $p)
                                 <p class="f-12 text-dark-grey mb-0">
-                                    Line {{ $p['line'] }}@if ($p['code']) · {{ $p['code'] }}@endif @if ($p['date']) · {{ $p['date'] }}@endif: {{ $p['message'] }}
+                                    {{ __('Line') }} {{ $p['line'] }}@if ($p['code']) · {{ $p['code'] }}@endif @if ($p['date']) · {{ $p['date'] }}@endif: {{ $p['message'] }}
                                 </p>
                             @endforeach
                             @if (count($preview['problems']) > 200)
-                                <p class="f-12 text-lightest mb-0">and {{ count($preview['problems']) - 200 }} more.</p>
+                                <p class="f-12 text-lightest mb-0">{{ __('and :v1 more.', ['v1' => count($preview['problems']) - 200]) }}</p>
                             @endif
                         </div>
                     @endif
@@ -298,15 +298,15 @@
             @if ($gridRows)
                 <div class="card bg-white border-0 b-shadow-4 mb-3">
                     <div class="card-header bg-white border-bottom p-3 d-flex flex-wrap align-items-center" style="gap: 10px">
-                        <h6 class="mb-0 f-14 mr-auto">After saving: {{ $plural(count($grid['rows']), 'employee') }}, {{ $cycle->describe() }}</h6>
+                        <h6 class="mb-0 f-14 mr-auto">{{ __('After saving: :v1, :v2', ['v1' => $plural(count($grid['rows']), 'employee'), 'v2' => $cycle->describe()]) }}</h6>
                         <div class="f-11 text-dark-grey ai-legend">
-                            <span><b class="ai-c ai-c-p ai-changed">P</b><b class="ai-c ai-c-hd ai-changed">HD</b><b class="ai-c ai-c-a ai-changed">A</b> from this upload</span>
-                            <span><b class="ai-c ai-c-p">P</b> Present</span>
-                            <span><b class="ai-c ai-c-hd">HD</b> Half day</span>
-                            <span><b class="ai-c ai-c-o">O</b> No clock-out</span>
-                            <span><b class="ai-c ai-c-w">W</b> Week off</span>
-                            <span><b class="ai-c ai-c-h">H</b> Holiday</span>
-                            <span><b class="ai-c ai-c-l">L</b> Leave</span>
+                            <span><b class="ai-c ai-c-p ai-changed">P</b><b class="ai-c ai-c-hd ai-changed">HD</b><b class="ai-c ai-c-a ai-changed">A</b> {{ __('from this upload') }}</span>
+                            <span><b class="ai-c ai-c-p">P</b> {{ __('Present') }}</span>
+                            <span><b class="ai-c ai-c-hd">HD</b> {{ __('Half day') }}</span>
+                            <span><b class="ai-c ai-c-o">O</b> {{ __('No clock-out') }}</span>
+                            <span><b class="ai-c ai-c-w">W</b> {{ __('Week off') }}</span>
+                            <span><b class="ai-c ai-c-h">H</b> {{ __('Holiday') }}</span>
+                            <span><b class="ai-c ai-c-l">L</b> {{ __('Leave') }}</span>
                         </div>
                     </div>
                     <div class="ai-grid-wrap">
@@ -318,10 +318,10 @@
                                         @php $d = \Carbon\Carbon::parse($date); @endphp
                                         <th class="text-center px-1 {{ $d->day === 1 ? 'ai-month' : '' }}">{{ $d->day }}<br><span class="f-10 text-lightest">{{ $d->format('D')[0] }}</span></th>
                                     @endforeach
-                                    <th class="text-right" title="Present days">P</th>
-                                    <th class="text-right" title="Half days">HD</th>
-                                    <th class="text-right" title="Working days with no attendance">Absent</th>
-                                    <th class="text-right" title="Days this upload changes">Changed</th>
+                                    <th class="text-right" title="{{ __('Present days') }}">P</th>
+                                    <th class="text-right" title="{{ __('Half days') }}">HD</th>
+                                    <th class="text-right" title="{{ __('Working days with no attendance') }}">{{ __('Absent') }}</th>
+                                    <th class="text-right" title="{{ __('Days this upload changes') }}">{{ __('Changed') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -341,7 +341,7 @@
                         </table>
                     </div>
                     @if (count($grid['rows']) > 300)
-                        <p class="f-12 text-lightest p-3 mb-0 border-top">Showing 300 of {{ count($grid['rows']) }} employees; all of them are saved.</p>
+                        <p class="f-12 text-lightest p-3 mb-0 border-top">{{ __('Showing 300 of :v1 employees; all of them are saved.', ['v1' => count($grid['rows'])]) }}</p>
                     @endif
                 </div>
             @endif
@@ -350,10 +350,10 @@
                 <div class="card bg-white border-0 b-shadow-4 mb-3">
                     <div class="card-body p-4 text-center">
                         <i class="fa fa-check-circle text-success f-21 mb-2"></i>
-                        <p class="f-14 mb-1 text-darkest-grey">This sheet matches the attendance on record, so there is nothing to save.</p>
+                        <p class="f-14 mb-1 text-darkest-grey">{{ __('This sheet matches the attendance on record, so there is nothing to save.') }}</p>
                         <p class="f-13 text-lightest mb-3">
                             To make changes, put <strong>P</strong>, <strong>HD1</strong>, <strong>HD2</strong> or <strong>A</strong> in the Attendance column
-                            (or In / Out times) against the days, then upload it again.
+                            ({{ __('or In / Out times) against the days, then upload it again.') }}
                         </p>
                         <div class="ai-actions justify-content-center">
                             <a href="{{ route('attendance-import.sample-download', ['period' => $periodKey]) }}" class="btn btn-secondary" download>
@@ -367,22 +367,22 @@
                 </div>
             @else
                 <details class="card bg-white border-0 b-shadow-4 mb-3 ai-details" @if (!$gridRows) open @endif>
-                    <summary class="p-3 f-14 font-weight-bold">Line by line: {{ $plural(count($preview['changes']), 'day') }}</summary>
+                    <summary class="p-3 f-14 font-weight-bold">{{ __('Line by line: :v1', ['v1' => $plural(count($preview['changes']), 'day')]) }}</summary>
                     <div class="table-responsive" style="max-height: 60vh">
                         <table class="table table-hover mb-0 f-13 ai-table">
                             <thead>
-                                <tr><th>Line</th><th>@lang('app.employee')</th><th>Date</th><th>Change</th><th class="text-right">Hours</th></tr>
+                                <tr><th>{{ __('Line') }}</th><th>@lang('app.employee')</th><th>{{ __('Date') }}</th><th>{{ __('Change') }}</th><th class="text-right">{{ __('Hours') }}</th></tr>
                             </thead>
                             <tbody>
                                 {{-- kept short, one line a day: the whole review screen must stay well under the live hosting's ~1.5 MB --}}
                                 @foreach (array_slice($preview['changes'], 0, 300) as $c)
-                                    <tr><td class="text-lightest">{{ $c['line'] }}</td><td>{{ $c['name'] }} <span class="f-11 text-lightest d-block">{{ $c['code'] }}</span></td><td>{{ date('D d M', strtotime($c['date'])) }}</td><td>@if ($c['state'] === 'absent')<span class="ai-from">{{ $c['from'] }}</span><i class="fa fa-arrow-right f-10 mx-1 text-lightest"></i><b class="ai-c ai-c-a ai-changed">A</b> <span class="text-red f-12">attendance taken off</span>@else @if ($c['state'] === 'changed')<span class="ai-from">{{ $c['from'] }}</span><i class="fa fa-arrow-right f-10 mx-1 text-lightest"></i>@else<span class="badge badge-light mr-1">new</span>@endif<b class="ai-c {{ $c['half'] ? 'ai-c-hd' : 'ai-c-p' }} ai-changed px-1">{{ $c['mark'] }}</b>@if ($c['half'])<span class="f-11 text-lightest"> {{ ($c['session'] ?? 'first') === 'second' ? 'afternoon' : 'morning' }}</span>@endif <span class="ai-to">{{ $c['in'] }}–{{ $c['out'] }}</span>@if ($c['overnight'])<span class="f-11 text-lightest"> (next day)</span>@endif @if (!empty($c['filled']))<span class="f-11 text-lightest d-block">{{ $c['filled'] }}</span>@endif @endif</td><td class="text-right">@if (isset($c['minutes'])){{ intdiv($c['minutes'], 60) }}h {{ str_pad($c['minutes'] % 60, 2, '0', STR_PAD_LEFT) }}m @else — @endif</td></tr>
+                                    <tr><td class="text-lightest">{{ $c['line'] }}</td><td>{{ $c['name'] }} <span class="f-11 text-lightest d-block">{{ $c['code'] }}</span></td><td>{{ date('D d M', strtotime($c['date'])) }}</td><td>@if ($c['state'] === 'absent')<span class="ai-from">{{ $c['from'] }}</span><i class="fa fa-arrow-right f-10 mx-1 text-lightest"></i><b class="ai-c ai-c-a ai-changed">A</b> <span class="text-red f-12">{{ __('attendance taken off') }}</span>@else @if ($c['state'] === 'changed')<span class="ai-from">{{ $c['from'] }}</span><i class="fa fa-arrow-right f-10 mx-1 text-lightest"></i>@else<span class="badge badge-light mr-1">{{ __('new') }}</span>@endif<b class="ai-c {{ $c['half'] ? 'ai-c-hd' : 'ai-c-p' }} ai-changed px-1">{{ $c['mark'] }}</b>@if ($c['half'])<span class="f-11 text-lightest"> {{ ($c['session'] ?? 'first') === 'second' ? 'afternoon' : 'morning' }}</span>@endif <span class="ai-to">{{ $c['in'] }}–{{ $c['out'] }}</span>@if ($c['overnight'])<span class="f-11 text-lightest"> {{ __('(next day)') }}</span>@endif @if (!empty($c['filled']))<span class="f-11 text-lightest d-block">{{ $c['filled'] }}</span>@endif @endif</td><td class="text-right">@if (isset($c['minutes'])){{ intdiv($c['minutes'], 60) }}h {{ str_pad($c['minutes'] % 60, 2, '0', STR_PAD_LEFT) }}m @else — @endif</td></tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
                     @if (count($preview['changes']) > 300)
-                        <p class="f-12 text-lightest p-3 mb-0 border-top">Showing the first 300 of {{ count($preview['changes']) }} days; all of them are saved.</p>
+                        <p class="f-12 text-lightest p-3 mb-0 border-top">{{ __('Showing the first 300 of :v1 days; all of them are saved.', ['v1' => count($preview['changes'])]) }}</p>
                     @endif
                 </details>
             @endif
@@ -392,16 +392,16 @@
         @if ($history->isNotEmpty())
             <div class="card bg-white border-0 b-shadow-4">
                 <div class="card-header bg-white border-bottom p-3 d-flex align-items-center">
-                    <h6 class="mb-0 f-14 mr-auto">Recent uploads</h6>
-                    <span class="f-12 text-lightest mr-3">Click an upload to see what it saved</span>
-                    <a href="{{ route('attendance-import.uploads') }}" class="f-13"><i class="fa fa-history mr-1"></i>All uploads</a>
+                    <h6 class="mb-0 f-14 mr-auto">{{ __('Recent uploads') }}</h6>
+                    <span class="f-12 text-lightest mr-3">{{ __('Click an upload to see what it saved') }}</span>
+                    <a href="{{ route('attendance-import.uploads') }}" class="f-13"><i class="fa fa-history mr-1"></i>{{ __('All uploads') }}</a>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover mb-0 f-13 ai-history">
-                        <thead><tr><th>When</th><th>Period</th><th>File</th><th>By</th><th class="text-right">Added</th><th class="text-right">Corrected / absent</th><th class="text-right">Left out</th><th class="text-right">Sheet</th></tr></thead>
+                        <thead><tr><th>{{ __('When') }}</th><th>{{ __('Period') }}</th><th>{{ __('File') }}</th><th>{{ __('By') }}</th><th class="text-right">{{ __('Added') }}</th><th class="text-right">{{ __('Corrected / absent') }}</th><th class="text-right">{{ __('Left out') }}</th><th class="text-right">{{ __('Sheet') }}</th></tr></thead>
                         <tbody>
                             @foreach ($history as $h)
-                                <tr class="ai-history-row" data-open="{{ route('attendance-import.show', $h->id) }}" title="See what this upload saved">
+                                <tr class="ai-history-row" data-open="{{ route('attendance-import.show', $h->id) }}" title="{{ __('See what this upload saved') }}">
                                     <td>{{ \Carbon\Carbon::parse($h->created_at)->timezone(company()->timezone ?? 'Asia/Kolkata')->format('d M Y h:i A') }}</td>
                                     <td>{{ $h->period_label }}</td>
                                     <td><a href="{{ route('attendance-import.show', $h->id) }}" class="openRightModal"><i class="fa fa-file-excel text-success mr-1"></i>{{ $h->file_name ?: 'upload' }}</a></td>
@@ -409,7 +409,7 @@
                                     <td class="text-right">{{ $h->days_created }}</td>
                                     <td class="text-right">{{ $h->days_replaced }}</td>
                                     <td class="text-right">{{ $h->days_skipped }}</td>
-                                    <td class="text-right"><a href="{{ route('attendance-import.uploads.download', $h->id) }}" class="btn btn-sm btn-outline-secondary" download title="Download the sheet"><i class="fa fa-download"></i></a></td>
+                                    <td class="text-right"><a href="{{ route('attendance-import.uploads.download', $h->id) }}" class="btn btn-sm btn-outline-secondary" download title="{{ __('Download the sheet') }}"><i class="fa fa-download"></i></a></td>
                                 </tr>
                             @endforeach
                         </tbody>

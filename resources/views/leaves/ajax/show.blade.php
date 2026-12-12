@@ -23,7 +23,7 @@ $approveRejectPermission = user()->permission('approve_or_reject_leaves');
                         <div class="col-md-6 col-12 text-right">
                             {{-- Someone's own pending leave: why there is nothing to decide here --}}
                             @if ($leave->status == 'pending' && (int) $leave->user_id === (int) user()->id)
-                                <span class="lv-own-note"><i class="fa fa-info-circle mr-1"></i>Your own leave is approved by your manager or HR, not by you.</span>
+                                <span class="lv-own-note"><i class="fa fa-info-circle mr-1"></i>{{ __('Your own leave is approved by your manager or HR, not by you.') }}</span>
                             @endif
                             <div class="dropdown d-inline-flex align-items-center lv-head-actions">
                                 @if ($leave->status == 'pending')
@@ -217,7 +217,7 @@ $approveRejectPermission = user()->permission('approve_or_reject_leaves');
                                 ? $leave->approval_step : null;
                         @endphp
                         <div class="col-12 px-0 pb-3 d-lg-flex d-md-flex d-block">
-                            <p class="mb-0 text-lightest f-14 w-30 d-inline-block">Approval</p>
+                            <p class="mb-0 text-lightest f-14 w-30 d-inline-block">{{ __('Approval') }}</p>
                             <ol class="lv-trail">
                                 @foreach ($approvalTrail as $a)
                                     <li class="lv-trail__step is-{{ $tones[$a->action] ?? 'ok' }}">
@@ -238,13 +238,13 @@ $approveRejectPermission = user()->permission('approve_or_reject_leaves');
                                     <li class="lv-trail__step is-wait">
                                         <span class="lv-trail__dot"><i class="fa fa-hourglass-half"></i></span>
                                         <div class="lv-trail__body">
-                                            <div class="lv-trail__line"><b>Waiting for {{ \App\Services\Leaves\LeaveApprovals::who($waitingStep) }}</b>
+                                            <div class="lv-trail__line"><b>{{ __('Waiting for :v1', ['v1' => \App\Services\Leaves\LeaveApprovals::who($waitingStep)]) }}</b>
                                                 <span class="lv-trail__role">{{ \App\Services\Leaves\LeaveApprovals::label($waitingStep) }}</span></div>
                                             @if ($leave->approval_step_at)
-                                                <div class="lv-trail__time">since {{ \Carbon\Carbon::parse($leave->approval_step_at)->timezone(company()->timezone)->format('d M Y, h:i A') }}</div>
+                                                <div class="lv-trail__time">{{ __('since') }} {{ \Carbon\Carbon::parse($leave->approval_step_at)->timezone(company()->timezone)->format('d M Y, h:i A') }}</div>
                                             @endif
                                             @if (!($approvalMode ?? null) && $approvalTrail->contains(fn ($a) => $a->action === 'approved' && $a->user_id == user()->id))
-                                                <div class="lv-trail__mine"><i class="fa fa-check-circle mr-1"></i>You have approved your step. Nothing more for you to do here.</div>
+                                                <div class="lv-trail__mine"><i class="fa fa-check-circle mr-1"></i>{{ __('You have approved your step. Nothing more for you to do here.') }}</div>
                                             @endif
                                         </div>
                                     </li>

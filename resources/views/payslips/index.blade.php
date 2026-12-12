@@ -39,24 +39,24 @@
                         <div class="calc-switch mb-3" role="tablist">
                             <button type="button" class="calc-option {{ $openSingle ? '' : 'active' }}" data-pane="calculator" role="tab" aria-selected="{{ $openSingle ? 'false' : 'true' }}">
                                 <i class="fa fa-calculator"></i>
-                                <span><strong>Salary Calculator</strong><small>Try the salary formula: change any input and see the payslip it makes</small></span>
+                                <span><strong>{{ __('Salary Calculator') }}</strong><small>{{ __('Try the salary formula: change any input and see the payslip it makes') }}</small></span>
                             </button>
                             <button type="button" class="calc-option {{ $openSingle ? 'active' : '' }}" data-pane="single" role="tab" aria-selected="{{ $openSingle ? 'true' : 'false' }}">
                                 <i class="fa fa-file-invoice"></i>
-                                <span><strong>Generate One Payslip</strong><small>Issue a payslip for one employee and month</small></span>
+                                <span><strong>{{ __('Generate One Payslip') }}</strong><small>{{ __('Issue a payslip for one employee and month') }}</small></span>
                             </button>
                         </div>
                     @endif
 
                     <div id="pane-calculator" @if ($openSingle) style="display: none;" @endif>
                         <iframe @if ($openSingle) data-src="{{ $calculatorSrc }}" @else src="{{ $calculatorSrc }}" @endif class="w-100 d-block" style="min-height: calc(100vh - 200px); border: 0; background: transparent;"
-                            title="Salary Calculator"></iframe>
+                            title="{{ __('Salary Calculator') }}"></iframe>
                     </div>
 
                     @if ($userRole === 'admin')
                         <div id="pane-single" @unless ($openSingle) style="display: none;" @endunless>
                             <iframe @if ($openSingle) src="{{ $singleSrc }}" @else data-src="{{ $singleSrc }}" @endif class="w-100 d-block" style="min-height: calc(100vh - 200px); border: 0; background: transparent;"
-                                title="Generate One Payslip"></iframe>
+                                title="{{ __('Generate One Payslip') }}"></iframe>
                         </div>
                     @endif
                 </div>

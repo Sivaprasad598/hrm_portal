@@ -5,10 +5,10 @@
 @endphp
 @if ($opp)
     Opportunity <a href="{{ route('crm.opportunities.show', $opp->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $opp->number }}</a>
-    ({{ \AppModules\CrmOpportunities\Services\Opportunities::label($opp->stage) }}).
+    ({{ __t(\AppModules\CrmOpportunities\Services\Opportunities::label($opp->stage)) }}).
 @elseif ($pending && $canMake)
     <a href="#" class="btn btn-primary btn-sm ml-2" onclick="event.preventDefault(); $.easyAjax({ url: '{{ route('crm.opportunities.make') }}', type: 'POST', blockUI: true,
-        data: { _token: '{{ csrf_token() }}', {{ $kind }}: {{ $id }} }, success: function (r) { if (r.status === 'success' && r.panel) { crmReloadPanel(r.panel); } } })"><i class="fa fa-plus mr-1"></i>Make the opportunity</a>
+        data: { _token: '{{ csrf_token() }}', {{ $kind }}: {{ $id }} }, success: function (r) { if (r.status === 'success' && r.panel) { crmReloadPanel(r.panel); } } })"><i class="fa fa-plus mr-1"></i>{{ __('Make the opportunity') }}</a>
 @elseif ($pending)
-    Its opportunity is still to be made (Sales Manager).
+    {{ __('Its opportunity is still to be made (Sales Manager).') }}
 @endif

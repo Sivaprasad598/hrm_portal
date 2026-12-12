@@ -21,7 +21,7 @@ $viewTasksPermission = user()->permission('view_tasks');
                                 <option
                                 data-content="<i class='fa fa-circle mr-1 f-15' style='color:{{$status->color}}'></i>{{ $status->status_name == 'finished' ? $status->alias : $status->status_name }}"
                                 @if ($project->status == $status->status_name)
-                                selected @endif
+                                {{ __('selected') }} @endif
                                 value="{{$status->status_name}}"> {{ $status->status_name }}
                                 </option>
                             @endforeach

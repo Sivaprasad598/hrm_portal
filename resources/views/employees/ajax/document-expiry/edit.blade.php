@@ -1,6 +1,6 @@
 <div class="modal-header">
     <h5 class="modal-title" id="modelHeading">@lang('app.edit') @lang('modules.employees.employeeDocumentExpiry')</h5>
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
         <span aria-hidden="true">×</span>
     </button>
 </div>

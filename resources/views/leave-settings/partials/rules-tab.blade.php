@@ -14,18 +14,18 @@
 @endphp
 
 <div class="tab-pane" id="leave-rules">
-    <h3 class="heading-h3 mt-4">Rules</h3>
-    <p class="f-13 text-dark-grey mb-0">Checked when an employee applies for their own leave. Leave a field blank for no rule.</p>
+    <h3 class="heading-h3 mt-4">{{ __('Rules') }}</h3>
+    <p class="f-13 text-dark-grey mb-0">{{ __('Checked when an employee applies for their own leave. Leave a field blank for no rule.') }}</p>
 
-    <h4 class="f-14 font-weight-bold text-dark mt-4 mb-0">Supporting document</h4>
+    <h4 class="f-14 font-weight-bold text-dark mt-4 mb-0">{{ __('Supporting document') }}</h4>
     <div class="row">
         <div class="col-lg-4 col-md-6">
             <div class="form-group my-3">
-                <label class="f-14 text-dark-grey mb-12" for="doc_required">Document needed</label>
+                <label class="f-14 text-dark-grey mb-12" for="doc_required">{{ __('Document needed') }}</label>
                 <select class="form-control height-35 f-14" name="doc_required" id="doc_required">
-                    <option value="none" @selected($docRequired === 'none')>Not needed</option>
-                    <option value="over_days" @selected($docRequired === 'over_days')>When longer than … days</option>
-                    <option value="always" @selected($docRequired === 'always')>Always</option>
+                    <option value="none" @selected($docRequired === 'none')>{{ __('Not needed') }}</option>
+                    <option value="over_days" @selected($docRequired === 'over_days')>{{ __('When longer than … days') }}</option>
+                    <option value="always" @selected($docRequired === 'always')>{{ __('Always') }}</option>
                 </select>
             </div>
         </div>
@@ -45,7 +45,7 @@
         </div>
     </div>
 
-    <h4 class="f-14 font-weight-bold text-dark mt-3 mb-0">When it can be applied</h4>
+    <h4 class="f-14 font-weight-bold text-dark mt-3 mb-0">{{ __('When it can be applied') }}</h4>
     <div class="row">
         <div class="col-lg-4 col-md-6">
             <x-forms.number fieldLabel="Apply at least (days before)" fieldName="notice_days" fieldId="notice_days" minValue="0"

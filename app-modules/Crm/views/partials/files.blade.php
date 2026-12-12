@@ -11,28 +11,28 @@
         <input type="hidden" name="subject_id" value="{{ $subjectId }}">
         <div class="row align-items-end">
             <div class="col-md-4 col-12 form-group">
-                <label>Category <sup>*</sup></label>
+                <label>{{ __('Category') }} <sup>*</sup></label>
                 <select name="category" class="form-control select-picker" data-dropup-auto="false">
                     @foreach (\AppModules\Crm\Support\Options::pairs('file_category') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-8 col-12 form-group">
-                <label>File <sup>*</sup></label>
+                <label>{{ __('File') }} <sup>*</sup></label>
                 <input type="file" name="file" class="form-control" style="padding-top: 7px"
                        accept="{{ collect(\AppModules\Crm\Services\Files::EXTENSIONS)->map(fn ($e) => '.' . $e)->implode(',') }}">
-                <span class="crm-help">Up to {{ \AppModules\Crm\Services\Files::maxMb() }} MB: PDF, Word, Excel, images, DWG / DXF / IFC, ZIP, KML.</span>
+                <span class="crm-help">{{ __('Up to :v1 MB: PDF, Word, Excel, images, DWG / DXF / IFC, ZIP, KML.', ['v1' => \AppModules\Crm\Services\Files::maxMb()]) }}</span>
             </div>
         </div>
-        <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-upload mr-1"></i>Upload</button></div>
+        <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-upload mr-1"></i>{{ __('Upload') }}</button></div>
     </form>
 @endif
 
 @if ($files->isEmpty())
-    <x-cards.no-record icon="file" message="No files yet." />
+    <x-cards.no-record icon="file" message="{{ __('No files yet.') }}" />
 @else
     <div class="crm-card table-responsive">
         <table class="crm-table">
-            <thead><tr><th>File</th><th>Category</th><th>Added</th><th></th></tr></thead>
+            <thead><tr><th>{{ __('File') }}</th><th>{{ __('Category') }}</th><th>{{ __('Added') }}</th><th></th></tr></thead>
             <tbody>
                 @foreach ($files as $f)
                     <tr>
@@ -42,7 +42,7 @@
                         <td class="crm-muted">{{ \Carbon\Carbon::parse($f->created_at)->timezone(company()->timezone)->format($fmt) }} · {{ $f->by_name ?: '--' }}</td>
                         <td class="text-right">
                             @if ($canEdit)
-                                <a href="#" class="text-danger" title="Remove" onclick="event.preventDefault(); crmDelete('{{ route('crm.files.destroy', $f->id) }}', 'Remove {{ addslashes($f->name) }}?', '{{ $panelUrl }}')"><i class="fa fa-trash-alt"></i></a>
+                                <a href="#" class="text-danger" title="{{ __('Remove') }}" onclick="event.preventDefault(); crmDelete('{{ route('crm.files.destroy', $f->id) }}', 'Remove {{ addslashes($f->name) }}?', '{{ $panelUrl }}')"><i class="fa fa-trash-alt"></i></a>
                             @endif
                         </td>
                     </tr>

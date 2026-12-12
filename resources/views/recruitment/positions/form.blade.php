@@ -100,8 +100,8 @@
 
                 {{-- Hiring rounds: the default plan, or this position's own --}}
                 <div class="px-20 pb-20">
-                    <h5 class="f-16 font-weight-600 mb-1 border-top-grey pt-3"><i class="fa fa-route mr-1"></i>Hiring Rounds</h5>
-                    <p class="f-13 text-dark-grey mb-2">The rounds a shortlisted candidate goes through, in order, and who takes each one.</p>
+                    <h5 class="f-16 font-weight-600 mb-1 border-top-grey pt-3"><i class="fa fa-route mr-1"></i>{{ __('Hiring Rounds') }}</h5>
+                    <p class="f-13 text-dark-grey mb-2">{{ __('The rounds a shortlisted candidate goes through, in order, and who takes each one.') }}</p>
                     <x-forms.checkbox fieldId="use_default_plan" fieldName="use_default_plan" fieldValue="1" :checked="!$ownPlan"
                         fieldLabel="Use the default plan (Recruitment Settings → Hiring Rounds)" />
                     <div id="own-plan" class="mt-2 {{ $ownPlan ? '' : 'd-none' }}">
@@ -118,7 +118,7 @@
                     <x-forms.button-primary id="save-position" class="mr-3" icon="check">@lang('app.save')</x-forms.button-primary>
                     <x-forms.button-secondary id="cancel-position">@lang('app.cancel')</x-forms.button-secondary>
                     @if ($editing)
-                        <a href="javascript:;" id="delete-position" class="btn btn-link text-danger ml-auto f-14"><i class="fa fa-trash mr-1"></i>Delete</a>
+                        <a href="javascript:;" id="delete-position" class="btn btn-link text-danger ml-auto f-14"><i class="fa fa-trash mr-1"></i>{{ __('Delete') }}</a>
                     @endif
                 </x-form-actions>
             </div>

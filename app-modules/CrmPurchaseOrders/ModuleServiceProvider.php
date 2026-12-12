@@ -45,6 +45,11 @@ class ModuleServiceProvider extends ServiceProvider
         Options::register('project_priority', 'Project priorities', 'Set on the project made from a PO.');
 
         foreach (array_unique([app()->getLocale(), 'eng', 'en']) as $locale) {
+            // load the language files first: addLines alone marks the whole group as loaded and the files are then never read
+            foreach (['modules', 'permissions'] as $group) {
+                app('translator')->load('*', $group, $locale);
+            }
+
             app('translator')->addLines([
                 'permissions.view_crm_purchase_orders' => 'View Purchase Orders',
                 'permissions.add_crm_purchase_orders' => 'Add Purchase Orders',

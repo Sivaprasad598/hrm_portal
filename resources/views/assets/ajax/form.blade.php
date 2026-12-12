@@ -89,7 +89,7 @@
                             :fieldValue="$asset->warranty_until?->format($dateFormat)" :fieldPlaceholder="__('placeholders.date')" />
                     </div>
                     <div class="col-12">
-                        <h5 class="f-14 font-weight-600 text-dark-grey mt-4 mb-0 border-top-grey pt-3">Servicing</h5>
+                        <h5 class="f-14 font-weight-600 text-dark-grey mt-4 mb-0 border-top-grey pt-3">{{ __('Servicing') }}</h5>
                     </div>
                     <div class="col-lg-3 col-md-6">
                         <x-forms.number fieldId="service_interval_months" fieldLabel="Service Every (months)" fieldName="service_interval_months"

@@ -4,7 +4,7 @@
      Used by the Attendance Register and the Shift Roster. --}}
 @push('page-tab-actions')
     <button type="button" id="toggle-page-filters" class="btn-secondary rounded f-14 p-2 page-filter-btn" aria-expanded="false">
-        <i class="fa fa-filter mr-1"></i>Filters<span class="page-filter-dot d-none"></span>
+        <i class="fa fa-filter mr-1"></i>{{ __('Filters') }}<span class="page-filter-dot d-none"></span>
     </button>
 @endpush
 

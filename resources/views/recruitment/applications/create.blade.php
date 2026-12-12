@@ -3,10 +3,10 @@
         <x-form id="application-form" method="POST">
             <input type="hidden" name="candidate_id" value="{{ $candidate->id }}">
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Add {{ $candidate->name }} to a Position</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Add :v1 to a Position', ['v1' => $candidate->name]) }}</h4>
                 <div class="p-20">
                     @if ($positions->isEmpty())
-                        <p class="f-14 text-dark-grey">There is no open position this candidate is not already being considered for.</p>
+                        <p class="f-14 text-dark-grey">{{ __('There is no open position this candidate is not already being considered for.') }}</p>
                     @else
                         <x-forms.select fieldId="job_position_id" fieldLabel="Position" fieldName="job_position_id" :fieldRequired="true" search="true">
                             <option value="">--</option>
@@ -14,7 +14,7 @@
                                 <option value="{{ $position->id }}">{{ $position->title }} ({{ $position->code }})</option>
                             @endforeach
                         </x-forms.select>
-                        <p class="f-13 text-dark-grey">The application starts at <strong>New</strong>. An application that came in without a position is given this one instead of opening a second.</p>
+                        <p class="f-13 text-dark-grey">{{ __('The application starts at') }} <strong>{{ __('New') }}</strong>{{ __('. An application that came in without a position is given this one instead of opening a second.') }}</p>
                     @endif
                 </div>
                 <x-form-actions>

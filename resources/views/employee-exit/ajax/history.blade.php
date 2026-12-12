@@ -2,14 +2,14 @@
     <div class="col-sm-12">
         <div class="add-client bg-white rounded">
             <h4 class="mb-0 p-20 f-21 font-weight-700 text-capitalize border-bottom-grey">
-                Exit History — {{ $employee->name }}
+                {{ __('Exit History') }} — {{ $employee->name }}
             </h4>
 
             <div class="p-20">
                 @if($histories->isEmpty())
                     <div class="text-center py-5">
                         <i class="fa fa-history f-40 text-muted mb-3 d-block"></i>
-                        <p class="text-muted f-14">No exit history found for this employee.</p>
+                        <p class="text-muted f-14">{{ __('No exit history found for this employee.') }}</p>
                     </div>
                 @else
                     <div class="timeline-container" style="position:relative;">

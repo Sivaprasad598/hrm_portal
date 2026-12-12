@@ -47,12 +47,12 @@
                 <div class="ie-head">
                     <div>
                         <h4>@lang('app.importEmployee')</h4>
-                        <p>Add new employees and update existing ones from the HR master sheet.</p>
+                        <p>{{ __('Add new employees and update existing ones from the HR master sheet.') }}</p>
                     </div>
                     <ol class="ie-steps">
-                        <li class="on"><b>1</b> Upload</li>
-                        <li><b>2</b> Review changes</li>
-                        <li><b>3</b> Import</li>
+                        <li class="on"><b>1</b> {{ __('Upload') }}</li>
+                        <li><b>2</b> {{ __('Review changes') }}</li>
+                        <li><b>3</b> {{ __('Import') }}</li>
                     </ol>
                 </div>
 
@@ -63,8 +63,8 @@
 
                         <div class="ie-sample">
                             <span class="ic"><i class="fa fa-file-excel"></i></span>
-                            <h5>Sample file</h5>
-                            <p>The master sheet layout (Active Employees), with the headings the import reads.</p>
+                            <h5>{{ __('Sample file') }}</h5>
+                            <p>{{ __('The master sheet layout (Active Employees), with the headings the import reads.') }}</p>
                             <div class="ie-cols">
                                 @foreach (['EMP ID', 'Employee Name', 'Department', 'Designation', 'DOJ', 'CTC', 'Mobile', 'Mail ID', '+ more'] as $col)
                                     <span>{{ $col }}</span>
@@ -76,14 +76,14 @@
                         </div>
 
                     <div class="ie-note"><i class="fa fa-shield-alt"></i>
-                        <span><strong>Nothing is saved on upload.</strong> Every row is shown for review first: new employees, and for
+                        <span><strong>{{ __('Nothing is saved on upload.') }}</strong> Every row is shown for review first: new employees, and for
                             existing ones exactly what changes (now → from the sheet).</span></div>
 
                         <ul class="ie-tips">
-                            <li><i class="fa fa-calendar-alt"></i> Dates as Excel dates or dd/mm/yyyy.</li>
-                            <li><i class="fa fa-sitemap"></i> Divisions, designations and branches not in the system yet are created.</li>
-                            <li><i class="fa fa-eraser"></i> A blank cell never erases what is already saved.</li>
-                            <li><i class="fa fa-id-badge"></i> A changed EMP ID is shown with everything it affects, biometric included.</li>
+                            <li><i class="fa fa-calendar-alt"></i> {{ __('Dates as Excel dates or dd/mm/yyyy.') }}</li>
+                            <li><i class="fa fa-sitemap"></i> {{ __('Divisions, designations and branches not in the system yet are created.') }}</li>
+                            <li><i class="fa fa-eraser"></i> {{ __('A blank cell never erases what is already saved.') }}</li>
+                            <li><i class="fa fa-id-badge"></i> {{ __('A changed EMP ID is shown with everything it affects, biometric included.') }}</li>
                         </ul>
                 </div>
 

@@ -57,31 +57,31 @@
     {{-- ---------------- The counts: each opens its details below ---------------- --}}
     <div class="ms-stats">
         <div class="ms-stat is-total">
-            <div class="lbl"><span class="ic" style="--ic-bg:#cb6b4f;--ic-fg:#fff"><i class="fa fa-piggy-bank"></i></span>Available now</div>
+            <div class="lbl"><span class="ic" style="--ic-bg:#cb6b4f;--ic-fg:#fff"><i class="fa fa-piggy-bank"></i></span>{{ __('Available now') }}</div>
             <div class="val">{{ $fmt($otBalance) }}<small>h</small></div>
-            <div class="sub">balance you can use</div>
+            <div class="sub">{{ __('balance you can use') }}</div>
         </div>
         <button type="button" class="ms-stat {{ $open === 'counted' ? 'active' : '' }}" data-panel="counted">
             <span class="go"><i class="fa fa-chevron-down"></i></span>
-            <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-business-time"></i></span>Overtime earned</div>
+            <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-business-time"></i></span>{{ __('Overtime earned') }}</div>
             <div class="val">{{ $fmt($countedHours) }}<small>h</small></div>
-            <div class="sub">{{ $countedDays }} day(s) since {{ $otGoLive->format('d M Y') }}</div>
+            <div class="sub">{{ __(':v1 day(s) since :v2', ['v1' => $countedDays, 'v2' => $otGoLive->format('d M Y')]) }}</div>
         </button>
         <button type="button" class="ms-stat {{ $open === 'past' ? 'active' : '' }}" data-panel="past">
             <span class="go"><i class="fa fa-chevron-down"></i></span>
-            <div class="lbl"><span class="ic" style="--ic-bg:#eef2ff;--ic-fg:#4338ca"><i class="fa fa-history"></i></span>Past OT</div>
+            <div class="lbl"><span class="ic" style="--ic-bg:#eef2ff;--ic-fg:#4338ca"><i class="fa fa-history"></i></span>{{ __('Past OT') }}</div>
             <div class="val">{{ $fmt($otPastNet) }}<small>h</small></div>
-            <div class="sub">{{ $pastMonths }} month(s) before {{ $otGoLive->format('M Y') }}{{ $pastSpent ? ', after ' . $fmt($pastSpent) . 'h used then' : '' }}</div>
+            <div class="sub">{{ __(':v1 month(s) before :v2:v3', ['v1' => $pastMonths, 'v2' => $otGoLive->format('M Y'), 'v3' => $pastSpent ? ', after ' . $fmt($pastSpent) . 'h used then' : '']) }}</div>
         </button>
         <button type="button" class="ms-stat" data-panel="used" data-filter="compensated">
             <span class="go"><i class="fa fa-chevron-down"></i></span>
-            <div class="lbl"><span class="ic" style="--ic-bg:#fff4e5;--ic-fg:#b45309"><i class="fa fa-user-clock"></i></span>Used for LOP</div>
+            <div class="lbl"><span class="ic" style="--ic-bg:#fff4e5;--ic-fg:#b45309"><i class="fa fa-user-clock"></i></span>{{ __('Used for LOP') }}</div>
             <div class="val">{{ $fmt($usedLop) }}<small>h</small></div>
             <div class="sub">{{ $usedLopDays ? $fmt($usedLopDays) . ' LOP day(s) covered' : 'no LOP covered yet' }}</div>
         </button>
         <button type="button" class="ms-stat" data-panel="used" data-filter="encashed">
             <span class="go"><i class="fa fa-chevron-down"></i></span>
-            <div class="lbl"><span class="ic" style="--ic-bg:#e0f2fe;--ic-fg:#0369a1"><i class="fa fa-rupee-sign"></i></span>Encashed</div>
+            <div class="lbl"><span class="ic" style="--ic-bg:#e0f2fe;--ic-fg:#0369a1"><i class="fa fa-rupee-sign"></i></span>{{ __('Encashed') }}</div>
             <div class="val">{{ $fmt($encashed) }}<small>h</small></div>
             <div class="sub">{{ $encashedAmt ? '₹' . number_format($encashedAmt, 0) . ' paid with salary' : 'nothing paid out yet' }}</div>
         </button>
@@ -89,23 +89,23 @@
 
     {{-- How the balance is made up, in one line --}}
     <div class="otb-sum">
-        <span>{{ $fmt($otPastNet) }}h past</span><b>+</b><span>{{ $fmt($countedHours) }}h earned</span>
-        <b>−</b><span>{{ $fmt($usedLop) }}h for LOP</span><b>−</b><span>{{ $fmt($encashed) }}h encashed</span>
-        @if (abs($adjusted) > 0.001)<b>{{ $adjusted < 0 ? '−' : '+' }}</b><span>{{ $fmt(abs($adjusted)) }}h corrections</span>@endif
-        <b>=</b><strong>{{ $fmt($otBalance) }}h available</strong>
+        <span>{{ __(':v1h past', ['v1' => $fmt($otPastNet)]) }}</span><b>+</b><span>{{ __(':v1h earned', ['v1' => $fmt($countedHours)]) }}</span>
+        <b>−</b><span>{{ __(':v1h for LOP', ['v1' => $fmt($usedLop)]) }}</span><b>−</b><span>{{ __(':v1h encashed', ['v1' => $fmt($encashed)]) }}</span>
+        @if (abs($adjusted) > 0.001)<b>{{ $adjusted < 0 ? '−' : '+' }}</b><span>{{ __(':v1h corrections', ['v1' => $fmt(abs($adjusted))]) }}</span>@endif
+        <b>=</b><strong>{{ __(':v1h available', ['v1' => $fmt($otBalance)]) }}</strong>
         @if ($pending)
-            <a href="javascript:;" class="otb-pending ml-auto" data-panel="used"><i class="fa fa-clock mr-1"></i>{{ $pending }} movement(s) waiting for payroll ({{ $fmt(abs($pendingRows->sum('hours'))) }}h) — not taken off yet</a>
+            <a href="javascript:;" class="otb-pending ml-auto" data-panel="used"><i class="fa fa-clock mr-1"></i>{{ __(':v1 movement(s) waiting for payroll (:v2h) — not taken off yet', ['v1' => $pending, 'v2' => $fmt(abs($pendingRows->sum('hours')))]) }}</a>
         @endif
     </div>
 
     {{-- ---------------- Earned since go-live, by salary period ---------------- --}}
     <div class="otb-panel {{ $open === 'counted' ? 'active' : '' }}" id="otb-counted">
         <div class="ms-sec">
-            <h5>Overtime earned <span>counted by the system from attendance, per salary period</span></h5>
+            <h5>{{ __('Overtime earned') }} <span>{{ __('counted by the system from attendance, per salary period') }}</span></h5>
         </div>
         <div class="table-responsive">
             <table class="ms-table">
-                <thead><tr><th>Salary period</th><th class="num">Days with OT</th><th class="num">Hours worked extra</th><th class="num">Saved to bank</th></tr></thead>
+                <thead><tr><th>{{ __('Salary period') }}</th><th class="num">{{ __('Days with OT') }}</th><th class="num">{{ __('Hours worked extra') }}</th><th class="num">{{ __('Saved to bank') }}</th></tr></thead>
                 <tbody>
                 @forelse ($otMonths as $m)
                     @php [$y, $mo] = explode('-', $m->ym); $p = \App\Services\Payroll\PayPeriod::forMonth((int) $mo, (int) $y); @endphp
@@ -116,11 +116,11 @@
                         <td class="num"><span class="ms-pill plus">+{{ \App\Services\Payroll\OtDaily::hm((int) $m->bank) }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="4"><div class="ms-empty"><i class="fa fa-business-time"></i>No overtime counted yet.</div></td></tr>
+                    <tr><td colspan="4"><div class="ms-empty"><i class="fa fa-business-time"></i>{{ __('No overtime counted yet.') }}</div></td></tr>
                 @endforelse
                 </tbody>
                 @if ($otMonths->count() > 1)
-                    <tfoot><tr><td>Total</td><td class="num">{{ $countedDays }}</td><td class="num">{{ \App\Services\Payroll\OtDaily::hm((int) $otMonths->sum('ot')) }}</td>
+                    <tfoot><tr><td>{{ __('Total') }}</td><td class="num">{{ $countedDays }}</td><td class="num">{{ \App\Services\Payroll\OtDaily::hm((int) $otMonths->sum('ot')) }}</td>
                         <td class="num text-success">{{ \App\Services\Payroll\OtDaily::hm((int) $otMonths->sum('bank')) }}</td></tr></tfoot>
                 @endif
             </table>
@@ -130,11 +130,11 @@
     {{-- ---------------- Past OT (before go-live) ---------------- --}}
     <div class="otb-panel {{ $open === 'past' ? 'active' : '' }}" id="otb-past">
         <div class="ms-sec">
-            <h5>Past OT <span>held up to {{ $lastPast->format('d M Y') }}, before the system counted it</span></h5>
+            <h5>{{ __('Past OT') }} <span>{{ __('held up to :v1, before the system counted it', ['v1' => $lastPast->format('d M Y')]) }}</span></h5>
             @if ($canManageOt)
                 <div>
-                    <button type="button" class="btn btn-sm btn-primary ot-past-open" data-year=""><i class="fa fa-plus mr-1"></i>Add past OT by month</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary ml-1" id="ot-past-day-add"><i class="fa fa-calendar-day mr-1"></i>Add a day</button>
+                    <button type="button" class="btn btn-sm btn-primary ot-past-open" data-year=""><i class="fa fa-plus mr-1"></i>{{ __('Add past OT by month') }}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary ml-1" id="ot-past-day-add"><i class="fa fa-calendar-day mr-1"></i>{{ __('Add a day') }}</button>
                 </div>
             @endif
         </div>
@@ -142,9 +142,9 @@
             <table class="ms-table">
                 <thead>
                     <tr>
-                        <th>Salary month</th><th class="num">Saved</th><th class="num">Used for LOP</th><th class="num">Encashed</th><th class="num">Left</th>
-                        @if ($hasNotes)<th>Note</th>@endif
-                        @if ($canManageOt)<th>Entered by</th><th></th>@endif
+                        <th>{{ __('Salary month') }}</th><th class="num">{{ __('Saved') }}</th><th class="num">{{ __('Used for LOP') }}</th><th class="num">{{ __('Encashed') }}</th><th class="num">{{ __('Left') }}</th>
+                        @if ($hasNotes)<th>{{ __('Note') }}</th>@endif
+                        @if ($canManageOt)<th>{{ __('Entered by') }}</th><th></th>@endif
                     </tr>
                 </thead>
                 <tbody>
@@ -163,13 +163,13 @@
                         <td class="text-nowrap">
                             <strong>{{ $label }}</strong>
                             <span class="muted ml-1">{{ \App\Services\Payroll\PayPeriod::forMonth($first->month, $first->year)->describe() }}</span>
-                            @if ($dayWise)<span class="badge badge-light ml-1">{{ $group->count() }} day(s)</span>@endif
+                            @if ($dayWise)<span class="badge badge-light ml-1">{{ __(':v1 day(s)', ['v1' => $group->count()]) }}</span>@endif
                         </td>
                         <td class="num">{{ $fmt($group->sum('ot_hours')) }}h
-                            @if ($group->whereNotNull('raw_hours')->isNotEmpty())<div class="muted">worked {{ $fmt($group->sum('raw_hours')) }}h</div>@endif
+                            @if ($group->whereNotNull('raw_hours')->isNotEmpty())<div class="muted">{{ __('worked :v1h', ['v1' => $fmt($group->sum('raw_hours'))]) }}</div>@endif
                         </td>
                         <td class="num">@if ($first->used_hours > 0)<span class="ms-pill minus">−{{ $fmt($first->used_hours) }}h</span>
-                            @if ($first->used_days)<div class="muted">{{ $fmt($first->used_days) }} day(s)</div>@endif @else <span class="nil">—</span> @endif
+                            @if ($first->used_days)<div class="muted">{{ __(':v1 day(s)', ['v1' => $fmt($first->used_days)]) }}</div>@endif @else <span class="nil">—</span> @endif
                         </td>
                         <td class="num">@if ($first->encashed_hours > 0)<span class="ms-pill minus">−{{ $fmt($first->encashed_hours) }}h</span>
                             @if ($first->encashed_amount)<div class="muted">₹{{ number_format((float) $first->encashed_amount, 2) }}</div>@endif @else <span class="nil">—</span> @endif
@@ -184,7 +184,7 @@
                             <td class="text-nowrap text-right">
                                 @unless ($dayWise)
                                     <a href="javascript:;" class="ot-past-open mr-2" data-year="{{ $first->year }}" title="Edit {{ $first->year }}"><i class="fa fa-edit"></i></a>
-                                    <a href="javascript:;" class="text-danger ot-past-delete" data-id="{{ $first->id }}" data-label="{{ $label }}" title="Remove"><i class="fa fa-trash"></i></a>
+                                    <a href="javascript:;" class="text-danger ot-past-delete" data-id="{{ $first->id }}" data-label="{{ $label }}" title="{{ __('Remove') }}"><i class="fa fa-trash"></i></a>
                                 @endunless
                             </td>
                         @endif
@@ -193,15 +193,15 @@
                         @foreach ($group->sortBy('date') as $d)
                             <tr class="f-12">
                                 <td class="pl-4 text-dark-grey">{{ \Carbon\Carbon::parse($d->date)->format('D, ' . company()->date_format) }}{{ $d->note ? ' · ' . $d->note : '' }}</td>
-                                <td class="num">{{ $fmt($d->ot_hours) }}h @if ($d->raw_hours !== null)<span class="muted">(worked {{ $fmt($d->raw_hours) }}h)</span>@endif</td>
+                                <td class="num">{{ $fmt($d->ot_hours) }}h @if ($d->raw_hours !== null)<span class="muted">{{ __('(worked :v1h)', ['v1' => $fmt($d->raw_hours)]) }}</span>@endif</td>
                                 <td colspan="3"></td>
                                 @if ($hasNotes)<td></td>@endif
                                 @if ($canManageOt)
                                     <td></td>
                                     <td class="text-nowrap text-right">
                                         <a href="javascript:;" class="ot-past-day-edit mr-2" data-id="{{ $d->id }}" data-date="{{ $d->date }}" data-hours="{{ $fmt($d->ot_hours) }}"
-                                           data-raw="{{ $d->raw_hours !== null ? $fmt($d->raw_hours) : '' }}" data-note="{{ $d->note }}" title="Edit"><i class="fa fa-edit"></i></a>
-                                        <a href="javascript:;" class="text-danger ot-past-delete" data-id="{{ $d->id }}" data-label="{{ \Carbon\Carbon::parse($d->date)->format('d M Y') }}" title="Remove"><i class="fa fa-trash"></i></a>
+                                           data-raw="{{ $d->raw_hours !== null ? $fmt($d->raw_hours) : '' }}" data-note="{{ $d->note }}" title="{{ __('Edit') }}"><i class="fa fa-edit"></i></a>
+                                        <a href="javascript:;" class="text-danger ot-past-delete" data-id="{{ $d->id }}" data-label="{{ \Carbon\Carbon::parse($d->date)->format('d M Y') }}" title="{{ __('Remove') }}"><i class="fa fa-trash"></i></a>
                                     </td>
                                 @endif
                             </tr>
@@ -209,14 +209,14 @@
                     @endif
                 @empty
                     <tr><td colspan="{{ 5 + ($hasNotes ? 1 : 0) + ($canManageOt ? 2 : 0) }}"><div class="ms-empty"><i class="fa fa-history"></i>
-                        No past OT entered.@if ($canManageOt) Add what this employee held before {{ $otGoLive->format('d M Y') }}, month by month.@endif
+                        {{ __('No past OT entered.') }}@if ($canManageOt) {{ __('Add what this employee held before') }} {{ $otGoLive->format('d M Y') }}, {{ __('month by month.') }}@endif
                     </div></td></tr>
                 @endforelse
                 </tbody>
                 @if ($otPast->isNotEmpty())
                     <tfoot>
                         <tr>
-                            <td>Total</td>
+                            <td>{{ __('Total') }}</td>
                             <td class="num">{{ $fmt($otPast->sum('ot_hours')) }}h</td>
                             <td class="num">{{ $fmt($otPast->sum('used_hours')) }}h</td>
                             <td class="num">{{ $fmt($otPast->sum('encashed_hours')) }}h</td>
@@ -232,13 +232,13 @@
     {{-- ---------------- What left the bank (LOP cover, encashment, corrections) ---------------- --}}
     <div class="otb-panel" id="otb-used">
         <div class="ms-sec">
-            <h5>Bank movements <span id="otb-used-note">LOP cover, encashment and corrections, by salary period</span></h5>
-            <a href="javascript:;" class="f-12 d-none" id="otb-used-all">Show all movements</a>
+            <h5>{{ __('Bank movements') }} <span id="otb-used-note">{{ __('LOP cover, encashment and corrections, by salary period') }}</span></h5>
+            <a href="javascript:;" class="f-12 d-none" id="otb-used-all">{{ __('Show all movements') }}</a>
         </div>
         <div class="table-responsive">
             <table class="ms-table">
                 <thead>
-                    <tr><th>Salary period</th><th>What happened</th><th class="num">Hours</th><th class="num">Days / Amount</th><th>Details</th><th>Payslip</th></tr>
+                    <tr><th>{{ __('Salary period') }}</th><th>{{ __('What happened') }}</th><th class="num">{{ __('Hours') }}</th><th class="num">{{ __('Days / Amount') }}</th><th>{{ __('Details') }}</th><th>{{ __('Payslip') }}</th></tr>
                 </thead>
                 <tbody>
                 @forelse ($otHistory as $row)
@@ -257,13 +257,13 @@
                             @elseif ($row->type === 'adjusted')
                                 <span class="nil">—</span>
                             @else
-                                <span class="badge badge-warning">Pending payroll</span>
+                                <span class="badge badge-warning">{{ __('Pending payroll') }}</span>
                             @endif
                         </td>
                     </tr>
                 @empty
                 @endforelse
-                <tr class="otb-used-empty {{ $otHistory->isEmpty() ? '' : 'd-none' }}"><td colspan="6"><div class="ms-empty"><i class="fa fa-inbox"></i>Nothing here yet.</div></td></tr>
+                <tr class="otb-used-empty {{ $otHistory->isEmpty() ? '' : 'd-none' }}"><td colspan="6"><div class="ms-empty"><i class="fa fa-inbox"></i>{{ __('Nothing here yet.') }}</div></td></tr>
                 </tbody>
             </table>
         </div>
@@ -307,13 +307,13 @@
         <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title f-16">Past OT by month</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h5 class="modal-title f-16">{{ __('Past OT by month') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
                 </div>
                 <div class="modal-body" id="ot-past-body"></div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary rounded f-14" data-dismiss="modal">@lang('app.cancel')</button>
-                    <button type="button" class="btn btn-primary rounded f-14" id="ot-past-save"><i class="fa fa-check mr-1"></i>Save year</button>
+                    <button type="button" class="btn btn-primary rounded f-14" id="ot-past-save"><i class="fa fa-check mr-1"></i>{{ __('Save year') }}</button>
                 </div>
             </div>
         </div>
@@ -324,8 +324,8 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title f-16">Past OT for a day</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h5 class="modal-title f-16">{{ __('Past OT for a day') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
                 </div>
                 <div class="modal-body">
                     <form id="ot-past-day-form">
@@ -334,21 +334,21 @@
                         <input type="hidden" name="id" value="">
                         <p class="f-12 text-dark-grey">Use this only for a month you keep day by day; otherwise enter the month's total. A month is one or the other.</p>
                         <div class="form-group">
-                            <label class="f-14 text-dark-grey">Date <span class="text-red">*</span></label>
+                            <label class="f-14 text-dark-grey">{{ __('Date') }} <span class="text-red">*</span></label>
                             <input type="date" name="date" class="form-control" max="{{ $lastPast->toDateString() }}">
                         </div>
                         <div class="row">
                             <div class="col-6 form-group">
-                                <label class="f-14 text-dark-grey">OT banked (hours) <span class="text-red">*</span></label>
-                                <input type="text" inputmode="decimal" name="ot_hours" class="form-control" placeholder="3 or 2:30">
+                                <label class="f-14 text-dark-grey">{{ __('OT banked (hours)') }} <span class="text-red">*</span></label>
+                                <input type="text" inputmode="decimal" name="ot_hours" class="form-control" placeholder="{{ __('3 or 2:30') }}">
                             </div>
                             <div class="col-6 form-group">
-                                <label class="f-14 text-dark-grey">OT worked (hours)</label>
+                                <label class="f-14 text-dark-grey">{{ __('OT worked (hours)') }}</label>
                                 <input type="text" inputmode="decimal" name="raw_hours" class="form-control" placeholder="optional">
                             </div>
                         </div>
                         <div class="form-group mb-0">
-                            <label class="f-14 text-dark-grey">Note</label>
+                            <label class="f-14 text-dark-grey">{{ __('Note') }}</label>
                             <input type="text" name="note" maxlength="255" class="form-control">
                         </div>
                     </form>

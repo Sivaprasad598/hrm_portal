@@ -5,7 +5,7 @@
 @push('page-tab-actions')
     <button type="button" class="btn-secondary rounded f-14 card-filter-btn {{ !empty($active) ? 'has-filter' : '' }}" aria-expanded="false"
             onclick="var o=document.body.classList.toggle('card-filters-open');this.setAttribute('aria-expanded',o);this.classList.toggle('is-open',o);">
-        <i class="fa fa-filter mr-1"></i>Filters<span class="card-filter-dot"></span>
+        <i class="fa fa-filter mr-1"></i>{{ __('Filters') }}<span class="card-filter-dot"></span>
     </button>
 @endpush
 

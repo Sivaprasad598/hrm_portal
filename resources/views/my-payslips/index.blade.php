@@ -43,46 +43,46 @@
             <div>
                 <div class="ms-stats">
                     <div class="ms-stat is-total">
-                        <div class="lbl"><span class="ic" style="--ic-bg:var(--epic-blue,#cb6b4f);--ic-fg:#fff"><i class="fa fa-wallet"></i></span>Last take-home</div>
+                        <div class="lbl"><span class="ic" style="--ic-bg:var(--epic-blue,#cb6b4f);--ic-fg:#fff"><i class="fa fa-wallet"></i></span>{{ __('Last take-home') }}</div>
                         <div class="val">{{ $latest ? $round($latest->take_home) : '--' }}</div>
                         <div class="sub">{{ $latest ? $latest->period : 'no payslip yet' }}</div>
                     </div>
                     <div class="ms-stat">
-                        <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-coins"></i></span>Paid this year</div>
+                        <div class="lbl"><span class="ic" style="--ic-bg:#e7f6ec;--ic-fg:#15803d"><i class="fa fa-coins"></i></span>{{ __('Paid this year') }}</div>
                         <div class="val">{{ $round($thisYear->sum('take_home')) }}</div>
-                        <div class="sub">take-home, FY {{ $fy }} ({{ $thisYear->count() }} {{ $thisYear->count() === 1 ? 'month' : 'months' }})</div>
+                        <div class="sub">{{ __('take-home, FY :v1 (:v2 :v3)', ['v1' => $fy, 'v2' => $thisYear->count(), 'v3' => $thisYear->count() === 1 ? 'month' : 'months']) }}</div>
                     </div>
                     <div class="ms-stat">
                         <div class="lbl"><span class="ic" style="--ic-bg:#eef2ff;--ic-fg:#4338ca"><i class="fa fa-piggy-bank"></i></span>PF &amp; ESI this year</div>
                         <div class="val">{{ $round($pfEsi) }}</div>
-                        <div class="sub">your share, saved for you</div>
+                        <div class="sub">{{ __('your share, saved for you') }}</div>
                     </div>
                     <div class="ms-stat">
-                        <div class="lbl"><span class="ic" style="--ic-bg:#fff4e5;--ic-fg:#b45309"><i class="fa fa-landmark"></i></span>Tax (TDS) this year</div>
+                        <div class="lbl"><span class="ic" style="--ic-bg:#fff4e5;--ic-fg:#b45309"><i class="fa fa-landmark"></i></span>{{ __('Tax (TDS) this year') }}</div>
                         <div class="val">{{ $round($tds) }}</div>
                         <div class="sub">{{ $tds ? 'shown on your Form 16' : 'no tax deducted so far' }}</div>
                     </div>
                 </div>
 
                 <div class="mp-card">
-                <div class="mp-card-head"><h5>Payslips</h5><span class="mp-count">{{ $payslips->count() }}</span></div>
+                <div class="mp-card-head"><h5>{{ __('Payslips') }}</h5><span class="mp-count">{{ $payslips->count() }}</span></div>
 
                 @if ($payslips->isEmpty())
                     <div class="ms-empty">
                         <i class="fa fa-file-invoice"></i>
-                        <b>No payslips yet</b>
-                        One appears here for each month once payroll has issued and approved it.
+                        <b>{{ __('No payslips yet') }}</b>
+                        {{ __('One appears here for each month once payroll has issued and approved it.') }}
                     </div>
                 @else
                     <div class="table-responsive">
                         <table class="ms-table">
                             <thead>
                                 <tr>
-                                    <th>Month</th>
-                                    <th>Payslip no.</th>
-                                    <th class="num">Days paid</th>
-                                    <th class="num">Take-home</th>
-                                    <th>Status</th>
+                                    <th>{{ __('Month') }}</th>
+                                    <th>{{ __('Payslip no.') }}</th>
+                                    <th class="num">{{ __('Days paid') }}</th>
+                                    <th class="num">{{ __('Take-home') }}</th>
+                                    <th>{{ __('Status') }}</th>
                                     <th class="num"></th>
                                 </tr>
                             </thead>
@@ -101,19 +101,19 @@
                                             <b class="f-15">{{ $money($payslip->take_home) }}</b>
                                             @if ($payslip->extra_earnings > 0 || $payslip->extra_deductions > 0)
                                                 <div class="muted">
-                                                    @if ($payslip->extra_earnings > 0)<span class="text-success">+{{ $money($payslip->extra_earnings) }} extra</span>@endif
-                                                    @if ($payslip->extra_deductions > 0) <span class="text-danger ml-1">−{{ $money($payslip->extra_deductions) }} deducted</span>@endif
+                                                    @if ($payslip->extra_earnings > 0)<span class="text-success">+{{ $money($payslip->extra_earnings) }} {{ __('extra') }}</span>@endif
+                                                    @if ($payslip->extra_deductions > 0) <span class="text-danger ml-1">−{{ $money($payslip->extra_deductions) }} {{ __('deducted') }}</span>@endif
                                                 </div>
                                             @endif
                                         </td>
                                         <td>
                                             <span class="ms-pill {{ $payslip->approval_status === 'paid' ? 'ok' : '' }}">{{ $payslip->approval_status === 'paid' ? 'Paid' : 'Approved' }}</span>
                                             @if ($payslip->sent_at)
-                                                <div class="muted">e-mailed {{ \Carbon\Carbon::parse($payslip->sent_at)->format('d M Y') }}</div>
+                                                <div class="muted">{{ __('e-mailed') }} {{ \Carbon\Carbon::parse($payslip->sent_at)->format('d M Y') }}</div>
                                             @endif
                                         </td>
                                         <td class="num">
-                                            <a href="{{ route('my-payslips.show', $payslip->id) }}" class="btn btn-sm btn-outline-secondary mr-1"><i class="fa fa-eye mr-1"></i>View</a>
+                                            <a href="{{ route('my-payslips.show', $payslip->id) }}" class="btn btn-sm btn-outline-secondary mr-1"><i class="fa fa-eye mr-1"></i>{{ __('View') }}</a>
                                             <a href="{{ route('my-payslips.pdf', $payslip->id) }}" class="btn btn-sm btn-outline-primary"><i class="fa fa-download mr-1"></i>PDF</a>
                                         </td>
                                     </tr>

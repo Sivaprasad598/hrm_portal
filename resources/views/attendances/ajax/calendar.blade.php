@@ -82,16 +82,16 @@
 
         <!-- Dashboard Title & Legend -->
         <div class="dashboard-row">
-            <div class="dashboard-title"><span>📅</span> Monthly Dashboard — {{ $monthNameOnly }}</div>
+            <div class="dashboard-title"><span>📅</span> {{ __('Monthly Dashboard — :v1', ['v1' => $monthNameOnly]) }}</div>
             <div class="legend">
-                <div class="legend-item"><span class="shape" style="color:#ecc94b;">★</span> Holiday</div>
-                <div class="legend-item"><span class="shape square"></span> Day Off</div>
-                <div class="legend-item"><span style="font-weight:bold; font-size:14px;">✓</span> Present</div>
-                <div class="legend-item"><span style="color:#3182ce;">🏠</span> Work from home</div>
-                <div class="legend-item"><span class="shape half-circle"></span> Half Day</div>
-                <div class="legend-item"><span class="shape circle"></span> Late</div>
-                <div class="legend-item"><span class="shape" style="color:#e53e3e; font-size:14px;">✗</span> Absent</div>
-                <div class="legend-item"><span class="shape" style="color:#e53e3e; font-size:14px;">🚩</span> On Leave</div>
+                <div class="legend-item"><span class="shape" style="color:#ecc94b;">★</span> {{ __('Holiday') }}</div>
+                <div class="legend-item"><span class="shape square"></span> {{ __('Day Off') }}</div>
+                <div class="legend-item"><span style="font-weight:bold; font-size:14px;">✓</span> {{ __('Present') }}</div>
+                <div class="legend-item"><span style="color:#3182ce;">🏠</span> {{ __('Work from home') }}</div>
+                <div class="legend-item"><span class="shape half-circle"></span> {{ __('Half Day') }}</div>
+                <div class="legend-item"><span class="shape circle"></span> {{ __('Late') }}</div>
+                <div class="legend-item"><span class="shape" style="color:#e53e3e; font-size:14px;">✗</span> {{ __('Absent') }}</div>
+                <div class="legend-item"><span class="shape" style="color:#e53e3e; font-size:14px;">🚩</span> {{ __('On Leave') }}</div>
                 <div class="legend-item" style="font-weight:bold; color:#3182ce;">CL</div>
                 <div class="legend-item" style="font-weight:bold; color:#38a169;">SL</div>
             </div>
@@ -99,16 +99,16 @@
 
         <!-- Stats Cards -->
         <div class="stats-row">
-            <div class="card blue"><div class="card-icon">💼</div><div class="card-label">CL<br>ALLOCATED</div><div class="card-value" id="cl-allocated">{{ $dashboard['clAllocated'] }}</div></div>
-            <div class="card green"><div class="card-icon">📅</div><div class="card-label">SL<br>ALLOCATED</div><div class="card-value" id="sl-allocated">{{ $dashboard['slAllocated'] }}</div></div>
-            <div class="card yellow"><div class="card-icon">🟡</div><div class="card-label">CL USED</div><div class="card-value" id="cl-used">{{ $dashboard['clUsed'] }}</div></div>
-            <div class="card red"><div class="card-icon">🔴</div><div class="card-label">SL USED</div><div class="card-value" id="sl-used">{{ $dashboard['slUsed'] }}</div></div>
-            <div class="card teal"><div class="card-icon">◐</div><div class="card-label">HALF-DAYS</div><div class="card-value" id="half-days">{{ $dashboard['halfDays'] }}</div></div>
-            <div class="card yellow"><div class="card-icon">⏳</div><div class="card-label">CL PENDING</div><div class="card-value" id="cl-pending">{{ $dashboard['clPending'] }}</div></div>
-            <div class="card yellow"><div class="card-icon">⏳</div><div class="card-label">SL PENDING</div><div class="card-value" id="sl-pending">{{ $dashboard['slPending'] }}</div></div>
-            <div class="card purple"><div class="card-icon">📅</div><div class="card-label">CARRY FWD<br>CL</div><div class="card-value" id="carry-fwd-cl">{{ $dashboard['carryForwardCL'] }}</div></div>
-            <div class="card green"><div class="card-icon">🟢</div><div class="card-label">REMAINING<br>CL</div><div class="card-value" id="remaining-cl">{{ $dashboard['remainingCL'] }}</div></div>
-            <div class="card blue"><div class="card-icon">👤</div><div class="card-label">REMAINING<br>SL</div><div class="card-value" id="remaining-sl">{{ $dashboard['remainingSL'] }}</div></div>
+            <div class="card blue"><div class="card-icon">💼</div><div class="card-label">CL<br>{{ __('ALLOCATED') }}</div><div class="card-value" id="cl-allocated">{{ $dashboard['clAllocated'] }}</div></div>
+            <div class="card green"><div class="card-icon">📅</div><div class="card-label">SL<br>{{ __('ALLOCATED') }}</div><div class="card-value" id="sl-allocated">{{ $dashboard['slAllocated'] }}</div></div>
+            <div class="card yellow"><div class="card-icon">🟡</div><div class="card-label">{{ __('CL USED') }}</div><div class="card-value" id="cl-used">{{ $dashboard['clUsed'] }}</div></div>
+            <div class="card red"><div class="card-icon">🔴</div><div class="card-label">{{ __('SL USED') }}</div><div class="card-value" id="sl-used">{{ $dashboard['slUsed'] }}</div></div>
+            <div class="card teal"><div class="card-icon">◐</div><div class="card-label">{{ __('HALF-DAYS') }}</div><div class="card-value" id="half-days">{{ $dashboard['halfDays'] }}</div></div>
+            <div class="card yellow"><div class="card-icon">⏳</div><div class="card-label">{{ __('CL PENDING') }}</div><div class="card-value" id="cl-pending">{{ $dashboard['clPending'] }}</div></div>
+            <div class="card yellow"><div class="card-icon">⏳</div><div class="card-label">{{ __('SL PENDING') }}</div><div class="card-value" id="sl-pending">{{ $dashboard['slPending'] }}</div></div>
+            <div class="card purple"><div class="card-icon">📅</div><div class="card-label">{{ __('CARRY FWD') }}<br>CL</div><div class="card-value" id="carry-fwd-cl">{{ $dashboard['carryForwardCL'] }}</div></div>
+            <div class="card green"><div class="card-icon">🟢</div><div class="card-label">{{ __('REMAINING') }}<br>CL</div><div class="card-value" id="remaining-cl">{{ $dashboard['remainingCL'] }}</div></div>
+            <div class="card blue"><div class="card-icon">👤</div><div class="card-label">{{ __('REMAINING') }}<br>SL</div><div class="card-value" id="remaining-sl">{{ $dashboard['remainingSL'] }}</div></div>
             <div class="card pink"><div class="card-icon">⚠️</div><div class="card-label">LOP</div><div class="card-value" id="lop-count">{{ $dashboard['lop'] }}</div></div>
         </div>
 
@@ -145,62 +145,62 @@
     <!-- ===== SINGLE ASSIGN MODAL ===== -->
     <div class="modal-overlay" id="singleModal">
         <div class="modal-content">
-            <div class="modal-header">Assign Status to Selected Date</div>
+            <div class="modal-header">{{ __('Assign Status to Selected Date') }}</div>
             <div class="modal-option" data-status="cl" data-icon="CL" data-class="status-cl"><span class="modal-option-icon">📄</span> CL</div>
             <div class="modal-option" data-status="sl" data-icon="SL" data-class="status-sl"><span class="modal-option-icon">📄</span> SL</div>
             <div class="modal-option" data-status="lop" data-icon="⚠️" data-class="status-lop"><span class="modal-option-icon">⚠️</span> LOP</div>
-            <div class="modal-option" data-status="holiday" data-icon="★" data-class="status-holiday"><span class="modal-option-icon">★</span> Holiday</div>
-            <div class="modal-option" data-status="present" data-icon="✓" data-class="status-present"><span class="modal-option-icon">✓</span> Present</div>
-            <div class="modal-option" data-status="absent" data-icon="×" data-class="status-absent"><span class="modal-option-icon">×</span> Absent</div>
-            <div class="modal-option" data-status="leave" data-icon="🚩" data-class="status-leave"><span class="modal-option-icon">🚩</span> On Leave</div>
+            <div class="modal-option" data-status="holiday" data-icon="★" data-class="status-holiday"><span class="modal-option-icon">★</span> {{ __('Holiday') }}</div>
+            <div class="modal-option" data-status="present" data-icon="✓" data-class="status-present"><span class="modal-option-icon">✓</span> {{ __('Present') }}</div>
+            <div class="modal-option" data-status="absent" data-icon="×" data-class="status-absent"><span class="modal-option-icon">×</span> {{ __('Absent') }}</div>
+            <div class="modal-option" data-status="leave" data-icon="🚩" data-class="status-leave"><span class="modal-option-icon">🚩</span> {{ __('On Leave') }}</div>
             <div class="modal-option" data-status="wfh" data-icon="🏠" data-class="status-wfh"><span class="modal-option-icon">🏠</span> WFH</div>
-            <div class="modal-option" data-status="halfday" data-icon="◐" data-class="status-halfday"><span class="modal-option-icon">◐</span> Half Day</div>
-            <div class="modal-option" data-status="late" data-icon="🟡" data-class="status-late"><span class="modal-option-icon">🟡</span> Late</div>
-            <div class="modal-option" data-status="dayoff" data-icon="⬛" data-class="status-dayoff"><span class="modal-option-icon">⬛</span> Day Off</div>
-            <div class="modal-option" data-status="clear" data-icon="-" data-class=""><span class="modal-option-icon">🗑️</span> Clear Status</div>
-            <button class="modal-cancel" id="singleCancelBtn">Cancel</button>
+            <div class="modal-option" data-status="halfday" data-icon="◐" data-class="status-halfday"><span class="modal-option-icon">◐</span> {{ __('Half Day') }}</div>
+            <div class="modal-option" data-status="late" data-icon="🟡" data-class="status-late"><span class="modal-option-icon">🟡</span> {{ __('Late') }}</div>
+            <div class="modal-option" data-status="dayoff" data-icon="⬛" data-class="status-dayoff"><span class="modal-option-icon">⬛</span> {{ __('Day Off') }}</div>
+            <div class="modal-option" data-status="clear" data-icon="-" data-class=""><span class="modal-option-icon">🗑️</span> {{ __('Clear Status') }}</div>
+            <button class="modal-cancel" id="singleCancelBtn">{{ __('Cancel') }}</button>
         </div>
     </div>
 
     <!-- ===== MERGE HALF DAYS MODAL ===== -->
     <div class="modal-overlay" id="mergeModal">
         <div class="modal-content" style="grid-template-columns: repeat(1, 1fr);">
-            <div class="modal-header">Merge 2 Half Days into 1 Full Day</div>
+            <div class="modal-header">{{ __('Merge 2 Half Days into 1 Full Day') }}</div>
             <div class="modal-header sub" style="font-weight: 400; margin-bottom: 15px;">
-                You are merging <strong>2 half-days</strong> into a single day of leave.
+                You are merging <strong>{{ __('2 half-days') }}</strong> into a single day of leave.
                 (0.5 + 0.5 = 1 Day Used)
             </div>
 
             <div class="modal-option" data-merge="cl" style="grid-column: 1;">
                 <span class="modal-option-icon" style="color:#3182ce;">📄</span>
-                Merge as Casual Leave (CL)
+                {{ __('Merge as Casual Leave (CL)') }}
             </div>
             <div class="modal-option" data-merge="sl" style="grid-column: 1;">
                 <span class="modal-option-icon" style="color:#38a169;">📄</span>
-                Merge as Sick Leave (SL)
+                {{ __('Merge as Sick Leave (SL)') }}
             </div>
             <div class="modal-option" data-merge="lop" style="grid-column: 1;">
                 <span class="modal-option-icon" style="color:#fc8181;">⚠️</span>
-                Merge as Loss of Pay (LOP)
+                {{ __('Merge as Loss of Pay (LOP)') }}
             </div>
-            <button class="modal-cancel" id="mergeCancelBtn">Cancel</button>
+            <button class="modal-cancel" id="mergeCancelBtn">{{ __('Cancel') }}</button>
         </div>
     </div>
 
     <!-- ===== REVERT MERGE HALF DAYS MODAL ===== -->
     <div class="modal-overlay" id="revertModal">
         <div class="modal-content" style="grid-template-columns: repeat(1, 1fr);">
-            <div class="modal-header">↩️ Revert Merged 0.5 Days</div>
+            <div class="modal-header">{{ __('↩️ Revert Merged 0.5 Days') }}</div>
             <div class="modal-header sub" style="font-weight: 400; margin-bottom: 15px;">
-                Revert these two 0.5 days back to standard <strong>Half Days (◐)</strong>.
-                This will automatically <strong>subtract 1</strong> from your used leave stats.
+                Revert these two 0.5 days back to standard <strong>{{ __('Half Days (◐)') }}</strong>.
+                This will automatically <strong>{{ __('subtract 1') }}</strong> from your used leave stats.
             </div>
 
             <div class="modal-option danger" data-revert="true" style="grid-column: 1;">
                 <span class="modal-option-icon" style="color:#e53e3e;">↩️</span>
-                Yes, Revert to Half Days
+                {{ __('Yes, Revert to Half Days') }}
             </div>
-            <button class="modal-cancel" id="revertCancelBtn">Cancel</button>
+            <button class="modal-cancel" id="revertCancelBtn">{{ __('Cancel') }}</button>
         </div>
     </div>
 </div>

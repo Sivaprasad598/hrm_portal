@@ -38,11 +38,11 @@ $teamView = \App\Http\Controllers\LeaveController::access()['team'];
         {{-- Leaves waiting for this person's decision (manager, department head, HR) --}}
         @elseif (!\App\Http\Controllers\LeaveController::mine() && (\App\Services\Leaves\LeaveApprovals::isApprover() || $approveRejectPermission === 'all'))
             <div class="select-box d-flex py-2 pr-2 border-right-grey border-right-grey-sm-0">
-                <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Show</p>
+                <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Show') }}</p>
                 <div class="select-status">
                     <select class="form-control select-picker" name="waiting" id="waiting" data-size="8">
-                        <option value="">All I can see</option>
-                        <option value="me" @selected(request('waiting') === 'me')>Waiting for me</option>
+                        <option value="">{{ __('All I can see') }}</option>
+                        <option value="me" @selected(request('waiting') === 'me')>{{ __('Waiting for me') }}</option>
                     </select>
                 </div>
             </div>
@@ -66,7 +66,7 @@ $teamView = \App\Http\Controllers\LeaveController::access()['team'];
                 <div class="select-status">
                     <select class="form-control select-picker" name="employee_id" id="employee_id"
                         data-live-search="true" data-size="8" data-container="body">
-                        <option value="all">All team members</option>
+                        <option value="all">{{ __('All team members') }}</option>
                         @foreach ($employees as $employee)
                             {!! \App\View\Components\UserOption::plain($employee) !!}
                         @endforeach
@@ -95,7 +95,7 @@ $teamView = \App\Http\Controllers\LeaveController::access()['team'];
         @if (false)
         <div class="select-box d-flex py-1 px-lg-2 px-md-2 px-0">
             <x-forms.link-secondary link="javascript:;" id="open-leave-management" icon="tasks">
-                Leave Management
+                {{ __('Leave Management') }}
             </x-forms.link-secondary>
         </div>
         @endif
@@ -187,17 +187,17 @@ $teamView = \App\Http\Controllers\LeaveController::access()['team'];
                     <button type="button" class="tl-card" data-status="pending">
                         <span class="tl-card__icon tl-card__icon--pending"><i class="fa fa-hourglass-half"></i></span>
                         <span class="tl-card__text"><span class="tl-card__count">{{ $teamLeaveCounts['pending'] ?? 0 }}</span>
-                            <span class="tl-card__label">Pending approval</span></span>
+                            <span class="tl-card__label">{{ __('Pending approval') }}</span></span>
                     </button>
                     <button type="button" class="tl-card" data-status="approved">
                         <span class="tl-card__icon tl-card__icon--approved"><i class="fa fa-check-circle"></i></span>
                         <span class="tl-card__text"><span class="tl-card__count">{{ $teamLeaveCounts['approved'] ?? 0 }}</span>
-                            <span class="tl-card__label">Approved leaves</span></span>
+                            <span class="tl-card__label">{{ __('Approved leaves') }}</span></span>
                     </button>
                     <button type="button" class="tl-card" data-status="today">
                         <span class="tl-card__icon tl-card__icon--today"><i class="fa fa-user-clock"></i></span>
                         <span class="tl-card__text"><span class="tl-card__count">{{ $teamOnLeaveToday ?? 0 }}</span>
-                            <span class="tl-card__label">On leave today</span></span>
+                            <span class="tl-card__label">{{ __('On leave today') }}</span></span>
                     </button>
                 </div>
                 @include('leaves.partials.view-switch', ['active' => 'table', 'class' => 'ml-0'])

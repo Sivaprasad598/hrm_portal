@@ -6,8 +6,8 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Mobile App</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <h5 class="modal-title">{{ __('Mobile App') }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                     <span aria-hidden="true">×</span>
                 </button>
             </div>
@@ -16,8 +16,8 @@
                 <div class="container-fluid">
                     <!-- Header -->
                     <div class="text-center mb-4">
-                        <h2 class="text-xl font-weight-bold text-dark mb-2">Download Mobile App</h2>
-                        <p class="text-muted">Get mobile app on Android and iOS.</p>
+                        <h2 class="text-xl font-weight-bold text-dark mb-2">{{ __('Download Mobile App') }}</h2>
+                        <p class="text-muted">{{ __('Get mobile app on Android and iOS.') }}</p>
                     </div>
 
                     <!-- Mobile App Download Card -->
@@ -30,8 +30,8 @@
 
                                         <div>
                                             <h5 class="font-weight-bold text-dark mb-1"> <i class="fa fa-mobile text-primary" aria-hidden="true"
-                                                style=""></i> Download Mobile App</h5>
-                                            <p class="text-muted small mb-0">Android and iOS links</p>
+                                                style=""></i> {{ __('Download Mobile App') }}</h5>
+                                            <p class="text-muted small mb-0">{{ __('Android and iOS links') }}</p>
                                         </div>
                                     </div>
 
@@ -41,7 +41,7 @@
                                                 <a href="javascript:void(0);"
                                                    class="btn btn-secondary btn-lg w-100 py-3">
                                                     <i class="fab fa-android mr-1" aria-hidden="true" style="line-height: 1; position: relative; top: -1px;"></i>
-                                                    Google Play
+                                                    {{ __('Google Play') }}
                                                 </a>
                                             @endif
                                         </div>
@@ -53,14 +53,14 @@
                                                 <a href="javascript:void(0);"
                                                    class="btn btn-secondary btn-lg w-100 py-3">
                                                     <i class="fab fa-apple mr-1" aria-hidden="true" style="line-height: 1; position: relative; top: -1px;"></i>
-                                                    App Store
+                                                    {{ __('App Store') }}
                                                 </a>
                                             @endif
                                         </div>
                                     </div>
 
                                     <p class="text-muted small mb-0 mt-3">
-                                        Use these links to install the official mobile app.
+                                        {{ __('Use these links to install the official mobile app.') }}
                                     </p>
                                 </div>
                             </div>

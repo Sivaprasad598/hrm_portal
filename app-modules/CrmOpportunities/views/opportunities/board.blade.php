@@ -12,34 +12,34 @@
 <div class="content-wrapper" data-swap-links>
     <form method="GET" action="{{ route('crm.opportunities.board') }}" id="op-board-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
         <div class="row align-items-end">
-            <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">Owner</label>
-                <select name="owner" class="form-control select-picker" data-live-search="true" data-size="8"><option value="">All</option>
+            <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Owner') }}</label>
+                <select name="owner" class="form-control select-picker" data-live-search="true" data-size="8"><option value="">{{ __('All') }}</option>
                     @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select></div>
-            <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">Service line</label>
-                <select name="line" class="form-control select-picker"><option value="">All</option>
+            <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Service line') }}</label>
+                <select name="line" class="form-control select-picker"><option value="">{{ __('All') }}</option>
                     @foreach (Options::pairs('service_line') + ['multiple' => 'Multiple'] as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach</select></div>
-            <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">Expected close</label>
-                <select name="month" class="form-control select-picker"><option value="">Any month</option>
+            <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Expected close') }}</label>
+                <select name="month" class="form-control select-picker"><option value="">{{ __('Any month') }}</option>
                     @foreach ($months as $m)<option value="{{ $m }}" @selected(request('month') === $m)>{{ \Carbon\Carbon::createFromFormat('Y-m-d', $m . '-01')->format('M Y') }}</option>@endforeach</select></div>
-            <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Name, OPP-, account"></div>
+            <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Name, OPP-, account') }}"></div>
         </div>
     </form>
 
     <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 8px">
-        @if ($canAdd)<a href="{{ route('crm.opportunities.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>New opportunity</a>@endif
-        <a href="{{ route('crm.opportunities.index', request()->only(['owner', 'line', 'month', 'search'])) }}" class="btn btn-secondary rounded f-14"><i class="fa fa-list mr-1"></i>List</a>
-        <a href="{{ route('crm.quotes.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-file-invoice mr-1"></i>Quotes</a>
-        <span class="crm-muted">Drag a card to move it; each move opens its stage-gate form. Closed columns show the last 90 days. Values in INR.</span>
+        @if ($canAdd)<a href="{{ route('crm.opportunities.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('New opportunity') }}</a>@endif
+        <a href="{{ route('crm.opportunities.index', request()->only(['owner', 'line', 'month', 'search'])) }}" class="btn btn-secondary rounded f-14"><i class="fa fa-list mr-1"></i>{{ __('List') }}</a>
+        <a href="{{ route('crm.quotes.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-file-invoice mr-1"></i>{{ __('Quotes') }}</a>
+        <span class="crm-muted">{{ __('Drag a card to move it; each move opens its stage-gate form. Closed columns show the last 90 days. Values in INR.') }}</span>
     </div>
     @include('crmopportunities::opportunities.pending')
-    <a href="#" id="op-panel-link" class="openRightModal d-none">open</a>
+    <a href="#" id="op-panel-link" class="openRightModal d-none">{{ __('open') }}</a>
     <div class="rc-board op-board">
         @foreach ($columns as $stage => $col)
             <div class="rc-col {{ $col['count'] ? '' : 'rc-col--empty' }}" data-status="{{ $stage }}" style="--lane: {{ $col['colour'] }}">
                 <div class="rc-col-head d-block">
-                    <div class="d-flex align-items-center"><b class="f-13">{{ $col['label'] }}</b><span class="crm-count ml-auto">{{ $col['count'] }}</span></div>
-                    <div class="op-col-sum">{{ $money($col['value']) }}@if (in_array($stage, Opportunities::OPEN, true)) · weighted {{ $money($col['weighted']) }}@endif</div>
+                    <div class="d-flex align-items-center"><b class="f-13">{{ __t($col['label']) }}</b><span class="crm-count ml-auto">{{ $col['count'] }}</span></div>
+                    <div class="op-col-sum">{{ $money($col['value']) }}@if (in_array($stage, Opportunities::OPEN, true)) · {{ __('weighted') }} {{ $money($col['weighted']) }}@endif</div>
                 </div>
                 <div class="rc-col-body">
                     @forelse ($col['cards'] as $o)
@@ -48,10 +48,10 @@
                             <div class="crm-muted">{{ $o->number }} · {{ $o->client_name ?: '--' }}</div>
                             <div class="crm-muted">{{ $o->currency }} {{ number_format((float) $o->estimated_value) }} · {{ $o->probability }}%{{ $o->service_line ? ' · ' . Opportunities::lineLabel($o->service_line) : '' }}</div>
                             <div class="crm-muted">{{ $o->owner_name }}{{ $o->expected_close_date ? ' · close ' . \Carbon\Carbon::parse($o->expected_close_date)->format('d M') : '' }}</div>
-                            @foreach ($flags[$o->id] ?? [] as $f)<span class="op-flag" data-f="{{ $f }}">{{ $f === 'overdue' ? 'Next step overdue' : 'No activity' }}</span>@endforeach
+                            @foreach ($flags[$o->id] ?? [] as $f)<span class="op-flag" data-f="{{ $f }}">{{ $f === 'overdue' ? __('Next step overdue') : __('No activity') }}</span>@endforeach
                         </div>
                     @empty
-                        <div class="rc-empty">No opportunities</div>
+                        <div class="rc-empty">{{ __('No opportunities') }}</div>
                     @endforelse
                 </div>
             </div>

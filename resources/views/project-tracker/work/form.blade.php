@@ -11,24 +11,24 @@
     <div class="col-sm-12">
         <x-form id="work-form" method="POST">
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Update</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Update') }}</h4>
                 <div class="p-20">
                     <div class="rc-form-intro">
                         <b>{{ $task->heading }}</b> · {{ $task->project?->project_name }}
                         <div class="text-dark-grey f-12 mt-1">
-                            {{ $num($spent) }} of {{ $estimate > 0 ? $num($estimate) : '—' }} h spent
-                            @if ($task->due_date) · due {{ $task->due_date->format($fmt) }} @endif
-                            · you have logged {{ rtrim(rtrim(number_format((float) $loggedToday, 1), "0"), ".") ?: 0 }} h today
+                            {{ $num($spent) }} of {{ $estimate > 0 ? $num($estimate) : '—' }} {{ __('h spent') }}
+                            @if ($task->due_date) · {{ __('due') }} {{ $task->due_date->format($fmt) }} @endif
+                            · {{ __('you have logged') }} {{ rtrim(rtrim(number_format((float) $loggedToday, 1), "0"), ".") ?: 0 }} {{ __('h today') }}
                         </div>
                     </div>
 
                     @if ($blocker->isNotEmpty())
-                        <p class="wf-warn"><i class="fa fa-hand-paper mr-1"></i>Waiting on {{ $blocker->pluck('name')->filter()->implode(', ') }}: {{ $blocker->first()->need }}</p>
+                        <p class="wf-warn"><i class="fa fa-hand-paper mr-1"></i>{{ __('Waiting on :v1: :v2', ['v1' => $blocker->pluck('name')->filter()->implode(', '), 'v2' => $blocker->first()->need]) }}</p>
                     @endif
 
                     {{-- Hours --}}
                     <div class="wf-block">
-                        <div class="wf-head"><b><i class="fa fa-clock mr-1"></i>Hours spent</b><span>Goes into your timesheet</span></div>
+                        <div class="wf-head"><b><i class="fa fa-clock mr-1"></i>{{ __('Hours spent') }}</b><span>{{ __('Goes into your timesheet') }}</span></div>
                         <div class="row">
                             <div class="col-md-4 col-12">
                                 <x-forms.datepicker fieldId="wf_date" fieldLabel="Day" fieldName="date" :fieldRequired="true" :fieldValue="now(company()->timezone)->format($fmt)" />
@@ -46,7 +46,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="wf-chips" aria-label="Quick hours">
+                        <div class="wf-chips" aria-label="{{ __('Quick hours') }}">
                             @foreach ([1, 2, 4, 8] as $h)<button type="button" class="wf-chip" data-hours="{{ $h }}">{{ $h }} h</button>@endforeach
                         </div>
                         <x-forms.textarea fieldId="wf_memo" fieldLabel="What you did" fieldName="memo" fieldPlaceholder="e.g. Digitised poles 120–180, attributes filled" />
@@ -55,9 +55,9 @@
                     {{-- Units --}}
                     @if ($task->planned_units !== null)
                         <div class="wf-block">
-                            <div class="wf-head"><b><i class="fa fa-tasks mr-1"></i>Done so far</b><span>The total, not just today</span></div>
+                            <div class="wf-head"><b><i class="fa fa-tasks mr-1"></i>{{ __('Done so far') }}</b><span>{{ __('The total, not just today') }}</span></div>
                             <div class="input-group wf-units">
-                                <input type="number" step="0.01" min="0" max="{{ $num($task->planned_units) }}" class="form-control f-14" name="done_units" value="{{ $num($task->done_units) }}" aria-label="Done so far">
+                                <input type="number" step="0.01" min="0" max="{{ $num($task->planned_units) }}" class="form-control f-14" name="done_units" value="{{ $num($task->done_units) }}" aria-label="{{ __('Done so far') }}">
                                 <div class="input-group-append"><span class="input-group-text f-13">of {{ $num($task->planned_units) }} {{ $unit }}</span></div>
                             </div>
                         </div>
@@ -66,8 +66,8 @@
                     {{-- Step --}}
                     @if ($stages->isNotEmpty())
                         <div class="wf-block">
-                            <div class="wf-head"><b><i class="fa fa-stream mr-1"></i>Step</b><span>Move it on when your part is done</span></div>
-                            <div class="wf-steps" role="radiogroup" aria-label="Step">
+                            <div class="wf-head"><b><i class="fa fa-stream mr-1"></i>{{ __('Step') }}</b><span>{{ __('Move it on when your part is done') }}</span></div>
+                            <div class="wf-steps" role="radiogroup" aria-label="{{ __('Step') }}">
                                 @foreach ($stages as $i => $stage)
                                     <label style="--sc: {{ $stage->colour($i) }}" class="{{ (int) $current === (int) $stage->id ? 'active' : '' }}">
                                         <input type="radio" name="stage_id" value="{{ $stage->id }}" data-sort="{{ $stage->sort }}" @checked((int) $current === (int) $stage->id)>{{ $stage->name }}
@@ -84,7 +84,7 @@
                     {{-- History --}}
                     @if ($history->isNotEmpty())
                         <div class="wf-block">
-                            <div class="wf-head"><b><i class="fa fa-history mr-1"></i>Recent</b></div>
+                            <div class="wf-head"><b><i class="fa fa-history mr-1"></i>{{ __('Recent') }}</b></div>
                             <ul class="wf-history">
                                 @foreach ($history as $h)
                                     <li class="{{ $h->rework ? 'is-back' : '' }}">

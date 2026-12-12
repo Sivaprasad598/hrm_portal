@@ -57,9 +57,9 @@
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Search</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
                 <input type="text" name="search" id="search-text-field" value="{{ request('search') }}" class="form-control f-14"
-                    placeholder="Name, company, email or mobile">
+                    placeholder="{{ __('Name, company, email or mobile') }}">
             </div>
         </div>
         <div class="row align-items-end">
@@ -100,7 +100,7 @@
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Verified</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Verified') }}</label>
                 <select name="verification" id="verification" class="form-control select-picker">
                     <option value="all">@lang('app.all')</option>
                     <option value="yes" @selected($f('verification') === 'yes')>@lang('app.yes')</option>

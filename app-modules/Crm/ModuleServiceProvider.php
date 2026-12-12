@@ -32,6 +32,11 @@ class ModuleServiceProvider extends ServiceProvider
 
         // the "Sales" row in Settings -> Roles & Permissions (module "sales"), without touching the core language files
         foreach (array_unique([app()->getLocale(), 'eng', 'en']) as $locale) {
+            // load the language files first: addLines alone marks the whole group as loaded and the files are then never read
+            foreach (['modules', 'permissions'] as $group) {
+                app('translator')->load('*', $group, $locale);
+            }
+
             app('translator')->addLines([
                 'modules.module.sales' => 'Sales',
                 'permissions.view_crm_accounts' => 'View CRM Accounts',

@@ -15,29 +15,29 @@
         <input type="hidden" name="scope" value="{{ request('scope', 'projects') }}">
         <div class="row align-items-end">
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Division</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Division') }}</label>
                 <select name="division" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @include('departments.partials.tree-options', ['departments' => $divisions, 'selected' => request('division')])
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Designation</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Designation') }}</label>
                 <select name="designation" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($designations as $d)<option value="{{ $d->id }}" @selected(request('designation') == $d->id)>{{ $d->name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Project</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Project') }}</label>
                 <select name="project" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">Any</option>
+                    <option value="">{{ __('Any') }}</option>
                     @foreach ($projectsList as $p)<option value="{{ $p->id }}" @selected(request('project') == $p->id)>{{ $p->project_name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Name or employee ID">
+                <label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Name or employee ID') }}">
             </div>
         </div>
     </form>
@@ -45,24 +45,24 @@
     {{-- Week / month, who, and what the colours mean --}}
     <div class="rp-bar">
         <div class="rp-seg" data-rc-bar>
-            <a href="{{ $plannerUrl(['unit' => 'day', 'from' => null]) }}" class="{{ $unit === 'day' ? 'active' : '' }}">Days</a>
-            <a href="{{ $plannerUrl(['unit' => 'week', 'from' => null]) }}" class="{{ $unit === 'week' ? 'active' : '' }}">Weeks</a>
-            <a href="{{ $plannerUrl(['unit' => 'month', 'from' => null]) }}" class="{{ $unit === 'month' ? 'active' : '' }}">Months</a>
+            <a href="{{ $plannerUrl(['unit' => 'day', 'from' => null]) }}" class="{{ $unit === 'day' ? 'active' : '' }}">{{ __('Days') }}</a>
+            <a href="{{ $plannerUrl(['unit' => 'week', 'from' => null]) }}" class="{{ $unit === 'week' ? 'active' : '' }}">{{ __('Weeks') }}</a>
+            <a href="{{ $plannerUrl(['unit' => 'month', 'from' => null]) }}" class="{{ $unit === 'month' ? 'active' : '' }}">{{ __('Months') }}</a>
         </div>
         @if ($dayRange)
             <div class="rp-seg rp-nav">
-                <a href="{{ $dayRange['prev'] ? $plannerUrl(['from' => $dayRange['prev']]) : 'javascript:;' }}" class="{{ $dayRange['prev'] ? '' : 'is-off' }}" title="Earlier two weeks"><i class="fa fa-chevron-left"></i></a>
+                <a href="{{ $dayRange['prev'] ? $plannerUrl(['from' => $dayRange['prev']]) : 'javascript:;' }}" class="{{ $dayRange['prev'] ? '' : 'is-off' }}" title="{{ __('Earlier two weeks') }}"><i class="fa fa-chevron-left"></i></a>
                 <span>{{ $dayRange['from']->format('d M') }} – {{ $dayRange['from']->copy()->addDays(13)->format('d M') }}</span>
-                <a href="{{ $dayRange['next'] ? $plannerUrl(['from' => $dayRange['next']]) : 'javascript:;' }}" class="{{ $dayRange['next'] ? '' : 'is-off' }}" title="Next two weeks"><i class="fa fa-chevron-right"></i></a>
+                <a href="{{ $dayRange['next'] ? $plannerUrl(['from' => $dayRange['next']]) : 'javascript:;' }}" class="{{ $dayRange['next'] ? '' : 'is-off' }}" title="{{ __('Next two weeks') }}"><i class="fa fa-chevron-right"></i></a>
             </div>
         @endif
         <div class="rp-seg">
-            <a href="{{ route('project-tracker.planner', array_merge(request()->except('page'), ['scope' => 'projects'])) }}" class="{{ request('scope', 'projects') !== 'all' ? 'active' : '' }}" title="People on an active project">On projects</a>
-            <a href="{{ route('project-tracker.planner', array_merge(request()->except('page'), ['scope' => 'all'])) }}" class="{{ request('scope') === 'all' ? 'active' : '' }}">Everyone</a>
+            <a href="{{ route('project-tracker.planner', array_merge(request()->except('page'), ['scope' => 'projects'])) }}" class="{{ request('scope', 'projects') !== 'all' ? 'active' : '' }}" title="{{ __('People on an active project') }}">{{ __('On projects') }}</a>
+            <a href="{{ route('project-tracker.planner', array_merge(request()->except('page'), ['scope' => 'all'])) }}" class="{{ request('scope') === 'all' ? 'active' : '' }}">{{ __('Everyone') }}</a>
         </div>
         <div class="rp-legend">
-            <span><i class="pd-cell--low"></i>under 40%</span><span><i class="pd-cell--mid"></i>40–80%</span><span><i class="pd-cell--full"></i>80–100%</span><span><i class="pd-cell--over"></i>over-booked</span><span><i class="pd-cell--off"></i>off</span>
-            <span class="rp-note">Cells show free hours · {{ $num($hoursPerDay) }} h a working day</span>
+            <span><i class="pd-cell--low"></i>{{ __('under 40%') }}</span><span><i class="pd-cell--mid"></i>40–80%</span><span><i class="pd-cell--full"></i>80–100%</span><span><i class="pd-cell--over"></i>{{ __('over-booked') }}</span><span><i class="pd-cell--off"></i>{{ __('off') }}</span>
+            <span class="rp-note">{{ __('Cells show free hours · :v1 h a working day', ['v1' => $num($hoursPerDay)]) }}</span>
         </div>
     </div>
 
@@ -71,13 +71,13 @@
             <table class="rp-grid">
                 <thead>
                     <tr>
-                        <th class="rp-name">Employee</th>
+                        <th class="rp-name">{{ __('Employee') }}</th>
                         @foreach ($columns as $c)
                             @if ($unit === 'day')
                                 @php $d = \Carbon\Carbon::parse($c['start']); @endphp
                                 <th class="{{ $c['start'] === $thisStart ? 'is-now' : '' }} {{ $d->isMonday() && !$loop->first ? 'rp-wk' : '' }}">{{ $d->format('D') }}<b>{{ $d->format('d M') }}</b></th>
                             @elseif ($unit === 'week')
-                                <th class="{{ $c['start'] === $thisStart ? 'is-now' : '' }}"><a href="{{ $plannerUrl(['unit' => 'day', 'from' => $c['start']]) }}" class="rp-drill" title="See this week day by day">Week of<b>{{ $c['label'] }}</b></a></th>
+                                <th class="{{ $c['start'] === $thisStart ? 'is-now' : '' }}"><a href="{{ $plannerUrl(['unit' => 'day', 'from' => $c['start']]) }}" class="rp-drill" title="{{ __('See this week day by day') }}">{{ __('Week of') }}<b>{{ $c['label'] }}</b></a></th>
                             @else
                                 <th class="{{ $c['start'] === $thisStart ? 'is-now' : '' }}"><b>{{ $c['label'] }}</b></th>
                             @endif
@@ -99,7 +99,7 @@
                                 <td class="{{ $unit === 'day' && \Carbon\Carbon::parse($c['start'])->isMonday() && !$loop->first ? 'rp-wk' : '' }}">
                                     <span class="rp-cell pd-cell--{{ $tone($p) }}" data-tip="{{ collect($p['byProject'])->map(fn ($h, $pid) => ($projectNames[$pid] ?? 'Project') . ': ' . $num($h) . ' h')->implode("\n") ?: 'Nothing booked' }}&#10;{{ $num($p['booked']) }} of {{ $num($p['capacity']) }} h booked">
                                         @if ($p['capacity'] <= 0 && $p['booked'] <= 0)
-                                            off
+                                            {{ __('off') }}
                                         @else
                                             <b>{{ $num($p['free']) }}</b><small>{{ $unit === 'day' ? 'of ' . $num($p['capacity']) . ' h' : 'h free' }}</small>
                                         @endif
@@ -108,7 +108,7 @@
                             @endforeach
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $columns->count() + 1 }}" class="p-4"><x-cards.no-record icon="users" message="No one here. Try Everyone, or another filter." /></td></tr>
+                        <tr><td colspan="{{ $columns->count() + 1 }}" class="p-4"><x-cards.no-record icon="users" message="{{ __('No one here. Try Everyone, or another filter.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

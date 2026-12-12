@@ -1,16 +1,16 @@
 @include('crm::partials.styles')
 <div class="crm-panel" id="tn-import">
-    <div class="crm-panel-head"><h4>Import tenders</h4></div>
+    <div class="crm-panel-head"><h4>{{ __('Import tenders') }}</h4></div>
     <ol class="f-13 pl-3">
-        <li>Download the <a href="{{ route('crm.tenders.import.template') }}" class="no-swap" download>template</a> and fill one row per tender ("How to fill" tab).</li>
-        <li>Upload it: every row is checked like the tender form; duplicates (same reference number, or same title and authority) are shown before anything is saved.</li>
-        <li>Import the rows that passed.</li>
+        <li>{{ __('Download the') }} <a href="{{ route('crm.tenders.import.template') }}" class="no-swap" download>{{ __('template') }}</a> {{ __('and fill one row per tender ("How to fill" tab).') }}</li>
+        <li>{{ __('Upload it: every row is checked like the tender form; duplicates (same reference number, or same title and authority) are shown before anything is saved.') }}</li>
+        <li>{{ __('Import the rows that passed.') }}</li>
     </ol>
     <form id="tn-import-form" class="crm-form" enctype="multipart/form-data" onsubmit="event.preventDefault(); tnPreview()">
         @csrf
-        <div class="form-group"><label for="ti-sheet">Filled template <sup>*</sup></label>
+        <div class="form-group"><label for="ti-sheet">{{ __('Filled template') }} <sup>*</sup></label>
             <input type="file" name="sheet" id="ti-sheet" class="form-control" accept=".xlsx,.xls,.csv" style="padding-top: 7px"></div>
-        <div class="crm-actions"><button type="submit" class="btn btn-secondary rounded f-14" id="tn-preview-go"><i class="fa fa-search mr-1"></i>Check the sheet</button></div>
+        <div class="crm-actions"><button type="submit" class="btn btn-secondary rounded f-14" id="tn-preview-go"><i class="fa fa-search mr-1"></i>{{ __('Check the sheet') }}</button></div>
     </form>
     <div id="tn-preview" class="mt-4"></div>
 </div>

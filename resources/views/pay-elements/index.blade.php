@@ -134,22 +134,22 @@
 
                 <div class="card bg-white border-0 b-shadow-4 mb-3">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">Give an element for {{ $monthName }}</h6>
+                        <h6 class="mb-0 f-14">{{ __('Give an element for :v1', ['v1' => $monthName]) }}</h6>
                         <p class="mb-0 f-12 text-lightest">
                             {{ $cycle->start->format('d M Y') }} to {{ $cycle->end->format('d M Y') }}
                             &middot; pick who it is for, then an amount each. It shows on the payroll
-                            estimate straight away and on the payslip once that is issued.
+                            {{ __('estimate straight away and on the payslip once that is issued.') }}
                         </p>
                     </div>
                     <div class="card-body p-3">
                         @if ($activeTypes === [])
                             <p class="f-13 text-lightest mb-0">
-                                No element types yet. Add one on the <strong>Element types</strong> tab first.
+                                No element types yet. Add one on the <strong>{{ __('Element types') }}</strong> tab first.
                             </p>
                         @else
                             <div class="row align-items-end">
                                 <div class="col-md-3 mb-2">
-                                    <label class="f-12 text-dark-grey">Element</label>
+                                    <label class="f-12 text-dark-grey">{{ __('Element') }}</label>
                                     <select id="assign-type" class="form-control f-14">
                                         @foreach ($activeTypes as $type)
                                             <option value="{{ $type->id }}" data-kind="{{ $type->kind }}"
@@ -162,7 +162,7 @@
                                 <div class="col-md-5 mb-2">
                                     <label class="f-12 text-dark-grey">@lang('app.employee')</label>
                                     <select id="assign-employees" class="form-control f-14" multiple
-                                            data-live-search="true" title="Nobody yet">
+                                            data-live-search="true" title="{{ __('Nobody yet') }}">
                                         @foreach ($employees as $employee)
                                             <option value="{{ $employee->id }}"
                                                     data-department="{{ $employee->department_id }}">
@@ -172,9 +172,9 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4 mb-2">
-                                    <label class="f-12 text-dark-grey">Or everyone in a division</label>
+                                    <label class="f-12 text-dark-grey">{{ __('Or everyone in a division') }}</label>
                                     <select id="assign-department" class="form-control f-14">
-                                        <option value="">Choose a division…</option>
+                                        <option value="">{{ __('Choose a division…') }}</option>
                                         @foreach ($departments as $id => $name)
                                             <option value="{{ $id }}">{{ $name }}</option>
                                         @endforeach
@@ -186,24 +186,24 @@
                                 <hr class="my-2">
                                 <div class="row align-items-end">
                                     <div class="col-md-3 mb-2">
-                                        <label class="f-12 text-dark-grey">Same amount for everyone</label>
+                                        <label class="f-12 text-dark-grey">{{ __('Same amount for everyone') }}</label>
                                         <div class="input-group">
                                             <input type="number" step="0.01" min="0" class="form-control f-14" id="fill-all"
                                                    placeholder="0.00">
                                             <div class="input-group-append">
-                                                <button class="btn btn-outline-secondary f-13" type="button" id="fill-all-go">Fill</button>
+                                                <button class="btn btn-outline-secondary f-13" type="button" id="fill-all-go">{{ __('Fill') }}</button>
                                             </div>
                                         </div>
-                                        <span class="f-11 text-lightest">Each row can still be changed.</span>
+                                        <span class="f-11 text-lightest">{{ __('Each row can still be changed.') }}</span>
                                     </div>
                                     <div class="col-md-6 mb-2">
-                                        <label class="f-12 text-dark-grey">Note (optional, shows on hover)</label>
+                                        <label class="f-12 text-dark-grey">{{ __('Note (optional, shows on hover)') }}</label>
                                         <input type="text" class="form-control f-14" id="assign-note" maxlength="255"
-                                               placeholder="e.g. 14 hours, approved by Ops">
+                                               placeholder="{{ __('e.g. 14 hours, approved by Ops') }}">
                                     </div>
                                     <div class="col-md-3 mb-2">
                                         <button type="button" class="btn btn-primary f-14 w-100" id="assign-save">
-                                            <i class="fa fa-check mr-1"></i> Save <span id="assign-count"></span>
+                                            <i class="fa fa-check mr-1"></i> {{ __('Save') }} <span id="assign-count"></span>
                                         </button>
                                     </div>
                                 </div>
@@ -214,7 +214,7 @@
                                     </table>
                                 </div>
                                 <p class="f-11 text-lightest mb-0 mt-1">
-                                    A row left blank or at nil is skipped. Rows total
+                                    {{ __('A row left blank or at nil is skipped. Rows total') }}
                                     <strong id="assign-total">₹0.00</strong>.
                                 </p>
                             </div>
@@ -224,7 +224,7 @@
 
                 <div class="card bg-white border-0 b-shadow-4 mb-3" id="period-lines">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">What is already on {{ $monthName }}</h6>
+                        <h6 class="mb-0 f-14">{{ __('What is already on :v1', ['v1' => $monthName]) }}</h6>
                         <p class="mb-0 f-12 text-lightest">
                             Credits {{ $money($totals['earnings']) }} &middot;
                             debits {{ $money($totals['deductions']) }} &middot;
@@ -236,11 +236,11 @@
                             <thead>
                                 <tr>
                                     <th>@lang('app.employee')</th>
-                                    <th>Element</th>
-                                    <th>Type</th>
-                                    <th class="text-right">Amount</th>
-                                    <th>Where it came from</th>
-                                    <th>Payslip</th>
+                                    <th>{{ __('Element') }}</th>
+                                    <th>{{ __('Type') }}</th>
+                                    <th class="text-right">{{ __('Amount') }}</th>
+                                    <th>{{ __('Where it came from') }}</th>
+                                    <th>{{ __('Payslip') }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -271,20 +271,20 @@
                                                     {{ ucfirst($line->approval_status ?: 'issued') }}
                                                 </span>
                                             @else
-                                                <span class="f-12 text-lightest">not issued yet</span>
+                                                <span class="f-12 text-lightest">{{ __('not issued yet') }}</span>
                                             @endif
                                         </td>
                                         <td class="text-right">
                                             @unless ($line->payslip_id)
                                                 <a href="#" class="remove-line text-lightest" data-id="{{ $line->id }}"
-                                                   title="Remove this line">&times;</a>
+                                                   title="{{ __('Remove this line') }}">&times;</a>
                                             @endunless
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="7" class="text-center text-lightest p-4 f-13">
-                                            Nothing extra on {{ $monthName }} yet.
+                                            {{ __('Nothing extra on') }} {{ $monthName }} {{ __('yet.') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -294,7 +294,7 @@
                     @if ($linesPage->hasPages())
                         <div class="d-flex justify-content-between align-items-center flex-wrap px-3 py-3 border-top f-12">
                             <span class="text-lightest">
-                                Showing {{ $linesPage->firstItem() }}–{{ $linesPage->lastItem() }} of {{ $linesPage->total() }} lines
+                                {{ __('Showing') }} {{ $linesPage->firstItem() }}–{{ $linesPage->lastItem() }} of {{ $linesPage->total() }} {{ __('lines') }}
                             </span>
                             <div class="period-pager">{{ $linesPage->onEachSide(1)->links() }}</div>
                         </div>
@@ -306,33 +306,33 @@
             <div class="tab-pane fade {{ $tab === 'types' ? 'show active' : '' }}" id="tab-types">
                 <div class="card bg-white border-0 b-shadow-4 mb-3">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">Add an element type</h6>
+                        <h6 class="mb-0 f-14">{{ __('Add an element type') }}</h6>
                         <p class="mb-0 f-12 text-lightest">
                             A credit is paid on top of salary; a debit is taken off. The name is what the
-                            employee reads on the payslip.
+                            {{ __('employee reads on the payslip.') }}
                         </p>
                     </div>
                     <div class="card-body p-3">
                         <div class="row align-items-end">
                             <div class="col-md-3 mb-2">
-                                <label class="f-12 text-dark-grey">Name</label>
+                                <label class="f-12 text-dark-grey">{{ __('Name') }}</label>
                                 <input type="text" class="form-control f-14" id="type-name" maxlength="100"
-                                       placeholder="e.g. Night shift allowance">
+                                       placeholder="{{ __('e.g. Night shift allowance') }}">
                             </div>
                             <div class="col-md-2 mb-2">
-                                <label class="f-12 text-dark-grey">Credit or debit</label>
+                                <label class="f-12 text-dark-grey">{{ __('Credit or debit') }}</label>
                                 <select id="type-kind" class="form-control f-14">
-                                    <option value="earning">Credit — paid on top</option>
-                                    <option value="deduction">Debit — taken off</option>
+                                    <option value="earning">{{ __('Credit — paid on top') }}</option>
+                                    <option value="deduction">{{ __('Debit — taken off') }}</option>
                                 </select>
                             </div>
                             <div class="col-md-2 mb-2">
-                                <label class="f-12 text-dark-grey">Usual amount (optional)</label>
+                                <label class="f-12 text-dark-grey">{{ __('Usual amount (optional)') }}</label>
                                 <input type="number" step="0.01" min="0" class="form-control f-14" id="type-default"
                                        placeholder="0.00">
                             </div>
                             <div class="col-md-3 mb-2">
-                                <label class="f-12 text-dark-grey">Note (optional)</label>
+                                <label class="f-12 text-dark-grey">{{ __('Note (optional)') }}</label>
                                 <input type="text" class="form-control f-14" id="type-note" maxlength="255">
                             </div>
                             <div class="col-md-2 mb-2">
@@ -343,7 +343,7 @@
                             <div class="col-12">
                                 <label class="f-12 text-lightest mb-0">
                                     <input type="checkbox" id="type-arrangement" value="1">
-                                    Can be recovered over several months (an advance, a loan)
+                                    {{ __('Can be recovered over several months (an advance, a loan)') }}
                                 </label>
                             </div>
                         </div>
@@ -352,12 +352,12 @@
                         <table class="table table-hover mb-0 f-13 element-table">
                             <thead>
                                 <tr>
-                                    <th>Element</th>
-                                    <th>Type</th>
-                                    <th class="text-right">Usual amount</th>
-                                    <th>Over several months</th>
-                                    <th>Note</th>
-                                    <th>Status</th>
+                                    <th>{{ __('Element') }}</th>
+                                    <th>{{ __('Type') }}</th>
+                                    <th class="text-right">{{ __('Usual amount') }}</th>
+                                    <th>{{ __('Over several months') }}</th>
+                                    <th>{{ __('Note') }}</th>
+                                    <th>{{ __('Status') }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -386,7 +386,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7" class="text-center text-lightest p-4 f-13">No element types yet.</td>
+                                        <td colspan="7" class="text-center text-lightest p-4 f-13">{{ __('No element types yet.') }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -399,21 +399,21 @@
             <div class="tab-pane fade {{ $tab === 'rules' ? 'show active' : '' }}" id="tab-rules">
                 <div class="card bg-white border-0 b-shadow-4 mb-3">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">Recurring earnings: pay an amount every month, automatically</h6>
+                        <h6 class="mb-0 f-14">{{ __('Recurring earnings: pay an amount every month, automatically') }}</h6>
                         <p class="mb-0 f-12 text-lightest">
                             "Everyone in Gis Division gets ₹1,000 a month." The rule adds one line per employee
-                            per pay period, from the month it starts until it is stopped. Two rules reaching the
-                            same person both apply, each as its own line, so the payslip always says where an
-                            amount came from.
+                            {{ __('per pay period, from the month it starts until it is stopped. Two rules reaching the') }}
+                            {{ __('same person both apply, each as its own line, so the payslip always says where an') }}
+                            {{ __('amount came from.') }}
                         </p>
                     </div>
                     <div class="card-body pe-form">
                         @if ($activeTypes === [])
-                            <p class="f-13 text-lightest mb-0">Add an element type first.</p>
+                            <p class="f-13 text-lightest mb-0">{{ __('Add an element type first.') }}</p>
                         @else
                             <div class="pe-grid">
                                 <div class="pe-field">
-                                    <label>Element</label>
+                                    <label>{{ __('Element') }}</label>
                                     <select id="rule-type" class="form-control f-14">
                                         @foreach (collect($activeTypes)->where('kind', 'earning') as $type)
                                             <option value="{{ $type->id }}" data-default="{{ $type->default_amount }}">
@@ -423,17 +423,17 @@
                                     </select>
                                 </div>
                                 <div class="pe-field">
-                                    <label>Who it is for</label>
+                                    <label>{{ __('Who it is for') }}</label>
                                     <select id="rule-scope" class="form-control f-14">
-                                        <option value="everyone">Everyone</option>
-                                        <option value="department">A division</option>
-                                        <option value="designation">A designation</option>
-                                        <option value="group">A group</option>
-                                        <option value="employee">One employee</option>
+                                        <option value="everyone">{{ __('Everyone') }}</option>
+                                        <option value="department">{{ __('A division') }}</option>
+                                        <option value="designation">{{ __('A designation') }}</option>
+                                        <option value="group">{{ __('A group') }}</option>
+                                        <option value="employee">{{ __('One employee') }}</option>
                                     </select>
                                 </div>
                                 <div class="pe-field" id="rule-target-wrap" style="display:none">
-                                    <label>Which one</label>
+                                    <label>{{ __('Which one') }}</label>
                                     <select id="rule-target" class="form-control f-14" data-live-search="true" data-size="8"></select>
                                     {{-- "A division": the standard Division drop-down options (divisions in bold,
                                          sub divisions indented with their division; search finds either) --}}
@@ -442,13 +442,13 @@
                                     </template>
                                 </div>
                                 <div class="pe-field">
-                                    <label>Amount each period (₹)</label>
+                                    <label>{{ __('Amount each period (₹)') }}</label>
                                     <input type="number" step="0.01" min="0.01" class="form-control f-14" id="rule-amount" placeholder="1000">
                                 </div>
                             </div>
                             <div class="pe-grid mt-3">
                                 <div class="pe-field">
-                                    <label>First period</label>
+                                    <label>{{ __('First period') }}</label>
                                     <div class="pe-pair">
                                         <select id="rule-start-month" class="form-control f-14">
                                             @foreach (range(1, 12) as $m)
@@ -464,10 +464,10 @@
                                     <small class="pe-hint" id="rule-start-cycle"></small>
                                 </div>
                                 <div class="pe-field">
-                                    <label>Last period <span class="pe-opt">optional</span></label>
+                                    <label>{{ __('Last period') }} <span class="pe-opt">{{ __('optional') }}</span></label>
                                     <div class="pe-pair">
                                         <select id="rule-end-month" class="form-control f-14">
-                                            <option value="">No end</option>
+                                            <option value="">{{ __('No end') }}</option>
                                             @foreach (range(1, 12) as $m)
                                                 <option value="{{ $m }}">{{ \Carbon\Carbon::create(null, $m, 1)->format('M') }}</option>
                                             @endforeach
@@ -478,16 +478,16 @@
                                             @endforeach
                                         </select>
                                     </div>
-                                    <small class="pe-hint">Leave as "No end" to run until stopped</small>
+                                    <small class="pe-hint">{{ __('Leave as "No end" to run until stopped') }}</small>
                                 </div>
                                 <div class="pe-field pe-wide">
-                                    <label>Note <span class="pe-opt">shows on the payslip line</span></label>
+                                    <label>{{ __('Note') }} <span class="pe-opt">{{ __('shows on the payslip line') }}</span></label>
                                     <input type="text" class="form-control f-14" id="rule-note" maxlength="255"
-                                           placeholder="e.g. Site allowance agreed for the Gis team">
+                                           placeholder="{{ __('e.g. Site allowance agreed for the Gis team') }}">
                                 </div>
                             </div>
                             <div class="pe-actions">
-                                <button type="button" class="btn btn-primary f-14" id="rule-save"><i class="fa fa-plus mr-1"></i> Add recurring earning</button>
+                                <button type="button" class="btn btn-primary f-14" id="rule-save"><i class="fa fa-plus mr-1"></i> {{ __('Add recurring earning') }}</button>
                             </div>
                         @endif
                     </div>
@@ -495,13 +495,13 @@
                         <table class="table table-hover mb-0 f-13 element-table">
                             <thead>
                                 <tr>
-                                    <th>Element</th>
-                                    <th>Who it is for</th>
-                                    <th class="text-right">Each period</th>
-                                    <th>From</th>
-                                    <th>Until</th>
-                                    <th class="text-right">Paid out so far</th>
-                                    <th>Status</th>
+                                    <th>{{ __('Element') }}</th>
+                                    <th>{{ __('Who it is for') }}</th>
+                                    <th class="text-right">{{ __('Each period') }}</th>
+                                    <th>{{ __('From') }}</th>
+                                    <th>{{ __('Until') }}</th>
+                                    <th class="text-right">{{ __('Paid out so far') }}</th>
+                                    <th>{{ __('Status') }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -517,7 +517,7 @@
                                         <td>{{ $rule->ends_on ? \Carbon\Carbon::parse($rule->ends_on)->format('d M Y') : 'no end' }}</td>
                                         <td class="text-right">
                                             {{ number_format($rule->paid_out, 2) }}
-                                            <span class="f-11 text-lightest d-block">{{ $rule->times }} line(s)</span>
+                                            <span class="f-11 text-lightest d-block">{{ __(':v1 line(s)', ['v1' => $rule->times]) }}</span>
                                         </td>
                                         <td>
                                             <span class="badge badge-{{ $rule->status === 'active' ? 'success' : 'light border' }}"
@@ -527,14 +527,14 @@
                                         </td>
                                         <td class="text-right">
                                             @if ($rule->status === 'active')
-                                                <button type="button" class="btn btn-sm btn-outline-danger pe-stop stop-rule" data-id="{{ $rule->id }}"><i class="fa fa-stop-circle mr-1"></i>Stop</button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger pe-stop stop-rule" data-id="{{ $rule->id }}"><i class="fa fa-stop-circle mr-1"></i>{{ __('Stop') }}</button>
                                             @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="8" class="text-center text-lightest p-4 f-13">
-                                            No recurring earnings yet. Anything added here is paid every period on its own.
+                                            {{ __('No recurring earnings yet. Anything added here is paid every period on its own.') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -548,24 +548,24 @@
             <div class="tab-pane fade {{ $tab === 'groups' ? 'show active' : '' }}" id="tab-groups">
                 <div class="card bg-white border-0 b-shadow-4 mb-3">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">Groups</h6>
+                        <h6 class="mb-0 f-14">{{ __('Groups') }}</h6>
                         <p class="mb-0 f-12 text-lightest">
-                            A named set of people a rule can be pointed at — the night shift, the site team,
-                            whoever is on a particular allowance. Saving a group with the same name again replaces
-                            its members.
+                            {{ __('A named set of people a rule can be pointed at — the night shift, the site team,') }}
+                            {{ __('whoever is on a particular allowance. Saving a group with the same name again replaces') }}
+                            {{ __('its members.') }}
                         </p>
                     </div>
                     <div class="card-body p-3">
                         <div class="row align-items-end">
                             <div class="col-md-3 mb-2">
-                                <label class="f-12 text-dark-grey">Name</label>
+                                <label class="f-12 text-dark-grey">{{ __('Name') }}</label>
                                 <input type="text" class="form-control f-14" id="group-name" maxlength="100"
-                                       placeholder="e.g. Night shift">
+                                       placeholder="{{ __('e.g. Night shift') }}">
                             </div>
                             <div class="col-md-5 mb-2">
-                                <label class="f-12 text-dark-grey">Members</label>
+                                <label class="f-12 text-dark-grey">{{ __('Members') }}</label>
                                 <select id="group-members" class="form-control f-14" multiple
-                                        data-live-search="true" title="Nobody yet">
+                                        data-live-search="true" title="{{ __('Nobody yet') }}">
                                     @foreach ($employees as $employee)
                                         <option value="{{ $employee->id }}">
                                             {{ $employee->name }}{{ $employee->employee_card_id ? ' · ' . $employee->employee_card_id : '' }}
@@ -574,7 +574,7 @@
                                 </select>
                             </div>
                             <div class="col-md-2 mb-2">
-                                <label class="f-12 text-dark-grey">Note (optional)</label>
+                                <label class="f-12 text-dark-grey">{{ __('Note (optional)') }}</label>
                                 <input type="text" class="form-control f-14" id="group-note" maxlength="255">
                             </div>
                             <div class="col-md-2 mb-2">
@@ -588,9 +588,9 @@
                         <table class="table table-hover mb-0 f-13 element-table">
                             <thead>
                                 <tr>
-                                    <th>Group</th>
-                                    <th>Members</th>
-                                    <th>Note</th>
+                                    <th>{{ __('Group') }}</th>
+                                    <th>{{ __('Members') }}</th>
+                                    <th>{{ __('Note') }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -606,14 +606,14 @@
                                         <td class="text-right">
                                             <a href="#" class="edit-group f-12 mr-2" data-id="{{ $group->id }}"
                                                data-name="{{ $group->name }}" data-note="{{ $group->note }}"
-                                               data-members="{{ collect($group->members)->pluck('id')->implode(',') }}">Edit</a>
-                                            <a href="#" class="delete-group f-12 text-red" data-id="{{ $group->id }}">Remove</a>
+                                               data-members="{{ collect($group->members)->pluck('id')->implode(',') }}">{{ __('Edit') }}</a>
+                                            <a href="#" class="delete-group f-12 text-red" data-id="{{ $group->id }}">{{ __('Remove') }}</a>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="4" class="text-center text-lightest p-4 f-13">
-                                            No groups yet.
+                                            {{ __('No groups yet.') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -627,11 +627,11 @@
             <div class="tab-pane fade {{ $tab === 'arrangements' ? 'show active' : '' }}" id="tab-arrangements">
                 <div class="card bg-white border-0 b-shadow-4 mb-3">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">Recoveries: take an advance or loan back, a little each month</h6>
+                        <h6 class="mb-0 f-14">{{ __('Recoveries: take an advance or loan back, a little each month') }}</h6>
                         <p class="mb-0 f-12 text-lightest">
-                            ₹30,000 advanced, ₹5,000 a month: one instalment is taken each pay period, the last
-                            one trimmed to whatever is left, and it stops of its own accord. Leave the total
-                            blank for something that runs every month until it is stopped.
+                            {{ __('₹30,000 advanced, ₹5,000 a month: one instalment is taken each pay period, the last') }}
+                            {{ __('one trimmed to whatever is left, and it stops of its own accord. Leave the total') }}
+                            {{ __('blank for something that runs every month until it is stopped.') }}
                         </p>
                     </div>
                     <div class="card-body pe-form">
@@ -647,7 +647,7 @@
                                 </select>
                             </div>
                             <div class="pe-field">
-                                <label>Element</label>
+                                <label>{{ __('Element') }}</label>
                                 <select id="arr-type" class="form-control f-14">
                                     @foreach (collect($activeTypes)->where('kind', 'deduction') as $type)
                                         <option value="{{ $type->id }}" @selected($type->allows_arrangement)>
@@ -657,17 +657,17 @@
                                 </select>
                             </div>
                             <div class="pe-field">
-                                <label>Total (₹) <span class="pe-opt">blank = no end</span></label>
+                                <label>{{ __('Total (₹)') }} <span class="pe-opt">{{ __('blank = no end') }}</span></label>
                                 <input type="number" step="0.01" min="0" class="form-control f-14" id="arr-total" placeholder="30000">
                             </div>
                             <div class="pe-field">
-                                <label>Each month (₹)</label>
+                                <label>{{ __('Each month (₹)') }}</label>
                                 <input type="number" step="0.01" min="0.01" class="form-control f-14" id="arr-instalment" placeholder="5000">
                             </div>
                         </div>
                         <div class="pe-grid mt-3">
                             <div class="pe-field">
-                                <label>First period</label>
+                                <label>{{ __('First period') }}</label>
                                 <div class="pe-pair">
                                     <select id="arr-start-month" class="form-control f-14">
                                         @foreach (range(1, 12) as $m)
@@ -683,13 +683,13 @@
                                 <small class="pe-hint" id="arr-start-cycle"></small>
                             </div>
                             <div class="pe-field pe-wide3">
-                                <label>Note <span class="pe-opt">optional</span></label>
+                                <label>{{ __('Note') }} <span class="pe-opt">{{ __('optional') }}</span></label>
                                 <input type="text" class="form-control f-14" id="arr-note" maxlength="255"
-                                       placeholder="e.g. advance paid on 2 October by bank transfer">
+                                       placeholder="{{ __('e.g. advance paid on 2 October by bank transfer') }}">
                             </div>
                         </div>
                         <div class="pe-actions">
-                            <button type="button" class="btn btn-primary f-14" id="arr-save"><i class="fa fa-plus mr-1"></i> Start recovery</button>
+                            <button type="button" class="btn btn-primary f-14" id="arr-save"><i class="fa fa-plus mr-1"></i> {{ __('Start recovery') }}</button>
                         </div>
                     </div>
                     <div class="table-responsive">
@@ -697,13 +697,13 @@
                             <thead>
                                 <tr>
                                     <th>@lang('app.employee')</th>
-                                    <th>Element</th>
-                                    <th class="text-right">Total</th>
-                                    <th class="text-right">Each month</th>
-                                    <th class="text-right">Taken so far</th>
-                                    <th class="text-right">Left</th>
-                                    <th>Started</th>
-                                    <th>Status</th>
+                                    <th>{{ __('Element') }}</th>
+                                    <th class="text-right">{{ __('Total') }}</th>
+                                    <th class="text-right">{{ __('Each month') }}</th>
+                                    <th class="text-right">{{ __('Taken so far') }}</th>
+                                    <th class="text-right">{{ __('Left') }}</th>
+                                    <th>{{ __('Started') }}</th>
+                                    <th>{{ __('Status') }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -732,14 +732,14 @@
                                         <td class="text-right">
                                             @if ($arrangement->status === 'active')
                                                 <button type="button" class="btn btn-sm btn-outline-danger pe-stop cancel-arrangement"
-                                                   data-id="{{ $arrangement->id }}"><i class="fa fa-stop-circle mr-1"></i>Stop</button>
+                                                   data-id="{{ $arrangement->id }}"><i class="fa fa-stop-circle mr-1"></i>{{ __('Stop') }}</button>
                                             @endif
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="9" class="text-center text-lightest p-4 f-13">
-                                            Nothing is being recovered at the moment.
+                                            {{ __('Nothing is being recovered at the moment.') }}
                                         </td>
                                     </tr>
                                 @endforelse

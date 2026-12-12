@@ -45,7 +45,7 @@
                     fieldRequired="true" :fieldPlaceholder="__('modules.employees.employeeIdInfo')"
                     :popover="__('modules.employees.employeeIdHelp')" :fieldReadOnly="$lockIds ? 'true' : 'false'">
                 </x-forms.text>
-                @if ($lockIds)<div class="f-11 text-lightest mt-n2 mb-2">Only Super Admin / Admin / HR can change the IDs.</div>@endif
+                @if ($lockIds)<div class="f-11 text-lightest mt-n2 mb-2">{{ __('Only Super Admin / Admin / HR can change the IDs.') }}</div>@endif
             </div>
             <div class="col-md-4 col-sm-6">
                 <x-forms.select fieldId="salutation" fieldName="salutation" :fieldLabel="__('modules.client.salutation')">
@@ -207,7 +207,7 @@
                 <span class="input-group-text f-14 bg-white-shade">{{ company()->currency->currency_symbol }}</span>
             </x-slot>
             <input type="number" step="0.01" min="0" class="form-control height-35 f-14" name="employee_ctc" id="employee_ctc"
-                value="{{ $e->employee_ctc ?? '' }}" placeholder="Annual CTC">
+                value="{{ $e->employee_ctc ?? '' }}" placeholder="{{ __('Annual CTC') }}">
         </x-forms.input-group>
     </div>
     @include('employees.ajax.partials.onboarding-monthly', ['monthlySalary' => $e->monthly_salary ?? null])
@@ -218,10 +218,10 @@
                 <span class="input-group-text f-14 bg-white-shade">%</span>
             </x-slot>
             <input type="number" step="1" min="0" max="100" class="form-control height-35 f-14" name="basic_for_payroll"
-                id="basic_for_payroll" placeholder="Enter the Basic percentage %" value="{{ $e->basic_for_payroll ?? '' }}"
+                id="basic_for_payroll" placeholder="{{ __('Enter the Basic percentage %') }}" value="{{ $e->basic_for_payroll ?? '' }}"
                 oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)">
         </x-forms.input-group>
-        <small class="form-text text-muted">Whole number, 0–100. Empty uses the payroll default.</small>
+        <small class="form-text text-muted">{{ __('Whole number, 0–100. Empty uses the payroll default.') }}</small>
     </div>
 
     <div class="col-lg-3 col-md-6">
@@ -354,19 +354,19 @@
 <div class="wizard-section-header mt-4 mb-3">
     <div class="wizard-section-icon"><i class="fa fa-phone-alt"></i></div>
     <div>
-        <h5>Emergency Contact Details</h5>
-        <p>People to contact in case of emergency</p>
+        <h5>{{ __('Emergency Contact Details') }}</h5>
+        <p>{{ __('People to contact in case of emergency') }}</p>
     </div>
 </div>
-<label class="f-14 text-dark-grey mb-2 d-block">Add one or more persons to contact in case of emergency</label>
+<label class="f-14 text-dark-grey mb-2 d-block">{{ __('Add one or more persons to contact in case of emergency') }}</label>
 <div class="table-responsive">
     <table class="table table-bordered mb-0" id="emergencyContactTable">
         <thead>
             <tr>
-                <th style="width:50px">S.No</th>
-                <th>Name <span class="text-danger">*</span></th>
-                <th>Relation <span class="text-danger">*</span></th>
-                <th>Contact Number <span class="text-danger">*</span></th>
+                <th style="width:50px">{{ __('S.No') }}</th>
+                <th>{{ __('Name') }} <span class="text-danger">*</span></th>
+                <th>{{ __('Relation') }} <span class="text-danger">*</span></th>
+                <th>{{ __('Contact Number') }} <span class="text-danger">*</span></th>
                 <th style="width:50px"></th>
             </tr>
         </thead>
@@ -377,7 +377,7 @@
                     <td><input type="hidden" name="emergency_id[]" value="{{ $contact->id }}"><input type="text" name="emergency_name[]" class="form-control ec-name" maxlength="100" value="{{ $contact->name }}"></td>
                     <td>
                         <select name="emergency_relation[]" class="form-control ec-relation" data-no-search>
-                            <option value="">-- Select --</option>
+                            <option value="">-- {{ __('Select') }} --</option>
                             @foreach ($relations as $relation)
                                 <option value="{{ $relation }}" @selected($contact->relation === $relation)>{{ $relation }}</option>
                             @endforeach
@@ -385,7 +385,7 @@
                     </td>
                     <td><input type="text" name="emergency_number[]" class="form-control ec-number" maxlength="20" value="{{ $contact->mobile }}"></td>
                     <td class="align-middle text-center">
-                        <button type="button" class="btn btn-sm btn-outline-danger ec-remove-row" title="Remove row"><i class="fa fa-trash"></i></button>
+                        <button type="button" class="btn btn-sm btn-outline-danger ec-remove-row" title="{{ __('Remove row') }}"><i class="fa fa-trash"></i></button>
                     </td>
                 </tr>
             @endforeach

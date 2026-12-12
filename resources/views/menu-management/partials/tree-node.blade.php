@@ -18,7 +18,7 @@
             <div class="menu-info">
                 <div class="menu-name">
                     {{ $menu->name }}
-                    <span class="menu-badge badge-main">Main</span>
+                    <span class="menu-badge badge-main">{{ __('Main') }}</span>
                     <span class="text-muted ml-1" style="font-size: 11px;">#{{ $menu->sort_order }}</span>
                 </div>
                 <div class="menu-meta">
@@ -37,15 +37,15 @@
 
         <div class="menu-actions">
             <button type="button" class="btn-icon btn-add add-child-btn"
-                    data-parent-id="{{ $menu->id }}" title="Add submenu">
+                    data-parent-id="{{ $menu->id }}" title="{{ __('Add submenu') }}">
                 <i class="fa fa-plus"></i>
             </button>
             <button type="button" class="btn-icon btn-edit edit-menu-btn"
-                    data-id="{{ $menu->id }}" title="Edit">
+                    data-id="{{ $menu->id }}" title="{{ __('Edit') }}">
                 <i class="fa fa-pencil-alt"></i>
             </button>
             <button type="button" class="btn-icon btn-delete delete-menu-btn"
-                    data-id="{{ $menu->id }}" title="Delete">
+                    data-id="{{ $menu->id }}" title="{{ __('Delete') }}">
                 <i class="fa fa-trash"></i>
             </button>
         </div>
@@ -68,7 +68,7 @@
                             <div class="menu-info">
                                 <div class="menu-name">
                                     {{ $subMenu->name }}
-                                    <span class="menu-badge badge-sub">Sub</span>
+                                    <span class="menu-badge badge-sub">{{ __('Sub') }}</span>
                                     <span class="text-muted ml-1" style="font-size: 11px;">#{{ $subMenu->sort_order }}</span>
                                 </div>
                                 <div class="menu-meta">
@@ -87,15 +87,15 @@
 
                         <div class="menu-actions">
                             <button type="button" class="btn-icon btn-add add-child-btn"
-                                    data-parent-id="{{ $subMenu->id }}" title="Add child menu">
+                                    data-parent-id="{{ $subMenu->id }}" title="{{ __('Add child menu') }}">
                                 <i class="fa fa-plus"></i>
                             </button>
                             <button type="button" class="btn-icon btn-edit edit-menu-btn"
-                                    data-id="{{ $subMenu->id }}" title="Edit">
+                                    data-id="{{ $subMenu->id }}" title="{{ __('Edit') }}">
                                 <i class="fa fa-pencil-alt"></i>
                             </button>
                             <button type="button" class="btn-icon btn-delete delete-menu-btn"
-                                    data-id="{{ $subMenu->id }}" title="Delete">
+                                    data-id="{{ $subMenu->id }}" title="{{ __('Delete') }}">
                                 <i class="fa fa-trash"></i>
                             </button>
                         </div>
@@ -114,7 +114,7 @@
                                         <div class="menu-info">
                                             <div class="menu-name child">
                                                 {{ $childMenu->name }}
-                                                <span class="menu-badge badge-child">Child</span>
+                                                <span class="menu-badge badge-child">{{ __('Child') }}</span>
                                                 <span class="text-muted ml-1" style="font-size: 10px;">#{{ $childMenu->sort_order }}</span>
                                             </div>
                                             @if ($childMenu->route)
@@ -127,11 +127,11 @@
 
                                     <div class="menu-actions">
                                         <button type="button" class="btn-icon btn-edit edit-menu-btn"
-                                                data-id="{{ $childMenu->id }}" title="Edit">
+                                                data-id="{{ $childMenu->id }}" title="{{ __('Edit') }}">
                                             <i class="fa fa-pencil-alt"></i>
                                         </button>
                                         <button type="button" class="btn-icon btn-delete delete-menu-btn"
-                                                data-id="{{ $childMenu->id }}" title="Delete">
+                                                data-id="{{ $childMenu->id }}" title="{{ __('Delete') }}">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </div>

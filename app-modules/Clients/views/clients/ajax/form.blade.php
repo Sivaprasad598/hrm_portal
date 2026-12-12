@@ -61,7 +61,7 @@
                 <div class="cf-body">
                     {{-- 1. Contact person --}}
                     <div class="cf-card">
-                        <div class="cf-title"><span class="cf-ico"><i class="fa fa-user"></i></span><div><b>Contact person</b><small>Who you deal with at the client</small></div></div>
+                        <div class="cf-title"><span class="cf-ico"><i class="fa fa-user"></i></span><div><b>{{ __('Contact person') }}</b><small>{{ __('Who you deal with at the client') }}</small></div></div>
                         <div class="cf-in row">
                             <div class="col-lg-9">
                                 <div class="row">
@@ -113,7 +113,7 @@
 
                     {{-- 2. Company --}}
                     <div class="cf-card">
-                        <div class="cf-title"><span class="cf-ico"><i class="fa fa-building"></i></span><div><b>Company</b><small>Billing name, tax details and category</small></div></div>
+                        <div class="cf-title"><span class="cf-ico"><i class="fa fa-building"></i></span><div><b>{{ __('Company') }}</b><small>{{ __('Billing name, tax details and category') }}</small></div></div>
                         <div class="cf-in row">
                             <div class="col-md-6">
                                 <x-forms.text fieldId="company_name" :fieldLabel="__('modules.client.companyName')" fieldName="company_name"
@@ -147,7 +147,7 @@
                                     @if ($canManageCategories)
                                         <x-slot name="append">
                                             <button id="addClientCategory" type="button" class="btn btn-outline-secondary border-grey" data-toggle="tooltip"
-                                                data-original-title="Add, rename or delete client categories"><i class="fa fa-plus mr-1"></i>Add / view</button>
+                                                data-original-title="{{ __('Add, rename or delete client categories') }}"><i class="fa fa-plus mr-1"></i>{{ __('Add / view') }}</button>
                                         </x-slot>
                                     @endif
                                 </x-forms.input-group>
@@ -161,7 +161,7 @@
                                     @if ($canManageCategories)
                                         <x-slot name="append">
                                             <button id="addClientSubCategory" type="button" class="btn btn-outline-secondary border-grey" data-toggle="tooltip"
-                                                data-original-title="Add, rename or delete client sub categories"><i class="fa fa-plus mr-1"></i>Add / view</button>
+                                                data-original-title="{{ __('Add, rename or delete client sub categories') }}"><i class="fa fa-plus mr-1"></i>{{ __('Add / view') }}</button>
                                         </x-slot>
                                     @endif
                                 </x-forms.input-group>
@@ -176,7 +176,7 @@
 
                     {{-- 3. Address --}}
                     <div class="cf-card">
-                        <div class="cf-title"><span class="cf-ico"><i class="fa fa-map-marker-alt"></i></span><div><b>Address</b><small>Search the address, or pick Country → State → City → Postal code</small></div></div>
+                        <div class="cf-title"><span class="cf-ico"><i class="fa fa-map-marker-alt"></i></span><div><b>{{ __('Address') }}</b><small>{{ __('Search the address, or pick Country → State → City → Postal code') }}</small></div></div>
                         <div class="cf-in row">
                             <div class="col-md-6 col-lg-3">
                                 <x-forms.select fieldId="country" :fieldLabel="__('app.country')" fieldName="country" search="true">
@@ -199,20 +199,20 @@
                                 <x-forms.label class="mt-3" fieldId="city_select" :fieldLabel="__('modules.stripeCustomerAddress.city')"></x-forms.label>
                                 <div class="form-group mb-0">
                                     <select id="city_select" class="form-control select-picker" data-live-search="true" data-size="8" data-dropup-auto="false" title="--"></select>
-                                    <input type="text" id="city_text" class="form-control d-none" placeholder="Type the city">
+                                    <input type="text" id="city_text" class="form-control d-none" placeholder="{{ __('Type the city') }}">
                                 </div>
                                 <input type="hidden" name="city" id="city" value="{{ $val('city') }}">
-                                <div class="cf-hint"><span class="cf-link" id="city_toggle">Not in the list? Type it</span></div>
+                                <div class="cf-hint"><span class="cf-link" id="city_toggle">{{ __('Not in the list? Type it') }}</span></div>
                             </div>
                             <div class="col-md-6 col-lg-3">
                                 <x-forms.label class="mt-3" fieldId="postal_select" :fieldLabel="__('modules.stripeCustomerAddress.postalCode')"></x-forms.label>
                                 <div class="form-group mb-0">
                                     <select id="postal_select" class="form-control select-picker" data-live-search="true" data-size="8" data-dropup-auto="false"
-                                        title="--" data-live-search-placeholder="Search code or area"></select>
+                                        title="--" data-live-search-placeholder="{{ __('Search code or area') }}"></select>
                                     <input type="text" id="postal_text" class="form-control d-none" placeholder="@lang('placeholders.postalCode')">
                                 </div>
                                 <input type="hidden" name="postal_code" id="postalCode" value="{{ $val('postal_code') }}">
-                                <div class="cf-hint"><span class="cf-link" id="postal_toggle">Not in the list? Type it</span></div>
+                                <div class="cf-hint"><span class="cf-link" id="postal_toggle">{{ __('Not in the list? Type it') }}</span></div>
                             </div>
 
                             <div class="col-md-6">
@@ -220,7 +220,7 @@
                                     <label for="address" class="mb-12">@lang('modules.accountSettings.companyAddress')</label>
                                     @if ($mapKey)
                                         <div class="cf-addr-search mb-2"><span class="cf-search-ico"><i class="fa fa-search"></i></span>
-                                            <input type="text" id="address_search" class="form-control" placeholder="Search the address (Google)" autocomplete="off"></div>
+                                            <input type="text" id="address_search" class="form-control" placeholder="{{ __('Search the address (Google)') }}" autocomplete="off"></div>
                                     @endif
                                     <textarea name="address" id="address" rows="3" class="form-control f-14" placeholder="@lang('placeholders.address')">{{ $val('address') }}</textarea>
                                 </div>
@@ -228,10 +228,10 @@
                             <div class="col-md-6">
                                 <div class="form-group my-3">
                                     <label for="shipping_address" class="mb-12 d-flex justify-content-between w-100">@lang('app.shippingAddress')
-                                        <span class="cf-link font-weight-normal" id="same_as_company">Same as company address</span></label>
+                                        <span class="cf-link font-weight-normal" id="same_as_company">{{ __('Same as company address') }}</span></label>
                                     @if ($mapKey)
                                         <div class="cf-addr-search mb-2"><span class="cf-search-ico"><i class="fa fa-search"></i></span>
-                                            <input type="text" id="shipping_search" class="form-control" placeholder="Search the address (Google)" autocomplete="off"></div>
+                                            <input type="text" id="shipping_search" class="form-control" placeholder="{{ __('Search the address (Google)') }}" autocomplete="off"></div>
                                     @endif
                                     <textarea name="shipping_address" id="shipping_address" rows="3" class="form-control f-14" placeholder="@lang('placeholders.address')">{{ $editing ? ($d->shipping_address ?? '') : ($lead->address ?? '') }}</textarea>
                                 </div>
@@ -241,7 +241,7 @@
 
                     {{-- 4. Portal access --}}
                     <div class="cf-card">
-                        <div class="cf-title"><span class="cf-ico"><i class="fa fa-key"></i></span><div><b>Portal access</b><small>Whether the client can sign in, and their emails</small></div></div>
+                        <div class="cf-title"><span class="cf-ico"><i class="fa fa-key"></i></span><div><b>{{ __('Portal access') }}</b><small>{{ __('Whether the client can sign in, and their emails') }}</small></div></div>
                         <div class="cf-in row">
                             <div class="col-md-4">
                                 <div class="form-group my-3">
@@ -298,7 +298,7 @@
                                 @if (function_exists('sms_setting') && sms_setting()->telegram_status)
                                     <div class="col-md-6">
                                         <x-forms.number fieldName="telegram_user_id" fieldId="telegram_user_id" :fieldValue="$editing ? $client->telegram_user_id : null"
-                                            fieldLabel="<i class='fab fa-telegram'></i> {{ __('sms::modules.telegramUserId') }}" :popover="__('sms::modules.userIdInfo')" />
+                                            fieldLabel="<i class='fab fa-telegram'></i> sms::modules.telegramUserId" :popover="__('sms::modules.userIdInfo')" />
                                     </div>
                                 @endif
                                 @if ($canNote)

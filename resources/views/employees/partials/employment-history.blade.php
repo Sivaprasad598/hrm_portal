@@ -13,7 +13,7 @@
             <div>
                 <strong class="f-14">
                     {{ $p->period_no == 1 ? 'Joined' : 'Rejoined' }} {{ $show($p->joined_on) ?? '—' }}
-                    @if ($p->left_on) — left {{ $show($p->left_on) }} @elseif ($isCurrent) — <span class="text-success">current</span> @endif
+                    @if ($p->left_on) — left {{ $show($p->left_on) }} @elseif ($isCurrent) — <span class="text-success">{{ __('current') }}</span> @endif
                 </strong>
                 <div class="f-12 text-dark-grey">
                     {{ collect([$p->designation_name, $p->department_name, $p->employee_code ? 'ID ' . $p->employee_code : null])->filter()->implode(' · ') }}
@@ -21,9 +21,9 @@
                 </div>
                 @if ($p->left_on)
                     <div class="f-12 text-dark-grey mt-1">
-                        Exit: {{ ucfirst($p->exit_type ?? 'other') }}{{ $p->exit_reason ? ' — ' . $p->exit_reason : '' }}
+                        {{ __('Exit') }}: {{ ucfirst($p->exit_type ?? 'other') }}{{ $p->exit_reason ? ' — ' . $p->exit_reason : '' }}
                         @if ($p->settlement_status)
-                            · Settlement {{ $p->settlement_status }}{{ $p->settlement_amount ? ' (' . company()->currency->currency_symbol . number_format((float) $p->settlement_amount, 2) . ')' : '' }}
+                            · {{ __('Settlement') }} {{ $p->settlement_status }}{{ $p->settlement_amount ? ' (' . company()->currency->currency_symbol . number_format((float) $p->settlement_amount, 2) . ')' : '' }}
                         @endif
                     </div>
                 @endif
@@ -31,13 +31,13 @@
 
             @if ($p->left_on)
                 <div class="f-12 text-right">
-                    <span class="text-lightest d-block">Eligible for rehire</span>
+                    <span class="text-lightest d-block">{{ __('Eligible for rehire') }}</span>
                     @if ($canEdit)
                         <select class="form-control form-control-sm d-inline-block w-auto rehire-flag" data-no-search
                                 data-url="{{ route('employees.rejoin.eligibility', $p->id) }}">
-                            <option value="" @selected($p->eligible_for_rehire === null)>Not decided</option>
-                            <option value="1" @selected((string) $p->eligible_for_rehire === '1')>Yes</option>
-                            <option value="0" @selected((string) $p->eligible_for_rehire === '0')>No</option>
+                            <option value="" @selected($p->eligible_for_rehire === null)>{{ __('Not decided') }}</option>
+                            <option value="1" @selected((string) $p->eligible_for_rehire === '1')>{{ __('Yes') }}</option>
+                            <option value="0" @selected((string) $p->eligible_for_rehire === '0')>{{ __('No') }}</option>
                         </select>
                     @else
                         <strong>{{ $p->eligible_for_rehire === null ? 'Not decided' : ((string) $p->eligible_for_rehire === '1' ? 'Yes' : 'No') }}</strong>
@@ -50,7 +50,7 @@
         </div>
     </div>
 @empty
-    <p class="f-13 text-lightest mb-0">No employment on record.</p>
+    <p class="f-13 text-lightest mb-0">{{ __('No employment on record.') }}</p>
 @endforelse
 
 @once

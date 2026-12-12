@@ -29,35 +29,35 @@
     <form method="GET" action="{{ route('crm.leads.board') }}" id="ld-board-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
         <div class="row align-items-end">
             <div class="col-md-3 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Owner</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Owner') }}</label>
                 <select name="owner" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Service line</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Service line') }}</label>
                 <select name="line" class="form-control select-picker">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach (Options::pairs('service_line') as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-6 col-12 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Company, person, LD-">
+                <label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Company, person, LD-') }}">
             </div>
         </div>
     </form>
 
     @if ($canAdd)
-        <a href="{{ route('crm.leads.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>Add Lead</a>
+        <a href="{{ route('crm.leads.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Add Lead') }}</a>
     @endif
     <a href="{{ route('crm.leads.index') }}" class="openRightModal d-none" id="ld-panel-link" aria-hidden="true"></a>
 
     <div class="crm-chips">
-        <a href="{{ route('crm.leads.index', request()->only(['owner', 'line', 'search'])) }}" class="crm-chip"><i class="fa fa-list"></i>List</a>
-        <span class="crm-chip is-active"><i class="fa fa-columns"></i>Board</span>
-        <span class="crm-muted ml-2 align-self-center">Drag a card to move it. Closed columns show the last 90 days.</span>
+        <a href="{{ route('crm.leads.index', request()->only(['owner', 'line', 'search'])) }}" class="crm-chip"><i class="fa fa-list"></i>{{ __('List') }}</a>
+        <span class="crm-chip is-active"><i class="fa fa-columns"></i>{{ __('Board') }}</span>
+        <span class="crm-muted ml-2 align-self-center">{{ __('Drag a card to move it. Closed columns show the last 90 days.') }}</span>
     </div>
 
     @php
@@ -73,7 +73,7 @@
         @foreach ($columns as $status => $col)
             <div class="rc-col {{ $col['count'] ? '' : 'rc-col--empty' }}" data-status="{{ $status }}" style="--c: {{ $col['colour'] }}">
                 <div class="rc-col-head">
-                    <b class="f-13">{{ $col['label'] }}</b>
+                    <b class="f-13">{{ __t($col['label']) }}</b>
                     <span class="crm-count">{{ $col['count'] }}</span>
                 </div>
                 <div class="rc-col-body">
@@ -90,16 +90,16 @@
                             </div>
                             <div class="ld-card-meta">{{ $l->number }} · {{ Leads::name($l) }} · {{ Leads::lines()[$l->service_line] ?? $l->service_line }}</div>
                             <div class="ld-card-meta">{{ $l->owner_name ?: '--' }}{{ $l->estimated_value !== null ? ' · ' . $l->currency . ' ' . number_format((float) $l->estimated_value) : '' }}
-                                @if ($l->handoff_status === 'pending') · <span class="text-warning">waiting acceptance</span>@endif</div>
+                                @if ($l->handoff_status === 'pending') · <span class="text-warning">{{ __('waiting acceptance') }}</span>@endif</div>
                             @if (in_array($l->status, Leads::OPEN, true) && $l->next_action)
                                 <div class="ld-card-next {{ $late ? 'is-late' : '' }}"><i class="fa fa-flag mr-1"></i>{{ $l->next_action }} · {{ \Carbon\Carbon::parse($l->next_action_date)->format($fmt) }}</div>
                             @endif
                         </div>
                     @empty
-                        <div class="rc-empty">No leads</div>
+                        <div class="rc-empty">{{ __('No leads') }}</div>
                     @endforelse
                     @if ($col['count'] > $per)
-                        <a href="{{ route('crm.leads.index', ['status' => $status] + request()->only(['owner', 'line', 'search'])) }}" class="d-block text-center f-13 py-2">+{{ $col['count'] - $per }} more in the list</a>
+                        <a href="{{ route('crm.leads.index', ['status' => $status] + request()->only(['owner', 'line', 'search'])) }}" class="d-block text-center f-13 py-2">{{ __('+:v1 more in the list', ['v1' => $col['count'] - $per]) }}</a>
                     @endif
                 </div>
             </div>

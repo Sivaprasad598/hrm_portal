@@ -45,7 +45,7 @@
                         <input type="date" name="end_date" id="filter_end_date" value="{{ $endDate }}" class="form-control f-14">
                     </div>
                     <div class="col-md-2 mb-2">
-                        <label class="f-12 text-dark-grey">Device</label>
+                        <label class="f-12 text-dark-grey">{{ __('Device') }}</label>
                         <select name="controller_code" class="form-control f-14">
                             <option value="">@lang('app.all')</option>
                             @foreach ($devices as $code => $name)
@@ -99,7 +99,7 @@
                     </button>
 
                     <span class="f-12 text-lightest">
-                        {{ number_format($punchCount) }} punch(es) stored for this range
+                        {{ number_format($punchCount) }} {{ __('punch(es) stored for this range') }}
                     </span>
                 </div>
             </form>
@@ -109,14 +109,14 @@
                     <thead>
                         <tr>
                             <th class="f-12">@lang('app.employee')</th>
-                            <th class="f-12">Emp ID</th>
+                            <th class="f-12">{{ __('Emp ID') }}</th>
                             <th class="f-12">@lang('app.date')</th>
-                            <th class="f-12">First In</th>
-                            <th class="f-12">Last Out</th>
-                            <th class="f-12">Work Hrs</th>
-                            <th class="f-12">Sessions</th>
-                            <th class="f-12">Device</th>
-                            <th class="f-12">Punches</th>
+                            <th class="f-12">{{ __('First In') }}</th>
+                            <th class="f-12">{{ __('Last Out') }}</th>
+                            <th class="f-12">{{ __('Work Hrs') }}</th>
+                            <th class="f-12">{{ __('Sessions') }}</th>
+                            <th class="f-12">{{ __('Device') }}</th>
+                            <th class="f-12">{{ __('Punches') }}</th>
                             <th class="f-12">@lang('app.status')</th>
                             <th class="f-12">ERP</th>
                         </tr>
@@ -129,7 +129,7 @@
                                         {{ $record->user->name }}
                                     @else
                                         <span class="text-red">{{ $record->employee_name ?: '--' }}</span>
-                                        <span class="badge badge-danger f-11 ml-1">Unmatched</span>
+                                        <span class="badge badge-danger f-11 ml-1">{{ __('Unmatched') }}</span>
                                     @endif
                                 </td>
                                 <td class="f-13">{{ $record->emp_id }}</td>
@@ -139,7 +139,7 @@
                                     @if ($record->last_out)
                                         {{ $record->last_out->format(company()->time_format) }}
                                     @else
-                                        <span class="text-yellow" title="No exit punch recorded">--</span>
+                                        <span class="text-yellow" title="{{ __('No exit punch recorded') }}">--</span>
                                     @endif
                                 </td>
                                 <td class="f-13">{{ $record->work_hour ?: '--' }}</td>
@@ -175,7 +175,7 @@
                                     @if ($collapsed > 0)
                                         <span class="text-lightest f-11"
                                               title="{{ $collapsed }} of these repeat the punch before them (same direction, same controller, within {{ \App\Services\Iapp\Timeline\DayTimeline::COLLAPSE_SECONDS }}s), so {{ $record->punch_count }} are counted towards the day's figures.">
-                                            ({{ $record->punch_count }} counted)
+                                            ({{ $record->punch_count }} {{ __('counted') }})
                                         </span>
                                     @endif
                                 </td>
@@ -192,17 +192,17 @@
                                     @if ($record->erp_written ?? false)
                                         <span class="badge badge-success f-11"
                                               title="Attendance Sync has written this day into the ERP's attendance.">
-                                            In Attendance
+                                            {{ __('In Attendance') }}
                                         </span>
                                     @elseif (is_null($record->user_id))
                                         <span class="badge badge-danger f-11"
-                                              title="This device code is not mapped to an employee, so the day cannot be written.">
-                                            Unmapped
+                                              title="{{ __('This device code is not mapped to an employee, so the day cannot be written.') }}">
+                                            {{ __('Unmapped') }}
                                         </span>
                                     @else
                                         <span class="badge badge-secondary f-11"
-                                              title="Mapped, but Attendance Sync has not written this day yet.">
-                                            Not Synced
+                                              title="{{ __('Mapped, but Attendance Sync has not written this day yet.') }}">
+                                            {{ __('Not Synced') }}
                                         </span>
                                     @endif
                                 </td>
@@ -212,7 +212,7 @@
                                 <td colspan="11" class="text-center py-5">
                                     <p class="mb-1 f-15 text-dark-grey">@lang('messages.noRecordFound')</p>
                                     <p class="mb-0 f-13 text-lightest">
-                                        Choose a date range and use <strong>Pull from Device</strong> to fetch it.
+                                        Choose a date range and use <strong>{{ __('Pull from Device') }}</strong> to fetch it.
                                     </p>
                                 </td>
                             </tr>

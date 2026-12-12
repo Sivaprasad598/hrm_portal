@@ -4,7 +4,7 @@
     <div class="bg-white rounded border">
         <div class="d-flex align-items-center p-20 border-bottom-grey">
             <i class="fa fa-check-circle text-success f-21 mr-2"></i>
-            <h4 class="mb-0 f-21 font-weight-normal">Import finished</h4>
+            <h4 class="mb-0 f-21 font-weight-normal">{{ __('Import finished') }}</h4>
         </div>
 
         <div class="p-20">
@@ -28,30 +28,30 @@
 
             @if ($result['skipped'])
                 <div class="alert alert-warning f-13 mb-3">
-                    {{ $result['skipped'] }} row(s) were not imported (for example an EMP ID used twice). They are listed, with the reason,
+                    {{ $result['skipped'] }} {{ __('row(s) were not imported (for example an EMP ID used twice). They are listed, with the reason') }},
                     in the file below; fix them in the sheet and import it again - employees already added are updated, not duplicated.
                 </div>
             @endif
 
-            <h6 class="f-15 mb-2">Done for every employee</h6>
+            <h6 class="f-15 mb-2">{{ __('Done for every employee') }}</h6>
             <ul class="f-14 text-dark-grey mb-3 pl-3">
-                <li>Access role from the designation (Settings → Designations), on top of the Employee role.</li>
-                <li>General Shift from the joining date (or the current salary period for earlier joiners).</li>
-                <li>Leave balances worked out from each joining date. No email was sent to anyone.</li>
+                <li>{{ __('Access role from the designation (Settings → Designations), on top of the Employee role.') }}</li>
+                <li>{{ __('General Shift from the joining date (or the current salary period for earlier joiners).') }}</li>
+                <li>{{ __('Leave balances worked out from each joining date. No email was sent to anyone.') }}</li>
             </ul>
 
-            <h6 class="f-15 mb-2">Next</h6>
+            <h6 class="f-15 mb-2">{{ __('Next') }}</h6>
             <ol class="f-14 text-dark-grey mb-0 pl-3">
-                <li><a href="{{ route('biometric.employees') }}">Biometric → Employee Mapping</a>: <strong>Upload device employee list</strong>
-                    (the biometric Employee report), then <strong>Sync all employees</strong>.</li>
-                <li>Fix what is listed in the file below under Employees → Edit (missing emails, account numbers Excel rounded, invalid PAN / Aadhaar…).</li>
+                <li><a href="{{ route('biometric.employees') }}">{{ __('Biometric → Employee Mapping') }}</a>: <strong>{{ __('Upload device employee list') }}</strong>
+                    (the biometric Employee report), then <strong>{{ __('Sync all employees') }}</strong>.</li>
+                <li>{{ __('Fix what is listed in the file below under Employees → Edit (missing emails, account numbers Excel rounded, invalid PAN / Aadhaar…).') }}</li>
             </ol>
         </div>
 
         <div class="d-flex flex-wrap align-items-center p-20 border-top-grey">
-            <x-forms.link-primary :link="route('employees.index')" icon="users" class="mr-3 mb-2 mb-md-0">Go to Employees</x-forms.link-primary>
-            <x-forms.link-secondary :link="route('biometric.employees')" icon="fingerprint" class="mr-3 mb-2 mb-md-0">Employee Mapping</x-forms.link-secondary>
-            <x-forms.link-secondary :link="route('employees.import.report')" icon="download">Download what still needs fixing</x-forms.link-secondary>
+            <x-forms.link-primary :link="route('employees.index')" icon="users" class="mr-3 mb-2 mb-md-0">{{ __('Go to Employees') }}</x-forms.link-primary>
+            <x-forms.link-secondary :link="route('biometric.employees')" icon="fingerprint" class="mr-3 mb-2 mb-md-0">{{ __('Employee Mapping') }}</x-forms.link-secondary>
+            <x-forms.link-secondary :link="route('employees.import.report')" icon="download">{{ __('Download what still needs fixing') }}</x-forms.link-secondary>
         </div>
     </div>
 </div>

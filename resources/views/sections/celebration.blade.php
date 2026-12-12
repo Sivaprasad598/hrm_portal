@@ -29,7 +29,7 @@
                     <p>{{ $c['text'] }}</p>
                 </div>
             @endforeach
-            <button type="button" id="celebrate-close">Thank you!</button>
+            <button type="button" id="celebrate-close">{{ __('Thank you!') }}</button>
         </div>
     </div>
     <canvas id="celebrate-confetti"></canvas>

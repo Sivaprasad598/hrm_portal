@@ -1,7 +1,7 @@
 <x-form id="createCurrencyKey">
     <div class="modal-header">
         <h5 class="modal-title" id="modelHeading">@lang('modules.accountSettings.currencyConverterKey')</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span
                 aria-hidden="true">×</span></button>
     </div>
     <div class="modal-body">
@@ -38,19 +38,19 @@
             <div class="col-sm-12 col-lg-6">
                 <x-forms.select fieldId="currency_key_version" fieldLabel="Version" fieldName="currency_key_version">
                     <option {{ (global_setting()->currency_key_version == 'free' ? 'selected' : '')  }} value="free">
-                        Free
+                        {{ __('Free') }}
                     </option>
                     <option {{ (global_setting()->currency_key_version == 'paid' ? 'selected' : '')  }} value="paid">
-                        Paid
+                        {{ __('Paid') }}
                     </option>
                     <option {{ (global_setting()->currency_key_version == 'prepaid' ? 'selected' : '')  }} value="prepaid">
-                        Prepaid
+                        {{ __('Prepaid') }}
                     </option>
                     <option {{ (global_setting()->currency_key_version == 'premium' ? 'selected' : '')  }} value="premium">
-                        Premium
+                        {{ __('Premium') }}
                     </option>
                     <option {{ (global_setting()->currency_key_version == 'dedicated' ? 'selected' : '')  }} value="dedicated">
-                        Dedicated
+                        {{ __('Dedicated') }}
                     </option>
                 </x-forms.select>
             </div>

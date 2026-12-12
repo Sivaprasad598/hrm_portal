@@ -14,13 +14,13 @@
         <h5 class="f-14 font-weight-600 text-dark-grey mb-0">Service &amp; Repairs</h5>
         @if ($live)
             <a href="{{ route('assets.service-form', $asset->id) }}" class="btn btn-sm btn-outline-primary openRightModal">
-                <i class="fa fa-tools mr-1"></i>Log Service / Repair</a>
+                <i class="fa fa-tools mr-1"></i>{{ __('Log Service / Repair') }}</a>
         @endif
     </div>
 
     <div class="d-flex flex-wrap f-13 mb-2">
         <div class="mr-4 mb-1">
-            <span class="text-dark-grey">Next service:</span>
+            <span class="text-dark-grey">{{ __('Next service:') }}</span>
             @if ($asset->next_service_on && $live)
                 {!! \App\Models\Asset::dueBadge($asset->next_service_on) !!}
             @else
@@ -28,21 +28,21 @@
             @endif
         </div>
         <div class="mr-4 mb-1">
-            <span class="text-dark-grey">Service every:</span>
+            <span class="text-dark-grey">{{ __('Service every:') }}</span>
             {{ $asset->service_interval_months ? $asset->service_interval_months . ' month(s)' : 'not set' }}
-            <a href="{{ route('assets.edit', $asset->id) }}" class="openRightModal f-12 ml-1">change</a>
+            <a href="{{ route('assets.edit', $asset->id) }}" class="openRightModal f-12 ml-1">{{ __('change') }}</a>
         </div>
-        <div class="mr-4 mb-1"><span class="text-dark-grey">Spent on repairs:</span> {{ number_format($repairCost, 2) }}</div>
-        <div class="mb-1"><span class="text-dark-grey">On servicing:</span> {{ number_format($serviceCost, 2) }}</div>
+        <div class="mr-4 mb-1"><span class="text-dark-grey">{{ __('Spent on repairs:') }}</span> {{ number_format($repairCost, 2) }}</div>
+        <div class="mb-1"><span class="text-dark-grey">{{ __('On servicing:') }}</span> {{ number_format($serviceCost, 2) }}</div>
     </div>
 
     @if ($asset->services->isEmpty())
-        <p class="f-13 text-dark-grey mb-3">No service or repair recorded.</p>
+        <p class="f-13 text-dark-grey mb-3">{{ __('No service or repair recorded.') }}</p>
     @else
         <div class="table-responsive mb-3">
             <table class="table table-sm table-bordered f-13 mb-0">
                 <thead class="bg-light"><tr>
-                    <th>Type</th><th>Vendor</th><th>Sent</th><th>Completed</th><th class="text-right">Cost</th><th>Notes</th><th></th>
+                    <th>{{ __('Type') }}</th><th>{{ __('Vendor') }}</th><th>{{ __('Sent') }}</th><th>{{ __('Completed') }}</th><th class="text-right">{{ __('Cost') }}</th><th>{{ __('Notes') }}</th><th></th>
                 </tr></thead>
                 <tbody>
                 @foreach ($asset->services as $s)
@@ -54,17 +54,17 @@
                             @if ($s->completed_on)
                                 {{ $s->completed_on->format($fmt) }}
                             @else
-                                <span class="badge badge-warning">Open, {{ (int) $s->sent_on->diffInDays(now()) }} day(s)</span>
+                                <span class="badge badge-warning">{{ __('Open, :v1 day(s)', ['v1' => (int) $s->sent_on->diffInDays(now())]) }}</span>
                             @endif
                         </td>
                         <td class="text-right">{{ $s->cost !== null ? number_format((float) $s->cost, 2) : '--' }}</td>
                         <td>{{ \Illuminate\Support\Str::limit($s->notes, 80) ?: '--' }}</td>
                         <td class="text-nowrap text-right">
                             @if ($s->billUrl())
-                                <a href="{{ $s->billUrl() }}" target="_blank" title="Bill"><i class="fa fa-file-invoice"></i></a>
+                                <a href="{{ $s->billUrl() }}" target="_blank" title="{{ __('Bill') }}"><i class="fa fa-file-invoice"></i></a>
                             @endif
                             @if (!$s->completed_on)
-                                <a href="{{ route('assets.service-complete-form', $s->id) }}" class="openRightModal ml-2 f-12 font-weight-600">Complete</a>
+                                <a href="{{ route('assets.service-complete-form', $s->id) }}" class="openRightModal ml-2 f-12 font-weight-600">{{ __('Complete') }}</a>
                             @endif
                         </td>
                     </tr>
@@ -76,24 +76,24 @@
 
     {{-- ---------------- Renewals ---------------- --}}
     <div class="d-flex justify-content-between align-items-center border-top-grey pt-3 mb-2">
-        <h5 class="f-14 font-weight-600 text-dark-grey mb-0">Renewals</h5>
+        <h5 class="f-14 font-weight-600 text-dark-grey mb-0">{{ __('Renewals') }}</h5>
         @if ($live)
             <a href="{{ route('assets.renewal-form', $asset->id) }}" class="btn btn-sm btn-outline-primary openRightModal">
-                <i class="fa fa-plus mr-1"></i>Add Renewal</a>
+                <i class="fa fa-plus mr-1"></i>{{ __('Add Renewal') }}</a>
         @endif
     </div>
 
     @if ($asset->warranty_until && $live)
-        <p class="f-13 mb-2"><span class="text-dark-grey">Warranty:</span> {!! \App\Models\Asset::dueBadge($asset->warranty_until) !!}</p>
+        <p class="f-13 mb-2"><span class="text-dark-grey">{{ __('Warranty:') }}</span> {!! \App\Models\Asset::dueBadge($asset->warranty_until) !!}</p>
     @endif
 
     @if ($current->isEmpty())
-        <p class="f-13 text-dark-grey mb-2">No AMC, insurance, RC / PUC or licence recorded.</p>
+        <p class="f-13 text-dark-grey mb-2">{{ __('No AMC, insurance, RC / PUC or licence recorded.') }}</p>
     @else
         <div class="table-responsive mb-2">
             <table class="table table-sm table-bordered f-13 mb-0">
                 <thead class="bg-light"><tr>
-                    <th>What</th><th>Provider</th><th>Reference</th><th>Period</th><th>Expires</th><th class="text-right">Cost</th><th></th>
+                    <th>{{ __('What') }}</th><th>{{ __('Provider') }}</th><th>{{ __('Reference') }}</th><th>{{ __('Period') }}</th><th>{{ __('Expires') }}</th><th class="text-right">{{ __('Cost') }}</th><th></th>
                 </tr></thead>
                 <tbody>
                 @foreach ($current as $r)
@@ -106,13 +106,13 @@
                         <td class="text-right">{{ $r->cost !== null ? number_format((float) $r->cost, 2) : '--' }}</td>
                         <td class="text-nowrap text-right">
                             @if ($r->documentUrl())
-                                <a href="{{ $r->documentUrl() }}" target="_blank" title="Document"><i class="fa fa-file-alt"></i></a>
+                                <a href="{{ $r->documentUrl() }}" target="_blank" title="{{ __('Document') }}"><i class="fa fa-file-alt"></i></a>
                             @endif
                             @if ($live)
                                 <a href="{{ route('assets.renewal-form', ['asset' => $asset->id, 'renew' => $r->id]) }}"
-                                   class="openRightModal ml-2 f-12 font-weight-600">Renew</a>
+                                   class="openRightModal ml-2 f-12 font-weight-600">{{ __('Renew') }}</a>
                             @endif
-                            <a href="javascript:;" class="delete-renewal text-danger ml-2" data-renewal-id="{{ $r->id }}" title="Remove"><i class="fa fa-trash"></i></a>
+                            <a href="javascript:;" class="delete-renewal text-danger ml-2" data-renewal-id="{{ $r->id }}" title="{{ __('Remove') }}"><i class="fa fa-trash"></i></a>
                         </td>
                     </tr>
                 @endforeach
@@ -123,7 +123,7 @@
 
     @if ($past->isNotEmpty())
         <details class="f-13 mb-2">
-            <summary class="text-dark-grey">Earlier periods ({{ $past->count() }})</summary>
+            <summary class="text-dark-grey">{{ __('Earlier periods (:v1)', ['v1' => $past->count()]) }}</summary>
             <table class="table table-sm f-12 mt-2 mb-0">
                 <tbody>
                 @foreach ($past as $r)

@@ -7,27 +7,27 @@
     <div class="col-sm-12">
         <x-form id="return-asset-form">
             <div class="add-client bg-white rounded">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">Take Return</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Take Return') }}</h4>
 
                 <div class="row p-20">
                     <div class="col-12">
                         <div class="p-3 rounded d-flex justify-content-between flex-wrap" style="background:#f8f9fa">
                             <div class="mr-3">
-                                <p class="f-12 text-dark-grey mb-1">Asset</p>
+                                <p class="f-12 text-dark-grey mb-1">{{ __('Asset') }}</p>
                                 <p class="f-14 mb-0"><strong>{{ $asset->name }}</strong> ({{ $asset->asset_code }})</p>
                             </div>
                             <div class="mr-3">
-                                <p class="f-12 text-dark-grey mb-1">Held by</p>
+                                <p class="f-12 text-dark-grey mb-1">{{ __('Held by') }}</p>
                                 <p class="f-14 mb-0"><strong>{{ $assignment->user?->name }}</strong></p>
                             </div>
                             <div>
-                                <p class="f-12 text-dark-grey mb-1">Since</p>
+                                <p class="f-12 text-dark-grey mb-1">{{ __('Since') }}</p>
                                 <p class="f-14 mb-0">{{ $assignment->assigned_on->format($fmt) }}
                                     · handed over {{ strtolower(\App\Models\Asset::CONDITIONS[$assignment->condition_out] ?? (string) $assignment->condition_out) }}</p>
                             </div>
                         </div>
                         @if ($assignment->assign_notes)
-                            <p class="f-12 text-dark-grey mt-2 mb-0">Hand-over notes: {{ $assignment->assign_notes }}</p>
+                            <p class="f-12 text-dark-grey mt-2 mb-0">{{ __('Hand-over notes: :v1', ['v1' => $assignment->assign_notes]) }}</p>
                         @endif
                     </div>
 
@@ -37,9 +37,9 @@
                     </div>
                     <div class="col-md-4">
                         <x-forms.select fieldId="back_to" fieldLabel="Outcome" fieldName="back_to" :fieldRequired="true">
-                            <option value="available">Returned, back in stock</option>
-                            <option value="repair">Returned, needs repair</option>
-                            <option value="lost">Not returned, lost</option>
+                            <option value="available">{{ __('Returned, back in stock') }}</option>
+                            <option value="repair">{{ __('Returned, needs repair') }}</option>
+                            <option value="lost">{{ __('Not returned, lost') }}</option>
                         </x-forms.select>
                     </div>
                     <div class="col-md-4 return-condition">
@@ -60,7 +60,7 @@
                 </div>
 
                 <x-form-actions>
-                    <x-forms.button-primary id="save-return" class="mr-3" icon="check">Save Return</x-forms.button-primary>
+                    <x-forms.button-primary id="save-return" class="mr-3" icon="check">{{ __('Save Return') }}</x-forms.button-primary>
                     <x-forms.button-secondary id="cancel-return">@lang('app.cancel')</x-forms.button-secondary>
                 </x-form-actions>
             </div>

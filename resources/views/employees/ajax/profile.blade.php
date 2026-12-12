@@ -88,14 +88,14 @@ $viewAppreciationPermission = user()->permission('view_appreciation');
                                                 {{-- Generate One Payslip for this employee (Payroll -> Payslip Calculator) --}}
                                                 @if ($employee->status === 'active' && !$employee->employeeDetail?->last_date
                                                     && \App\Services\Access\PayrollAccess::can('prepare'))
-                                                    <a class="dropdown-item" href="{{ route('payslips.index', ['generate' => 1, 'card_id' => $employee->employeeDetail?->employee_id ?: $employee->id]) }}">Generate Payslip</a>
+                                                    <a class="dropdown-item" href="{{ route('payslips.index', ['generate' => 1, 'card_id' => $employee->employeeDetail?->employee_id ?: $employee->id]) }}">{{ __('Generate Payslip') }}</a>
                                                 @endif
                                                 @if (!$employee->employeeDetail?->last_date && \App\Http\Controllers\OfferLetterController::canUse())
-                                                    <a class="dropdown-item generate-offer-letter" href="javascript:;" data-user-id="{{ $employee->id }}">Offer Letter</a>
+                                                    <a class="dropdown-item generate-offer-letter" href="javascript:;" data-user-id="{{ $employee->id }}">{{ __('Offer Letter') }}</a>
                                                 @endif
                                                 @if ($employee->employeeDetail?->last_date && $employee->employeeDetail->last_date->lt(now()->startOfDay())
                                                     && user()->permission('edit_employees') === 'all')
-                                                    <a class="dropdown-item" href="{{ route('employees.rejoin.create', $employee->id) }}">Rejoin</a>
+                                                    <a class="dropdown-item" href="{{ route('employees.rejoin.create', $employee->id) }}">{{ __('Rejoin') }}</a>
                                                 @endif
                                                     @if (module_enabled('Onboarding'))
                                                          @include('onboarding::start-onboarding')
@@ -167,7 +167,7 @@ $viewAppreciationPermission = user()->permission('view_appreciation');
                             $hasLeft = $employee->employeeDetail?->last_date && $employee->employeeDetail->last_date->lt(now()->startOfDay());
                         @endphp
                         @if ($employmentPeriods->count() > 1 || $hasLeft)
-                            <x-cards.data title="Employment History" class="mt-4">
+                            <x-cards.data title="{{ __('Employment History') }}" class="mt-4">
                                 @if ($hasLeft && user()->permission('edit_employees') === 'all')
                                     <x-slot name="action">
                                         <a href="{{ route('employees.rejoin.create', $employee->id) }}" class="btn btn-sm btn-primary">
@@ -187,8 +187,8 @@ $viewAppreciationPermission = user()->permission('view_appreciation');
                         <x-cards.data :title="__('modules.client.profileInfo')" class=" mt-4">
                             <x-slot name="action">
                                 @if(in_array('admin', user_roles()) && !is_null($employee->employeeDetail) && !is_null($employee->employeeDetail->designation_id))
-                                    <a href="{{ route('legacy.page', 'identity_card') . '?id=' . $employee->id . '&designation_id=' . $employee->employeeDetail->designation_id }}" class="btn btn-sm btn-primary">Identity Card</a>
-                                    <a href="{{ route('legacy.page', 'joining_report') . '?page=1&id=' . $employee->id }}" class="btn btn-sm btn-success ml-2">Joining Letter</a>
+                                    <a href="{{ route('legacy.page', 'identity_card') . '?id=' . $employee->id . '&designation_id=' . $employee->employeeDetail->designation_id }}" class="btn btn-sm btn-primary">{{ __('Identity Card') }}</a>
+                                    <a href="{{ route('legacy.page', 'joining_report') . '?page=1&id=' . $employee->id }}" class="btn btn-sm btn-success ml-2">{{ __('Joining Letter') }}</a>
                                 @endif
                             </x-slot>
                             <x-cards.data-row :label="__('modules.employees.employeeId')"
@@ -296,14 +296,14 @@ $viewAppreciationPermission = user()->permission('view_appreciation');
 
                                 @php $resume =\App\Services\Employee\DocumentTypes::latestResume($employee->id); @endphp
                                 <div class="col-12 px-0 pb-3 d-lg-flex d-md-flex d-block">
-                                    <p class="mb-0 text-lightest f-14 w-30 d-inline-block text-capitalize">Resume</p>
+                                    <p class="mb-0 text-lightest f-14 w-30 d-inline-block text-capitalize">{{ __('Resume') }}</p>
                                     <p class="mb-0 text-dark-grey f-14 w-70 text-wrap">
                                         @if ($resume)
                                             <a data-doc-view data-preview-name="{{ $resume->name }}" href="{{ $resume->doc_url }}" target="_blank">{{ $resume->filename ?: $resume->name }}</a>
-                                            <span class="text-lightest f-12 ml-1">uploaded {{ $resume->created_at->translatedFormat(company()->date_format) }}</span>
+                                            <span class="text-lightest f-12 ml-1">{{ __('uploaded') }} {{ $resume->created_at->translatedFormat(company()->date_format) }}</span>
                                         @else
                                             --
-                                            <a class="f-12 ml-2" href="{{ route('employees.show', $employee->id) }}?tab=documents">Upload in Documents</a>
+                                            <a class="f-12 ml-2" href="{{ route('employees.show', $employee->id) }}?tab=documents">{{ __('Upload in Documents') }}</a>
                                         @endif
                                     </p>
                                 </div>

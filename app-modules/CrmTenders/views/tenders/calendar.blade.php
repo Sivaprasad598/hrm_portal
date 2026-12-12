@@ -14,7 +14,7 @@
 @php $tz = company()->timezone; $today = now($tz)->toDateString(); @endphp
 <div class="content-wrapper" data-swap-links>
     <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 10px">
-        <a href="{{ route('crm.tenders.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-list mr-1"></i>Register</a>
+        <a href="{{ route('crm.tenders.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-list mr-1"></i>{{ __('Register') }}</a>
         <a href="{{ route('crm.tenders.calendar', ['month' => $month->copy()->subMonth()->format('Y-m')]) }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-chevron-left"></i></a>
         <h5 class="mb-0">{{ $month->format('F Y') }}</h5>
         <a href="{{ route('crm.tenders.calendar', ['month' => $month->copy()->addMonth()->format('Y-m')]) }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-chevron-right"></i></a>
@@ -31,8 +31,8 @@
             <div class="d {{ $d->month !== $month->month ? 'out' : '' }} {{ $key === $today ? 'today' : '' }}">
                 <b>{{ $d->format('j') }}</b> <span class="d-md-none crm-muted">{{ $d->format('D, d M') }}</span>
                 @foreach ($events[$key] ?? [] as $ev)
-                    <a href="{{ route('crm.tenders.show', $ev['t']->id) }}" class="ev openRightModal" style="--c: {{ $ev['colour'] }}" title="{{ $ev['label'] }} {{ $ev['time'] }} · {{ $ev['t']->number }} {{ $ev['t']->title }}">
-                        {{ $ev['time'] }} {{ $ev['label'] }}: {{ $ev['t']->title }}</a>
+                    <a href="{{ route('crm.tenders.show', $ev['t']->id) }}" class="ev openRightModal" style="--c: {{ $ev['colour'] }}" title="{{ __t($ev['label']) }} {{ $ev['time'] }} · {{ $ev['t']->number }} {{ $ev['t']->title }}">
+                        {{ $ev['time'] }} {{ __t($ev['label']) }}: {{ $ev['t']->title }}</a>
                 @endforeach
             </div>
         @endfor

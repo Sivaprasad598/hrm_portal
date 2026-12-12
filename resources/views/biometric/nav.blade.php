@@ -242,7 +242,7 @@
             @endif
             <button type="button" class="btn-secondary rounded f-14 bio-filter-btn {{ !empty($navFiltersActive) ? 'has-filter' : '' }} {{ !empty($navFiltersOpen) ? 'is-open' : '' }}"
                     onclick="var o=document.body.classList.toggle('bio-filters-open');this.classList.toggle('is-open',o);">
-                <i class="fa fa-filter mr-1"></i>Filters<span class="bio-filter-dot"></span>
+                <i class="fa fa-filter mr-1"></i>{{ __('Filters') }}<span class="bio-filter-dot"></span>
             </button>
         </li>
     @endif

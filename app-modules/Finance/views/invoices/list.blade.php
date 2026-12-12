@@ -13,60 +13,60 @@
     <form method="GET" action="{{ route('invoices.index') }}" id="rc-filter-form" class="bg-white rounded b-shadow-4 p-3 mb-3">
         <div class="row align-items-end">
             <div class="col-md-2 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Financial year</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Financial year') }}</label>
                 <select name="fy" class="form-control select-picker">
                     @foreach ($years as $y)<option value="{{ $y }}" @selected($fy === $y)>20{{ $y }}</option>@endforeach
-                    <option value="all" @selected($fy === 'all')>All years</option>
+                    <option value="all" @selected($fy === 'all')>{{ __('All years') }}</option>
                 </select>
             </div>
             <div class="col-md-2 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Status</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Status') }}</label>
                 <select name="status" class="form-control select-picker">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach (['draft' => 'Draft', 'issued' => 'Issued', 'overdue' => 'Overdue', 'cancelled' => 'Cancelled'] as $k => $l)
                         <option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Client</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Client') }}</label>
                 <select name="client" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($clients as $cl)<option value="{{ $cl->id }}" @selected(request('client') == $cl->id)>{{ $cl->company_name ?: $cl->name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Project</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Project') }}</label>
                 <select name="project" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($projects as $p)<option value="{{ $p->id }}" @selected(request('project') == $p->id)>{{ $p->project_name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Number or client">
+                <label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Number or client') }}">
             </div>
         </div>
     </form>
 
     <div class="d-inline-flex" data-rc-bar>
-        <a href="{{ route('invoices.create') }}" class="btn btn-primary"><i class="fa fa-plus mr-1"></i>New Invoice</a>
-        <a href="{{ route('invoices.settings') }}" class="btn btn-secondary openRightModal ml-2" title="GSTIN, numbering, bank details"><i class="fa fa-cog"></i></a>
+        <a href="{{ route('invoices.create') }}" class="btn btn-primary"><i class="fa fa-plus mr-1"></i>{{ __('New Invoice') }}</a>
+        <a href="{{ route('invoices.settings') }}" class="btn btn-secondary openRightModal ml-2" title="{{ __('GSTIN, numbering, bank details') }}"><i class="fa fa-cog"></i></a>
     </div>
 
     {{-- The year --}}
     <div class="iv-tiles">
-        <div class="iv-tile"><span>Invoiced · {{ $fy === 'all' ? 'all years' : 'FY 20' . $fy }}</span><b>{{ $money($summary['invoiced']) }}</b><small>{{ $summary['count'] }} {{ \Illuminate\Support\Str::plural('invoice', $summary['count']) }} issued</small></div>
-        <div class="iv-tile"><span>GST on them</span><b>{{ $money($summary['tax']) }}</b><small>CGST + SGST + IGST</small></div>
-        <div class="iv-tile {{ $summary['overdue'] > 0 ? 'is-bad' : '' }}"><span>Overdue</span><b>{{ $money($summary['overdue']) }}</b><small>{{ $summary['overdue_count'] }} past the due date</small></div>
-        <div class="iv-tile"><span>Drafts</span><b>{{ $summary['drafts'] }}</b><small>not issued yet</small></div>
+        <div class="iv-tile"><span>{{ __('Invoiced · :v1', ['v1' => $fy === 'all' ? 'all years' : 'FY 20' . $fy]) }}</span><b>{{ $money($summary['invoiced']) }}</b><small>{{ $summary['count'] }} {{ \Illuminate\Support\Str::plural('invoice', $summary['count']) }} {{ __('issued') }}</small></div>
+        <div class="iv-tile"><span>{{ __('GST on them') }}</span><b>{{ $money($summary['tax']) }}</b><small>{{ __('CGST + SGST + IGST') }}</small></div>
+        <div class="iv-tile {{ $summary['overdue'] > 0 ? 'is-bad' : '' }}"><span>{{ __('Overdue') }}</span><b>{{ $money($summary['overdue']) }}</b><small>{{ __(':v1 past the due date', ['v1' => $summary['overdue_count']]) }}</small></div>
+        <div class="iv-tile"><span>{{ __('Drafts') }}</span><b>{{ $summary['drafts'] }}</b><small>{{ __('not issued yet') }}</small></div>
     </div>
 
     <div class="rc-list-card">
         <div class="table-responsive">
             <table class="table iv-table mb-0">
                 <thead>
-                    <tr><th>Invoice</th><th>Client</th><th>Date</th><th>Due</th><th class="text-right">Taxable</th><th class="text-right">GST</th><th class="text-right">Total</th><th>Status</th><th></th></tr>
+                    <tr><th>{{ __('Invoice') }}</th><th>{{ __('Client') }}</th><th>{{ __('Date') }}</th><th>{{ __('Due') }}</th><th class="text-right">{{ __('Taxable') }}</th><th class="text-right">GST</th><th class="text-right">{{ __('Total') }}</th><th>{{ __('Status') }}</th><th></th></tr>
                 </thead>
                 <tbody>
                     @forelse ($invoices as $inv)
@@ -77,6 +77,7 @@
                                 $inv->status === 'canceled' => ['Cancelled', 'red'],
                                 $inv->status === 'paid' => ['Paid', 'green'],
                                 $overdue => ['Overdue', 'amber'],
+                                $inv->status === 'partial' => ['Partly paid', 'blue'],
                                 default => ['Issued', 'blue'],
                             };
                         @endphp
@@ -93,14 +94,14 @@
                             <td class="text-nowrap {{ $overdue ? 'text-danger' : '' }}">{{ \Carbon\Carbon::parse($inv->due_date)->format('d M Y') }}</td>
                             <td class="text-right">{{ $money($inv->sub_total) }}</td>
                             <td class="text-right">{{ $money($inv->cgst + $inv->sgst + $inv->igst) }}<small>{{ $inv->supply_type === 'inter' ? 'IGST' : 'CGST+SGST' }}</small></td>
-                            <td class="text-right"><b>{{ $money($inv->total) }}</b></td>
+                            <td class="text-right"><b>{{ $money($inv->total) }}</b>@if ($inv->status === 'partial')<small>{{ $money($inv->due_amount) }} {{ __('owed') }}</small>@endif</td>
                             <td><span class="iv-pill iv-pill--{{ $tone }}">{{ $label }}</span></td>
                             <td class="text-right text-nowrap">
-                                <a href="{{ route('invoices.download', $inv->id) }}" class="iv-icon" title="Download PDF"><i class="fa fa-file-pdf"></i></a>
+                                <a href="{{ route('invoices.download', $inv->id) }}" class="iv-icon" title="{{ __('Download PDF') }}"><i class="fa fa-file-pdf"></i></a>
                                 @if ($inv->status === 'draft')
-                                    <a href="{{ route('invoices.edit', $inv->id) }}" class="iv-icon" title="Edit"><i class="fa fa-pen"></i></a>
+                                    <a href="{{ route('invoices.edit', $inv->id) }}" class="iv-icon" title="{{ __('Edit') }}"><i class="fa fa-pen"></i></a>
                                 @else
-                                    <a href="{{ route('invoices.create', ['from' => $inv->id]) }}" class="iv-icon" title="Duplicate"><i class="fa fa-copy"></i></a>
+                                    <a href="{{ route('invoices.create', ['from' => $inv->id]) }}" class="iv-icon" title="{{ __('Duplicate') }}"><i class="fa fa-copy"></i></a>
                                 @endif
                             </td>
                         </tr>

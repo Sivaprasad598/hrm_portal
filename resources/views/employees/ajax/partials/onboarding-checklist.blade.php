@@ -2,7 +2,7 @@
      A ticked item needs a document; uploading one ticks it.
      $joiningChecklist: the saved checklist (Edit) or null; $onboardingDocs: overview() or null. --}}
 <p class="f-13 text-dark-grey mb-2">
-    Tick an item when it is received and upload its document — a ticked item cannot be saved without one.
+    {{ __('Tick an item when it is received and upload its document — a ticked item cannot be saved without one.') }}
     PDF, JPG or PNG, up to 5 MB each; several files per item are fine.
 </p>
 @if ($onboardingDocs && collect($onboardingDocs['previous'] ?? [])->isNotEmpty())
@@ -45,7 +45,7 @@
                                data-download="{{ route('employee-docs.download', md5($doc->id)) }}">
                                 <i class="fa fa-paperclip"></i> {{ $doc->filename }}
                             </a>
-                            <a href="javascript:;" class="text-danger remove-existing-doc ml-1" title="Remove">&times;</a>
+                            <a href="javascript:;" class="text-danger remove-existing-doc ml-1" title="{{ __('Remove') }}">&times;</a>
                         </span>
                     @endforeach
                     <input type="file" class="checklist-file f-12 d-block mt-1" id="checklist_file_{{ $key }}"

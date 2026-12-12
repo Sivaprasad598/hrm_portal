@@ -33,8 +33,8 @@
         <div class="col-md-6 mb-3">
             <div class="bg-white p-20 rounded b-shadow-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="f-15 f-w-500 mb-0 text-darkest-grey"><i class="bi bi-laptop text-primary mr-2"></i>Assets</h5>
-                    <a href="{{ route('assets.index') }}" class="f-12">Asset List</a>
+                    <h5 class="f-15 f-w-500 mb-0 text-darkest-grey"><i class="bi bi-laptop text-primary mr-2"></i>{{ __('Assets') }}</h5>
+                    <a href="{{ route('assets.index') }}" class="f-12">{{ __('Asset List') }}</a>
                 </div>
                 <div class="asset-stats">
                     @foreach ([['Total', $assetCounts->sum(), 'text-dark', null], ['Available', $assetCounts['available'] ?? 0, 'text-success', 'available'],
@@ -49,19 +49,19 @@
                     <div class="mt-3 pt-2 border-top-grey f-13">
                         @if ($assetOverdue)
                             <a href="{{ route('assets.assigned', ['overdue' => 1]) }}" class="d-block text-danger">
-                                <i class="fa fa-clock mr-1"></i>{{ $assetOverdue }} asset(s) past their return date</a>
+                                <i class="fa fa-clock mr-1"></i>{{ __(':v1 asset(s) past their return date', ['v1' => $assetOverdue]) }}</a>
                         @endif
                         @if ($assetDueOverdue)
                             <a href="{{ route('assets.index') }}" class="d-block text-danger mt-1">
-                                <i class="fa fa-calendar-times mr-1"></i>{{ $assetDueOverdue }} asset(s) with a service, renewal or warranty overdue</a>
+                                <i class="fa fa-calendar-times mr-1"></i>{{ __(':v1 asset(s) with a service, renewal or warranty overdue', ['v1' => $assetDueOverdue]) }}</a>
                         @endif
                         @if ($assetDueSoon)
                             <a href="{{ route('assets.index') }}" class="d-block text-warning mt-1">
-                                <i class="fa fa-calendar-alt mr-1"></i>{{ $assetDueSoon }} service / renewal date(s) in the next 30 days</a>
+                                <i class="fa fa-calendar-alt mr-1"></i>{{ __(':v1 service / renewal date(s) in the next 30 days', ['v1' => $assetDueSoon]) }}</a>
                         @endif
                         @if ($assetWarranty)
                             <a href="{{ route('assets.index') }}" class="d-block text-warning mt-1">
-                                <i class="fa fa-shield-alt mr-1"></i>Warranty ends within 30 days on {{ $assetWarranty }} asset(s)</a>
+                                <i class="fa fa-shield-alt mr-1"></i>{{ __('Warranty ends within 30 days on :v1 asset(s)', ['v1' => $assetWarranty]) }}</a>
                         @endif
                     </div>
                 @endif
@@ -71,19 +71,19 @@
         <div class="col-md-6 mb-3">
             <div class="bg-white p-20 rounded b-shadow-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="f-15 f-w-500 mb-0 text-darkest-grey"><i class="bi bi-laptop text-primary mr-2"></i>My Assets</h5>
-                    <a href="{{ $myAssetsUrl }}" class="f-12">View all</a>
+                    <h5 class="f-15 f-w-500 mb-0 text-darkest-grey"><i class="bi bi-laptop text-primary mr-2"></i>{{ __('My Assets') }}</h5>
+                    <a href="{{ $myAssetsUrl }}" class="f-12">{{ __('View all') }}</a>
                 </div>
                 @forelse ($myAssets->take(5) as $held)
                     <a href="{{ $myAssetsUrl }}" class="my-asset-row">
                         <span>{{ $held->asset?->name }} <span class="text-dark-grey">({{ $held->asset?->asset_code }})</span></span>
-                        <span class="text-dark-grey text-nowrap">since {{ $held->assigned_on->format(company()->date_format) }}</span>
+                        <span class="text-dark-grey text-nowrap">{{ __('since') }} {{ $held->assigned_on->format(company()->date_format) }}</span>
                     </a>
                 @empty
-                    <p class="f-13 text-dark-grey mb-0">No assets are assigned to you.</p>
+                    <p class="f-13 text-dark-grey mb-0">{{ __('No assets are assigned to you.') }}</p>
                 @endforelse
                 @if ($myAssets->count() > 5)
-                    <a href="{{ $myAssetsUrl }}" class="d-block f-12 mt-2">and {{ $myAssets->count() - 5 }} more</a>
+                    <a href="{{ $myAssetsUrl }}" class="d-block f-12 mt-2">{{ __('and :v1 more', ['v1' => $myAssets->count() - 5]) }}</a>
                 @endif
             </div>
         </div>

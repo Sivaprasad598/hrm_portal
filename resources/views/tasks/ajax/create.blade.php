@@ -95,7 +95,7 @@
                                 @if ($viewTaskCategoryPermission == 'all' || $viewTaskCategoryPermission == 'added')
                                     @foreach ($categories as $category)
                                         <option
-                                            @if (!is_null($task) && $task->task_category_id == $category->id) selected
+                                            @if (!is_null($task) && $task->task_category_id == $category->id) {{ __('selected') }}
                                             @endif value="{{ $category->id }}">{{ html_entity_decode($category->category_name) }}
                                         </option>
 
@@ -202,7 +202,7 @@
                                         }
                                     @endphp
                                     <option
-                                        @if ($columnId == $item->id || ( !is_null($task) && $task->board_column_id == $item->id)) selected
+                                        @if ($columnId == $item->id || ( !is_null($task) && $task->board_column_id == $item->id)) {{ __('selected') }}
                                         @elseif (company()->default_task_status == $item->id) selected @endif value="{{ $item->id }}" data-content = "{{$icon}}">
                                     </option>
                                 @endforeach

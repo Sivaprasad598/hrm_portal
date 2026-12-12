@@ -6,20 +6,20 @@
 @php use AppModules\CrmTenders\Services\Tenders; $tz = company()->timezone; @endphp
 <div class="content-wrapper" data-swap-links>
     <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 10px">
-        <a href="{{ route('crm.tenders.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-list mr-1"></i>Register</a>
+        <a href="{{ route('crm.tenders.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-list mr-1"></i>{{ __('Register') }}</a>
         <form method="GET" action="{{ route('crm.tenders.board') }}" id="tn-board-filter" class="bg-white rounded b-shadow-4 p-3 d-flex" style="gap: 8px">
-            <select name="owner" class="form-control" onchange="PageSwap.submit(this.form)"><option value="">All bid owners</option>
+            <select name="owner" class="form-control" onchange="PageSwap.submit(this.form)"><option value="">{{ __('All bid owners') }}</option>
                 @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select>
-            <select name="type" class="form-control" onchange="PageSwap.submit(this.form)"><option value="">All types</option>
+            <select name="type" class="form-control" onchange="PageSwap.submit(this.form)"><option value="">{{ __('All types') }}</option>
                 @foreach (Tenders::TYPES as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach</select>
         </form>
-        <span class="crm-muted">Drag a card to move it; a move that needs details opens its form. Closed columns show the last 90 days.</span>
+        <span class="crm-muted">{{ __('Drag a card to move it; a move that needs details opens its form. Closed columns show the last 90 days.') }}</span>
     </div>
-    <a href="#" id="tn-panel-link" class="openRightModal d-none">open</a>
+    <a href="#" id="tn-panel-link" class="openRightModal d-none">{{ __('open') }}</a>
     <div class="rc-board tn-board">
         @foreach ($columns as $status => $col)
             <div class="rc-col {{ $col['count'] ? '' : 'rc-col--empty' }}" data-status="{{ $status }}" style="--lane: {{ $col['colour'] }}">
-                <div class="rc-col-head"><b class="f-13">{{ $col['label'] }}</b><span class="crm-count">{{ $col['count'] }}</span></div>
+                <div class="rc-col-head"><b class="f-13">{{ __t($col['label']) }}</b><span class="crm-count">{{ $col['count'] }}</span></div>
                 <div class="rc-col-body">
                     @forelse ($col['cards'] as $t)
                         @php [$band, $days] = Tenders::band($t); @endphp
@@ -32,7 +32,7 @@
                             <div class="crm-muted">{{ $t->owner_name }}{{ $t->scorecard_score !== null ? ' · score ' . $t->scorecard_score : '' }}</div>
                         </div>
                     @empty
-                        <div class="rc-empty">No tenders</div>
+                        <div class="rc-empty">{{ __('No tenders') }}</div>
                     @endforelse
                 </div>
             </div>

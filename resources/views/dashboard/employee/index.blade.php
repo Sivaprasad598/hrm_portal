@@ -195,7 +195,7 @@
                     @if (is_null($currentClockIn) && $checkJoiningDate == true || (is_null($currentClockIn) && $flagbtn == false))
                         <button type="button" class="btn-primary rounded f-15 ml-4" id="clock-in"
                             @if (($cannotLogin || !is_null($msg)) && ($user->isAdmin($user->id) || $user->isEmployee($user->id)))
-                                disabled
+                                {{ __('disabled') }}
                                 data-toggle="tooltip" data-placement="top" title="{{__($msg)}}"
                             @endif
                         ><i
@@ -323,7 +323,7 @@
                                         @if (isset($totalOpenTickets) && in_array('tickets', dashboard_modules()))<i class="fa fa-ticket-alt ml-2 mr-1"></i>{{ $totalOpenTickets }} open tickets @endif
                                     </small>
                                 </div>
-                                <span class="ed-me-go">View profile <i class="fa fa-arrow-right ml-1"></i></span>
+                                <span class="ed-me-go">{{ __('View profile') }} <i class="fa fa-arrow-right ml-1"></i></span>
                             </a>
                         </div>
                         <!-- EMP DASHBOARD INFO END -->

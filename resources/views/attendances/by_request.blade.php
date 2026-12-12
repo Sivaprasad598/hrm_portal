@@ -21,11 +21,11 @@
     <x-filters.filter-box>
         @if ($decides)
             <div class="select-box py-2 d-flex pr-2 border-right-grey border-right-grey-sm-0">
-                <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">Show</p>
+                <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Show') }}</p>
                 <div class="select-status">
                     <select class="form-control select-picker" name="waiting" id="waiting" data-size="8">
-                        <option value="">All I can see</option>
-                        <option value="me" @selected(request('waiting') === 'me')>Waiting for me</option>
+                        <option value="">{{ __('All I can see') }}</option>
+                        <option value="me" @selected(request('waiting') === 'me')>{{ __('Waiting for me') }}</option>
                     </select>
                 </div>
             </div>

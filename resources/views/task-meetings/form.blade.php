@@ -6,7 +6,7 @@
     <h5 class="modal-title">
         {{ $isEdit ? __('modules.tasks.meetingReschedule') : ($followUpOf ? __('modules.tasks.scheduleFollowUp') : __('modules.tasks.requestMeeting')) }}
     </h5>
-    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">×</span></button>
 </div>
 <div class="modal-body">
     <x-form id="save-meeting-form">

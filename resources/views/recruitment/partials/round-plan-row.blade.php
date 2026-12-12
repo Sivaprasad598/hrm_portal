@@ -8,16 +8,16 @@
     <div class="d-flex align-items-center mb-2">
         <span class="rp-no mr-2">{{ is_int($idx) ? $idx + 1 : '' }}</span>
         <input type="text" name="{{ $name }}[name]" class="form-control f-14 font-weight-600" maxlength="100"
-            value="{{ $r?->name }}" placeholder="Round name, e.g. Aptitude test, Technical interview">
+            value="{{ $r?->name }}" placeholder="{{ __('Round name, e.g. Aptitude test, Technical interview') }}">
         <span class="rp-tools text-nowrap ml-2">
-            <a href="javascript:;" class="rp-up" title="Move up"><i class="fa fa-arrow-up"></i></a>
-            <a href="javascript:;" class="rp-down" title="Move down"><i class="fa fa-arrow-down"></i></a>
-            <a href="javascript:;" class="rp-remove text-danger" title="Remove"><i class="fa fa-times"></i></a>
+            <a href="javascript:;" class="rp-up" title="{{ __('Move up') }}"><i class="fa fa-arrow-up"></i></a>
+            <a href="javascript:;" class="rp-down" title="{{ __('Move down') }}"><i class="fa fa-arrow-down"></i></a>
+            <a href="javascript:;" class="rp-remove text-danger" title="{{ __('Remove') }}"><i class="fa fa-times"></i></a>
         </span>
     </div>
     <div class="row">
         <div class="col-md-3 col-6 mb-2">
-            <label>Kind</label>
+            <label>{{ __('Kind') }}</label>
             <select name="{{ $name }}[type]" class="form-control f-14 rp-type">
                 @foreach (\App\Models\RecruitRound::TYPES as $key => $label)
                     <option value="{{ $key }}" @selected($type === $key)>{{ $label }}</option>
@@ -25,7 +25,7 @@
             </select>
         </div>
         <div class="col-md-2 col-6 mb-2">
-            <label>Mode</label>
+            <label>{{ __('Mode') }}</label>
             <select name="{{ $name }}[mode]" class="form-control f-14">
                 @foreach (\App\Models\RecruitInterview::MODES as $key => [$label])
                     <option value="{{ $key }}" @selected(($r?->mode ?? 'in_person') === $key)>{{ $label }}</option>
@@ -33,20 +33,20 @@
             </select>
         </div>
         <div class="col-md-2 col-6 mb-2">
-            <label>Duration</label>
+            <label>{{ __('Duration') }}</label>
             <select name="{{ $name }}[duration]" class="form-control f-14">
                 @foreach (\App\Models\RecruitInterview::DURATIONS as $minutes)
-                    <option value="{{ $minutes }}" @selected((int) ($r?->duration ?? 30) === $minutes)>{{ $minutes }} min</option>
+                    <option value="{{ $minutes }}" @selected((int) ($r?->duration ?? 30) === $minutes)>{{ $minutes }} {{ __('min') }}</option>
                 @endforeach
             </select>
         </div>
         <div class="col-md-2 col-6 mb-2 rp-test-only {{ $type === 'test' ? '' : 'd-none' }}">
-            <label>Out of (marks)</label>
+            <label>{{ __('Out of (marks)') }}</label>
             <input type="number" step="0.5" min="1" name="{{ $name }}[max_marks]" class="form-control f-14" value="{{ $r?->max_marks !== null ? \App\Models\RecruitRound::num($r->max_marks) : '' }}" placeholder="100">
         </div>
         <div class="col-md-3 col-6 mb-2">
             <label class="rp-cut-label">{{ $type === 'test' ? 'Cut-off (marks)' : 'Pass mark (of 5)' }}</label>
-            <input type="number" step="0.1" min="0" name="{{ $name }}[cut_off]" class="form-control f-14" value="{{ $r?->cut_off !== null ? \App\Models\RecruitRound::num($r->cut_off) : '' }}" placeholder="empty: HR decides">
+            <input type="number" step="0.1" min="0" name="{{ $name }}[cut_off]" class="form-control f-14" value="{{ $r?->cut_off !== null ? \App\Models\RecruitRound::num($r->cut_off) : '' }}" placeholder="{{ __('empty: HR decides') }}">
         </div>
         <div class="col-md-6 mb-2">
             <label class="rp-panel-label">{{ $type === 'test' ? 'Conducted / marked by' : 'Interview panel' }}</label>

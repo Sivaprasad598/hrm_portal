@@ -3,7 +3,7 @@
 <div class="acc-area">
     <div class="acc-area-head">
         <h5>{{ $area['label'] }}</h5>
-        <span>{{ $onCount }} of {{ count($area['pages']) }} page{{ count($area['pages']) === 1 ? '' : 's' }} on</span>
+        <span>{{ __(':v1 of :v2 page:v3 on', ['v1' => $onCount, 'v2' => count($area['pages']), 'v3' => count($area['pages']) === 1 ? '' : 's']) }}</span>
     </div>
 
     @foreach ($area['pages'] as $page)
@@ -35,7 +35,7 @@
                         @endif
                     </label>
                 @empty
-                    <span class="acc-none">Open to anyone who has the page</span>
+                    <span class="acc-none">{{ __('Open to anyone who has the page') }}</span>
                 @endforelse
             </div>
         </div>

@@ -43,7 +43,7 @@
             <div>
                 <h4 class="mb-1 f-19 font-weight-normal"><i class="fa fa-file-excel text-success mr-1"></i> {{ $i->file_name ?: 'Attendance upload' }}</h4>
                 <p class="f-13 text-lightest mb-0">
-                    Pay period {{ $i->period_label }} · uploaded by {{ $i->by_name ?: '—' }} on {{ $when->format('d M Y, h:i A') }}
+                    {{ __('Pay period') }} {{ $i->period_label }} · {{ __('uploaded by') }} {{ $i->by_name ?: '—' }} on {{ $when->format('d M Y, h:i A') }}
                 </p>
             </div>
             @php $kept = \App\Services\Imports\UploadedSheets::path($i->stored_file ?? null); @endphp
@@ -57,21 +57,21 @@
                 This upload was saved before uploads kept their days, so they are shown from the attendance it wrote, as it stands now.</p>
         @endif
         <div class="au-tiles">
-            <div class="au-tile"><b class="text-success">{{ $i->days_created }}</b><span>days added</span></div>
-            <div class="au-tile"><b class="text-success">{{ collect($days)->where('state', 'changed')->count() }}</b><span>days corrected</span></div>
-            <div class="au-tile"><b class="{{ collect($days)->where('state', 'absent')->count() ? 'text-red' : 'text-lightest' }}">{{ collect($days)->where('state', 'absent')->count() }}</b><span>marked absent</span></div>
-            <div class="au-tile"><b>{{ count($grid['rows']) }}</b><span>employees</span></div>
-            <div class="au-tile"><b class="{{ $i->days_skipped ? 'text-red' : 'text-lightest' }}">{{ $i->days_skipped }}</b><span>left out when saved</span></div>
+            <div class="au-tile"><b class="text-success">{{ $i->days_created }}</b><span>{{ __('days added') }}</span></div>
+            <div class="au-tile"><b class="text-success">{{ collect($days)->where('state', 'changed')->count() }}</b><span>{{ __('days corrected') }}</span></div>
+            <div class="au-tile"><b class="{{ collect($days)->where('state', 'absent')->count() ? 'text-red' : 'text-lightest' }}">{{ collect($days)->where('state', 'absent')->count() }}</b><span>{{ __('marked absent') }}</span></div>
+            <div class="au-tile"><b>{{ count($grid['rows']) }}</b><span>{{ __('employees') }}</span></div>
+            <div class="au-tile"><b class="{{ $i->days_skipped ? 'text-red' : 'text-lightest' }}">{{ $i->days_skipped }}</b><span>{{ __('left out when saved') }}</span></div>
         </div>
     </div>
 
     @if (!$days)
-        <p class="p-4 text-center text-lightest f-13 mb-0">No days could be found for this upload.</p>
+        <p class="p-4 text-center text-lightest f-13 mb-0">{{ __('No days could be found for this upload.') }}</p>
     @else
         {{-- the register: what the upload saved, by employee and day --}}
         <div class="px-3 pt-3 pb-2 d-flex flex-wrap align-items-center" style="gap: 12px">
-            <h6 class="f-14 mb-0 mr-auto">What it saved</h6>
-            <span class="f-11 text-dark-grey"><b class="au-c au-p">P</b> present &nbsp; <b class="au-c au-hd">HD</b> half day &nbsp; <b class="au-c au-a">A</b> absent &nbsp; <span class="au-none">·</span> not in this upload</span>
+            <h6 class="f-14 mb-0 mr-auto">{{ __('What it saved') }}</h6>
+            <span class="f-11 text-dark-grey"><b class="au-c au-p">P</b> {{ __('present') }} &nbsp; <b class="au-c au-hd">HD</b> {{ __('half day') }} &nbsp; <b class="au-c au-a">A</b> {{ __('absent') }} &nbsp; <span class="au-none">·</span> {{ __('not in this upload') }}</span>
         </div>
         <div class="au-grid-wrap">
             <table class="table table-bordered table-sm mb-0 f-12 au-grid">
@@ -102,18 +102,18 @@
         </div>
 
         {{-- day by day --}}
-        <div class="px-3 pt-3 pb-2"><h6 class="f-14 mb-0">Day by day ({{ count($days) }})</h6></div>
+        <div class="px-3 pt-3 pb-2"><h6 class="f-14 mb-0">{{ __('Day by day (:v1)', ['v1' => count($days)]) }}</h6></div>
         <div class="au-list">
             <table class="table table-hover mb-0 f-13">
-                <thead><tr><th>@lang('app.employee')</th><th>Date</th><th>Saved</th><th>Before</th></tr></thead>
+                <thead><tr><th>@lang('app.employee')</th><th>{{ __('Date') }}</th><th>{{ __('Saved') }}</th><th>{{ __('Before') }}</th></tr></thead>
                 <tbody>
                     @foreach (array_slice($days, 0, $listMax) as $day)
-                        <tr><td>{{ $day['name'] }} <span class="f-11 text-lightest d-block">{{ $day['code'] }}</span></td><td>{{ date('D d M Y', strtotime($day['date'])) }}</td><td><b class="au-c {{ $cls[$day['mark']] ?? 'au-p' }}">{{ $day['mark'] }}</b>@if ($day['state'] === 'absent')<span class="text-red f-12 ml-1">attendance taken off</span>@else<span class="ml-1">{{ $day['in'] }}–{{ $day['out'] }}</span>@if (!empty($day['overnight']))<span class="f-11 text-lightest"> (next day)</span>@endif @endif</td><td>@if ($day['from'])<span class="au-from">{{ $day['from'] }}</span>@else<span class="text-lightest f-12">nothing on record</span>@endif</td></tr>
+                        <tr><td>{{ $day['name'] }} <span class="f-11 text-lightest d-block">{{ $day['code'] }}</span></td><td>{{ date('D d M Y', strtotime($day['date'])) }}</td><td><b class="au-c {{ $cls[$day['mark']] ?? 'au-p' }}">{{ $day['mark'] }}</b>@if ($day['state'] === 'absent')<span class="text-red f-12 ml-1">{{ __('attendance taken off') }}</span>@else<span class="ml-1">{{ $day['in'] }}–{{ $day['out'] }}</span>@if (!empty($day['overnight']))<span class="f-11 text-lightest"> {{ __('(next day)') }}</span>@endif @endif</td><td>@if ($day['from'])<span class="au-from">{{ $day['from'] }}</span>@else<span class="text-lightest f-12">{{ __('nothing on record') }}</span>@endif</td></tr>
                     @endforeach
                 </tbody>
             </table>
             @if (count($days) > $listMax)
-                <p class="f-12 text-lightest p-3 mb-0 border-top">Showing the first {{ $listMax }} of {{ count($days) }} days; the register above has every one of them.</p>
+                <p class="f-12 text-lightest p-3 mb-0 border-top">{{ __('Showing the first :v1 of :v2 days; the register above has every one of them.', ['v1' => $listMax, 'v2' => count($days)]) }}</p>
             @endif
         </div>
     @endif

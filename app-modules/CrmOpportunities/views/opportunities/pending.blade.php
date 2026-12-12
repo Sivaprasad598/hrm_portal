@@ -2,7 +2,7 @@
 @if (!empty($pending))
     <div class="op-banner is-info">
         <i class="fa fa-info-circle"></i>
-        <span><b>{{ count($pending) }}</b> converted lead(s) / awarded tender(s) are waiting for their opportunity:</span>
+        <span><b>{{ count($pending) }}</b> {{ __('converted lead(s) / awarded tender(s) are waiting for their opportunity:') }}</span>
         @foreach ($pending as $p)
             <a href="#" class="crm-chip" onclick="event.preventDefault(); opMake('{{ $p->kind }}', {{ $p->id }})"><i class="fa fa-plus"></i>{{ $p->label }}</a>
         @endforeach

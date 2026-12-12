@@ -28,7 +28,7 @@
         {{-- Which month (hidden until "Filters" at the top right); Excel on the tab row --}}
         @include('sections.card-filter-toggle', ['card' => '#ss-filter-card', 'active' => $includeUnapproved])
         @push('page-tab-actions')
-            <a href="{{ route('payroll-register.export', request()->query()) }}" class="btn-secondary rounded f-14" title="The salary statement, PF, ESI and the summary, one sheet each"><i class="fa fa-file-excel mr-1"></i> Export to Excel</a>
+            <a href="{{ route('payroll-register.export', request()->query()) }}" class="btn-secondary rounded f-14" title="{{ __('The salary statement, PF, ESI and the summary, one sheet each') }}"><i class="fa fa-file-excel mr-1"></i> {{ __('Export to Excel') }}</a>
         @endpush
         <div class="card bg-white border-0 b-shadow-4 mb-3" id="ss-filter-card">
             <div class="card-body p-3">
@@ -53,7 +53,7 @@
                     <div class="custom-control custom-switch ss-drafts">
                         <input type="checkbox" class="custom-control-input" id="include_unapproved" name="include_unapproved" value="1"
                                @checked($includeUnapproved) onchange="this.form.submit()">
-                        <label class="custom-control-label f-13" for="include_unapproved">Include drafts</label>
+                        <label class="custom-control-label f-13" for="include_unapproved">{{ __('Include drafts') }}</label>
                     </div>
                     <button type="submit" class="btn btn-primary f-14 px-4">@lang('app.apply')</button>
                 </form>
@@ -65,13 +65,13 @@
             <div class="card bg-white border-0 b-shadow-4 mb-3">
                 <div class="card-body text-center py-5">
                     <i class="fa fa-file-invoice f-21 text-lightest"></i>
-                    <h6 class="f-15 mt-3 mb-1">No payslips issued for {{ $monthName }}</h6>
+                    <h6 class="f-15 mt-3 mb-1">{{ __('No payslips issued for :v1', ['v1' => $monthName]) }}</h6>
                     <p class="f-13 text-dark-grey mb-3">
                         {{ $cycle->start->format('d M Y') }} to {{ $cycle->end->format('d M Y') }}.
-                        @unless ($includeUnapproved) Drafts are not counted here until they are approved. @endunless
+                        @unless ($includeUnapproved) {{ __('Drafts are not counted here until they are approved.') }} @endunless
                     </p>
-                    <a href="{{ route('payroll-run.index', ['month' => $month, 'year' => $year]) }}" class="btn btn-primary btn-sm mr-2">Run Payroll</a>
-                    <a href="{{ route('payslips.generated') }}" class="btn btn-outline-secondary btn-sm">Issued Payslips</a>
+                    <a href="{{ route('payroll-run.index', ['month' => $month, 'year' => $year]) }}" class="btn btn-primary btn-sm mr-2">{{ __('Run Payroll') }}</a>
+                    <a href="{{ route('payslips.generated') }}" class="btn btn-outline-secondary btn-sm">{{ __('Issued Payslips') }}</a>
                 </div>
             </div>
         @else
@@ -107,8 +107,8 @@
             <div class="col-md-5 mb-2">
                 <div class="card bg-white border-0 b-shadow-4 h-100">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">To pay over for {{ $monthName }}</h6>
-                        <p class="mb-0 f-12 text-lightest">PF, ESI, professional tax and income tax to deposit, from the payslips as issued.</p>
+                        <h6 class="mb-0 f-14">{{ __('To pay over for :v1', ['v1' => $monthName]) }}</h6>
+                        <p class="mb-0 f-12 text-lightest">{{ __('PF, ESI, professional tax and income tax to deposit, from the payslips as issued.') }}</p>
                     </div>
                     <table class="table table-sm mb-0 f-13">
                         <tbody>
@@ -124,18 +124,18 @@
                                 </tr>
                             @endforeach
                             <tr>
-                                <td class="text-lightest f-12">Extra paid / deducted this month</td>
+                                <td class="text-lightest f-12">{{ __('Extra paid / deducted this month') }}</td>
                                 <td class="text-right f-12 text-lightest">
                                     +{{ number_format($totals['extra_earnings'], 2) }}
                                     / −{{ number_format($totals['extra_deductions'], 2) }}
                                 </td>
                             </tr>
                             <tr>
-                                <td class="text-lightest f-12">Leave encashed</td>
+                                <td class="text-lightest f-12">{{ __('Leave encashed') }}</td>
                                 <td class="text-right f-12 text-lightest">{{ number_format($totals['encashment'], 2) }}</td>
                             </tr>
                             <tr>
-                                <td class="text-lightest f-12">Unpaid days deducted</td>
+                                <td class="text-lightest f-12">{{ __('Unpaid days deducted') }}</td>
                                 <td class="text-right f-12 text-lightest">{{ $num($totals['lop_days']) }}</td>
                             </tr>
                         </tbody>
@@ -147,18 +147,18 @@
             <div class="col-md-7 mb-2">
                 <div class="card bg-white border-0 b-shadow-4 h-100">
                     <div class="card-header bg-white border-bottom p-3">
-                        <h6 class="mb-0 f-14">By division</h6>
-                        <p class="mb-0 f-12 text-lightest">Largest cost first.</p>
+                        <h6 class="mb-0 f-14">{{ __('By division') }}</h6>
+                        <p class="mb-0 f-12 text-lightest">{{ __('Largest cost first.') }}</p>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-sm mb-0 f-13">
                             <thead>
                                 <tr>
-                                    <th>Division</th>
-                                    <th class="text-center">People</th>
-                                    <th class="text-right">Gross</th>
-                                    <th class="text-right">Paid</th>
-                                    <th class="text-right">Cost to company</th>
+                                    <th>{{ __('Division') }}</th>
+                                    <th class="text-center">{{ __('People') }}</th>
+                                    <th class="text-right">{{ __('Gross') }}</th>
+                                    <th class="text-right">{{ __('Paid') }}</th>
+                                    <th class="text-right">{{ __('Cost to company') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -172,7 +172,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="text-center text-lightest p-4 f-13">Nothing issued yet.</td>
+                                        <td colspan="5" class="text-center text-lightest p-4 f-13">{{ __('Nothing issued yet.') }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -185,7 +185,7 @@
         {{-- The register itself --}}
         <div class="card bg-white border-0 b-shadow-4 mb-3">
             <div class="card-header bg-white border-bottom p-3">
-                <h6 class="mb-0 f-14">{{ $monthName }} salary statement</h6>
+                <h6 class="mb-0 f-14">{{ __(':v1 salary statement', ['v1' => $monthName]) }}</h6>
                 <p class="mb-0 f-12 text-lightest">
                     {{ $cycle->start->format('d M Y') }} to {{ $cycle->end->format('d M Y') }}
                     &middot; one line per payslip issued. A figure that looks wrong means the payslip is wrong:
@@ -199,17 +199,17 @@
                         <tr>
                             <th>#</th>
                             <th>@lang('app.employee')</th>
-                            <th>Payslip no.</th>
-                            <th class="text-right">Gross</th>
-                            <th class="text-center">Days</th>
+                            <th>{{ __('Payslip no.') }}</th>
+                            <th class="text-right">{{ __('Gross') }}</th>
+                            <th class="text-center">{{ __('Days') }}</th>
                             <th class="text-right">PF</th>
                             <th class="text-right">ESI</th>
                             <th class="text-right">PT</th>
                             <th class="text-right">TDS</th>
-                            <th class="text-right">Extras</th>
-                            <th class="text-right">Net paid</th>
-                            <th class="text-right">Cost</th>
-                            <th>Status</th>
+                            <th class="text-right">{{ __('Extras') }}</th>
+                            <th class="text-right">{{ __('Net paid') }}</th>
+                            <th class="text-right">{{ __('Cost') }}</th>
+                            <th>{{ __('Status') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -219,7 +219,7 @@
                                 <td>
                                     {{ $row['emp_name'] }}
                                     @if (($row['salary_paid_by'] ?? 'bank') === 'cash')
-                                        <span class="badge badge-light border f-10 ml-1" title="Salary paid in cash (by hand), not by bank transfer">Cash</span>
+                                        <span class="badge badge-light border f-10 ml-1" title="{{ __('Salary paid in cash (by hand), not by bank transfer') }}">{{ __('Cash') }}</span>
                                     @endif
                                     <span class="f-11 text-lightest d-block">
                                         {{ $row['emp_id'] }}{{ $row['department'] ? ' · ' . $row['department'] : '' }}
@@ -260,9 +260,9 @@
                         @empty
                             <tr>
                                 <td colspan="13" class="text-center text-lightest p-5 f-13">
-                                    No payslips issued for {{ $monthName }}.
-                                    <a href="{{ route('payroll-run.index', ['month' => $month, 'year' => $year]) }}">Run payroll</a>
-                                    for the month first.
+                                    {{ __('No payslips issued for') }} {{ $monthName }}.
+                                    <a href="{{ route('payroll-run.index', ['month' => $month, 'year' => $year]) }}">{{ __('Run payroll') }}</a>
+                                    {{ __('for the month first.') }}
                                 </td>
                             </tr>
                         @endforelse
@@ -270,7 +270,7 @@
                     @if ($rows !== [])
                         <tfoot>
                             <tr>
-                                <td colspan="3">Total</td>
+                                <td colspan="3">{{ __('Total') }}</td>
                                 <td class="text-right">{{ number_format($totals['gross'], 2) }}</td>
                                 <td></td>
                                 <td class="text-right">{{ number_format($totals['pf_employee'], 2) }}</td>

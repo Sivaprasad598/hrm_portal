@@ -17,5 +17,19 @@ class ModuleServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__ . '/routes.php');
         View::addLocation(__DIR__ . '/views');
+
+        // Expenses (company bills, employee claims, recurring) - added 2026-12-11
+        $this->loadRoutesFrom(__DIR__ . '/routes-expenses.php');
+        // Payments received, credit / debit notes, refunds - added 2026-12-11
+        $this->loadRoutesFrom(__DIR__ . '/routes-receivables.php');
+        // Recurring invoices, e-invoice (IRN) details - added 2026-12-12
+        $this->loadRoutesFrom(__DIR__ . '/routes-recurring.php');
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\RecurringExpenses::class, Console\RecurringInvoices::class]);
+        }
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule) {
+            $schedule->command('finance:recurring-expenses')->dailyAt('06:30')->withoutOverlapping();
+            $schedule->command('finance:recurring-invoices')->dailyAt('06:40')->withoutOverlapping();
+        });
     }
 }

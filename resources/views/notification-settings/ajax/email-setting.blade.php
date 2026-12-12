@@ -24,8 +24,8 @@
                     <x-alert type="secondary" icon="info-circle">
                         <strong>@lang('messages.smtpRecommendation')</strong>
                         <ul>
-                            <li class="py-2">1. <a href="https://get.smtp2go.com/froiden" target="_blank">SMTP2GO.COM</a></li>
-                            <li>2. <a href="https://pstk.smtp.com/froiden" target="_blank">SMTP.COM</a></li>
+                            <li class="py-2">1. <a href="https://get.smtp2go.com/froiden" target="_blank">{{ __('SMTP2GO.COM') }}</a></li>
+                            <li>2. <a href="https://pstk.smtp.com/froiden" target="_blank">{{ __('SMTP.COM') }}</a></li>
                         </ul>
                     </x-alert>
                 @endif
@@ -55,10 +55,10 @@
             <x-forms.select fieldId="mail_connection" :fieldLabel="__('modules.emailSettings.mailConnection')"
                             fieldName="mail_connection" :popover="__('modules.emailSettings.mailConnectionInfo')">
                 <option @if ($smtpSetting->mail_connection == 'sync') selected @endif value="sync">
-                    No
+                    {{ __('No') }}
                 </option>
                 <option @if ($smtpSetting->mail_connection == 'database') selected @endif value="database">
-                    Yes
+                    {{ __('Yes') }}
                 </option>
             </x-forms.select>
         </div>
@@ -104,7 +104,7 @@
                     starttls
                 </option>
                 <option value="null" @if ($smtpSetting->mail_encryption == null) selected @endif>
-                    none
+                    {{ __('none') }}
                 </option>
             </x-forms.select>
         </div>

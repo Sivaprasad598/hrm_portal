@@ -14,7 +14,7 @@
         <img src="{{ $person->image_url }}" alt="">
         <div>
             <h4>{{ $person->name }}</h4>
-            <span>{{ $detail?->designation?->name ?? '—' }}{{ $detail?->department ? ' · ' . $detail->department->team_name : '' }} · {{ $num($hoursPerDay) }} h a working day</span>
+            <span>{{ __(':v1:v2 · :v3 h a working day', ['v1' => $detail?->designation?->name ?? '—', 'v2' => $detail?->department ? ' · ' . $detail->department->team_name : '', 'v3' => $num($hoursPerDay)]) }}</span>
         </div>
     </div>
 
@@ -23,8 +23,8 @@
         @foreach ($months as $m)
             <div class="av-month">
                 <span>{{ $m['label'] }}</span>
-                <b class="{{ $m['free'] < 0 ? 'text-danger' : '' }}">{{ $num($m['free']) }} h free</b>
-                <small>{{ $num($m['booked']) }} of {{ $num($m['capacity']) }} h booked</small>
+                <b class="{{ $m['free'] < 0 ? 'text-danger' : '' }}">{{ __(':v1 h free', ['v1' => $num($m['free'])]) }}</b>
+                <small>{{ __(':v1 of :v2 h booked', ['v1' => $num($m['booked']), 'v2' => $num($m['capacity'])]) }}</small>
                 <div class="pd-bar"><span style="width: {{ min(100, $m['load']) }}%; background: {{ $m['load'] > 100 ? '#f04438' : ($m['load'] >= 80 ? '#f79009' : '#12b76a') }}"></span></div>
             </div>
         @endforeach
@@ -32,7 +32,7 @@
 
     {{-- Week by week, booked per project against what they have --}}
     <div class="av-sec">
-        <h6>Week by week</h6>
+        <h6>{{ __('Week by week') }}</h6>
         <div class="av-chart">
             @foreach ($weeks as $w)
                 <div class="av-col" title="{{ $num($w['booked']) }} of {{ $num($w['capacity']) }} h booked">
@@ -50,26 +50,26 @@
             @endforeach
         </div>
         <div class="av-legend">
-            <span><i style="background: #eef2f6; border: 1px dashed #98a2b3"></i>hours they have</span>
+            <span><i style="background: #eef2f6; border: 1px dashed #98a2b3"></i>{{ __('hours they have') }}</span>
             @foreach ($projectNames as $pid => $p)<span><i style="background: {{ $colours[$pid] }}"></i>{{ $p->project_name }}</span>@endforeach
-            <span class="text-dark-grey">· the number under each week is the free hours</span>
+            <span class="text-dark-grey">{{ __('· the number under each week is the free hours') }}</span>
         </div>
     </div>
 
     {{-- Can they take more? --}}
     <div class="av-sec">
-        <h6>Check a booking</h6>
+        <h6>{{ __('Check a booking') }}</h6>
         <div class="av-check">
-            <label>Hours a week <input type="number" min="1" max="80" step="1" id="av-hours" class="form-control" value="20"></label>
-            <label>From <select id="av-from" class="form-control">@foreach ($weeks as $k => $w)<option value="{{ $k }}">{{ $w['label'] }}</option>@endforeach</select></label>
-            <label>For <select id="av-len" class="form-control">@foreach ([1, 2, 4, 6, 8, 12] as $n)<option value="{{ $n }}" @selected($n === 4)>{{ $n }} week{{ $n > 1 ? 's' : '' }}</option>@endforeach</select></label>
+            <label>{{ __('Hours a week') }} <input type="number" min="1" max="80" step="1" id="av-hours" class="form-control" value="20"></label>
+            <label>{{ __('From') }} <select id="av-from" class="form-control">@foreach ($weeks as $k => $w)<option value="{{ $k }}">{{ $w['label'] }}</option>@endforeach</select></label>
+            <label>{{ __('For') }} <select id="av-len" class="form-control">@foreach ([1, 2, 4, 6, 8, 12] as $n)<option value="{{ $n }}" @selected($n === 4)>{{ $n }} {{ __('week') }}{{ $n > 1 ? 's' : '' }}</option>@endforeach</select></label>
         </div>
         <div id="av-answer" class="av-answer"></div>
     </div>
 
     {{-- Their open work --}}
     <div class="av-sec">
-        <h6>Open work</h6>
+        <h6>{{ __('Open work') }}</h6>
         @forelse ($tasks as $task)
             <div class="av-task">
                 <span><b>{{ $task->heading }}</b><small>{{ $task->project?->project_name }}</small></span>
@@ -77,7 +77,7 @@
                     · {{ $num((int) $task->estimate_hours + $task->estimate_minutes / 60) }} h</span>
             </div>
         @empty
-            <p class="f-13 text-dark-grey mb-0">No open work.</p>
+            <p class="f-13 text-dark-grey mb-0">{{ __('No open work.') }}</p>
         @endforelse
     </div>
 </div>

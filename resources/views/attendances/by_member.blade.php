@@ -36,7 +36,7 @@
             <div class="select-status">
                 <select class="form-control select-picker" name="month" id="month" data-live-search="true" data-size="8">
                     <x-forms.months :selectedMonth="$month" fieldRequired="true"/>
-                    <option value="all">Whole year</option>
+                    <option value="all">{{ __('Whole year') }}</option>
                 </select>
             </div>
         </div>
@@ -163,9 +163,9 @@ $addAttendancePermission = user()->permission('add_attendance');
                 <div class="col-md-12">
                     {{-- Back and forward a month (a year in the whole-year view) --}}
                     <div class="mc-nav">
-                        <button type="button" class="mc-nav-btn" id="mc-prev" title="Previous"><i class="bi bi-chevron-left"></i></button>
+                        <button type="button" class="mc-nav-btn" id="mc-prev" title="{{ __('Previous') }}"><i class="bi bi-chevron-left"></i></button>
                         <span id="mc-title"></span>
-                        <button type="button" class="mc-nav-btn" id="mc-next" title="Next"><i class="bi bi-chevron-right"></i></button>
+                        <button type="button" class="mc-nav-btn" id="mc-next" title="{{ __('Next') }}"><i class="bi bi-chevron-right"></i></button>
                         <a href="javascript:;" class="mc-nav-link" id="mc-switch"></a>
                     </div>
 

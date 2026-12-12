@@ -2,7 +2,7 @@
     @if (\Carbon\Carbon::parse($fetchSetting->supported_until)->isPast())
         <button type="button" class="btn btn-outline-secondary btn-sm refreshModule f-11"
                 data-toggle="tooltip"
-                data-original-title="This will fetch the latest support date from codecanyon. Click on this button only when you have renewed the support and the new support date is not reflecting"
+                data-original-title="{{ __('This will fetch the latest support date from codecanyon. Click on this button only when you have renewed the support and the new support date is not reflecting') }}"
                 data-module-name="{{ $module }}">
             <i class="fa fa-sync-alt mr-1"></i>Refresh
         </button>

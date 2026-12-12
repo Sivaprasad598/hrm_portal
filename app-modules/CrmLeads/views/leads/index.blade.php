@@ -26,88 +26,88 @@
         @endforeach
         <div class="row align-items-end">
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Owner</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Owner') }}</label>
                 <select name="owner" class="form-control select-picker" data-live-search="true" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Service line</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Service line') }}</label>
                 <select name="line" class="form-control select-picker">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach (Options::pairs('service_line') as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Source</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Source') }}</label>
                 <select name="source" class="form-control select-picker" data-size="8">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach (Options::pairs('lead_source') as $k => $v)<option value="{{ $k }}" @selected(request('source') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Rating</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Rating') }}</label>
                 <select name="rating" class="form-control select-picker">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach (Options::pairs('lead_rating') as $k => $v)<option value="{{ $k }}" @selected(request('rating') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Budget</label>
+                <label class="f-13 text-dark-grey mb-1">{{ __('Budget') }}</label>
                 <select name="budget" class="form-control select-picker">
-                    <option value="">All</option>
+                    <option value="">{{ __('All') }}</option>
                     @foreach (Options::pairs('budget_status') as $k => $v)<option value="{{ $k }}" @selected(request('budget') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-12 mb-2">
-                <label class="f-13 text-dark-grey mb-1">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="Company, person, email, LD-">
+                <label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
+                <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Company, person, email, LD-') }}">
             </div>
         </div>
     </form>
 
     @if ($canAdd)
-        <a href="{{ route('crm.leads.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>Add Lead</a>
-        <a href="{{ route('crm.leads.import') }}" class="btn btn-secondary rounded f-14 openRightModal"><i class="fa fa-file-import mr-1"></i>Import</a>
+        <a href="{{ route('crm.leads.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Add Lead') }}</a>
+        <a href="{{ route('crm.leads.import') }}" class="btn btn-secondary rounded f-14 openRightModal"><i class="fa fa-file-import mr-1"></i>{{ __('Import') }}</a>
     @endif
 
     <div class="crm-chips">
-        <a href="{{ $q(['status' => 'open']) }}" class="crm-chip {{ $status === 'open' && !request('queue') && !request('due') ? 'is-active' : '' }}">Open <b>{{ collect($statusCounts)->only(Leads::OPEN)->sum() }}</b></a>
+        <a href="{{ $q(['status' => 'open']) }}" class="crm-chip {{ $status === 'open' && !request('queue') && !request('due') ? 'is-active' : '' }}">{{ __('app.open') }} <b>{{ collect($statusCounts)->only(Leads::OPEN)->sum() }}</b></a>
         @foreach (Leads::STATUSES as $key => [$label, $colour])
-            <a href="{{ $q(['status' => $key]) }}" class="crm-chip {{ $status === $key ? 'is-active' : '' }}"><span class="ld-dot" style="background: {{ $colour }}"></span>{{ $label }} <b>{{ $statusCounts[$key] ?? 0 }}</b></a>
+            <a href="{{ $q(['status' => $key]) }}" class="crm-chip {{ $status === $key ? 'is-active' : '' }}"><span class="ld-dot" style="background: {{ $colour }}"></span>{{ __t($label) }} <b>{{ $statusCounts[$key] ?? 0 }}</b></a>
         @endforeach
-        <a href="{{ $q(['status' => 'all']) }}" class="crm-chip {{ $status === 'all' ? 'is-active' : '' }}">All <b>{{ array_sum($statusCounts) }}</b></a>
+        <a href="{{ $q(['status' => 'all']) }}" class="crm-chip {{ $status === 'all' ? 'is-active' : '' }}">{{ __('All') }} <b>{{ array_sum($statusCounts) }}</b></a>
     </div>
     <div class="crm-chips">
-        <a href="{{ $q(['status' => 'all', 'queue' => 'mine']) }}" class="crm-chip {{ request('queue') === 'mine' ? 'is-active' : '' }} {{ $myQueue ? 'ld-hot' : '' }}"><i class="fa fa-inbox"></i>Waiting for me to accept <b>{{ $myQueue }}</b></a>
+        <a href="{{ $q(['status' => 'all', 'queue' => 'mine']) }}" class="crm-chip {{ request('queue') === 'mine' ? 'is-active' : '' }} {{ $myQueue ? 'ld-hot' : '' }}"><i class="fa fa-inbox"></i>{{ __('Waiting for me to accept') }} <b>{{ $myQueue }}</b></a>
         @if ($canAssign)
-            <a href="{{ $q(['status' => 'all', 'queue' => 'unassigned']) }}" class="crm-chip {{ request('queue') === 'unassigned' ? 'is-active' : '' }}"><i class="fa fa-user-clock"></i>Sales Manager queue <b>{{ $unassigned }}</b></a>
+            <a href="{{ $q(['status' => 'all', 'queue' => 'unassigned']) }}" class="crm-chip {{ request('queue') === 'unassigned' ? 'is-active' : '' }}"><i class="fa fa-user-clock"></i>{{ __('Sales Manager queue') }} <b>{{ $unassigned }}</b></a>
         @endif
-        <a href="{{ $q(['status' => 'open', 'due' => 'overdue']) }}" class="crm-chip {{ request('due') === 'overdue' ? 'is-active' : '' }}"><i class="fa fa-exclamation-triangle text-danger"></i>Follow-up overdue <b>{{ $overdue }}</b></a>
-        <a href="{{ $q(['status' => 'open', 'due' => 'today']) }}" class="crm-chip {{ request('due') === 'today' ? 'is-active' : '' }}">Due today</a>
-        <a href="{{ $q(['status' => 'open', 'due' => 'week']) }}" class="crm-chip {{ request('due') === 'week' ? 'is-active' : '' }}">Next 7 days</a>
-        <a href="{{ route('crm.leads.board', request()->only(['owner', 'line', 'search'])) }}" class="crm-chip ml-auto"><i class="fa fa-columns"></i>Board</a>
-        @if ($canAssign)<a href="{{ route('crm.leads.webform') }}" class="crm-chip openRightModal"><i class="fa fa-globe"></i>Website form</a>@endif
-        <a href="{{ route('crm.leads.export') }}" class="crm-chip" download><i class="fa fa-file-excel"></i>Export</a>
+        <a href="{{ $q(['status' => 'open', 'due' => 'overdue']) }}" class="crm-chip {{ request('due') === 'overdue' ? 'is-active' : '' }}"><i class="fa fa-exclamation-triangle text-danger"></i>{{ __('Follow-up overdue') }} <b>{{ $overdue }}</b></a>
+        <a href="{{ $q(['status' => 'open', 'due' => 'today']) }}" class="crm-chip {{ request('due') === 'today' ? 'is-active' : '' }}">{{ __('Due today') }}</a>
+        <a href="{{ $q(['status' => 'open', 'due' => 'week']) }}" class="crm-chip {{ request('due') === 'week' ? 'is-active' : '' }}">{{ __('Next 7 days') }}</a>
+        <a href="{{ route('crm.leads.board', request()->only(['owner', 'line', 'search'])) }}" class="crm-chip ml-auto"><i class="fa fa-columns"></i>{{ __('Board') }}</a>
+        @if ($canAssign)<a href="{{ route('crm.leads.webform') }}" class="crm-chip openRightModal"><i class="fa fa-globe"></i>{{ __('Website form') }}</a>@endif
+        <a href="{{ route('crm.leads.export') }}" class="crm-chip" download><i class="fa fa-file-excel"></i>{{ __('Export') }}</a>
     </div>
     @if ($engage)
         <div class="crm-chips align-items-center">
-            <span class="crm-muted"><i class="fa fa-bookmark mr-1"></i>Views:</span>
+            <span class="crm-muted"><i class="fa fa-bookmark mr-1"></i>{{ __('Views:') }}</span>
             @foreach ($savedViews as $v)
                 @php $vq = http_build_query($v->params); @endphp
                 <span class="crm-chip {{ $vq === $currentQuery ? 'is-active' : '' }}" style="padding-right: 6px">
                     <a href="{{ route('crm.leads.index') . '?' . $vq }}" class="text-reset">{{ $v->name }}</a>
-                    @if ($v->is_shared)<i class="fa fa-users crm-muted" title="Shared with the team"></i>@endif
+                    @if ($v->is_shared)<i class="fa fa-users crm-muted" title="{{ __('Shared with the team') }}"></i>@endif
                     @if ((int) $v->user_id === (int) user()->id || $canAssign)
-                        <a href="#" class="crm-muted ld-view-del" data-url="{{ route('crm.views.destroy', $v->id) }}" title="Remove the view"><i class="fa fa-times"></i></a>
+                        <a href="#" class="crm-muted ld-view-del" data-url="{{ route('crm.views.destroy', $v->id) }}" title="{{ __('Remove the view') }}"><i class="fa fa-times"></i></a>
                     @endif
                 </span>
             @endforeach
             @if ($currentQuery !== '')
-                <a href="#" class="crm-chip" id="ld-view-save"><i class="fa fa-plus"></i>Save these filters as a view</a>
+                <a href="#" class="crm-chip" id="ld-view-save"><i class="fa fa-plus"></i>{{ __('Save these filters as a view') }}</a>
             @elseif ($savedViews->isEmpty())
-                <span class="crm-muted">choose filters, then save them here for one click next time</span>
+                <span class="crm-muted">{{ __('choose filters, then save them here for one click next time') }}</span>
             @endif
         </div>
     @endif
@@ -115,12 +115,12 @@
     <div class="crm-card rc-list-card">
         @if ($canAssign)
             <div class="ld-bulk p-3 border-bottom align-items-center flex-wrap" style="gap: 10px; display: none">
-                <b class="f-13"><span class="ld-bulk-n">0</span> selected</b>
+                <b class="f-13"><span class="ld-bulk-n">0</span> {{ __('selected') }}</b>
                 <select id="ld-bulk-owner" class="form-control" style="max-width: 240px; height: 36px">
-                    <option value="">Assign to…</option>
+                    <option value="">{{ __('Assign to…') }}</option>
                     @foreach ($owners as $o)<option value="{{ $o->id }}">{{ $o->name }}</option>@endforeach
                 </select>
-                <button type="button" class="btn btn-primary btn-sm" id="ld-bulk-go">Assign</button>
+                <button type="button" class="btn btn-primary btn-sm" id="ld-bulk-go">{{ __('Assign') }}</button>
             </div>
         @endif
         <div class="table-responsive">
@@ -128,14 +128,14 @@
                 <thead>
                     <tr>
                         @if ($canAssign)<th style="width: 32px"><input type="checkbox" id="ld-all"></th>@endif
-                        <th>Lead</th>
-                        <th>Contact</th>
-                        <th>Line · Source</th>
-                        <th>Status</th>
-                        <th class="text-center">Fit</th>
-                        <th class="text-right">Value</th>
-                        <th>Owner</th>
-                        <th>Next action</th>
+                        <th>{{ __('Lead') }}</th>
+                        <th>{{ __('Contact') }}</th>
+                        <th>{{ __('Line · Source') }}</th>
+                        <th>{{ __('Status') }}</th>
+                        <th class="text-center">{{ __('Fit') }}</th>
+                        <th class="text-right">{{ __('Value') }}</th>
+                        <th>{{ __('Owner') }}</th>
+                        <th>{{ __('Next action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -150,14 +150,14 @@
                             <td>
                                 <a href="{{ $panel }}" class="openRightModal text-dark f-w-500">{{ $l->company_name }}</a>
                                 <div class="crm-muted">{{ $l->number }}@if ($l->rating) · <span class="ld-rating" data-v="{{ $l->rating }}">{{ Options::label('lead_rating', $l->rating) }}</span>@endif
-                                    @if ($l->duplicate_flag) · <span class="text-warning" title="{{ $l->duplicate_note }}"><i class="fa fa-clone"></i> duplicate?</span>@endif</div>
+                                    @if ($l->duplicate_flag) · <span class="text-warning" title="{{ $l->duplicate_note }}"><i class="fa fa-clone"></i> {{ __('duplicate?') }}</span>@endif</div>
                             </td>
                             <td>{{ Leads::name($l) }}<div class="crm-muted">{{ $l->title }}</div></td>
                             <td>{{ Leads::lines()[$l->service_line] ?? $l->service_line }}<div class="crm-muted">{{ Options::label('lead_source', $l->source) }}</div></td>
                             <td>
-                                <span class="ld-status" style="--c: {{ Leads::STATUSES[$l->status][1] }}">{{ Leads::STATUSES[$l->status][0] }}</span>
+                                <span class="ld-status" style="--c: {{ Leads::STATUSES[$l->status][1] }}">{{ __t(Leads::STATUSES[$l->status][0]) }}</span>
                                 @if ($l->handoff_status === 'pending')
-                                    <div class="crm-muted text-warning">Waiting: {{ $l->handoff_name ?: 'Sales Manager queue' }}</div>
+                                    <div class="crm-muted text-warning">{{ __('Waiting: :v1', ['v1' => $l->handoff_name ?: 'Sales Manager queue']) }}</div>
                                 @endif
                             </td>
                             <td class="text-center"><span class="ld-score {{ $l->fit_score >= \AppModules\Crm\Support\CrmSettings::int('fit_threshold', 60) ? 'is-ok' : '' }}">{{ $l->fit_score }}</span></td>
@@ -170,7 +170,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="9"><x-cards.no-record icon="user-plus" message="{{ $filtering || request('queue') || request('due') ? 'No lead matches these filters.' : 'No leads here yet. Add one, or import a sheet.' }}" /></td></tr>
+                        <tr><td colspan="9"><x-cards.no-record icon="user-plus" message="{{ $filtering || request('queue') || request('due') ? __('No lead matches these filters.') : __('No leads here yet. Add one, or import a sheet.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>
