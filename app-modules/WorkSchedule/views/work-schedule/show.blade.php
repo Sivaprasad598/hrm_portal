@@ -51,6 +51,7 @@
 
     <nav class="ws-tabs">
         <a href="{{ $tabUrl('overview') }}" class="{{ $tab === 'overview' ? 'active' : '' }}"><i class="fa fa-stream mr-1"></i>{{ __('Overview') }}</a>
+        <a href="{{ $tabUrl('team') }}" class="{{ $tab === 'team' ? 'active' : '' }}"><i class="fa fa-users mr-1"></i>{{ __('Team') }}</a>
         <a href="{{ $tabUrl('gantt') }}" class="{{ $tab === 'gantt' ? 'active' : '' }}"><i class="fa fa-bars mr-1"></i>{{ __('Gantt') }}</a>
         <a href="{{ $tabUrl('map') }}" class="{{ $tab === 'map' ? 'active' : '' }}"><i class="fa fa-map-marked-alt mr-1"></i>{{ __('Map') }}<small>{{ $layerCount }}</small></a>
         <a href="{{ $tabUrl('baselines') }}" class="{{ $tab === 'baselines' ? 'active' : '' }}"><i class="fa fa-flag mr-1"></i>{{ __('Baselines') }}<small>{{ $baselines->count() }}</small></a>

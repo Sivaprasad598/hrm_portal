@@ -33,6 +33,9 @@
 
     <div class="d-inline-flex" data-rc-bar data-no-bar>
         <a href="{{ route('project-tracker.dashboard') }}" class="btn btn-secondary"><i class="fa fa-tachometer-alt mr-1"></i>{{ __('Project Dashboard') }}</a>
+        @if (Route::has('work-schedule.alerts'))
+            <a href="{{ route('work-schedule.alerts') }}" class="btn btn-secondary ml-2"><i class="fa fa-bell mr-1"></i>{{ __('Alerts') }}</a>
+        @endif
     </div>
 
     <div class="ws-tiles">

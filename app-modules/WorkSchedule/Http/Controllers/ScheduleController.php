@@ -81,7 +81,7 @@ class ScheduleController extends TrackerBaseController
         $project = $this->project($id);
         $this->project = $project;
         $this->pageTitle = $project->project_name;
-        $this->tab = in_array($request->tab, ['overview', 'gantt', 'map', 'baselines'], true) ? $request->tab : 'overview';
+        $this->tab = in_array($request->tab, ['overview', 'team', 'gantt', 'map', 'baselines'], true) ? $request->tab : 'overview';
         $this->canManage = TrackerAccess::manage($project);
 
         $t = app(ProjectTracker::class)->forProject($project);
@@ -96,6 +96,13 @@ class ScheduleController extends TrackerBaseController
         if ($this->tab === 'overview') {
             $this->blockers = Schedule::blockers($project);
             $this->burnUp = $t['type'] ? ProgressLog::burnUp($project, $t) : null;
+        }
+        if ($this->tab === 'team') {
+            // the people side (added 2026-12-12): load, leave impact, work with no one on it
+            $this->team = \AppModules\WorkSchedule\Services\TeamPlan::team($project, $t);
+            $this->impact = \AppModules\WorkSchedule\Services\TeamPlan::leaveImpact($project, $t);
+            $this->unassigned = \AppModules\WorkSchedule\Services\TeamPlan::openWork($t)->filter(fn ($x) => $x->users->isEmpty())
+                ->sortBy(fn ($x) => $x->due_date?->timestamp ?? PHP_INT_MAX)->values();
         }
         if ($this->tab === 'gantt' || $this->tab === 'map') {
             $this->gantt = Schedule::gantt($t, $this->baseline?->data);
