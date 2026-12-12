@@ -44,6 +44,7 @@
                 <div class="eg-health mb-2" data-v="{{ __t($health['label']) }}" title="{{ __('Account health') }}">{{ $health['score'] }} · {{ __t($health['label']) }}</div>
                 <div class="d-flex flex-wrap justify-content-end" style="gap: 8px">
                     <a href="{{ route('crm.contact', ['account', $a->user_id]) }}" class="btn btn-primary btn-sm openRightModal"><i class="fa fa-phone-alt mr-1"></i>{{ __('Contact') }}</a>
+                    @if (Route::has('crm-ai.brief'))<a href="{{ route('crm-ai.brief', ['account', $a->user_id]) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-magic mr-1"></i>{{ __('Brief me') }}</a>@endif
                     <a href="{{ $panel }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-edit mr-1"></i>{{ __('Details') }}</a>
                     <a href="{{ route('crm.accounts.index') }}" class="btn btn-outline-secondary btn-sm">{{ __('All accounts') }}</a>
                 </div>

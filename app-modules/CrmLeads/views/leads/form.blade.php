@@ -15,6 +15,7 @@
     $tz = company()->timezone;
 @endphp
 <div class="crm-panel" id="ld-form-wrap">
+    @if (Route::has('crm-ai.fill'))@include('crmai::fill', ['kind' => 'lead', 'form' => '#ld-form'])@endif
     <form id="ld-form" class="crm-form pt-3" onsubmit="event.preventDefault(); ldSubmit()">
         @csrf
         @if ($editing)<input type="hidden" name="_method" value="PUT">@endif

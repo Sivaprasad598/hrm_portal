@@ -13,6 +13,7 @@
     @if ($isLead && $record->next_action)
         <div class="crm-note mb-3"><i class="fa fa-flag mr-1"></i>{{ __('Was:') }} <b>{{ $record->next_action }}</b>{{ $record->next_action_date ? ' · ' . \Carbon\Carbon::parse($record->next_action_date)->format(company()->date_format) : '' }}</div>
     @endif
+    @if (Route::has('crm-ai.tidy'))@include('crmai::tidy')@endif
     <form id="eg-quick-log" class="crm-form" onsubmit="event.preventDefault(); egQuickLog(this)">
         @csrf
         <input type="hidden" name="back" value="{{ $backUrl }}">

@@ -12,6 +12,7 @@
 <div class="crm-panel">
     <div class="crm-panel-head"><h4>{{ $t->id ? 'Edit ' . $t->number : __('Register tender') }}</h4>
         @if (!$t->id && ($t->lead_id ?? null))<span class="crm-muted">{{ __('from lead :v1', ['v1' => DB::table('crm_leads')->where('id', $t->lead_id)->value('number')]) }}</span>@endif</div>
+    @if (Route::has('crm-ai.fill'))@include('crmai::fill', ['kind' => 'tender', 'form' => '#tn-form'])@endif
     <form id="tn-form" class="crm-form" onsubmit="event.preventDefault(); tnSave(this)">
         @csrf
         @if ($t->id)<input type="hidden" name="_method" value="PUT">@endif

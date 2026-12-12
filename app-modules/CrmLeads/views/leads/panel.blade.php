@@ -21,6 +21,7 @@
         <span class="ld-score {{ $l->fit_score >= $threshold ? 'is-ok' : '' }}" title="Fit score (needs {{ $threshold }} to qualify)">{{ $l->fit_score }}</span>
         @if ($l->rating)<span class="ld-rating" data-v="{{ $l->rating }}">{{ Options::label('lead_rating', $l->rating) }}</span>@endif
         <span class="ml-auto d-inline-flex flex-wrap" style="gap: 6px">
+            @if (Route::has('crm-ai.brief'))<a href="{{ route('crm-ai.brief', ['lead', $l->id]) }}" class="btn btn-outline-secondary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)" title="{{ __('Where it stands, risks and what to do next') }}"><i class="fa fa-magic mr-1"></i>{{ __('Brief me') }}</a>@endif
             @if (Route::has('crm.contact'))
                 <a href="{{ route('crm.contact', ['lead', $l->id]) }}" class="btn btn-primary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)" title="{{ __('Call, WhatsApp or email') }}"><i class="fa fa-phone-alt mr-1"></i>{{ __('Contact') }}</a>
                 @if ($canEdit && $l->status !== 'converted')

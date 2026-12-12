@@ -17,6 +17,9 @@
                 @if (Route::has('crm.templates.index'))
                     <a href="{{ route('crm.templates.index') }}">{{ __('Message templates') }}</a>
                 @endif
+                @if (Route::has('crm-ai.settings'))
+                    <a href="{{ route('crm-ai.settings') }}">{{ __('AI helpers') }}</a>
+                @endif
             </div>
         </div>
         <div class="crm-card-body pt-0">

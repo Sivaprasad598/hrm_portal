@@ -20,7 +20,8 @@
     <div class="crm-panel-head">
         <h4>{{ $o->name }}</h4>
         <span class="op-stage" style="--c: {{ Opportunities::STAGES[$o->stage][1] }}">{{ __t(Opportunities::label($o->stage)) }} · {{ $o->probability }}%</span>
-        @if ($canEdit)<a href="{{ route('crm.opportunities.edit', $o->id) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>@endif
+        @if (Route::has('crm-ai.brief'))<a href="{{ route('crm-ai.brief', ['opportunity', $o->id]) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-magic mr-1"></i>{{ __('Brief me') }}</a>@endif
+        @if ($canEdit)<a href="{{ route('crm.opportunities.edit', $o->id) }}" class="btn btn-outline-secondary btn-sm {{ Route::has('crm-ai.brief') ? '' : 'ml-auto' }}" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>@endif
     </div>
     <div class="crm-muted mb-3">{{ $o->number }} · {{ Options::label('opportunity_type', $o->opp_type) }} · {{ $o->client_name ?: '--' }} · Owner {{ $o->owner_name ?: '--' }}
         @if ($lead) · Lead <a href="{{ route('crm.leads.show', $lead->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $lead->number }}</a>@endif

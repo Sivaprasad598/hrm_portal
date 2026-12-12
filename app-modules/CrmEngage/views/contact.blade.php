@@ -6,6 +6,7 @@
         <h4>{{ __('Contact :v1', ['v1' => $type === 'lead' ? $record->company_name : ($record->company_name ?: $record->name)]) }}</h4>
         <a href="{{ $backUrl }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-arrow-left mr-1"></i>{{ __('Back') }}</a>
     </div>
+    @if (Route::has('crm-ai.draft'))@include('crmai::draft')@endif
     <p class="crm-muted mb-3">{{ __('Choose how to reach them. WhatsApp and email open with the message ready to send; after the call or message, log how it went.') }}</p>
 
     @foreach ($people as $i => $p)
