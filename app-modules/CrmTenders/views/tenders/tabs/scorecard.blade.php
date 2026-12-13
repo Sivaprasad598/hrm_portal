@@ -8,6 +8,7 @@
 @else
     <p class="crm-muted">{{ __('Rate the bid before asking for Go/No-Go: management sees the score and the recommendation (70+ Bid, 50-69 Review, below 50 No-Bid).') }}</p>
 @endif
+@if ($canEdit && Route::has('crm-ai.bid'))@include('crmai::bid', ['t' => $t])@endif
 <form id="tn-score" class="crm-form" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.tenders.scorecard', $t->id) }}', {panel: '{{ $tabUrl('scorecard') }}'})">
     @csrf
     <fieldset @disabled(!$canEdit)>

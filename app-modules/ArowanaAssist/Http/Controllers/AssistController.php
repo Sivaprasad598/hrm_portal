@@ -78,7 +78,7 @@ class AssistController extends AccountBaseController
         }
 
         return Reply::dataOnly(['status' => 'success', 'chat_id' => $result['chat_id'], 'title' => $result['title'],
-            'html' => self::html($result['answer'])]);
+            'html' => self::html($result['answer']) . (class_exists(\AppModules\CrmAi\Services\AssistActions::class) ? \AppModules\CrmAi\Services\AssistActions::cards() : '')]);
     }
 
     /** The answer's markdown as safe HTML: no raw HTML, no script links; links open in a new tab. */

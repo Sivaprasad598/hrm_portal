@@ -30,13 +30,13 @@ class Fill
         'decision_maker_name' => 150, 'decision_maker_title' => 150, 'competitor' => 191, 'next_action' => 191, 'description' => 4000];
 
     /** @return array{fields: array, mode: string, note: ?string} */
-    public static function lead(string $text, ?array $file): array
+    public static function lead(string $text, ?array $file, string $helper = 'fill'): array
     {
         $ai = Ai::make();
-        $why = $ai->why('fill');
+        $why = $ai->why($helper);
         if ($why === null) {
             try {
-                $data = $ai->json('fill', self::leadInstructions(), $text, self::leadSchema(), $file);
+                $data = $ai->json($helper, self::leadInstructions(), $text, self::leadSchema(), $file);
 
                 return ['fields' => self::cleanLead($data), 'mode' => 'ai', 'note' => null];
             } catch (\RuntimeException $e) {

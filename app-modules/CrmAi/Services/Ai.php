@@ -26,6 +26,11 @@ class Ai extends AiClient
         'tidy' => ['Tidy up call notes', 'Turns rough notes into a clean summary, the next step and date, and lead updates to accept.'],
         'draft' => ['Write messages', 'WhatsApp and email drafts from the record and its history (follow-up, after a meeting, proposal...).'],
         'brief' => ['Brief me', 'A one-page brief of a lead, opportunity or account: where it stands, risks, what to do next.'],
+        'next_step' => ['Nightly next steps', 'Each night, a suggested next step for leads and deals that need a push (the biggest ones worded by AI).'],
+        'quote' => ['Quote helper', 'Writes the quote introduction, line descriptions and terms; past rates work without AI.'],
+        'bid' => ['Bid / no-bid help', 'Suggests the tender scorecard ratings from the tender text and our company profile.'],
+        'inbox' => ['Enquiry mailbox', 'Reads enquiry e-mails from the sales mailbox and fills the lead details for each.'],
+        'review' => ['Monthly review', 'Writes the monthly sales review from the month\'s figures.'],
     ];
 
     /** The note when an AI call failed and the plain way was used instead. */

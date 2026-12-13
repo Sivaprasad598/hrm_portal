@@ -22,5 +22,15 @@ class ModuleServiceProvider extends ServiceProvider
 
         $this->loadRoutesFrom(__DIR__ . '/routes.php');
         View::addNamespace('crmai', __DIR__ . '/views');
+
+        // the AI desk jobs (2026-12-13), where the server's scheduler runs; bell notices only, never e-mail
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\AiDeskCommand::class]);
+        }
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule) {
+            $schedule->command('crm-ai:desk nightly')->dailyAt('07:30')->withoutOverlapping();
+            $schedule->command('crm-ai:desk mailbox')->everyFifteenMinutes()->withoutOverlapping();
+            $schedule->command('crm-ai:desk monthly')->monthlyOn(1, '08:00')->withoutOverlapping();
+        });
     }
 }

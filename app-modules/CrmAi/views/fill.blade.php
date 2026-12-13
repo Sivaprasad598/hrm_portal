@@ -4,6 +4,8 @@
 @php
     $caiWhy = \AppModules\CrmAi\Services\Ai::make()->why('fill');
     $caiId = 'cai-fill-' . $kind;
+    // opened from an enquiry e-mail on the AI desk: its fields go straight into the form
+    $caiInbox = $kind === 'lead' && request('ai_inbox') ? \Illuminate\Support\Facades\DB::table('crm_ai_inbox')->where('company_id', company()->id)->where('id', (int) request('ai_inbox'))->first() : null;
 @endphp
 <div class="cai-box" id="{{ $caiId }}">
     <div class="cai-head">
@@ -30,7 +32,9 @@
             var fd = new FormData(), file = $box.find('.cai-file')[0].files[0];
             fd.append('text', $box.find('.cai-text').val().replace(/</g, '\u2039').replace(/>/g, '\u203a'));
             if (file) { fd.append('file', file); }
-            caiPost(@json(route('crm-ai.fill', $kind)), fd, function (r) {
+            caiPost(@json(route('crm-ai.fill', $kind)), fd, apply, $(this));
+        });
+        function apply(r) {
                 filled = [];
                 // the service line first: it shows its questions
                 var keys = Object.keys(r.fields).sort(function (a, b) { return (a.indexOf('service_line') === 0 ? -1 : 0) - (b.indexOf('service_line') === 0 ? -1 : 0); });
@@ -41,8 +45,12 @@
                         + ' <a href="javascript:;" class="cai-link cai-undo">' + @json(__('Undo')) + '</a>'
                     : '<i class="fa fa-info-circle mr-1"></i>' + $('<div>').text(Object.keys(r.fields).length ? @json(__('The fields it found are already filled in.')) : r.message).html())
                     .append(r.note ? '<div class="crm-muted f-12 mt-1">' + $('<div>').text(r.note).html() + '</div>' : '').show();
-            }, $(this));
-        });
+        }
+        @if ($caiInbox)
+            $box.find('.cai-body').show();
+            $box.find('.cai-text').val(@json(trim('From: ' . trim(($caiInbox->from_name ?? '') . ' <' . $caiInbox->from_email . '>') . "\nSubject: " . $caiInbox->subject . "\n\n" . mb_substr((string) $caiInbox->body, 0, 4000))));
+            setTimeout(function () { apply({ fields: @json((object) (json_decode((string) $caiInbox->fields, true) ?: [])), message: @json(__('Filled from the enquiry e-mail - check the highlighted fields.')), note: null }); }, 300);
+        @endif
         $box.on('click', '.cai-undo', function () {
             filled.forEach(function (n) {
                 var $f = $form.find('[name="' + n + '"]');

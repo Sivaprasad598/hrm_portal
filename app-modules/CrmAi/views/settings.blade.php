@@ -55,9 +55,47 @@
                         <input type="number" min="0" max="1000" class="form-control" id="cai-limit" name="daily_limit" value="{{ $limit }}">
                         <small class="crm-muted">{{ __('After this the helpers work without AI until tomorrow. 0 = no AI.') }}</small>
                     </div>
+                    <div class="col-md-4 form-group">
+                        <label for="cai-nmax">{{ __('Next steps worded by AI each night') }}</label>
+                        <input type="number" min="0" max="200" class="form-control" id="cai-nmax" name="nightly_max" value="{{ $nightlyMax }}">
+                        <small class="crm-muted">{{ __('The biggest leads and deals first; the rest get the plain step.') }}</small>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label for="cai-stale">{{ __('Suggest a push after no contact for (days)') }}</label>
+                        <input type="number" min="3" max="90" class="form-control" id="cai-stale" name="stale_days" value="{{ $staleDays }}">
+                    </div>
+                    <div class="col-12 form-group">
+                        <label for="cai-profile">{{ __('Company profile for bid / no-bid help') }}</label>
+                        <textarea class="form-control" id="cai-profile" name="company_profile" rows="4" maxlength="4000" placeholder="{{ __('Turnover of the last 3 years, similar works done (value, client, year), certifications (ISO, CMMI), people, offices...') }}">{{ $profile }}</textarea>
+                        <small class="crm-muted">{{ __('AI compares the tender\'s eligibility with this. Leave out anything confidential you do not want sent to the AI provider.') }}</small>
+                    </div>
                 </div>
+
+                <h6 class="f-14 f-w-500 mt-3">{{ __('Enquiry mailbox') }}</h6>
+                <p class="crm-muted f-13">{{ __('The sales mailbox (e.g. sales@ or info@) is read every 15 minutes; each enquiry waits on the AI desk with the lead details found. The mailbox is only read: nothing is marked read, moved or deleted.') }}</p>
+                <div class="row">
+                    <div class="col-12 form-group mb-2">
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="cai-mail-on" name="mail_on" value="1" @checked($mail['on'])>
+                            <label class="custom-control-label" for="cai-mail-on">{{ __('Read the enquiry mailbox') }}</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4 form-group"><label for="cai-mh">{{ __('IMAP server') }}</label><input type="text" class="form-control" id="cai-mh" name="mail_host" maxlength="191" value="{{ $mail['host'] }}" placeholder="imap.gmail.com"></div>
+                    <div class="col-md-2 col-6 form-group"><label for="cai-mp">{{ __('Port') }}</label><input type="number" class="form-control" id="cai-mp" name="mail_port" value="{{ $mail['port'] }}"></div>
+                    <div class="col-md-2 col-6 form-group"><label for="cai-me">{{ __('Security') }}</label>
+                        <select class="form-control" id="cai-me" name="mail_encryption">@foreach (['ssl' => 'SSL', 'tls' => 'TLS', 'starttls' => 'STARTTLS', 'notls' => __('None')] as $k => $v)<option value="{{ $k }}" @selected($mail['encryption'] === $k)>{{ $v }}</option>@endforeach</select></div>
+                    <div class="col-md-4 form-group"><label for="cai-mf">{{ __('Folder') }}</label><input type="text" class="form-control" id="cai-mf" name="mail_folder" maxlength="120" value="{{ $mail['folder'] }}"></div>
+                    <div class="col-md-4 form-group"><label for="cai-mu">{{ __('Mailbox (user name)') }}</label><input type="text" class="form-control" id="cai-mu" name="mail_username" maxlength="191" value="{{ $mail['username'] }}" autocomplete="off"></div>
+                    <div class="col-md-4 form-group"><label for="cai-mpw">{{ __('Password / app password') }}</label><input type="password" class="form-control" id="cai-mpw" name="mail_password" maxlength="191" autocomplete="new-password" placeholder="{{ $mail['has_password'] ? __('Saved - leave empty to keep') : '' }}"></div>
+                    <div class="col-md-4 form-group"><label for="cai-ml">{{ __('First read goes back (days)') }}</label><input type="number" min="1" max="30" class="form-control" id="cai-ml" name="mail_lookback" value="{{ $mail['lookback'] }}"></div>
+                    <div class="col-12 form-group"><label for="cai-mi">{{ __('Never treat as enquiries (comma list of addresses or domains)') }}</label><input type="text" class="form-control" id="cai-mi" name="mail_ignore" maxlength="1000" value="{{ $mail['ignore'] }}" placeholder="{{ __('e.g. our own domain, suppliers') }}"></div>
+                </div>
+                @if ($mail['last_result'])<p class="crm-muted f-12">{{ __('Last read:') }} {{ $mail['last_result'] }}</p>@endif
                 <div class="crm-actions">
                     <button type="submit" class="btn btn-primary"><i class="fa fa-check mr-1"></i>{{ __('Save') }}</button>
+                    @if ($mail['host'])
+                        <button type="button" class="btn btn-secondary" id="cai-mail-test"><i class="fa fa-plug mr-1"></i>{{ __('Test the mailbox') }}</button>
+                    @endif
                 </div>
             </form>
 
@@ -87,5 +125,10 @@
         $.easyAjax({ url: @json(route('crm-ai.settings.save')), container: '#cai-settings', type: 'POST', blockUI: true, disableButton: true,
             buttonSelector: '#cai-settings [type="submit"]', data: $(form).serialize() });
     };
+    $(function () {
+        $('#cai-mail-test').on('click', function () {
+            $.easyAjax({ url: @json(route('crm-ai.inbox.test')), type: 'POST', blockUI: true, disableButton: true, buttonSelector: '#cai-mail-test', data: { _token: '{{ csrf_token() }}' } });
+        });
+    });
 </script>
 @endsection

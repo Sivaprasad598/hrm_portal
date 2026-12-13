@@ -118,6 +118,10 @@ class CrmAiController extends CrmBaseController
         $this->ready = in_array($ai->why('fill'), ['AI is off (Settings → AI Settings).', 'No AI key is saved (Settings → AI Settings).'], true) ? $ai->why('fill') : null;
         $this->on = collect(Ai::HELPERS)->mapWithKeys(fn ($h, $k) => [$k => Ai::helperOn($k)])->all();
         $this->limit = Ai::dailyLimit();
+        $this->nightlyMax = (int) CrmSettings::get('ai.nightly_max', 25);
+        $this->staleDays = (int) CrmSettings::get('ai.stale_days', 14);
+        $this->profile = (string) CrmSettings::get('ai.company_profile', '');
+        $this->mail = \AppModules\CrmAi\Services\Inbox::settings();
         $since = now()->subDays(30);
         $calls = DB::table('crm_ai_calls')->where('crm_ai_calls.company_id', company()->id)->where('crm_ai_calls.created_at', '>=', $since);
         $this->byHelper = (clone $calls)->selectRaw('helper, count(*) as n, sum(ok = 0) as failed, sum(input_tokens) as tin, sum(output_tokens) as tout')->groupBy('helper')->get()->keyBy('helper');
@@ -135,7 +139,35 @@ class CrmAiController extends CrmBaseController
         if ($limit < 0 || $limit > 1000) {
             return $this->fieldErrors(['daily_limit' => __('Between 0 and 1000.')]);
         }
-        $values = ['ai.daily_limit' => (string) $limit];
+        $errors = [];
+        $nightly = $request->filled('nightly_max') ? (int) $request->nightly_max : (int) CrmSettings::get('ai.nightly_max', 25);
+        $stale = $request->filled('stale_days') ? (int) $request->stale_days : (int) CrmSettings::get('ai.stale_days', 14);
+        if ($nightly < 0 || $nightly > 200) {
+            $errors['nightly_max'] = __('Between 0 and 200.');
+        }
+        if ($stale < 3 || $stale > 90) {
+            $errors['stale_days'] = __('Between 3 and 90.');
+        }
+        $mailOn = $request->boolean('mail_on');
+        $host = trim((string) $request->mail_host);
+        if ($host !== '' && !preg_match('/^[a-z0-9.-]+$/i', $host)) {
+            $errors['mail_host'] = __('Give the server name, e.g. imap.gmail.com.');
+        }
+        if ($mailOn && ($host === '' || trim((string) $request->mail_username) === '' || ($request->mail_password === null && (string) CrmSettings::get('ai.mail.password', '') === ''))) {
+            $errors['mail_host'] = __('To read the mailbox, give the server, the mailbox and its password.');
+        }
+        if ($errors) {
+            return $this->fieldErrors($errors);
+        }
+        $values = ['ai.daily_limit' => (string) $limit, 'ai.nightly_max' => (string) $nightly, 'ai.stale_days' => (string) $stale,
+            'ai.company_profile' => mb_substr(trim((string) $request->company_profile), 0, 4000),
+            'ai.mail.on' => $mailOn ? '1' : '0', 'ai.mail.host' => $host, 'ai.mail.port' => (string) max(1, min(65535, (int) $request->mail_port ?: 993)),
+            'ai.mail.encryption' => in_array($request->mail_encryption, ['ssl', 'tls', 'starttls', 'notls'], true) ? $request->mail_encryption : 'ssl',
+            'ai.mail.folder' => mb_substr(trim((string) $request->mail_folder) ?: 'INBOX', 0, 120), 'ai.mail.username' => mb_substr(trim((string) $request->mail_username), 0, 191),
+            'ai.mail.lookback' => (string) max(1, min(30, (int) $request->mail_lookback ?: 3)), 'ai.mail.ignore' => mb_substr(trim((string) $request->mail_ignore), 0, 1000)];
+        if (trim((string) $request->mail_password) !== '') {
+            $values['ai.mail.password'] = \Illuminate\Support\Facades\Crypt::encryptString((string) $request->mail_password);
+        }
         foreach (array_keys(Ai::HELPERS) as $k) {
             $values['ai.' . $k] = $request->boolean('on_' . $k) ? '1' : '0';
         }

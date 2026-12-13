@@ -27,6 +27,7 @@
         @if ($canLeads)<a href="{{ route('crm.leads.index') }}" class="btn btn-secondary rounded f-14">{{ __('All leads') }}</a>@endif
     </div>
 
+    @if (Route::has('crm-ai.desk'))@include('crmai::myday')@endif
     <div class="eg-day">
         <div class="eg-stat {{ $d['overdue']->count() ? 'is-red' : '' }}"><b>{{ $d['overdue']->count() }}</b><span>{{ __('Follow-ups overdue') }}</span></div>
         <div class="eg-stat is-amber"><b>{{ $d['dueToday']->count() }}</b><span>{{ __('Due today') }}</span></div>

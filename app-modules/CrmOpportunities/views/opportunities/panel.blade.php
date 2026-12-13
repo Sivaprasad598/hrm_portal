@@ -20,6 +20,7 @@
     <div class="crm-panel-head">
         <h4>{{ $o->name }}</h4>
         <span class="op-stage" style="--c: {{ Opportunities::STAGES[$o->stage][1] }}">{{ __t(Opportunities::label($o->stage)) }} · {{ $o->probability }}%</span>
+        @if (Route::has('crm-ai.desk') && in_array($o->stage, Opportunities::OPEN, true))@include('crmai::risk-badge')@endif
         @if (Route::has('crm-ai.brief'))<a href="{{ route('crm-ai.brief', ['opportunity', $o->id]) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-magic mr-1"></i>{{ __('Brief me') }}</a>@endif
         @if ($canEdit)<a href="{{ route('crm.opportunities.edit', $o->id) }}" class="btn btn-outline-secondary btn-sm {{ Route::has('crm-ai.brief') ? '' : 'ml-auto' }}" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>@endif
     </div>

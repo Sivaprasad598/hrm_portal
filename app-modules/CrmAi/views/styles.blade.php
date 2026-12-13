@@ -27,6 +27,14 @@
     .cai-headline { font-size: 15px; font-weight: 600; color: #101828; background: #f9f5ff; border-left: 3px solid #7f56d9; padding: 10px 12px; border-radius: 6px; }
     .cai-risk li { color: #b42318; }
     .cai-next li { color: #067647; font-weight: 500; }
+    .cai-risk-badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .cai-risk-badge.is-high { background: #fef3f2; color: #b42318; } .cai-risk-badge.is-medium { background: #fffaeb; color: #b54708; } .cai-risk-badge.is-low { background: #ecfdf3; color: #067647; }
+    .cai-card { border: 1px solid #e9d7fe; background: #fcfaff; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 13px; }
+    .cai-card .cai-row { margin-top: 6px; }
+    .cai-rates { max-height: 260px; overflow: auto; margin-top: 8px; }
+    .cai-rates table { width: 100%; font-size: 12.5px; } .cai-rates td, .cai-rates th { padding: 4px 6px; border-bottom: 1px solid #f2f4f7; }
+    .cai-far { color: #b54708; font-size: 11.5px; display: block; }
+    .cai-why { font-size: 11.5px; color: #6941c6; display: block; margin-top: 2px; }
     .cai-facts { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; font-size: 13px; }
     .cai-facts dt { color: #667085; font-weight: 400; }
     .cai-facts dd { margin: 0; color: #101828; }
@@ -41,6 +49,12 @@
             .done(function (r) { if (r.status === 'success') { done(r); } else { Swal.fire({ icon: 'error', text: r.message || 'Error' }); } })
             .fail(function (x) { Swal.fire({ icon: 'info', text: (x.responseJSON && x.responseJSON.message) || @json(__('Something went wrong. Try again.')) }); })
             .always(function () { if ($btn) { $btn.prop('disabled', false).html($btn.data('html')); } });
+    };
+    // open a URL in the side panel (or load it into the open one)
+    window.caiOpenPanel = function (url) {
+        if ($(RIGHT_MODAL).hasClass('in') && window.crmReloadPanel) { crmReloadPanel(url); return; }
+        var $a = $('<a class="openRightModal d-none"></a>').attr('href', url).appendTo('body');
+        $a.trigger('click'); setTimeout(function () { $a.remove(); }, 500);
     };
     // put a value in a form field (only when it is empty unless forced); returns true when it changed
     window.caiSet = function ($form, name, value, force) {

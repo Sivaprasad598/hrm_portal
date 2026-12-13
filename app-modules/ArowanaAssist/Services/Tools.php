@@ -75,12 +75,18 @@ class Tools
             ['name' => 'opportunities', 'input_schema' => ['type' => 'object', 'properties' => $period], 'description' => 'Opportunity pipeline: open opportunities by stage (count, value, probability-weighted value), the biggest open ones, those expected to close in the next 30 days, overdue next steps, and won / lost in the period with value and loss reasons.'],
             ['name' => 'quotes', 'input_schema' => ['type' => 'object', 'properties' => $period], 'description' => 'Quotes (latest version of each): by status with value, waiting for approval, sent and waiting for the client, accepted and declined in the period, average margin.'],
             ['name' => 'purchase_orders', 'input_schema' => ['type' => 'object', 'properties' => $period], 'description' => 'Client purchase orders received in the period: count and value, by status, waiting for verification, top clients, the latest POs, and all open POs not yet fully invoiced.'],
+            // CRM actions (find a record, prepare a change the person confirms) - app-modules/CrmAi, added 2026-12-13
+            ...(class_exists(\AppModules\CrmAi\Services\AssistActions::class) ? \AppModules\CrmAi\Services\AssistActions::definitions() : []),
         ];
     }
 
     /** Run one tool; the answer is plain data, turned into JSON for Claude. */
     public function run(string $name, array $input): array
     {
+        if (class_exists(\AppModules\CrmAi\Services\AssistActions::class) && \AppModules\CrmAi\Services\AssistActions::handles($name)) {
+            return \AppModules\CrmAi\Services\AssistActions::run($name, $input);
+        }
+
         $method = 'tool' . str_replace('_', '', ucwords($name, '_'));
 
         if (!method_exists($this, $method) || !in_array($name, array_column(self::definitions(), 'name'), true)) {

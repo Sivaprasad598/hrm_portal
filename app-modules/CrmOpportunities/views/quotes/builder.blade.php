@@ -16,6 +16,7 @@
         <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>{{ __('Rejected: :v1. Change it and submit again.', ['v1' => $q->approval_comments]) }}</span></div>
     @endif
     @if (($q->version ?? 1) > 1)<div class="op-banner is-info"><i class="fa fa-code-branch"></i><span>{{ __('Version :v1 - :v2', ['v1' => $q->version, 'v2' => $q->revision_reason]) }}</span></div>@endif
+    @if (Route::has('crm-ai.quote.rates'))@include('crmai::quote', ['o' => $o])@endif
     <form id="qt-form" class="crm-form" onsubmit="event.preventDefault(); qtSave(this)">
         @csrf
         @if ($q->id)<input type="hidden" name="_method" value="PUT">@endif
