@@ -22,6 +22,7 @@
     @else
         <div class="crm-muted mb-3">{{ $o->number }} · {{ $o->name }} · {{ $o->client_name ?: '--' }} · Owner {{ $o->owner_name ?: '--' }}
             @if (!$p->id && $o->stage !== 'closed_won') · <b>{{ __('saving closes it won') }}</b>@endif</div>
+        @if (!$p->id && Route::has('crm-ai.fill'))@include('crmai::fill', ['kind' => 'po', 'form' => '#po-form', 'ref' => $o->id])@endif
         <form id="po-form" class="crm-form" enctype="multipart/form-data" onsubmit="event.preventDefault(); poSubmit(this, '{{ $url }}')">
             @csrf
             @if ($p->id)<input type="hidden" name="_method" value="PUT">@endif

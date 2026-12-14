@@ -81,6 +81,29 @@
                 <div class="crm-note"><i class="fa fa-check-circle text-success mr-1"></i>{{ __('Nothing waiting. Every lead and deal has a next step on time.') }}</div>
             @endforelse
 
+        @elseif ($tab === 'leads')
+            <p class="crm-muted f-13">{{ __('Open leads in the order to call them: the fit score plus timing - a new enquiry not yet called, a follow-up due, the client\'s decision date, a recent good conversation and the value. 60+ is "Call today".') }}</p>
+            <div class="table-responsive">
+                <table class="crm-table">
+                    <thead><tr><th>{{ __('Priority') }}</th><th>{{ __('Lead') }}</th><th>{{ __('Status') }}</th><th class="text-right">{{ __('Value') }}</th><th>{{ __('Owner') }}</th><th>{{ __('Why') }}</th></tr></thead>
+                    <tbody>
+                        @forelse ($leads as $l)
+                            <tr>
+                                <td><span class="cai-risk-badge is-{{ ['today' => 'high', 'week' => 'medium', 'later' => 'low'][$l->priority['level']] }}">{{ $l->priority['score'] }} · {{ __(\AppModules\CrmAi\Services\LeadPriority::LEVELS[$l->priority['level']]) }}</span></td>
+                                <td><a href="{{ route('crm.leads.show', $l->id) }}" class="openRightModal f-w-500">{{ $l->number }}</a><div class="f-13">{{ $l->company_name ?: trim($l->first_name . ' ' . $l->last_name) }}</div>
+                                    @if ($l->next_action)<div class="crm-muted f-12">{{ __('Next:') }} {{ $l->next_action }}{{ $l->next_action_date ? ' (' . \Carbon\Carbon::parse($l->next_action_date)->format($fmt) . ')' : '' }}</div>@endif</td>
+                                <td class="text-nowrap">{{ __t(\AppModules\CrmLeads\Services\Leads::STATUSES[$l->status][0] ?? ucfirst($l->status)) }}</td>
+                                <td class="text-right text-nowrap">{{ (float) $l->estimated_value > 0 ? $money($l->estimated_value, $l->currency) : '--' }}</td>
+                                <td>{{ $l->owner_name ?: '--' }}</td>
+                                <td class="f-12">{!! $l->priority['reasons'] ? '<ul class="mb-0 pl-3">' . collect($l->priority['reasons'])->map(fn ($r) => '<li>' . e($r) . '</li>')->implode('') . '</ul>' : '<span class="crm-muted">--</span>' !!}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="crm-muted">{{ __('No open leads.') }}</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
         @elseif ($tab === 'risk')
             <p class="crm-muted f-13">{{ __('Open deals scored from what the CRM knows: overdue steps, no contact, close date passed, stuck in a stage, quote waiting or expired. 60+ is high.') }}</p>
             <div class="table-responsive">

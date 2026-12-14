@@ -10,7 +10,9 @@ use AppModules\CrmAi\Services\Ai;
 use AppModules\CrmAi\Services\AssistActions;
 use AppModules\CrmAi\Services\BidAdvisor;
 use AppModules\CrmAi\Services\DealRisk;
+use AppModules\CrmAi\Services\FormFill;
 use AppModules\CrmAi\Services\Inbox;
+use AppModules\CrmAi\Services\LeadPriority;
 use AppModules\CrmAi\Services\MonthlyReview;
 use AppModules\CrmAi\Services\NextSteps;
 use AppModules\CrmAi\Services\QuoteHelper;
@@ -26,11 +28,12 @@ use RuntimeException;
  *   quote     - past rates + wording on the quote builder
  *   bid       - suggested scorecard ratings on a tender
  *   actions   - Confirm / Cancel what Arowana Assist prepared
+ * Phase 4 (2026-12-14): "Call first" tab (LeadPriority), suggested pre-bid queries on a tender.
  * Every record is checked against the person's own CRM access.
  */
 class DeskController extends CrmBaseController
 {
-    public const TABS = ['steps' => 'Next steps', 'risk' => 'Deals at risk', 'inbox' => 'Enquiries', 'review' => 'Monthly review'];
+    public const TABS = ['steps' => 'Next steps', 'leads' => 'Call first', 'risk' => 'Deals at risk', 'inbox' => 'Enquiries', 'review' => 'Monthly review'];
 
     private static function manager(): bool
     {
@@ -43,6 +46,9 @@ class DeskController extends CrmBaseController
         $tabs = self::TABS;
         if (!OppAccess::canSee()) {
             unset($tabs['risk']);
+        }
+        if (!LeadAccess::canSeeLeads()) {
+            unset($tabs['leads']);
         }
         if (!LeadAccess::canAdd()) {
             unset($tabs['inbox']);
@@ -60,6 +66,8 @@ class DeskController extends CrmBaseController
 
         if ($this->tab === 'steps') {
             $this->items = NextSteps::open($this->owner ?: null, $this->isManager && !$this->owner);
+        } elseif ($this->tab === 'leads') {
+            $this->leads = LeadPriority::board($this->owner ?: null);
         } elseif ($this->tab === 'risk') {
             $this->deals = DealRisk::board($this->owner ?: null);
         } elseif ($this->tab === 'inbox') {
@@ -234,6 +242,22 @@ class DeskController extends CrmBaseController
         } catch (RuntimeException $e) {
             return response()->json(['status' => 'fail', 'message' => __($e->getMessage())], 422);
         }
+
+        return Reply::dataOnly(['status' => 'success'] + $r + ['note' => $r['note'] ? __($r['note']) : null]);
+    }
+
+    /** Suggested pre-bid queries for a tender (its Corrigenda & queries tab); the person picks which to add. */
+    public function queries(Request $request, int $tender)
+    {
+        [, $t] = Subjects::resolve('tender', $tender, true);
+        try {
+            $up = Ai::upload($request->file('file'));
+            $text = trim(mb_substr(str_replace(['‹', '›'], ['<', '>'], (string) $request->text), 0, 30000) . ($up['text'] !== '' ? "\n\n" . $up['text'] : ''));
+            $r = FormFill::queries($t, $text, $up['file']);
+        } catch (RuntimeException $e) {
+            return response()->json(['status' => 'fail', 'message' => __($e->getMessage())], 422);
+        }
+        // the queries go to the tendering authority, so they stay in English
 
         return Reply::dataOnly(['status' => 'success'] + $r + ['note' => $r['note'] ? __($r['note']) : null]);
     }

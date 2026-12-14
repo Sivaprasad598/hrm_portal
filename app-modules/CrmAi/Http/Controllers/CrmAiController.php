@@ -30,22 +30,38 @@ class CrmAiController extends CrmBaseController
 {
     public function fill(Request $request, string $kind)
     {
+        $context = null;
         if ($kind === 'lead') {
             abort_403(!\AppModules\CrmLeads\Services\LeadAccess::canAdd() && \AppModules\CrmLeads\Services\LeadAccess::edit() === 'none');
-        } else {
+        } elseif ($kind === 'tender') {
             abort_403(!class_exists(\AppModules\CrmTenders\Services\TenderAccess::class) || (!\AppModules\CrmTenders\Services\TenderAccess::canAdd() && \AppModules\CrmTenders\Services\TenderAccess::edit() === 'none'));
+        } elseif ($kind === 'opportunity') {
+            abort_403(!\AppModules\CrmOpportunities\Services\OppAccess::canAdd() && \AppModules\CrmOpportunities\Services\OppAccess::edit() === 'none');
+        } elseif ($kind === 'po') {
+            abort_403(!class_exists(\AppModules\CrmPurchaseOrders\Services\PoAccess::class) || !\AppModules\CrmPurchaseOrders\Services\PoAccess::canAdd());
+            if ((int) $request->ref) {
+                [, $context] = Subjects::resolve('opportunity', (int) $request->ref, false);
+            }
+        } elseif ($kind === 'empanelment') {
+            abort_403(\AppModules\Crm\Services\CrmAccess::accounts('edit') === 'none');
+        } else { // corrigendum: the tender's own edit right
+            [, $context] = Subjects::resolve('tender', (int) $request->ref, true);
         }
 
-        return $this->attempt(function () use ($request, $kind) {
+        return $this->attempt(function () use ($request, $kind, $context) {
             $up = Ai::upload($request->file('file'));
             // the page sends < > as ‹ › so the site's tag filter keeps "Name <mail@x.com>" lines
             $text = trim(mb_substr(str_replace(['‹', '›'], ['<', '>'], (string) $request->text), 0, 30000) . ($up['text'] !== '' ? "\n\n" . $up['text'] : ''));
             if ($text === '' && !$up['file']) {
                 throw new RuntimeException(__('Paste some text or choose a file first.'));
             }
-            $r = $kind === 'lead' ? Fill::lead($text, $up['file']) : Fill::tender($text, $up['file']);
+            $r = match ($kind) {
+                'lead' => Fill::lead($text, $up['file']),
+                'tender' => Fill::tender($text, $up['file']),
+                default => \AppModules\CrmAi\Services\FormFill::run($kind, $text, $up['file'], $context),
+            };
 
-            return Reply::dataOnly(['status' => 'success', 'fields' => (object) $r['fields'], 'mode' => $r['mode'],
+            return Reply::dataOnly(['status' => 'success', 'fields' => (object) $r['fields'], 'mode' => $r['mode'], 'force' => $r['force'] ?? [], 'rows' => $r['rows'] ?? [],
                 'message' => $r['fields'] ? ($r['mode'] === 'ai' ? __('Filled by AI - check the highlighted fields.') : __('Filled what could be read without AI - check the highlighted fields.'))
                     : __('Nothing to fill was found.'),
                 'note' => $r['note'] ? __($r['note']) : null]);

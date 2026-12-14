@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 // The CRM's AI helpers (fill forms, tidy notes, write messages, brief me) and their settings. Added 2026-12-12.
 Route::middleware(['web', 'auth'])->prefix('account/crm/ai')->name('crm-ai.')->group(function () {
-    Route::post('fill/{kind}', [CrmAiController::class, 'fill'])->where('kind', 'lead|tender')->middleware('throttle:30,1')->name('fill');
+    Route::post('fill/{kind}', [CrmAiController::class, 'fill'])->where('kind', 'lead|tender|opportunity|po|empanelment|corrigendum')->middleware('throttle:30,1')->name('fill');
     Route::post('tidy/{type}/{id}', [CrmAiController::class, 'tidy'])->where('type', 'lead|account')->whereNumber('id')->middleware('throttle:30,1')->name('tidy');
     Route::post('apply/lead/{id}', [CrmAiController::class, 'apply'])->whereNumber('id')->name('apply');
     Route::post('draft/{type}/{id}', [CrmAiController::class, 'draft'])->where('type', 'lead|account')->whereNumber('id')->middleware('throttle:30,1')->name('draft');
@@ -31,4 +31,7 @@ Route::middleware(['web', 'auth'])->prefix('account/crm/ai')->name('crm-ai.')->g
     Route::post('bid/{tender}', [DeskController::class, 'bid'])->whereNumber('tender')->middleware('throttle:20,1')->name('bid');
     Route::post('actions/{id}/confirm', [DeskController::class, 'confirm'])->whereNumber('id')->name('actions.confirm');
     Route::post('actions/{id}/cancel', [DeskController::class, 'cancel'])->whereNumber('id')->name('actions.cancel');
+
+    // phase 4 (2026-12-14): suggested pre-bid queries; the fill box also reads opportunities, POs, vendor registrations, corrigenda
+    Route::post('queries/{tender}', [DeskController::class, 'queries'])->whereNumber('tender')->middleware('throttle:20,1')->name('queries');
 });

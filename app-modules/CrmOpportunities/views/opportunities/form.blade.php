@@ -13,6 +13,7 @@
 <div class="crm-panel">
     <div class="crm-panel-head"><h4>{{ $o->id ? 'Edit ' . $o->number : __('New opportunity') }}</h4>
         @if ($o->id)<span class="op-stage" style="--c: {{ Opportunities::STAGES[$stage][1] }}">{{ __t(Opportunities::label($stage)) }}</span>@endif</div>
+    @if (Route::has('crm-ai.fill'))@include('crmai::fill', ['kind' => 'opportunity', 'form' => '#op-form'])@endif
     <form id="op-form" class="crm-form" onsubmit="event.preventDefault(); opSubmit(this, '{{ $url }}')">
         @csrf
         @if ($o->id)<input type="hidden" name="_method" value="PUT">@endif

@@ -8,6 +8,7 @@
 <div class="crm-panel">
     <div class="crm-panel-head"><h4>{{ $r->id ? __('Edit vendor registration') : __('Add vendor registration') }}</h4>
         @if ($r->id)<span class="crm-muted">{{ __('Status changes go through "Update status", which records the progress.') }}</span>@endif</div>
+    @if (Route::has('crm-ai.fill'))@include('crmai::fill', ['kind' => 'empanelment', 'form' => '#eg-emp-form'])@endif
     <form id="eg-emp-form" class="crm-form" onsubmit="event.preventDefault(); egEmpSave(this)">
         @csrf
         @if ($r->id)<input type="hidden" name="_method" value="PUT">@endif

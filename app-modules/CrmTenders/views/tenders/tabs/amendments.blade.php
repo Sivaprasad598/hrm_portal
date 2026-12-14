@@ -12,6 +12,7 @@
     @endforelse
 </ul>
 @if ($canEdit)
+    @if (Route::has('crm-ai.fill'))@include('crmai::fill', ['kind' => 'corrigendum', 'form' => '#tn-corr', 'ref' => $t->id])@endif
     <form id="tn-corr" class="crm-form row" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.tenders.corrigenda.store', $t->id) }}', {panel: '{{ $tabUrl('amendments') }}'})">
         @csrf
         <div class="col-md-3 form-group"><label>{{ __('Corrigendum no.') }}</label><input type="text" name="number" class="form-control" maxlength="60"></div>
@@ -38,6 +39,7 @@
     <p class="crm-muted">{{ __('No queries.') }}</p>
 @endforelse
 @if ($canEdit)
+    @if (Route::has('crm-ai.queries'))@include('crmai::queries', ['t' => $t])@endif
     <form id="tn-query" class="crm-form row mt-2" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.tenders.queries.save', $t->id) }}', {panel: '{{ $tabUrl('amendments') }}'})">
         @csrf
         <div class="col-md-9 form-group"><label>{{ __('Query to the authority') }} <sup>*</sup></label><input type="text" name="question" class="form-control" maxlength="1000"></div>

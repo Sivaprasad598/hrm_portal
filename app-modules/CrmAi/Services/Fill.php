@@ -412,14 +412,14 @@ class Fill
 
     // ------------------------------------------------------------------ helpers
 
-    private static function enum(array $keys): array
+    public static function enum(array $keys): array
     {
         $keys = array_values(array_map('strval', $keys));
 
         return $keys ? ['type' => ['string', 'null'], 'enum' => array_merge($keys, [null])] : ['type' => ['string', 'null']];
     }
 
-    private static function str($v, int $len): ?string
+    public static function str($v, int $len): ?string
     {
         if (!is_scalar($v)) {
             return null;
@@ -429,7 +429,7 @@ class Fill
         return $v === '' || strtolower($v) === 'null' ? null : mb_substr($v, 0, $len);
     }
 
-    private static function anyDate($v): ?string
+    public static function anyDate($v): ?string
     {
         if (!is_string($v) || !preg_match('/^\d{4}-\d{2}-\d{2}/', $v)) {
             return null;
@@ -441,7 +441,7 @@ class Fill
         }
     }
 
-    private static function futureDate($v): ?string
+    public static function futureDate($v): ?string
     {
         $d = self::anyDate($v);
 
@@ -460,7 +460,7 @@ class Fill
     }
 
     /** An existing account whose name matches (for a tender's authority). */
-    private static function account(string $name): ?int
+    public static function account(string $name): ?int
     {
         $id = DB::table('client_details')->where('company_id', company()->id)->where('company_name', $name)->value('user_id');
 

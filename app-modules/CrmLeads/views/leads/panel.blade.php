@@ -20,6 +20,7 @@
         <span class="ld-status" style="--c: {{ Leads::STATUSES[$l->status][1] }}">{{ __t(Leads::STATUSES[$l->status][0]) }}</span>
         <span class="ld-score {{ $l->fit_score >= $threshold ? 'is-ok' : '' }}" title="Fit score (needs {{ $threshold }} to qualify)">{{ $l->fit_score }}</span>
         @if ($l->rating)<span class="ld-rating" data-v="{{ $l->rating }}">{{ Options::label('lead_rating', $l->rating) }}</span>@endif
+        @if (Route::has('crm-ai.desk') && in_array($l->status, \AppModules\CrmAi\Services\LeadPriority::OPEN, true))@include('crmai::lead-badge')@endif
         <span class="ml-auto d-inline-flex flex-wrap" style="gap: 6px">
             @if (Route::has('crm-ai.brief'))<a href="{{ route('crm-ai.brief', ['lead', $l->id]) }}" class="btn btn-outline-secondary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)" title="{{ __('Where it stands, risks and what to do next') }}"><i class="fa fa-magic mr-1"></i>{{ __('Brief me') }}</a>@endif
             @if (Route::has('crm.contact'))
