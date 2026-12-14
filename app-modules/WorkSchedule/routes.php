@@ -1,6 +1,7 @@
 <?php
 
 use AppModules\WorkSchedule\Http\Controllers\MapController;
+use AppModules\WorkSchedule\Http\Controllers\MoneyController;
 use AppModules\WorkSchedule\Http\Controllers\ScheduleController;
 use AppModules\WorkSchedule\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,19 @@ Route::middleware(['web', 'auth'])->prefix('account/work-schedule')->name('work-
     Route::post('alerts/send', [TeamController::class, 'send'])->name('alerts.send');
     Route::get('{project}/suggest/{task}', [TeamController::class, 'suggest'])->whereNumber(['project', 'task'])->name('suggest');
     Route::post('{project}/suggest/{task}', [TeamController::class, 'assign'])->whereNumber(['project', 'task'])->name('assign');
+
+    // money additions on the Profitability tab: billing milestones, contract rates, money settings (MoneyController, 2026-12-14)
+    Route::get('money/rates', [MoneyController::class, 'rates'])->name('money.rates');
+    Route::post('money/rates', [MoneyController::class, 'rateStore'])->name('money.rates.store');
+    Route::delete('money/rates/{id}', [MoneyController::class, 'rateDestroy'])->whereNumber('id')->name('money.rates.destroy');
+    Route::post('money/settings', [MoneyController::class, 'settings'])->name('money.settings');
+    Route::get('{project}/milestones/create', [MoneyController::class, 'create'])->whereNumber('project')->name('milestones.create');
+    Route::post('{project}/milestones', [MoneyController::class, 'store'])->whereNumber('project')->name('milestones.store');
+    Route::get('{project}/milestones/{milestone}/edit', [MoneyController::class, 'edit'])->whereNumber(['project', 'milestone'])->name('milestones.edit');
+    Route::post('{project}/milestones/{milestone}', [MoneyController::class, 'update'])->whereNumber(['project', 'milestone'])->name('milestones.update');
+    Route::delete('{project}/milestones/{milestone}', [MoneyController::class, 'destroy'])->whereNumber(['project', 'milestone'])->name('milestones.destroy');
+    Route::post('{project}/milestones/{milestone}/deliver', [MoneyController::class, 'deliver'])->whereNumber(['project', 'milestone'])->name('milestones.deliver');
+    Route::post('{project}/milestones/{milestone}/link', [MoneyController::class, 'link'])->whereNumber(['project', 'milestone'])->name('milestones.link');
 
     Route::get('{project}/baselines/create', [ScheduleController::class, 'baselineCreate'])->whereNumber('project')->name('baselines.create');
     Route::post('{project}/baselines', [ScheduleController::class, 'baselineStore'])->whereNumber('project')->name('baselines.store');

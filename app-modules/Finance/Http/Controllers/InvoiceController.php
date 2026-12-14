@@ -100,6 +100,11 @@ class InvoiceController extends AccountBaseController
             if ($project->client_id) {
                 $form = array_merge($form, $this->clientFields((int) $project->client_id));
             }
+            // a billing milestone of the project (Schedule & Map, 2026-12-14): its line in place of the whole budget
+            if ($request->milestone && class_exists(\AppModules\WorkSchedule\Services\Billing::class)
+                && ($line = \AppModules\WorkSchedule\Services\Billing::invoiceLine((int) $request->milestone, (int) $project->id))) {
+                $form['lines'] = [$line];
+            }
             if (!$form['lines']) {
                 $form['lines'][] = ['name' => $project->project_name, 'description' => '', 'hsn' => '998313', 'unit' => 'Job', 'qty' => 1,
                     'rate' => (float) ($project->project_budget ?? 0), 'gst' => 18];

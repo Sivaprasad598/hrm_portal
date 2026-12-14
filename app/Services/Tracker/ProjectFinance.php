@@ -155,6 +155,14 @@ class ProjectFinance
     {
         $ym = $month->format('Y-m');
 
+        if (!isset($this->monthCost[$userId][$ym]) && class_exists(\AppModules\WorkSchedule\Services\StaffCost::class) && \AppModules\WorkSchedule\Services\StaffCost::ready()) {
+            // contract rates, paid overtime, more hours logged than the month had (Schedule & Map money additions, 2026-12-14)
+            $this->monthCapacity[$userId][$ym] = app(Capacity::class)->window([$userId], $month->copy()->startOfMonth(), $month->copy()->endOfMonth()->startOfDay())[$userId]['capacity'] ?? 0;
+            [$cost, $actual, $spread] = \AppModules\WorkSchedule\Services\StaffCost::month($userId, $month, (float) ($this->monthCapacity[$userId][$ym] ?: 26 * app(Capacity::class)->hoursPerDay()));
+            $this->monthCost[$userId][$ym] = [$cost, $actual];
+            $this->monthCapacity[$userId][$ym] = $spread;
+        }
+
         if (!isset($this->monthCost[$userId][$ym])) {
             $slip = DB::table('payslips')->where('user_id', $userId)->whereNull('deleted_at')
                 ->whereRaw("DATE_FORMAT(period_end, '%Y-%m') = ?", [$ym])->orderByDesc('id')->first(['gross', 'employer_pf', 'employer_esi']);

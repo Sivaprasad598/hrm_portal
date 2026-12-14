@@ -33,7 +33,13 @@ class WorkAlerts
         'leave' => ['Leave clashes', 'fa-umbrella-beach', 'amber'],
         'overload' => ['Overbooked people', 'fa-weight-hanging', 'amber'],
         'blocked' => ['Blocked', 'fa-ban', 'red'],
+        // money (2026-12-14): only for the people who see project profit
+        'bill' => ['Ready to bill', 'fa-file-invoice', 'amber'],
+        'margin' => ['Low margin', 'fa-percent', 'red'],
     ];
+
+    /** The alert types about money. */
+    public const MONEY = ['bill', 'margin'];
 
     /** Blockers older than this many days are an alert. */
     public const BLOCKER_DAYS = 3;
@@ -131,6 +137,9 @@ class WorkAlerts
             }
         }
 
+        // money: milestones ready to bill, margin at completion under the alert level (2026-12-14)
+        $alerts = $alerts->concat(self::money($projects));
+
         // overbooked people over the next two weeks
         if ($people) {
             $from = $today->copy();
@@ -156,6 +165,57 @@ class WorkAlerts
         $order = array_flip(array_keys(self::TYPES));
 
         return $alerts->sortBy(fn ($a) => [$a->tone === 'red' ? 0 : 1, $order[$a->type], $a->at?->timestamp ?? PHP_INT_MAX])->values();
+    }
+
+    /**
+     * Billing milestones ready to bill and projects whose margin at completion is under the company's alert level. Only
+     * for the people who see project profit: none when someone else is looking; the daily run sends them to those people.
+     */
+    public static function money(Collection $projects): Collection
+    {
+        $out = collect();
+        if ($projects->isEmpty() || !class_exists(Billing::class) || !Billing::ready() || (user() && !\App\Services\Tracker\ProjectFinance::canSee())) {
+            return $out;
+        }
+
+        $companyId = (int) $projects->first()->company_id;
+        $to = self::moneyPeople($companyId);
+        $level = \App\Models\ProjectTrackerSetting::forCompany($companyId)->margin_alert;
+        $withMilestones = DB::table('tracker_bill_milestones')->whereIn('project_id', $projects->pluck('id'))->distinct()->pluck('project_id')->all();
+
+        foreach ($projects as $project) {
+            $url = route('projects.show', $project->id) . '?tab=profitability';
+
+            if (in_array($project->id, $withMilestones)) {
+                foreach (Billing::forProject($project)->where('state', 'ready') as $m) {
+                    $out->push(self::alert('bill', 'm:' . $m->id, ':milestone is ready to bill', ':project · :amount before GST · delivered :date', [
+                        'milestone' => $m->name, 'project' => $project->project_name, 'amount' => '₹' . number_format((float) $m->amount),
+                        'date' => Carbon::parse($m->delivered_at)->format('d M Y'),
+                    ], $url, $project, Carbon::parse($m->delivered_at), $to));
+                }
+            }
+
+            if ($level !== null && (float) $project->project_budget > 0) {
+                $margin = \Illuminate\Support\Facades\Cache::remember('ws-margin:' . $project->id . ':' . now()->format('Y-m-d'), 21600,
+                    fn () => app(\App\Services\Tracker\ProjectFinance::class)->forProject($project)['forecast']['final_margin'] ?? null);
+                if ($margin !== null && $margin < (float) $level) {
+                    $out->push(self::alert('margin', 'g:' . $project->id . ':' . now()->format('Y-m'), ':project margin is :margin%',
+                        'Margin at completion :margin%, under the :level% alert level.', [
+                            'project' => $project->project_name, 'margin' => $margin, 'level' => rtrim(rtrim(number_format((float) $level, 1), '0'), '.'),
+                        ], $url, $project, null, $to));
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /** Who gets the money alerts in the bell: active CFO, CEO and Manager Admin. */
+    public static function moneyPeople(int $companyId): array
+    {
+        return DB::table('users as u')->join('role_user as ru', 'ru.user_id', '=', 'u.id')->join('roles as r', 'r.id', '=', 'ru.role_id')
+            ->where('u.company_id', $companyId)->where('u.status', 'active')->whereIn('r.name', ['cfo', 'ceo', 'manager_admin'])
+            ->distinct()->pluck('u.id')->map(fn ($id) => (int) $id)->all();
     }
 
     /** The project's admin, else whoever added it. */

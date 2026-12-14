@@ -50,6 +50,9 @@
         </div>
     </div>
 
+    {{-- billing milestones, project expenses, cost settings (app-modules/WorkSchedule, 2026-12-14) --}}
+    @if (class_exists(\AppModules\WorkSchedule\Services\Billing::class) && \AppModules\WorkSchedule\Services\Billing::ready())@include('work-schedule.money.section')@endif
+
     {{-- The months --}}
     <div class="rc-list-card mb-3">
         <div class="table-responsive">
