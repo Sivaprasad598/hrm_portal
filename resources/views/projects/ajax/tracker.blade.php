@@ -39,17 +39,17 @@
             <div class="trk-ring" style="--p: {{ $pct }}"><span>{{ $pct }}<small>%</small></span></div>
             <div class="trk-head-main">
                 <div class="trk-head-top">
-                    <span class="trk-type"><span class="trk-type-dot"></span>{{ $type->name }}</span>
-                    <span class="trk-state trk-state--{{ $state[1] }}">{{ $state[0] }}</span>
+                    <span class="trk-type"><span class="trk-type-dot"></span>{{ __t($type->name) }}</span>
+                    <span class="trk-state trk-state--{{ $state[1] }}">{{ __t($state[0]) }}</span>
                     @if (Route::has('work-schedule.show'))<a href="{{ route('work-schedule.show', $project->id) }}" class="f-13 ml-2"><i class="fa fa-stream mr-1"></i>Forecast, Gantt &amp; map</a>@endif
                 </div>
                 <div class="trk-facts">
                     <div><b>{{ $t['totals']['done'] }} / {{ $t['totals']['items'] }}</b><span>{{ __('work done') }}</span></div>
                     @if ($type->countsUnits())
-                        <div><b>{{ $num($t['totals']['done_units']) }} / {{ $num($t['totals']['planned_units']) }}</b><span>{{ __(':v1 in work items:v2', ['v1' => $unit, 'v2' => $t['totals']['scope_units'] !== null ? ' · scope ' . $num($t['totals']['scope_units']) : '']) }}</span></div>
+                        <div><b>{{ $num($t['totals']['done_units']) }} / {{ $num($t['totals']['planned_units']) }}</b><span>{{ __(':v1 in work items:v2', ['v1' => $unit, 'v2' => $t['totals']['scope_units'] !== null ? ' · ' . __('scope') . ' ' . $num($t['totals']['scope_units']) : '']) }}</span></div>
                     @endif
                     <div><b>{{ $num($t['totals']['logged_hours']) }} / {{ $num($t['totals']['estimate_hours']) }} h</b><span>{{ __('logged / estimated') }}</span></div>
-                    <div><b>{{ $deadline ? $deadline->format($fmt) : '—' }}</b><span>{{ __('deadline') }}{{ $grace ? ' · +' . $grace . ' grace day' . ($grace > 1 ? 's' : '') : '' }}</span></div>
+                    <div><b>{{ $deadline ? $deadline->translatedFormat($fmt) : '—' }}</b><span>{{ __('deadline') }}{{ $grace ? ' · +' . $grace . ' grace day' . ($grace > 1 ? 's' : '') : '' }}</span></div>
                     <div class="{{ $t['totals']['overdue'] ? 'is-bad' : '' }}"><b>{{ $t['totals']['overdue'] }}</b><span>{{ __('overdue') }}</span></div>
                     <div class="{{ $t['totals']['blocked'] ? 'is-warn' : '' }}"><b>{{ $t['totals']['blocked'] }}</b><span>{{ __('blocked') }}</span></div>
                 </div>
@@ -70,7 +70,7 @@
                 @php $n = $t['byStage'][$stage->id]->count(); @endphp
                 <div class="trk-flow-step" style="--sc: {{ $stage->colour($i) }}; flex-grow: {{ max(1, $n) }}">
                     <div class="trk-flow-bar"></div>
-                    <div class="trk-flow-label"><b>{{ $n }}</b> {{ $stage->name }}</div>
+                    <div class="trk-flow-label"><b>{{ $n }}</b> {{ __t($stage->name) }}</div>
                 </div>
             @endforeach
             @if ($t['unstaged']->isNotEmpty())
@@ -85,7 +85,7 @@
         @if ($burnUp)
             <div class="pd-card trk-burn" style="margin-bottom: 14px">
                 <div class="pd-head"><h5><i class="fa fa-chart-area mr-1"></i>{{ __('Progress over time') }}</h5>
-                    <span class="text-dark-grey f-12">{{ __(':v1 :v2 in all:v3', ['v1' => $num($burnUp['target']), 'v2' => $burnUp['unit'], 'v3' => $burnUp['plan'] ? ' · the plan line reaches it on the deadline' : ' · set a deadline to see the plan line']) }}</span></div>
+                    <span class="text-dark-grey f-12">{{ __(':v1 :v2 in all:v3', ['v1' => $num($burnUp['target']), 'v2' => $burnUp['unit'], 'v3' => $burnUp['plan'] ? ' · ' . __('the plan line reaches it on the deadline') : ' · set a deadline to see the plan line']) }}</span></div>
                 @include('project-tracker.partials.chart', ['id' => 'trk-burn-' . $project->id, 'type' => 'line', 'labels' => $burnUp['labels'],
                     'datasets' => array_values(array_filter([['Done', $burnUp['done']], $burnUp['plan'] ? ['Plan', $burnUp['plan']] : null])),
                     'colors' => [$type->color ?: '#cb6b4f', '#98a2b3'], 'height' => 220, 'fill' => false])
@@ -118,7 +118,7 @@
         @endphp
         <div class="trk-view trk-tree" data-view="structure">
             @if ($t['tasks']->isEmpty())
-                <div class="trk-none">{{ __('Nothing here yet. :v1', ['v1' => $canTrack ? 'Add an Epic (a part of the project: a zone, a phase, a module) or a Work item.' : '']) }}</div>
+                <div class="trk-none">{{ __('Nothing here yet. :v1', ['v1' => $canTrack ? __('Add an Epic (a part of the project: a zone, a phase, a module) or a Work item.') : '']) }}</div>
             @endif
             @foreach ($t['epics'] as $epic)
                 {!! $row($epic, 0) !!}
@@ -136,12 +136,12 @@
             @foreach ($t['stages'] as $i => $stage)
                 @php $cards = $t['byStage'][$stage->id]; @endphp
                 <div class="trk-lane" data-stage="{{ $stage->id }}" style="--sc: {{ $stage->colour($i) }}">
-                    <div class="trk-lane-head"><span>{{ $stage->name }}</span><b>{{ $cards->count() }}</b></div>
+                    <div class="trk-lane-head"><span>{{ __t($stage->name) }}</span><b>{{ $cards->count() }}</b></div>
                     <div class="trk-lane-body">
                         @forelse ($cards as $task)
                             @include('project-tracker.project.card', ['task' => $task, 'level' => $levels[$task->work_type] ?? $levels['task']])
                         @empty
-                            <div class="trk-lane-empty">{{ $canTrack ? 'Drag work here' : 'Nothing here' }}</div>
+                            <div class="trk-lane-empty">{{ $canTrack ? __('Drag work here') : __('Nothing here') }}</div>
                         @endforelse
                     </div>
                 </div>
@@ -233,9 +233,9 @@
                 if (!back) { move(); return; }
                 // sent back for rework: say what needs fixing
                 Swal.fire({
-                    title: 'Send back to ' + $.trim($(lane).find('.trk-lane-head span').first().text()) + '?',
-                    input: 'textarea', inputLabel: 'What needs fixing', inputPlaceholder: 'e.g. 14 poles missing attributes in chainage 200–400',
-                    showCancelButton: true, confirmButtonText: 'Send back', cancelButtonText: 'Cancel', reverseButtons: true, focusConfirm: false,
+                    title: {!! json_encode(__('Send back to :v1?')) !!}.replace(':v1', $.trim($(lane).find('.trk-lane-head span').first().text())),
+                    input: 'textarea', inputLabel: {!! json_encode(__('What needs fixing')) !!}, inputPlaceholder: {!! json_encode(__('e.g. 14 poles missing attributes in chainage 200–400')) !!},
+                    showCancelButton: true, confirmButtonText: {!! json_encode(__('Send back')) !!}, cancelButtonText: {!! json_encode(__('Cancel')) !!}, reverseButtons: true, focusConfirm: false,
                     customClass: {confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false,
                     inputValidator: function (v) { if (!$.trim(v)) { return 'Say what needs fixing.'; } }
                 }).then(function (res) { if (res.isConfirmed) { move(res.value); } });

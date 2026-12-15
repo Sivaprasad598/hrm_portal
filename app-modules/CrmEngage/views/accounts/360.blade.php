@@ -11,7 +11,7 @@
     $a = $account;
     $fmt = company()->date_format;
     $tz = company()->timezone;
-    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : '--';
+    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : '--';
     $panel = route('crm.accounts.show', $a->user_id);
     $self = route('crm.accounts.360', $a->user_id);
 @endphp
@@ -22,18 +22,18 @@
             <div class="mr-auto">
                 <h4 class="mb-1 f-20">{{ $a->company_name ?: $a->name }}
                     @if ($a->client_code)<span class="crm-code ml-1">{{ $a->client_code }}</span>@else<span class="crm-code is-missing ml-1">{{ __('No Client Code') }}</span>@endif
-                    <span class="crm-badge ml-1" data-v="{{ $a->lifecycle_status }}">{{ Options::label('lifecycle', $a->lifecycle_status) }}</span>
+                    <span class="crm-badge ml-1" data-v="{{ $a->lifecycle_status }}">{{ Options::show('lifecycle', $a->lifecycle_status) }}</span>
                 </h4>
                 <div class="crm-muted">
                     {{ \AppModules\Crm\Services\Accounts::number($a) }} · {{ __('Owner') }} {{ $a->owner_name ?: '--' }}
-                    @if ($a->account_tier) · {{ __('Tier') }} {{ Options::label('account_tier', $a->account_tier) ?: $a->account_tier }}@endif
+                    @if ($a->account_tier) · {{ __('Tier') }} {{ Options::show('account_tier', $a->account_tier) ?: $a->account_tier }}@endif
                     · {{ $a->default_currency ?: 'INR' }} @if ($a->gst_number) · {{ __('GSTIN') }} {{ $a->gst_number }}@endif
                     @if ($a->customer_since) · {{ __('Customer since') }} {{ $d($a->customer_since) }}@endif
                 </div>
                 <div class="mt-2 d-flex flex-wrap align-items-center" style="gap: 8px">
                     <span class="crm-muted">{{ __('Group:') }}</span>
                     @if ($group)<b>{{ $group->name }}</b>@else<span class="crm-muted">{{ __('none') }}</span>@endif
-                    @if ($canEdit)<a href="#" class="f-13" id="eg-set-group">{{ $group ? 'change' : 'set' }}</a>@endif
+                    @if ($canEdit)<a href="#" class="f-13" id="eg-set-group">{{ $group ? __('change') : __('set') }}</a>@endif
                     @if ($siblings->isNotEmpty())
                         <span class="crm-muted">{{ __('· with') }}</span>
                         @foreach ($siblings as $s)<a href="{{ route('crm.accounts.360', $s->user_id) }}" class="crm-chip" style="padding: 2px 10px">{{ $s->client_code ?: $s->company_name }}</a>@endforeach
@@ -41,7 +41,7 @@
                 </div>
             </div>
             <div class="text-right">
-                <div class="eg-health mb-2" data-v="{{ __t($health['label']) }}" title="{{ __('Account health') }}">{{ $health['score'] }} · {{ __t($health['label']) }}</div>
+                <div class="eg-health mb-2" data-v="{{ $health['label'] }}" title="{{ __('Account health') }}">{{ $health['score'] }} · {{ __t($health['label']) }}</div>
                 <div class="d-flex flex-wrap justify-content-end" style="gap: 8px">
                     <a href="{{ route('crm.contact', ['account', $a->user_id]) }}" class="btn btn-primary btn-sm openRightModal"><i class="fa fa-phone-alt mr-1"></i>{{ __('Contact') }}</a>
                     @if (Route::has('crm-ai.brief'))<a href="{{ route('crm-ai.brief', ['account', $a->user_id]) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-magic mr-1"></i>{{ __('Brief me') }}</a>@endif
@@ -71,7 +71,7 @@
                     <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px">
                         <b>{{ $c->contact_name }}</b>
                         @if ($c->title)<span class="crm-muted">{{ $c->title }}</span>@endif
-                        @foreach (array_filter(explode(',', (string) $c->contact_roles)) as $role)<span class="crm-badge">{{ Options::label('contact_role', $role) ?: $role }}</span>@endforeach
+                        @foreach (array_filter(explode(',', (string) $c->contact_roles)) as $role)<span class="crm-badge">{{ Options::show('contact_role', $role) ?: $role }}</span>@endforeach
                         @if ($c->reports_to_id && isset($contactNames[$c->reports_to_id]))<span class="crm-muted">{{ __('→ reports to :v1', ['v1' => $contactNames[$c->reports_to_id]]) }}</span>@endif
                         @if (($c->contact_status ?? 'active') === 'left')<span class="crm-badge is-off">{{ __('Left') }}</span>@endif
                         <span class="crm-muted ml-auto">{{ $c->phone }} {{ $c->email }}</span>
@@ -111,7 +111,7 @@
                             <a href="{{ route('crm.tenders.show', $tn->id) }}" class="openRightModal f-w-500">{{ $tn->number }}</a>
                             <span class="ld-status" style="--c: {{ \AppModules\CrmTenders\Services\Tenders::STATUSES[$tn->status][1] }}">{{ __t(\AppModules\CrmTenders\Services\Tenders::STATUSES[$tn->status][0]) }}</span>
                             <span class="crm-muted text-truncate" style="max-width: 220px">{{ $tn->title }}</span>
-                            <span class="crm-muted ml-auto">{{ __('due') }} {{ \Carbon\Carbon::parse($tn->deadline_at)->timezone($tz)->format('d M Y') }}</span>
+                            <span class="crm-muted ml-auto">{{ __('due') }} {{ \Carbon\Carbon::parse($tn->deadline_at)->timezone($tz)->translatedFormat('d M Y') }}</span>
                         </div>
                     @empty
                         <p class="crm-muted mb-0">{{ __('No tenders with this account.') }}</p>
@@ -147,10 +147,10 @@
             <div class="crm-card-body">
                 @forelse ($empanelments as $e)
                     <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px">
-                        <a href="{{ route('crm.empanelment.show', $e->id) }}" class="openRightModal f-w-500">{{ Empanelments::TYPES[$e->registration_type] ?? $e->registration_type }}</a>
+                        <a href="{{ route('crm.empanelment.show', $e->id) }}" class="openRightModal f-w-500">{{ __t(Empanelments::TYPES[$e->registration_type] ?? $e->registration_type) }}</a>
                         <span class="ld-status" style="--c: {{ Empanelments::STATUSES[$e->status][1] }}">{{ __t(Empanelments::STATUSES[$e->status][0]) }}</span>
                         @if ($e->vendor_code)<span class="crm-code">{{ $e->vendor_code }}</span>@endif
-                        <span class="crm-muted ml-auto">{{ $e->certificate_expiry ? 'Certificate to ' . $d($e->certificate_expiry) : '' }}{{ $e->renewal_due ? ' · renew ' . $d($e->renewal_due) : '' }}</span>
+                        <span class="crm-muted ml-auto">{{ $e->certificate_expiry ? __('Certificate to') . ' ' . $d($e->certificate_expiry) : '' }}{{ $e->renewal_due ? ' · ' . __('renew') . ' ' . $d($e->renewal_due) : '' }}</span>
                     </div>
                 @empty
                     <p class="crm-muted mb-0">{{ __('Not registered as a vendor with this client.') }}</p>
@@ -164,7 +164,7 @@
                 @forelse ($meetings->take(8) as $m)
                     <div class="d-flex flex-wrap mb-2" style="gap: 8px"><span class="f-w-500">{{ $m->title }}</span>
                         <span class="crm-badge {{ $m->status === 'cancelled' ? 'is-off' : '' }}" data-v="{{ $m->status === 'done' ? 'active' : ($m->status === 'planned' ? 'prospect' : '') }}">{{ ucfirst($m->status) }}</span>
-                        <span class="crm-muted ml-auto">{{ \Carbon\Carbon::parse($m->starts_at)->timezone($tz)->format('d M Y, H:i') }}</span></div>
+                        <span class="crm-muted ml-auto">{{ \Carbon\Carbon::parse($m->starts_at)->timezone($tz)->translatedFormat('d M Y, H:i') }}</span></div>
                 @empty
                     <p class="crm-muted mb-0">{{ __('No meetings yet.') }}</p>
                 @endforelse
@@ -181,7 +181,7 @@
                 <ul class="crm-timeline">
                     @forelse ($activities as $act)
                         <li><span class="crm-dot"></span>
-                            <div class="crm-when">{{ \Carbon\Carbon::parse($act->happened_at)->timezone($tz)->format('d M Y, H:i') }} · {{ Options::label('activity_type', $act->type) ?: $act->type }} · {{ $act->by_name }}
+                            <div class="crm-when">{{ \Carbon\Carbon::parse($act->happened_at)->timezone($tz)->translatedFormat('d M Y, H:i') }} · {{ Options::show('activity_type', $act->type) ?: $act->type }} · {{ $act->by_name }}
                                 @if ($act->subject_type === 'lead') · <a href="{{ route('crm.leads.show', $act->subject_id) }}" class="openRightModal">{{ __('lead') }}</a>@endif</div>
                             <div class="crm-what">{{ \Illuminate\Support\Str::limit($act->summary, 300) }}</div>
                             @if ($act->next_action)<span class="crm-next"><i class="fa fa-flag mr-1"></i>{{ $act->next_action }} · {{ $d($act->next_action_date) }}</span>@endif
@@ -212,7 +212,7 @@
             e.preventDefault();
             var options = { '': '- No group -', '__new': '+ New group...' };
             @foreach ($groups as $g) options['{{ $g->id }}'] = @json($g->name); @endforeach
-            Swal.fire({ title: 'Parent group', input: 'select', inputOptions: options, inputValue: '{{ $group->id ?? '' }}', showCancelButton: true, confirmButtonText: 'Save',
+            Swal.fire({ title: {!! json_encode(__('Parent group')) !!}, input: 'select', inputOptions: options, inputValue: '{{ $group->id ?? '' }}', showCancelButton: true, confirmButtonText: {!! json_encode(__('Save')) !!},
                 customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
                 .then(function (res) {
                     if (!res.isConfirmed) { return; }
@@ -221,7 +221,7 @@
                             success: function (r) { if (r.status === 'success') { PageSwap.reload(); } } });
                     };
                     if (res.value !== '__new') { send({ group_id: res.value }); return; }
-                    Swal.fire({ title: 'New group', input: 'text', inputPlaceholder: 'e.g. Larsen & Toubro group', showCancelButton: true, confirmButtonText: 'Create',
+                    Swal.fire({ title: {!! json_encode(__('New group')) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('e.g. Larsen & Toubro group')) !!}, showCancelButton: true, confirmButtonText: {!! json_encode(__('Create')) !!},
                         customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
                         .then(function (r2) { if (r2.isConfirmed && r2.value) { send({ new_group: r2.value }); } });
                 });

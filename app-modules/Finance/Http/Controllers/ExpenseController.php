@@ -132,7 +132,7 @@ class ExpenseController extends AccountBaseController
         $this->expense = $this->expenseOr404($id);
         abort_403(!Expenses::canEdit($this->expense));
 
-        return $this->panel('finance-expenses.form', 'Edit ' . ($this->expense->kind === 'claim' ? 'claim' : 'expense'));
+        return $this->panel('finance-expenses.form', $this->expense->kind === 'claim' ? __('Edit claim') : __('Edit expense'));
     }
 
     public function update(Request $request, int $id)
@@ -554,9 +554,9 @@ class ExpenseController extends AccountBaseController
         }
         foreach (range(0, 11) as $n) {
             $m = now()->startOfMonth()->subMonths($n);
-            $out[$m->format('Y-m')] = $m->format('F Y');
+            $out[$m->format('Y-m')] = $m->translatedFormat('F Y');
         }
-        $out['all'] = 'All dates';
+        $out['all'] = __('All dates');
 
         return $out;
     }

@@ -342,7 +342,7 @@ class RecruitInterviewController extends RecruitBaseController
         $this->showScorecards = RecruitAccess::can('view') || $this->mine;
         $this->canGive = $isInterviewer && !$this->mine && !$this->interview->isTest() && !in_array($this->interview->status, ['cancelled', 'proposed', 'no_show'], true)
             && ($this->interview->status === 'completed' || $this->interview->starts_at->isPast());
-        $this->pageTitle = 'Interview — ' . $this->interview->application->candidate->name;
+        $this->pageTitle = __m('Interview — ' . $this->interview->application->candidate->name);
 
         return view('recruitment.interviews.feedback', $this->data);
     }

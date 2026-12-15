@@ -10,7 +10,7 @@
     $fmt = company()->date_format;
     $self = route('crm.pos.show', $p->id);
     $tabUrl = fn ($x) => $self . '?tab=' . $x;
-    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : null;
+    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : null;
     $money = fn ($v) => $v !== null ? $p->currency . ' ' . number_format((float) $v, 2) : null;
     $kv = function (array $pairs) { $out = '<dl class="op-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '') { $out .= '<dt>' . e(__t($k)) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
     $valueInr = PurchaseOrders::inr($p);
@@ -35,9 +35,9 @@
     @elseif ($p->verification === 'pending')
         <div class="op-banner is-pending"><i class="fa fa-hourglass-half"></i><span>{{ __('Waiting for Finance to verify it:v1. No invoice can be issued on its projects until then.', ['v1' => $p->verification_note ? ' (' . $p->verification_note . ')' : '']) }}</span></div>
     @elseif ($p->verification === 'rejected')
-        <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>{{ __('Rejected by :v1:v2: :v3. Correct the PO and Finance verifies it again.', ['v1' => $people[$p->verified_by] ?? 'Finance', 'v2' => $p->verified_at ? ' on ' . \Carbon\Carbon::parse($p->verified_at)->timezone($tz)->format('d M Y') : '', 'v3' => $p->verification_note]) }}</span></div>
+        <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>{{ __('Rejected by :v1:v2: :v3. Correct the PO and Finance verifies it again.', ['v1' => $people[$p->verified_by] ?? __('Finance'), 'v2' => $p->verified_at ? ' on ' . \Carbon\Carbon::parse($p->verified_at)->timezone($tz)->translatedFormat('d M Y') : '', 'v3' => $p->verification_note]) }}</span></div>
     @else
-        <div class="op-banner is-ok"><i class="fa fa-check-circle"></i><span>{{ __('Verified by :v1:v2:v3.', ['v1' => $people[$p->verified_by] ?? 'Finance', 'v2' => $p->verified_at ? ' on ' . \Carbon\Carbon::parse($p->verified_at)->timezone($tz)->format('d M Y') : '', 'v3' => $p->verification_note ? ' · ' . $p->verification_note : '']) }}</span></div>
+        <div class="op-banner is-ok"><i class="fa fa-check-circle"></i><span>{{ __('Verified by :v1:v2:v3.', ['v1' => $people[$p->verified_by] ?? __('Finance'), 'v2' => $p->verified_at ? ' on ' . \Carbon\Carbon::parse($p->verified_at)->timezone($tz)->translatedFormat('d M Y') : '', 'v3' => $p->verification_note ? ' · ' . $p->verification_note : '']) }}</span></div>
     @endif
     @if ($expiring)
         <div class="op-banner {{ $p->expiry_date < now($tz)->toDateString() ? 'is-late' : 'is-warn' }}"><i class="fa fa-clock"></i><span>{{ __('The PO :v1 on :v2; :v3% is invoiced.', ['v1' => $p->expiry_date < now($tz)->toDateString() ? 'expired' : 'expires', 'v2' => $d($p->expiry_date), 'v3' => $pct]) }}</span></div>
@@ -63,8 +63,9 @@
     </div>
 
     <div class="crm-tabs">
-        @foreach (['overview' => 'Overview', 'milestones' => 'Milestones', 'projects' => 'Projects', 'documents' => 'Documents', 'activities' => 'Activities', 'history' => 'History'] as $key => $label)
+        @foreach (['overview' => 'Overview', 'lines' => 'Lines', 'milestones' => 'Milestones', 'projects' => 'Projects', 'documents' => 'Documents', 'activities' => 'Activities', 'history' => 'History'] as $key => $label)
             <a href="#" class="{{ $tab === $key ? 'is-active' : '' }}" onclick="event.preventDefault(); crmReloadPanel('{{ $tabUrl($key) }}')">{{ __t($label) }}
+                @if ($key === 'lines')<span class="crm-count">{{ $poItems->count() }}</span>@endif
                 @if ($key === 'milestones')<span class="crm-count">{{ $milestones->count() }}</span>@endif
                 @if ($key === 'projects')<span class="crm-count">{{ $projects->count() }}</span>@endif
                 @if ($key === 'documents')<span class="crm-count">{{ $files->count() }}</span>@endif
@@ -78,13 +79,13 @@
                 <div class="crm-section">{{ __('The PO') }}</div>
                 {!! $kv([($p->award_evidence ? 'Award reference' : 'Client PO number') => $p->client_po_number, 'PO date' => $d($p->po_date), 'Received' => $d($p->received_date),
                     'Valid until' => $d($p->expiry_date), 'Value' => $money($p->value), 'Rate to INR' => $p->currency !== 'INR' ? $p->exchange_rate : null,
-                    'Payment terms' => $p->payment_terms ? Options::label('payment_terms', $p->payment_terms) : null]) !!}
+                    'Payment terms' => $p->payment_terms ? Options::show('payment_terms', $p->payment_terms) : null]) !!}
             </div>
             <div class="col-lg-6">
                 <div class="crm-section">{{ __('Account and people') }}</div>
                 {!! $kv(['Account' => $p->client_name ? $p->client_name . ($p->client_code ? ' (' . $p->client_code . ')' : '') : null,
                     'PO contact' => $contact ? $contact->contact_name . ($contact->email ? ' · ' . $contact->email : '') : null, 'Billing address' => $p->billing_address,
-                    'BD member credited' => $p->bd_name, 'Business through' => $p->source ? Options::label('lead_source', $p->source) : null,
+                    'BD member credited' => $p->bd_name, 'Business through' => $p->source ? Options::show('lead_source', $p->source) : null,
                     'Recorded by' => $people[$p->created_by] ?? null, 'Computed status' => $computed !== $p->status && !in_array($p->status, ['closed', 'cancelled'], true) ? PurchaseOrders::label($computed) : null]) !!}
                 @if ($p->notes)<div class="f-13 mt-2" style="white-space: pre-line">{{ $p->notes }}</div>@endif
             </div>
@@ -98,6 +99,9 @@
         @endif
     @endif
 
+    @if ($tab === 'lines')
+        @include('crmpurchaseorders::pos.items-tab')
+    @endif
     @if ($tab === 'milestones')
         <div class="table-responsive">
             <table class="crm-table">
@@ -108,9 +112,9 @@
                             <td>{{ $m->name }}</td>
                             <td class="text-right">{{ rtrim(rtrim(number_format((float) $m->percent, 2), '0'), '.') }}%</td>
                             <td class="text-right text-nowrap">{{ $money($m->amount) }}</td>
-                            <td>{{ $m->trigger ? Options::label('milestone_trigger', $m->trigger) : '--' }}</td>
+                            <td>{{ $m->trigger ? Options::show('milestone_trigger', $m->trigger) : '--' }}</td>
                             <td class="text-nowrap">{{ $d($m->due_date) ?: '--' }}</td>
-                            <td class="text-nowrap"><span class="op-stage" style="--c: {{ ['open' => '#667085', 'part' => '#b54708', 'invoiced' => '#027a48'][$m->state] }}">{{ ['open' => 'Not yet', 'part' => 'Part', 'invoiced' => 'Invoiced'][$m->state] }}</span>
+                            <td class="text-nowrap"><span class="op-stage" style="--c: {{ ['open' => '#667085', 'part' => '#b54708', 'invoiced' => '#027a48'][$m->state] }}">{{ __t(['open' => 'Not yet', 'part' => 'Part', 'invoiced' => 'Invoiced'][$m->state]) }}</span>
                                 @if ($m->state === 'part')<div class="crm-muted">{{ $money($m->invoiced) }}</div>@endif</td>
                         </tr>
                     @empty
@@ -119,7 +123,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="crm-muted mt-2">{{ __('Invoiced comes from the invoices issued on the PO\'s projects (Finance → Invoices), filling the milestones in order.') }}</p>
+        <p class="crm-muted mt-2">{{ __('Invoiced comes from the invoices issued against the PO or on its projects (Finance → Invoices), filling the milestones in order.') }}</p>
     @endif
 
     @if ($tab === 'projects')
@@ -127,7 +131,7 @@
             <div class="crm-card p-3 mb-2 d-flex flex-wrap align-items-center" style="gap: 10px">
                 <div class="flex-grow-1">
                     <a href="{{ route('projects.show', $pr->id) }}" class="f-w-500 text-dark">{{ $pr->project_short_code ?: '#' . $pr->id }} · {{ $pr->project_name }}</a>
-                    <div class="crm-muted">{{ ucfirst($pr->status) }} · PE {{ $pr->pe_name ?: '--' }}{{ (int) $pr->made_from === (int) $p->id ? ' · made from this PO' : '' }}</div>
+                    <div class="crm-muted">{{ ucfirst($pr->status) }} · PE {{ $pr->pe_name ?: '--' }}{{ (int) $pr->made_from === (int) $p->id ? ' · ' . __('made from this PO') : '' }}</div>
                 </div>
                 @if ($pr->handoff_status)<span class="op-stage" style="--c: {{ Handoff::STATUSES[$pr->handoff_status][1] }}">{{ __t(Handoff::STATUSES[$pr->handoff_status][0]) }}</span>@endif
                 <a href="{{ route('crm.pos.handoff', $pr->id) }}" class="btn btn-outline-primary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ __('Handoff') }}</a>
@@ -154,7 +158,7 @@
         @include('crm::partials.activities', ['activities' => $activities, 'canEdit' => $canEdit, 'subjectType' => $subjectType, 'subjectId' => $subjectId, 'panelUrl' => $tabUrl('activities')])
     @endif
     @if ($tab === 'history')
-        @include('crm::partials.history', ['history' => $history, 'labels' => ['client_po_number' => 'Client PO number', 'po_date' => 'PO date', 'received_date' => 'Received',
+        @include('crm::partials.history', ['history' => $history, 'labels' => ['lines' => 'PO lines', 'client_po_number' => 'Client PO number', 'po_date' => 'PO date', 'received_date' => 'Received',
             'expiry_date' => 'Valid until', 'value' => 'Value', 'currency' => 'Currency', 'exchange_rate' => 'Rate to INR', 'payment_terms' => 'Payment terms',
             'bd_member_id' => 'BD member', 'verification' => 'Verification', 'status' => 'Status', 'contact_id' => 'PO contact', 'billing_address' => 'Billing address']])
     @endif
@@ -163,7 +167,7 @@
     $(function () {
         @if (request()->ajax()) $(RIGHT_MODAL_TITLE).text(@json($p->number . ' · ' . ($p->client_name ?: $p->opp_name))); @endif
         $('#po-cancel').on('click', function () {
-            Swal.fire({ title: 'Cancel {{ $p->number }}?', input: 'text', inputPlaceholder: 'Why (needed)', showCancelButton: true, confirmButtonText: 'Cancel the PO', cancelButtonText: 'Keep it',
+            Swal.fire({ title: {!! json_encode(__('Cancel :v1?', ['v1' => $p->number])) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('Why (needed)')) !!}, showCancelButton: true, confirmButtonText: {!! json_encode(__('Cancel the PO')) !!}, cancelButtonText: {!! json_encode(__('Keep it')) !!},
                 customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
                 .then(function (r) { if (r.isConfirmed) { opPost('{{ route('crm.pos.cancel', $p->id) }}', { reason: r.value }); } });
         });

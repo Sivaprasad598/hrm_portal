@@ -10,13 +10,13 @@
                 <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('E-invoice (IRN)') }}</h4>
                 <div class="p-20">
                     <div class="fx-box mt-0 mb-3"><b>{{ $invoice->invoice_number }}</b> · {{ $bt['name'] ?? '—' }}
-                        <div class="fx-muted">{{ __(':v1 · GSTIN :v2', ['v1' => \Carbon\Carbon::parse($invoice->issue_date)->format('d M Y'), 'v2' => ($bt['gstin'] ?? '') ?: 'unregistered']) }}</div></div>
+                        <div class="fx-muted">{{ __(':v1 · GSTIN :v2', ['v1' => \Carbon\Carbon::parse($invoice->issue_date)->translatedFormat('d M Y'), 'v2' => ($bt['gstin'] ?? '') ?: 'unregistered']) }}</div></div>
                     <div class="rc-form-intro">Report the invoice on the e-invoice portal (IRP) or your GSP tool, then copy what it returns here. It prints on the invoice and its PDF, with the QR code.
                         @if (!($bt['gstin'] ?? ''))<br><b>{{ __('The client has no GSTIN:') }}</b> {{ __('e-invoicing is for business-to-business invoices.') }}@endif</div>
                     <div class="row">
                         <div class="col-md-12"><div class="form-group"><label data-label class="f-14 text-dark-grey">IRN<sup>*</sup></label>
                             <input type="text" name="irn" class="form-control f-13" maxlength="70" value="{{ $invoice->irn }}" placeholder="{{ __('64 characters') }}" style="font-family:monospace"></div></div>
-                        <div class="col-md-6"><x-forms.text fieldId="fm_irn_ack" fieldLabel="Ack. no." fieldName="ack_no" :fieldValue="$invoice->irn_ack_no" :fieldRequired="true" fieldPlaceholder="e.g. 112610012345678" /></div>
+                        <div class="col-md-6"><x-forms.text fieldId="fm_irn_ack" :fieldLabel="__('Ack. no.')" fieldName="ack_no" :fieldValue="$invoice->irn_ack_no" :fieldRequired="true" fieldPlaceholder="e.g. 112610012345678" /></div>
                         <div class="col-md-3"><div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Ack. date') }}<sup>*</sup></label>
                             <input type="date" name="ack_date" class="form-control" value="{{ $ack?->toDateString() }}" max="{{ now()->toDateString() }}"></div></div>
                         <div class="col-md-3"><div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Time') }}</label>
@@ -41,7 +41,7 @@
 <script>
     $(function () {
         $('#fm-irn-save').on('click', function () { recruitSubmit('fm-irn-form', @json(route('finance.irn.save', $invoice->id)), 'fm-irn-save'); });
-        $('#fm-irn-clear').on('click', function () { fxDelete(@json(route('finance.irn.clear', $invoice->id)), 'Remove the e-invoice details from this invoice?'); });
+        $('#fm-irn-clear').on('click', function () { fxDelete(@json(route('finance.irn.clear', $invoice->id)), {!! json_encode(__('Remove the e-invoice details from this invoice?')) !!}); });
         $('#fm-irn-cancel').on('click', function () { recruitClose(@json(route('invoices.show', $invoice->id))); });
         init(RIGHT_MODAL);
     });

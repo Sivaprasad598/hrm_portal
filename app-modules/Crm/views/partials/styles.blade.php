@@ -77,7 +77,7 @@
         } });
     };
     window.crmDelete = function (url, text, panelUrl) {
-        Swal.fire({ title: 'Are you sure?', text: text, icon: 'warning', showCancelButton: true, confirmButtonText: 'Yes, remove', cancelButtonText: 'Cancel',
+        Swal.fire({ title: {!! json_encode(__('Are you sure?')) !!}, text: text, icon: 'warning', showCancelButton: true, confirmButtonText: {!! json_encode(__('Yes, remove')) !!}, cancelButtonText: {!! json_encode(__('Cancel')) !!},
             customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
             .then(function (result) {
                 if (!result.isConfirmed) { return; }

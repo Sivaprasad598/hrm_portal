@@ -33,7 +33,7 @@ class ProjectTrackerController extends TrackerBaseController
             $this->types->push($this->project->projectType);
         }
 
-        return $this->panel('project-tracker.project.setup', 'Tracker setup — ' . $this->project->project_name);
+        return $this->panel('project-tracker.project.setup', __('Tracker setup') . ' — ' . $this->project->project_name);
     }
 
     public function setup(Request $request, $projectId)

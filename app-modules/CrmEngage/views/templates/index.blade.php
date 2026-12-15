@@ -7,7 +7,7 @@
         <div class="crm-card-head d-flex flex-wrap align-items-center" style="gap: 10px">
             <div class="mr-auto">
                 <h5>{{ __('Message templates') }}</h5>
-                <p>The WhatsApp and email texts behind the one-click Contact on leads and accounts. Fields in {braces} are filled in for each person.</p>
+                <p>{{ __('The WhatsApp and email texts behind the one-click Contact on leads and accounts. Fields in {braces} are filled in for each person.') }}</p>
             </div>
             <a href="{{ route('crm.settings.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-arrow-left mr-1"></i>{{ __('CRM Settings') }}</a>
             <a href="{{ route('crm.templates.create', ['channel' => 'whatsapp']) }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('WhatsApp template') }}</a>
@@ -26,7 +26,7 @@
                             <td>{!! $t->is_active ? '<span class="crm-badge" data-v="active">On</span>' : '<span class="crm-badge is-off">Off</span>' !!}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('crm.templates.edit', $t->id) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-edit"></i></a>
-                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.templates.destroy', $t->id) }}', 'The template is removed.')"><i class="fa fa-trash-alt"></i></button>
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.templates.destroy', $t->id) }}', '{{ __('The template is removed.') }}')"><i class="fa fa-trash-alt"></i></button>
                             </td>
                         </tr>
                     @empty

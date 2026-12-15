@@ -22,7 +22,7 @@
     @unless ($hasTeam)
         <div class="col-xl-{{ $hasTeam ? '5' : '4' }} mb-3">
             <div class="pd-card">
-                <div class="pd-head">Waiting for you
+                <div class="pd-head">{{ __('Waiting for you') }}
                     @if ($leavesWaiting->count() + $correctionsWaiting->count())
                         <span class="pd-pill pending">{{ __(':v1 to decide', ['v1' => $leavesWaiting->count() + $correctionsWaiting->count()]) }}</span>
                     @endif
@@ -35,13 +35,13 @@
                             @php $days = $l->unique_id ? \App\Models\Leave::where('unique_id', $l->unique_id)->count() : 1; @endphp
                             <li>
                                 <span><strong>{{ $l->user?->name }}</strong> · {{ $l->type?->type_name ?: 'Leave' }} ·
-                                    {{ $l->leave_date->format('d M') }}{{ $days > 1 ? ' (+' . ($days - 1) . ')' : '' }}</span>
+                                    {{ $l->leave_date->translatedFormat('d M') }}{{ $days > 1 ? ' (+' . ($days - 1) . ')' : '' }}</span>
                                 <a href="{{ route('leaves.show', $l->unique_id ?: $l->id) }}" class="pd-act">{{ __('Review') }}</a>
                             </li>
                         @endforeach
                         @foreach ($correctionsWaiting->take(3) as $c)
                             <li>
-                                <span><strong>{{ $c->user?->name }}</strong> {{ __('· attendance correction · :v1', ['v1' => \Carbon\Carbon::parse($c->date)->format('d M')]) }}</span>
+                                <span><strong>{{ $c->user?->name }}</strong> {{ __('· attendance correction · :v1', ['v1' => \Carbon\Carbon::parse($c->date)->translatedFormat('d M')]) }}</span>
                                 <a href="{{ route('attendances.by_request') }}?waiting=me" class="pd-act">{{ __('Review') }}</a>
                             </li>
                         @endforeach
@@ -66,7 +66,7 @@
                     <span class="{{ $a['lop'] > 0 ? 'bad' : '' }}">{{ $fmt($a['lop']) }} LOP</span> ·
                     <span class="{{ $a['late'] > 0 ? 'bad' : '' }}">{{ $a['late'] }} {{ __('late') }}</span>
                 </div>
-                <div class="pd-muted f-11 mt-1">{{ $a['cycle']->start->format('d M') }} – {{ $a['cycle']->end->format('d M') }}</div>
+                <div class="pd-muted f-11 mt-1">{{ $a['cycle']->start->translatedFormat('d M') }} – {{ $a['cycle']->end->translatedFormat('d M') }}</div>
             @else
                 <div class="pd-muted">{{ __('Not available') }}</div>
             @endif
@@ -96,7 +96,7 @@
             @if ($pending)
                 <div class="pd-sub mt-1">{{ __(':v1 request:v2 pending', ['v1' => $pending, 'v2' => $pending > 1 ? 's' : '']) }}</div>
             @endif
-            <a href="{{ route('leaves.personal') }}" class="pd-apply">My leaves &amp; apply &rarr;</a>
+            <a href="{{ route('leaves.personal') }}" class="pd-apply">{{ __('My leaves & apply') }} &rarr;</a>
         </div>
     </div>
 

@@ -26,17 +26,17 @@
 
     <div class="row">
         @foreach ([
-            ['Open Positions', $openPositions->count(), $openings . ' opening(s) to fill', '#3d78e3', 'fa-briefcase', route('job-positions.index', ['status' => 'open'])],
-            ['New This Week', $newThisWeek, 'applications received', '#0ea5e9', 'fa-inbox', route('job-applications.index', ['stage' => 'new'])],
-            ['In Pipeline', collect(\App\Models\JobApplication::ACTIVE)->sum(fn ($s) => $stageCounts[$s] ?? 0), $candidateCount . ' in the talent pool', '#7c3aed', 'fa-stream', route('job-applications.index')],
-            ['Interviews (7 days)', $upcoming->count(), $overdueInterviews ? $overdueInterviews . ' past, not closed' : 'scheduled', '#f59e0b', 'fa-calendar-alt', route('recruit-interviews.index')],
-            ['Joined This Month', $joinedThisMonth, $toJoin->count() . ' accepted, yet to join', '#16a34a', 'fa-user-check', route('job-applications.index', ['stage' => 'joined', 'view' => 'list'])],
+            ['Open Positions', $openPositions->count(), __(':v1 opening(s) to fill', ['v1' => $openings]), '#3d78e3', 'fa-briefcase', route('job-positions.index', ['status' => 'open'])],
+            ['New This Week', $newThisWeek, __('applications received'), '#0ea5e9', 'fa-inbox', route('job-applications.index', ['stage' => 'new'])],
+            ['In Pipeline', collect(\App\Models\JobApplication::ACTIVE)->sum(fn ($s) => $stageCounts[$s] ?? 0), __(':v1 in the talent pool', ['v1' => $candidateCount]), '#7c3aed', 'fa-stream', route('job-applications.index')],
+            ['Interviews (7 days)', $upcoming->count(), $overdueInterviews ? __(':v1 past, not closed', ['v1' => $overdueInterviews]) : __('scheduled'), '#f59e0b', 'fa-calendar-alt', route('recruit-interviews.index')],
+            ['Joined This Month', $joinedThisMonth, __(':v1 accepted, yet to join', ['v1' => $toJoin->count()]), '#16a34a', 'fa-user-check', route('job-applications.index', ['stage' => 'joined', 'view' => 'list'])],
         ] as [$label, $count, $sub, $colour, $icon, $link])
             <div class="col-xl col-md-4 col-sm-6 mb-3">
                 <a href="{{ $link }}" class="card h-100 rc-tile text-decoration-none" style="--rc: {{ $colour }}">
                     <div class="card-body d-flex justify-content-between">
                         <div>
-                            <p>{{ $label }}</p>
+                            <p>{{ __t($label) }}</p>
                             <h3 class="font-weight-700 mb-0">{{ $count }}</h3>
                             <span class="f-12">{{ $sub }}</span>
                         </div>
@@ -66,8 +66,8 @@
                             <span class="rd-act-ic" style="--c:#0ba5ec"><i class="fa fa-hourglass-half"></i></span>
                             <div class="rd-act-body">
                                 <div><a href="{{ route('candidates.show', $slot->application->candidate_id) }}" class="font-weight-600 text-darkest-grey">{{ $slot->application->candidate->name }}</a>
-                                    <span class="text-dark-grey">· {{ $slot->application->positionLabel() }} · {{ $slot->round }}</span></div>
-                                <div class="rd-act-sub">{{ __('Slot to confirm · :v1 · :v2', ['v1' => $slot->whenText(), 'v2' => $slot->interviewers()->pluck('name')->implode(', ') ?: 'no panel yet']) }}</div>
+                                    <span class="text-dark-grey">· {{ __t($slot->application->positionLabel()) }} · {{ $slot->round }}</span></div>
+                                <div class="rd-act-sub">{{ __('Slot to confirm · :v1 · :v2', ['v1' => $slot->whenText(), 'v2' => $slot->interviewers()->pluck('name')->implode(', ') ?: __('no panel yet')]) }}</div>
                             </div>
                             @include('recruitment.partials.confirm-slot', ['interview' => $slot])
                         </div>
@@ -82,7 +82,7 @@
                             <div class="rd-act-body">
                                 <div><a href="{{ route('candidates.show', $offer->application->candidate_id) }}" class="font-weight-600 text-darkest-grey">{{ $offer->application->candidate->name }}</a>
                                     <span class="text-dark-grey">· {{ $offer->designation?->name }}</span></div>
-                                <div class="rd-act-sub">Offer sent {{ $offer->sent_at->diffInDays(now()) }} days ago, no reply yet
+                                <div class="rd-act-sub">{{ __('Offer sent :v1 days ago, no reply yet', ['v1' => (int) $offer->sent_at->diffInDays(now())]) }}
                                     @if ($offer->valid_until)<span class="{{ $offer->valid_until->isPast() ? 'rd-warn' : '' }}">{{ __('· valid till :v1', ['v1' => $offer->valid_until->format($fmt)]) }}</span>@endif</div>
                             </div>
                             @if ($canManage)
@@ -96,8 +96,8 @@
                             <span class="rd-act-ic" style="--c:#12b76a"><i class="fa fa-user-check"></i></span>
                             <div class="rd-act-body">
                                 <div><a href="{{ route('candidates.show', $application->candidate_id) }}" class="font-weight-600 text-darkest-grey">{{ $application->candidate->name }}</a>
-                                    <span class="text-dark-grey">· {{ $application->positionLabel() }}</span></div>
-                                <div class="rd-act-sub">{{ __('Offer accepted:v1 · register them as an employee', ['v1' => $application->offer?->joining_date ? ' · joins ' . $application->offer->joining_date->format($fmt) : '']) }}</div>
+                                    <span class="text-dark-grey">· {{ __t($application->positionLabel()) }}</span></div>
+                                <div class="rd-act-sub">{{ __('Offer accepted:v1 · register them as an employee', ['v1' => $application->offer?->joining_date ? ' · ' . __('joins :v1', ['v1' => $application->offer->joining_date->format($fmt)]) : '']) }}</div>
                             </div>
                             @if ($canManage)
                                 @include('recruitment.partials.register-button', ['candidate' => $application->candidate, 'regButtonClass' => 'btn btn-sm btn-success'])
@@ -139,7 +139,7 @@
                             @php [$label, $class, $icon] = \App\Models\JobApplication::STAGES[$stage]; $n = $stageCounts[$stage] ?? 0; @endphp
                             <a href="{{ route('job-applications.index', ['stage' => $stage, 'view' => in_array($stage, \App\Models\JobApplication::ACTIVE) ? 'board' : 'list']) }}" class="rd-step">
                                 <span class="rd-step-n">{{ $n }}</span>
-                                <span class="rd-step-l"><i class="fa {{ $icon }} mr-1 text-{{ $class }}"></i>{{ $label }}</span>
+                                <span class="rd-step-l"><i class="fa {{ $icon }} mr-1 text-{{ $class }}"></i>{{ __t($label) }}</span>
                                 <span class="rd-step-bar"><span style="height: {{ $n ? max(8, round($n / $flowMax * 100)) : 0 }}%"></span></span>
                             </a>
                         @endforeach
@@ -148,7 +148,7 @@
                         <span class="text-dark-grey">{{ __('Closed:') }}</span>
                         @foreach ($closedStages as $stage)
                             @php [$label, $class] = \App\Models\JobApplication::STAGES[$stage]; @endphp
-                            <a href="{{ route('job-applications.index', ['stage' => $stage, 'view' => 'list']) }}" class="rd-pill">{{ $label }} <b>{{ $stageCounts[$stage] ?? 0 }}</b></a>
+                            <a href="{{ route('job-applications.index', ['stage' => $stage, 'view' => 'list']) }}" class="rd-pill">{{ __t($label) }} <b>{{ $stageCounts[$stage] ?? 0 }}</b></a>
                         @endforeach
                     </div>
                 </div>
@@ -162,14 +162,14 @@
                     @forelse ($byDay as $day => $list)
                         @php $d = \Carbon\Carbon::parse($day); $today = $d->isToday(); @endphp
                         <div class="rd-day">
-                            <div class="rd-date {{ $today ? 'is-today' : '' }}"><span>{{ $today ? 'Today' : $d->format('D') }}</span><b>{{ $d->format('d') }}</b><span>{{ $d->format('M') }}</span></div>
+                            <div class="rd-date {{ $today ? 'is-today' : '' }}"><span>{{ $today ? __('Today') : $d->translatedFormat('D') }}</span><b>{{ $d->format('d') }}</b><span>{{ $d->translatedFormat('M') }}</span></div>
                             <div class="flex-grow-1" style="min-width: 0">
                                 @foreach ($list as $interview)
                                     <a href="{{ route('recruit-interviews.feedback', $interview->id) }}" class="rd-iv">
                                         <span class="rd-iv-time">{{ $interview->starts_at->copy()->tz($tz)->format(company()->time_format) }}</span>
                                         <span class="rd-iv-who"><b>{{ $interview->application->candidate->name }}</b>
-                                            <span class="text-dark-grey">· {{ $interview->round }} · {{ $interview->application->positionLabel() }}</span></span>
-                                        <span class="rd-iv-mode"><i class="fa {{ \App\Models\RecruitInterview::MODES[$interview->mode][1] ?? 'fa-circle' }} mr-1"></i>{{ $interview->modeLabel() }}</span>
+                                            <span class="text-dark-grey">· {{ $interview->round }} · {{ __t($interview->application->positionLabel()) }}</span></span>
+                                        <span class="rd-iv-mode"><i class="fa {{ \App\Models\RecruitInterview::MODES[$interview->mode][1] ?? 'fa-circle' }} mr-1"></i>{{ __t($interview->modeLabel()) }}</span>
                                     </a>
                                 @endforeach
                             </div>
@@ -192,7 +192,7 @@
                                 <span class="text-lightest f-12">{{ $position->code }}</span></div>
                             <div class="rd-pos-nums"><span><b>{{ $position->active_count }}</b> {{ __('in pipeline') }}</span><span><b>{{ $position->joined_count }}</b>/{{ $position->openings }} {{ __('filled') }}</span></div>
                             <div class="rd-pos-bar"><span style="width: {{ $pct }}%"></span></div>
-                            <div class="rd-pos-close {{ $position->closing_date?->isPast() ? 'text-danger' : '' }}">{{ $position->closing_date ? 'Closes ' . $position->closing_date->format($fmt) : 'No closing date' }}</div>
+                            <div class="rd-pos-close {{ $position->closing_date?->isPast() ? 'text-danger' : '' }}">{{ $position->closing_date ? __('Closes :v1', ['v1' => $position->closing_date->format($fmt)]) : __('No closing date') }}</div>
                         </div>
                     @empty
                         <x-cards.no-record icon="briefcase" message="{{ __('No open positions.') }}" />
@@ -210,7 +210,7 @@
                         <div class="rd-row">
                             <div style="min-width: 0">
                                 <a href="{{ route('candidates.show', $offer->application->candidate_id) }}" class="font-weight-600 text-darkest-grey">{{ $offer->application->candidate->name }}</a>
-                                <div class="rd-act-sub">{{ $offer->designation?->name }} · {{ __('sent') }} {{ $offer->sent_at?->tz($tz)->format($fmt) }}{{ $offer->emailed_at ? ' · can answer online' : '' }}</div>
+                                <div class="rd-act-sub">{{ $offer->designation?->name }} · {{ __('sent') }} {{ $offer->sent_at?->tz($tz)->format($fmt) }}{{ $offer->emailed_at ? ' · ' . __('can answer online') : '' }}</div>
                             </div>
                             @if ($offer->valid_until)
                                 <span class="rd-pill {{ $offer->valid_until->isPast() ? 'is-bad' : '' }}">{{ __('till') }} {{ $offer->valid_until->format($fmt) }}</span>
@@ -231,8 +231,8 @@
                             <div class="rd-round">
                                 <div class="d-flex justify-content-between"><span class="font-weight-600">{{ $stat->round }}</span><span><b>{{ $pct }}%</b> <span class="text-dark-grey">{{ __('cleared') }}</span></span></div>
                                 <div class="rd-pos-bar"><span style="width: {{ $pct }}%; background: {{ $pct >= 60 ? '#12b76a' : ($pct >= 35 ? '#f79009' : '#f04438') }}"></span></div>
-                                <div class="rd-act-sub">{{ (int) $stat->passed }} cleared · {{ (int) $stat->failed }} not ·
-                                    avg {{ \App\Models\RecruitRound::num(round((float) $stat->avg_score, 1)) }}{{ $stat->round_type === 'test' ? ($stat->out_of ? ' / ' . \App\Models\RecruitRound::num(round($stat->out_of)) : '') : ' / 5' }}</div>
+                                <div class="rd-act-sub">{{ __(':v1 cleared · :v2 not', ['v1' => (int) $stat->passed, 'v2' => (int) $stat->failed]) }} ·
+                                    {{ __('average') }} {{ \App\Models\RecruitRound::num(round((float) $stat->avg_score, 1)) }}{{ $stat->round_type === 'test' ? ($stat->out_of ? ' / ' . \App\Models\RecruitRound::num(round($stat->out_of)) : '') : ' / 5' }}</div>
                             </div>
                         @endforeach
                     </div>
@@ -246,7 +246,7 @@
                     @foreach (\App\Models\Candidate::SOURCES as $key => [$label, $icon])
                         @continue(!($sources[$key] ?? 0))
                         <div class="rd-round">
-                            <div class="d-flex justify-content-between"><span><i class="fa {{ $icon }} mr-1 text-lightest"></i>{{ $label }}</span><b>{{ $sources[$key] }}</b></div>
+                            <div class="d-flex justify-content-between"><span><i class="fa {{ $icon }} mr-1 text-lightest"></i>{{ __t($label) }}</span><b>{{ $sources[$key] }}</b></div>
                             <div class="rd-pos-bar"><span style="width: {{ round($sources[$key] * 100 / $totalSources) }}%; background: var(--epic-blue, #cb6b4f)"></span></div>
                         </div>
                     @endforeach
@@ -267,9 +267,9 @@
                     @if ($setting)
                         <div class="rd-sub-head"><i class="fa fa-plug mr-1"></i>{{ __('Intake') }}</div>
                         <div class="rd-row"><span><i class="fa fa-envelope mr-1 text-lightest"></i>{{ __('Careers mailbox') }}</span>
-                            <span class="rd-pill {{ $setting->mailboxReady() ? 'is-ok' : '' }}">{{ $setting->mailboxReady() ? 'On' : 'Off' }}</span></div>
+                            <span class="rd-pill {{ $setting->mailboxReady() ? 'is-ok' : '' }}">{{ $setting->mailboxReady() ? __('On') : __('Off') }}</span></div>
                         <div class="rd-row"><span><i class="fa fa-globe mr-1 text-lightest"></i>{{ __('Website API') }}</span>
-                            <span class="rd-pill {{ $setting->api_enabled ? 'is-ok' : '' }}">{{ $setting->api_enabled ? 'On' : 'Off' }}</span></div>
+                            <span class="rd-pill {{ $setting->api_enabled ? 'is-ok' : '' }}">{{ $setting->api_enabled ? __('On') : __('Off') }}</span></div>
                         @if ($setting->mail_last_result)<div class="rd-act-sub mt-1">{{ $setting->mail_last_result }}</div>@endif
                         <div class="f-13 mt-2"><a href="{{ route('recruitment-settings.index') }}">{{ __('Settings') }}</a> · <a href="{{ route('recruitment-settings.inbox') }}">{{ __('Incoming log') }}</a></div>
                     @endif
@@ -288,7 +288,7 @@
                                 @if ($log->action === 'stage')
                                     {!! \App\Models\JobApplication::badge($log->from_stage) !!} → {!! \App\Models\JobApplication::badge($log->to_stage) !!}
                                 @else
-                                    <span class="text-dark-grey">· {{ $label }}</span>
+                                    <span class="text-dark-grey">· {{ __t($label) }}</span>
                                 @endif
                                 <div class="rd-act-sub">{{ \Carbon\Carbon::parse($log->created_at)->tz($tz)->diffForHumans() }}{{ $log->doneBy ? ' · ' . $log->doneBy->name : '' }}</div>
                             </div>

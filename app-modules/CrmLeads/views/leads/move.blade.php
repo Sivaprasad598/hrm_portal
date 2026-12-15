@@ -50,7 +50,7 @@
                     <div class="col-md-6 form-group">
                         <label for="m-nr">{{ __('Reason') }} <sup>*</sup></label>
                         <select name="nurture_reason" id="m-nr" class="form-control select-picker" data-dropup-auto="false"><option value="">--</option>
-                            @foreach (Options::pairs('nurture_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
+                            @foreach (Options::choices('nurture_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
                     </div>
                     <div class="col-md-6 form-group">
                         <label for="m-rc">{{ __('Re-check on') }} <sup>*</sup></label>
@@ -66,7 +66,7 @@
                     <div class="col-md-6 form-group">
                         <label for="m-dr">{{ __('Reason') }} <sup>*</sup></label>
                         <select name="disqualify_reason" id="m-dr" class="form-control select-picker" data-dropup-auto="false"><option value="">--</option>
-                            @foreach (Options::pairs('disqualify_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
+                            @foreach (Options::choices('disqualify_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
                     </div>
                     <div class="col-12 form-group"><label for="m-dn">{{ __('Note') }}</label><input type="text" name="disqualify_note" id="m-dn" class="form-control" maxlength="255"></div>
                 </div>

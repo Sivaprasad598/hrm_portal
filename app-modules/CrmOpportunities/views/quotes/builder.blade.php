@@ -6,12 +6,12 @@
     $q = $quote;
     $o = $opportunity;
     $url = $q->id ? route('crm.quotes.update', $q->id) : route('crm.quotes.store');
-    $units = Options::pairs('unit');
+    $units = Options::choices('unit');
     $num = fn ($v) => $v === null || $v === '' ? '' : rtrim(rtrim(number_format((float) $v, 3, '.', ''), '0'), '.');
 @endphp
 {{-- The quote builder (SRS 5.4): lines, discount, tax, the margin panel and live totals. --}}
 <div class="crm-panel">
-    <div class="crm-panel-head"><h4>{{ $q->id ? 'Edit ' . $q->number : __('New quote') }}</h4><span class="crm-muted">{{ $o->number }} · {{ $o->name }} · {{ $o->client_name }}</span></div>
+    <div class="crm-panel-head"><h4>{{ $q->id ? __('Edit') . ' ' . $q->number : __('New quote') }}</h4><span class="crm-muted">{{ $o->number }} · {{ $o->name }} · {{ $o->client_name }}</span></div>
     @if ($q->id && $q->status === 'rejected')
         <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>{{ __('Rejected: :v1. Change it and submit again.', ['v1' => $q->approval_comments]) }}</span></div>
     @endif
@@ -73,7 +73,7 @@
             <div class="col-md-4 form-group"><label for="qt-valid">{{ __('Valid until') }} <sup>*</sup></label><input type="date" name="validity_date" id="qt-valid" class="form-control" value="{{ $q->validity_date }}"></div>
             <div class="col-md-4 form-group"><label for="qt-pay">{{ __('Payment terms') }} <sup>*</sup></label>
                 <select name="payment_terms" id="qt-pay" class="form-control"><option value="">{{ __('Choose') }}</option>
-                    @foreach (Options::pairs('payment_terms') as $k => $v)<option value="{{ $k }}" @selected((string) $q->payment_terms === (string) $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('payment_terms') as $k => $v)<option value="{{ $k }}" @selected((string) $q->payment_terms === (string) $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-4 form-group"><label for="qt-del">{{ __('Delivery terms') }}</label>
                 <input type="text" name="delivery_terms" id="qt-del" class="form-control" maxlength="500" list="qt-del-list" value="{{ $q->delivery_terms }}">
                 <datalist id="qt-del-list">@foreach (Options::pairs('delivery_terms') as $v)<option value="{{ $v }}">@endforeach</datalist></div>

@@ -122,11 +122,11 @@ class RecruitRound extends BaseModel
     {
         if ($this->isTest()) {
             return $this->cut_off !== null
-                ? 'Cut-off ' . self::num($this->cut_off) . ($this->max_marks ? ' / ' . self::num($this->max_marks) : '')
-                : 'No cut-off (HR decides)';
+                ? __('Cut-off') . ' ' . self::num($this->cut_off) . ($this->max_marks ? ' / ' . self::num($this->max_marks) : '')
+                : __('No cut-off (HR decides)');
         }
 
-        return $this->cut_off !== null ? 'Pass mark ' . self::num($this->cut_off) . ' / 5' : 'HR decides';
+        return $this->cut_off !== null ? __('Pass mark') . ' ' . self::num($this->cut_off) . ' / 5' : __('HR decides');
     }
 
     public static function num($value): string

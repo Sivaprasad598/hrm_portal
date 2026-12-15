@@ -33,7 +33,7 @@
                 @foreach ($statusTotals as $total)
                     <span class="badge badge-light border mr-2 mb-2 p-2 f-12">
                         <i class="fa fa-circle mr-1" style="color: {{ $total['column']->label_color }}"></i>
-                        {{ $total['column']->column_name }}: <strong>{{ $formatDuration($total['seconds']) }}</strong>
+                        {{ __t($total['column']->column_name) }}: <strong>{{ $formatDuration($total['seconds']) }}</strong>
                     </span>
                 @endforeach
             </div>
@@ -42,7 +42,7 @@
                 @foreach ($statusPeriods as $period)
                     <li class="f-12 text-dark-grey mb-1">
                         <i class="fa fa-circle mr-1" style="color: {{ $period['column']?->label_color ?? '#999' }}"></i>
-                        @lang('modules.tasks.statusChangedTo') <strong>{{ $period['column']?->column_name ?? '--' }}</strong>
+                        @lang('modules.tasks.statusChangedTo') <strong>{{ __t($period['column']?->column_name ?? '--') }}</strong>
                         @if ($period['log']->user)
                             &middot; {{ $period['log']->user->name }}
                         @endif
@@ -78,7 +78,7 @@
                             @if (!is_null($activ->sub_task_id))
                                 <span class="text-primary">{{ $activ->subTask->title }}</span>
                             @elseif (!is_null($activ->board_column_id))
-                                <span class="badge badge-primary" style="background-color: {{ $activ->boardColumn->label_color }}">{{ $activ->boardColumn->column_name }}</span>
+                                <span class="badge badge-primary" style="background-color: {{ $activ->boardColumn->label_color }}">{{ __t($activ->boardColumn->column_name) }}</span>
                             @endif
 
                             <span class="f-11 text-lightest">

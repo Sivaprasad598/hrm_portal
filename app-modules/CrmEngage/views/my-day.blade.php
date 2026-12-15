@@ -10,7 +10,7 @@
     $d = $day;
     $fmt = company()->date_format;
     $tz = company()->timezone;
-    $date = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : '';
+    $date = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : '';
     $leadItem = function ($l, $kind) use ($d, $fmt, $tomorrow, $canLeads) {
         return view('crmengage::partials.day-lead', ['l' => $l, 'kind' => $kind, 'touch' => $d['touch'][$l->id] ?? null, 'tomorrow' => $tomorrow])->render();
     };
@@ -19,7 +19,7 @@
     <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 10px">
         <div class="mr-auto">
             <h4 class="mb-0 f-18">{{ __(now($tz)->hour < 12 ? 'Good morning, :v2' : (now($tz)->hour < 17 ? 'Good afternoon, :v2' : 'Good evening, :v2'), ['v2' => explode(' ', user()->name)[0]]) }}</h4>
-            <div class="crm-muted">{{ __(':v1 · everything to act on today, in one place', ['v1' => now($tz)->format('l, d M Y')]) }}</div>
+            <div class="crm-muted">{{ __(':v1 · everything to act on today, in one place', ['v1' => now($tz)->translatedFormat('l, d M Y')]) }}</div>
         </div>
         @if ($canLeads && \AppModules\CrmLeads\Services\LeadAccess::canAdd())
             <a href="{{ route('crm.leads.create') }}" class="btn btn-primary rounded f-14 openRightModal" data-no-bar><i class="fa fa-plus mr-1"></i>{{ __('Add Lead') }}</a>
@@ -58,7 +58,7 @@
                 <div class="eg-item {{ $dl->isPast() || $dl->diffInDays(now($tz)) <= 3 ? 'is-late' : 'is-wait' }}">
                     <div class="eg-main"><a href="{{ route('crm.tenders.show', $t->id) }}" class="eg-title openRightModal">{{ $t->title }}</a>
                         <div class="crm-muted">{{ $t->number }} · {{ __t(\AppModules\CrmTenders\Services\Tenders::STATUSES[$t->status][0] ?? $t->status) }} ·
-                            <b class="{{ $dl->isPast() ? 'text-danger' : '' }}">{{ $dl->isPast() ? 'deadline passed ' : 'due ' }}{{ $dl->format('d M, H:i') }}</b>{{ $t->next_action ? ' · ' . $t->next_action : '' }}</div></div>
+                            <b class="{{ $dl->isPast() ? 'text-danger' : '' }}">{{ $dl->isPast() ? __('deadline passed') . ' ' : __('due') . ' ' }}{{ $dl->translatedFormat('d M, H:i') }}</b>{{ $t->next_action ? ' · ' . $t->next_action : '' }}</div></div>
                     <div class="eg-acts"><a href="{{ route('crm.tenders.show', $t->id) }}" class="btn btn-outline-secondary btn-sm openRightModal">{{ __('Open') }}</a></div>
                 </div>
             @endforeach
@@ -71,7 +71,7 @@
             @foreach ($d['tenderTasks'] as $k)
                 <div class="eg-item {{ $k->due_date && $k->due_date < $d['today'] ? 'is-late' : '' }}">
                     <div class="eg-main"><a href="{{ route('crm.tenders.show', $k->tender_id) }}?tab=team" class="eg-title openRightModal">{{ $k->title }}</a>
-                        <div class="crm-muted">{{ $k->number }} · {{ $k->tender_title }}{{ $k->due_date ? ' · by ' . \Carbon\Carbon::parse($k->due_date)->format('d M') : '' }}</div></div>
+                        <div class="crm-muted">{{ $k->number }} · {{ $k->tender_title }}{{ $k->due_date ? ' · by ' . \Carbon\Carbon::parse($k->due_date)->translatedFormat('d M') : '' }}</div></div>
                     <div class="eg-acts"><a href="{{ route('crm.tenders.show', $k->tender_id) }}?tab=team" class="btn btn-outline-secondary btn-sm openRightModal">{{ __('Open') }}</a></div>
                 </div>
             @endforeach
@@ -117,7 +117,7 @@
             @php $subjectUrl = $m->subject_type === 'lead' ? route('crm.leads.show', $m->subject_id) : route('crm.accounts.show', $m->subject_id); @endphp
             <div class="eg-item is-wait">
                 <div class="eg-main"><a href="{{ $subjectUrl }}?tab=meetings" class="eg-title openRightModal">{{ $m->title }}</a>
-                    <div class="crm-muted text-warning">{{ __('Held :v1 - record what came of it', ['v1' => \Carbon\Carbon::parse($m->starts_at)->timezone($tz)->format('d M, H:i')]) }}</div></div>
+                    <div class="crm-muted text-warning">{{ __('Held :v1 - record what came of it', ['v1' => \Carbon\Carbon::parse($m->starts_at)->timezone($tz)->translatedFormat('d M, H:i')]) }}</div></div>
                 <div class="eg-acts"><a href="{{ $subjectUrl }}?tab=meetings" class="btn btn-outline-secondary btn-sm openRightModal">{{ __('Record result') }}</a></div>
             </div>
         @endforeach
@@ -177,8 +177,8 @@
                     success: function (r) { if (r.status === 'success') { PageSwap.reload(); } } });
             };
             if (!pick) { send(''); return; }
-            Swal.fire({ title: 'Move the follow-up to', input: 'date', inputValue: '{{ $tomorrow }}', inputAttributes: { min: '{{ now($tz)->toDateString() }}' },
-                showCancelButton: true, confirmButtonText: 'Move', customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
+            Swal.fire({ title: {!! json_encode(__('Move the follow-up to')) !!}, input: 'date', inputValue: '{{ $tomorrow }}', inputAttributes: { min: '{{ now($tz)->toDateString() }}' },
+                showCancelButton: true, confirmButtonText: {!! json_encode(__('Move')) !!}, customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
                 .then(function (res) { if (res.isConfirmed && res.value) { send(res.value); } });
         });
     });

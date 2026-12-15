@@ -22,7 +22,7 @@
                     @csrf
                     <div class="pt-hours-text">
                         <h5><i class="fa fa-clock mr-1"></i>{{ __('Working hours a day') }}</h5>
-                        <p>Each employee's capacity is their shift days (less leave and holidays) times this. 8 is the full day; set 7 to leave room for meetings and admin.</p>
+                        <p>{{ __('Each employee\'s capacity is their shift days (less leave and holidays) times this. 8 is the full day; set 7 to leave room for meetings and admin.') }}</p>
                     </div>
                     <div class="pt-hours-field">
                         <div class="pt-seg" role="radiogroup" aria-label="{{ __('Working hours a day') }}">
@@ -42,11 +42,11 @@
                 <div class="pt-money-row">
                     <div class="pt-hours-text">
                         <h5><i class="fa fa-rupee-sign mr-1"></i>{{ __('Revenue to date') }}</h5>
-                        <p>What a project has earned so far. Each project's Profitability tab can still switch between them.</p>
+                        <p>{{ __('What a project has earned so far. Each project\'s Profitability tab can still switch between them.') }}</p>
                     </div>
                     <div class="pt-seg" role="radiogroup" aria-label="{{ __('Revenue to date') }}">
                         @foreach (['earned' => 'Budget × % done', 'billed' => 'Invoiced', 'received' => 'Received'] as $value => $label)
-                            <label class="{{ ($setting->revenue_method ?: 'earned') === $value ? 'active' : '' }}"><input type="radio" name="revenue_method" value="{{ $value }}" @checked(($setting->revenue_method ?: 'earned') === $value)>{{ $label }}</label>
+                            <label class="{{ ($setting->revenue_method ?: 'earned') === $value ? 'active' : '' }}"><input type="radio" name="revenue_method" value="{{ $value }}" @checked(($setting->revenue_method ?: 'earned') === $value)>{{ __t($label) }}</label>
                         @endforeach
                     </div>
                 </div>
@@ -57,7 +57,7 @@
                     </div>
                     <div class="pt-seg" role="radiogroup" aria-label="{{ __('Shared costs') }}">
                         @foreach (['hours' => 'By hours worked', 'headcount' => 'By people', 'none' => 'Leave out'] as $value => $label)
-                            <label class="{{ ($setting->overhead_method ?: 'hours') === $value ? 'active' : '' }}"><input type="radio" name="overhead_method" value="{{ $value }}" @checked(($setting->overhead_method ?: 'hours') === $value)>{{ $label }}</label>
+                            <label class="{{ ($setting->overhead_method ?: 'hours') === $value ? 'active' : '' }}"><input type="radio" name="overhead_method" value="{{ $value }}" @checked(($setting->overhead_method ?: 'hours') === $value)>{{ __t($label) }}</label>
                         @endforeach
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                                     <span>{{ $category->category_name }}</span>
                                     <div class="pt-seg pt-seg--sm" data-category="{{ $category->id }}">
                                         @foreach (['direct' => 'Direct', 'shared' => 'Shared'] as $value => $label)
-                                            <label class="{{ ($category->cost_type ?: 'direct') === $value ? 'active' : '' }}"><input type="radio" name="cost_type_{{ $category->id }}" value="{{ $value }}" @checked(($category->cost_type ?: 'direct') === $value)>{{ $label }}</label>
+                                            <label class="{{ ($category->cost_type ?: 'direct') === $value ? 'active' : '' }}"><input type="radio" name="cost_type_{{ $category->id }}" value="{{ $value }}" @checked(($category->cost_type ?: 'direct') === $value)>{{ __t($label) }}</label>
                                         @endforeach
                                     </div>
                                 </div>
@@ -86,7 +86,7 @@
             {{-- Project types: one per production Division --}}
             <div class="pt-section-head">
                 <h5>{{ __('Project types') }} <span class="pt-count">{{ $types->count() }}</span></h5>
-                <p>What a project's work is counted in, the steps it goes through, and how much each designation does in a day. A project takes its type's steps and grace days.</p>
+                <p>{{ __('What a project\'s work is counted in, the steps it goes through, and how much each designation does in a day. A project takes its type\'s steps and grace days.') }}</p>
             </div>
 
             <div class="row">
@@ -96,15 +96,15 @@
                             <div class="pt-type-head">
                                 <span class="pt-type-dot"></span>
                                 <div style="min-width: 0">
-                                    <div class="pt-type-name">{{ $type->name }} @unless ($type->active)<span class="pt-pill">{{ __('Not in use') }}</span>@endunless</div>
-                                    <div class="pt-type-sub">{{ __(':v1 · counted in', ['v1' => $type->division?->team_name ?? 'Any Division']) }} <b>{{ $type->unitText() }}</b> {{ __('· :v1 grace day:v2', ['v1' => $type->grace_days, 'v2' => $type->grace_days == 1 ? '' : 's']) }}</div>
+                                    <div class="pt-type-name">{{ __t($type->name) }} @unless ($type->active)<span class="pt-pill">{{ __('Not in use') }}</span>@endunless</div>
+                                    <div class="pt-type-sub">{{ __(':v1 · counted in', ['v1' => $type->division?->team_name ?? __('Any Division')]) }} <b>{{ __t($type->unitText()) }}</b> {{ __('· :v1 grace day:v2', ['v1' => $type->grace_days, 'v2' => $type->grace_days == 1 ? '' : 's']) }}</div>
                                 </div>
                                 <a href="{{ route('project-types.edit', $type->id) }}" class="btn btn-sm btn-outline-secondary openRightModal ml-auto"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>
                             </div>
 
                             <div class="pt-flow">
                                 @foreach ($type->stages as $i => $stage)
-                                    <span class="pt-step" style="--sc: {{ $stage->colour($i) }}">{{ $stage->name }}</span>
+                                    <span class="pt-step" style="--sc: {{ $stage->colour($i) }}">{{ __t($stage->name) }}</span>
                                     @unless ($loop->last)<i class="fa fa-chevron-right pt-arrow"></i>@endunless
                                 @endforeach
                             </div>
@@ -112,12 +112,12 @@
                             <div class="pt-type-foot">
                                 <span><i class="fa fa-tachometer-alt mr-1"></i>
                                     @if ($type->rates->isEmpty())
-                                        <span class="text-warning">{{ __('No daily rates yet') }}</span> — add them so estimates can be worked out
+                                        <span class="text-warning">{{ __('No daily rates yet') }}</span> {{ __('— add them so estimates can be worked out') }}
                                     @else
-                                        {{ $type->rates->take(3)->map(fn ($r) => ($r->designation?->name ?? '?') . ' ' . rtrim(rtrim(number_format($r->units_per_day, 2), '0'), '.') . ' ' . $type->unitText() . '/day')->implode(' · ') }}{{ $type->rates->count() > 3 ? ' · +' . ($type->rates->count() - 3) . ' more' : '' }}
+                                        {{ $type->rates->take(3)->map(fn ($r) => ($r->designation?->name ?? '?') . ' ' . rtrim(rtrim(number_format($r->units_per_day, 2), '0'), '.') . ' ' . __t($type->unitText()) . __('/day'))->implode(' · ') }}{{ $type->rates->count() > 3 ? ' · ' . __('+:v1 more', ['v1' => $type->rates->count() - 3]) : '' }}
                                     @endif
                                 </span>
-                                <span class="ml-auto text-nowrap">{{ $type->projects_count }} {{ __('project') }}{{ $type->projects_count == 1 ? '' : 's' }}</span>
+                                <span class="ml-auto text-nowrap">{{ $type->projects_count }} {{ $type->projects_count == 1 ? __('project') : __('projects') }}</span>
                             </div>
                         </div>
                     </div>

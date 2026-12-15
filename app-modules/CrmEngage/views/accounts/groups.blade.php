@@ -21,7 +21,7 @@
                             <td class="text-right text-nowrap">
                                 @if ($canEdit)
                                     <a href="{{ route('crm.groups.edit', $g->id) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-edit"></i></a>
-                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.groups.destroy', $g->id) }}', 'The group is removed; its accounts stay.')"><i class="fa fa-trash-alt"></i></button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.groups.destroy', $g->id) }}', '{{ __('The group is removed; its accounts stay.') }}')"><i class="fa fa-trash-alt"></i></button>
                                 @endif
                             </td>
                         </tr>

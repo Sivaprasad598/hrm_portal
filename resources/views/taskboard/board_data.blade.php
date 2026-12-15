@@ -8,7 +8,7 @@ $changeStatusPermission = user()->permission('change_status');
     @if ($column->userSetting && $column->userSetting->collapsed)
         <!-- MINIMIZED BOARD PANEL START -->
         <div class="minimized rounded bg-additional-grey border-grey mr-3" style="--column-color: {{ $column->label_color }}"
-            title="{{ $column->slug == 'completed' || $column->slug == 'incomplete' ? __('app.' . $column->slug) : $column->column_name }}">
+            title="{{ $column->slug == 'completed' || $column->slug == 'incomplete' ? __('app.' . $column->slug) : __t($column->column_name) }}">
             <!-- TASK BOARD HEADER START -->
             <div class="d-flex mt-4 mx-1 b-p-header align-items-center">
                 <a href="javascript:;" class="d-grid f-8 mb-3 text-lightest collapse-column"
@@ -18,7 +18,7 @@ $changeStatusPermission = user()->permission('change_status');
                 </a>
 
                 <p class="mb-3 mx-0 f-15 text-dark-grey font-weight-bold"><i class="fa fa-circle mb-2 text-red"
-                        style="color: {{ $column->label_color }}"></i>{{ $column->slug == 'completed' || $column->slug == 'incomplete' ? __('app.' . $column->slug) : $column->column_name }}</p>
+                        style="color: {{ $column->label_color }}"></i>{{ $column->slug == 'completed' || $column->slug == 'incomplete' ? __('app.' . $column->slug) : __t($column->column_name) }}</p>
 
                 <span class="b-p-badge bg-grey f-13 px-2 py-2 text-lightest font-weight-bold rounded d-inline-block" id="task-column-count-{{ $column->id }}">{{ $column->tasks_count }}</span>
 
@@ -30,7 +30,7 @@ $changeStatusPermission = user()->permission('change_status');
     @else
         <!-- BOARD PANEL 2 START -->
         @php
-            $columnName = $column->slug == 'completed' || $column->slug == 'incomplete' ? __('app.' . $column->slug) : $column->column_name;
+            $columnName = $column->slug == 'completed' || $column->slug == 'incomplete' ? __('app.' . $column->slug) : __t($column->column_name);
         @endphp
         <div class="board-panel rounded bg-additional-grey border-grey mr-3" style="--column-color: {{ $column->label_color }}">
             <!-- TASK BOARD HEADER START -->

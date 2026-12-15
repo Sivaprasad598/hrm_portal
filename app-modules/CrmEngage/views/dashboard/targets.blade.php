@@ -12,15 +12,14 @@
                 @foreach ($years as $y)<option value="{{ $y }}" @selected($fy === $y)>FY {{ $y }}-{{ substr((string) ($y + 1), 2) }}</option>@endforeach
             </select>
             <select name="q" class="form-control" onchange="PageSwap.submit(this.form)">
-                @foreach ([1 => 'Q1 Apr-Jun', 2 => 'Q2 Jul-Sep', 3 => 'Q3 Oct-Dec', 4 => 'Q4 Jan-Mar'] as $k => $v)<option value="{{ $k }}" @selected($q === $k)>{{ $v }}</option>@endforeach
+                @foreach ([1 => 'Q1 Apr-Jun', 2 => 'Q2 Jul-Sep', 3 => 'Q3 Oct-Dec', 4 => 'Q4 Jan-Mar'] as $k => $v)<option value="{{ $k }}" @selected($q === $k)>{{ __t($v) }}</option>@endforeach
             </select>
         </form>
     </div>
 
     <div class="crm-card mb-3">
         <div class="crm-card-head"><h5>{{ __('Targets · :v1', ['v1' => __t($label)]) }}</h5>
-            <p>One target per sales person per quarter. Achieved = the value of the leads they converted in the quarter; once Purchase Orders are built, PO value counts instead.
-                Foreign currencies count at the rates below.</p></div>
+            <p>{{ __('One target per sales person per quarter. Achieved = the value of the leads they converted in the quarter; once Purchase Orders are built, PO value counts instead. Foreign currencies count at the rates below.') }}</p></div>
         <form id="eg-targets" class="crm-form" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.targets.save') }}')">
             @csrf
             <input type="hidden" name="fy" value="{{ $fy }}"><input type="hidden" name="q" value="{{ $q }}">
@@ -45,7 +44,7 @@
                                     @if ($pct !== null)
                                         <div class="eg-bar" style="grid-template-columns: 1fr auto"><span class="t"><span style="width: {{ min(100, $pct) }}%; --c: {{ $pct >= 100 ? '#12b76a' : '#f79009' }}"></span></span><b>{{ $pct }}%</b></div>
                                     @endif
-                                    <div class="crm-muted">{{ $money($got['value']) }} from {{ $got['count'] }} converted lead(s){{ $got['unpriced'] ? ' · ' . $got['unpriced'] . ' without a rate' : '' }}
+                                    <div class="crm-muted">{{ __(':v1 from :v2 converted lead(s)', ['v1' => $money($got['value']), 'v2' => $got['count']]) }}{{ $got['unpriced'] ? ' · ' . __(':v1 without a rate', ['v1' => $got['unpriced']]) : '' }}
                                         @if ($tInr) · balance {{ $money(max(0, $tInr - $got['value'])) }}@endif</div>
                                 </td>
                                 <td><input type="text" name="reason[{{ $p->id }}]" class="form-control" maxlength="255" @disabled(!$canManage) placeholder="{{ $t ? __('Needed if you change it') : '' }}"></td>

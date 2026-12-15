@@ -318,7 +318,7 @@ $createPublicProjectPermission = user()->permission('create_public_project');
                             :fieldLabel="__('app.project') . ' ' . __('app.status')" fieldName="status" search="true">
                             @foreach ($projectStatus as $status)
                                 <option
-                                data-content="<i class='fa fa-circle mr-1 f-15' style='color:{{$status->color}}'></i>{{ $status->status_name }}"
+                                data-content="<i class='fa fa-circle mr-1 f-15' style='color:{{$status->color}}'></i>{{ __t($status->status_name) }}"
                                 @selected($project->status == $status->status_name)
                                 value="{{$status->status_name}}">
                                 </option>

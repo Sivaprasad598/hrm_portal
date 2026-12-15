@@ -43,74 +43,82 @@
             <div class="row p-20">
                 <div class="col-12 mb-2">
                     <x-forms.checkbox fieldId="mailbox_enabled" fieldName="mailbox_enabled" fieldValue="1" :checked="$setting->mailbox_enabled"
-                        fieldLabel="Read the careers mailbox (every 15 minutes, and with Fetch now)" />
+                        :fieldLabel="__('Read the careers mailbox (every 15 minutes, and with Fetch now)')" />
                 </div>
                 <div class="col-md-4">
-                    <x-forms.text fieldId="imap_username" fieldLabel="Mailbox address" fieldName="imap_username" :fieldValue="$setting->imap_username"
-                        fieldPlaceholder="careers@arowanasoft.com" />
+                    <x-forms.select fieldId="mail_provider" :fieldLabel="__('Mailbox type')" fieldName="mail_provider">
+                        @foreach (\App\Models\RecruitSetting::MAIL_PROVIDERS as $key => $label)
+                            <option value="{{ $key }}" @selected(($setting->mail_provider ?: 'imap') === $key)>{{ __t($label) }}</option>
+                        @endforeach
+                    </x-forms.select>
                 </div>
-                <div class="col-md-4 form-group my-3">
-                    <x-forms.label fieldId="imap_password" fieldLabel="Password" />
+                <div class="col-md-4">
+                    <x-forms.text fieldId="imap_username" :fieldLabel="__('Mailbox address')" fieldName="imap_username" :fieldValue="$setting->imap_username"
+                        :fieldPlaceholder="__('careers@arowanasoft.com')" />
+                </div>
+                <div class="col-md-4 form-group my-3 mailbox-imap {{ $setting->usesMicrosoft() ? 'd-none' : '' }}">
+                    <x-forms.label fieldId="imap_password" :fieldLabel="__('Password')" />
                     <input type="password" class="form-control height-35 f-14" name="imap_password" id="imap_password" autocomplete="new-password"
-                           placeholder="{{ $setting->password() ? 'Saved — leave empty to keep it' : 'For Gmail: an app password' }}">
+                           placeholder="{{ $setting->password() ? __('Saved — leave empty to keep it') : __('For Gmail: an app password') }}">
                     @if ($setting->password())
                         <div class="form-check mt-1"><input type="checkbox" class="form-check-input" name="remove_password" id="remove_password" value="1">
                             <label class="form-check-label f-12" for="remove_password">{{ __('Remove the saved password') }}</label></div>
                     @endif
                 </div>
                 <div class="col-md-4">
-                    <x-forms.text fieldId="imap_folder" fieldLabel="Folder" fieldName="imap_folder" :fieldValue="$setting->imap_folder" />
+                    <x-forms.text fieldId="imap_folder" :fieldLabel="__('Folder')" fieldName="imap_folder" :fieldValue="$setting->imap_folder" />
                 </div>
-                <div class="col-md-4">
-                    <x-forms.text fieldId="imap_host" fieldLabel="Mail server (IMAP)" fieldName="imap_host" :fieldValue="$setting->imap_host" />
+                <div class="col-md-4 mailbox-imap {{ $setting->usesMicrosoft() ? 'd-none' : '' }}">
+                    <x-forms.text fieldId="imap_host" :fieldLabel="__('Mail server (IMAP)')" fieldName="imap_host" :fieldValue="$setting->imap_host" />
                 </div>
-                <div class="col-md-2 col-6">
-                    <x-forms.number fieldId="imap_port" fieldLabel="Port" fieldName="imap_port" :fieldValue="$setting->imap_port" />
+                <div class="col-md-2 col-6 mailbox-imap {{ $setting->usesMicrosoft() ? 'd-none' : '' }}">
+                    <x-forms.number fieldId="imap_port" :fieldLabel="__('Port')" fieldName="imap_port" :fieldValue="$setting->imap_port" />
                 </div>
-                <div class="col-md-3 col-6">
-                    <x-forms.select fieldId="imap_encryption" fieldLabel="Encryption" fieldName="imap_encryption">
+                <div class="col-md-3 col-6 mailbox-imap {{ $setting->usesMicrosoft() ? 'd-none' : '' }}">
+                    <x-forms.select fieldId="imap_encryption" :fieldLabel="__('Encryption')" fieldName="imap_encryption">
                         @foreach (\App\Models\RecruitSetting::ENCRYPTIONS as $key => $label)
-                            <option value="{{ $key }}" @selected($setting->imap_encryption === $key)>{{ $label }}</option>
+                            <option value="{{ $key }}" @selected($setting->imap_encryption === $key)>{{ __t($label) }}</option>
                         @endforeach
                     </x-forms.select>
                 </div>
                 <div class="col-md-3">
-                    <x-forms.number fieldId="mail_lookback_days" fieldLabel="First run reads back (days)" fieldName="mail_lookback_days" :fieldValue="$setting->mail_lookback_days" />
+                    <x-forms.number fieldId="mail_lookback_days" :fieldLabel="__('First run reads back (days)')" fieldName="mail_lookback_days" :fieldValue="$setting->mail_lookback_days" />
                 </div>
+                @include('recruitplus::mailbox-microsoft')
 
                 <div class="col-12">
                     <h6 class="f-14 font-weight-600 mt-3 mb-1 border-top-grey pt-3">{{ __('Which emails are job applications') }}</h6>
                 </div>
                 <div class="col-md-7">
-                    <x-forms.label fieldId="mail_keywords" fieldLabel="Keywords (comma separated)" />
+                    <x-forms.label fieldId="mail_keywords" :fieldLabel="__('Keywords (comma separated)')" />
                     <textarea class="form-control f-14" rows="3" name="mail_keywords" id="mail_keywords">{{ $setting->mail_keywords }}</textarea>
                     <small class="text-muted">{{ __('An email is taken when one of these appears in the subject, the body or an attachment name.') }}</small>
                 </div>
                 <div class="col-md-5">
-                    <x-forms.label fieldId="mail_ignore_senders" fieldLabel="Ignore senders containing" />
+                    <x-forms.label fieldId="mail_ignore_senders" :fieldLabel="__('Ignore senders containing')" />
                     <textarea class="form-control f-14" rows="3" name="mail_ignore_senders" id="mail_ignore_senders">{{ $setting->mail_ignore_senders }}</textarea>
                     <small class="text-muted">{{ __('Newsletters, job-board alerts, no-reply senders …') }}</small>
                 </div>
                 <div class="col-12 mt-2">
                     <x-forms.checkbox fieldId="mail_require_attachment" fieldName="mail_require_attachment" fieldValue="1" :checked="$setting->mail_require_attachment"
-                        fieldLabel="Only emails with a resume attached (PDF or Word)" />
+                        :fieldLabel="__('Only emails with a resume attached (PDF or Word)')" />
                     <x-forms.checkbox fieldId="ai_autofill" fieldName="ai_autofill" fieldValue="1" :checked="$setting->ai_autofill"
-                        fieldLabel="Read incoming resumes with AI (fills experience, skills, work history …)" />
+                        :fieldLabel="__('Read incoming resumes with AI (fills experience, skills, work history …)')" />
                     @unless ($aiReady)
                         <small class="text-warning d-block">{{ __('AI is not set up, so resumes are kept but not read. Settings → AI Settings switches it on.') }}</small>
                     @endunless
                 </div>
 
-                <div class="col-12 mt-3 f-13 bg-light rounded p-3">
-                    <strong>{{ __('Gmail (careers') }}@arowanasoft{{ __('.com on Google Workspace, or a Gmail address for testing') }}):</strong>
-                    server <code>{{ __('imap.gmail.com') }}</code>{{ __(', port') }} <code>993</code>, SSL. Turn on 2-Step Verification for the account, then make an
-                    <em>{{ __('app password') }}</em> (Google Account → Security → App passwords) and enter it here — the normal password will not work.
-                    {{ __('IMAP must be on in Gmail → Settings → Forwarding and POP/IMAP.') }}
+                <div class="col-12 mt-3 f-13 bg-light rounded p-3 mailbox-imap {{ $setting->usesMicrosoft() ? 'd-none' : '' }}">
+                    <strong>{{ __('For Gmail or Google Workspace:') }}</strong>
+                    {{ __('server imap.gmail.com, port 993, SSL. Turn on 2-Step Verification for the account, then make an app password (Google Account → Security → App passwords) and enter it here — the normal password will not work. IMAP must be on in Gmail → Settings → Forwarding and POP/IMAP.') }}
                 </div>
 
                 @if ($setting->mail_last_fetched_at || $setting->mail_last_result)
                     <div class="col-12 mt-3 f-13">
-                        <strong>{{ __('Last run:') }}</strong> {{ $setting->mail_last_result ?: $setting->mail_last_fetched_at?->tz(company()->timezone)->format($fmt . ' h:i A') }}
+                        <strong>{{ __('Last run:') }}</strong> {{ (str_contains((string) $setting->mail_last_result, ': failed — ')
+                            ? \Illuminate\Support\Str::before($setting->mail_last_result, ': failed — ') . ': ' . __('Failed') . ' — ' . __m(\Illuminate\Support\Str::after($setting->mail_last_result, ': failed — '))
+                            : __m($setting->mail_last_result)) ?: $setting->mail_last_fetched_at?->tz(company()->timezone)->format($fmt . ' h:i A') }}
                     </div>
                 @endif
             </div>
@@ -130,8 +138,8 @@
                 <p class="f-13 text-dark-grey mb-0">{{ __('The "join us" form on arowanasoft.com sends each candidate here with curl. They arrive under source "Website".') }}</p>
             </div>
             <div class="f-13 text-right">
-                {!! $setting->api_enabled ? '<span class="badge badge-success">On</span>' : '<span class="badge badge-secondary">Off</span>' !!}
-                <div class="text-dark-grey mt-1">{{ __('30 days: :v1 new · :v2 existing:v3', ['v1' => $count('api', 'imported'), 'v2' => $count('api', 'updated'), 'v3' => $count('api', 'failed') ? ' · ' . $count('api', 'failed') . ' failed' : '']) }}</div>
+                {!! $setting->api_enabled ? '<span class="badge badge-success">' . e(__('On')) . '</span>' : '<span class="badge badge-secondary">' . e(__('Off')) . '</span>' !!}
+                <div class="text-dark-grey mt-1">{{ __('30 days: :v1 new · :v2 existing:v3', ['v1' => $count('api', 'imported'), 'v2' => $count('api', 'updated'), 'v3' => $count('api', 'failed') ? ' · ' . __(':v1 failed', ['v1' => $count('api', 'failed')]) : '']) }}</div>
             </div>
         </div>
 
@@ -141,7 +149,7 @@
                     <strong>{{ __('Your new key — copy it now, it is not shown again:') }}</strong>
                     <div class="input-group mt-2">
                         <input type="text" class="form-control f-14" value="{{ $newKey }}" id="new-key" readonly>
-                        <div class="input-group-append"><button class="btn btn-primary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('new-key').value); this.innerText='Copied';">{{ __('Copy') }}</button></div>
+                        <div class="input-group-append"><button class="btn btn-primary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('new-key').value); this.innerText=@js(__('Copied'));">{{ __('Copy') }}</button></div>
                     </div>
                 </div>
             @endif
@@ -156,23 +164,22 @@
                     @endif
                 </div>
                 <div class="col-md-4 text-md-right mb-2">
-                    <button type="button" class="btn btn-secondary rounded f-14" id="new-api-key"><i class="fa fa-key mr-1"></i>{{ $setting->api_key_hash ? 'Replace key' : 'Generate key' }}</button>
+                    <button type="button" class="btn btn-secondary rounded f-14" id="new-api-key"><i class="fa fa-key mr-1"></i>{{ $setting->api_key_hash ? __('Replace key') : __('Generate key') }}</button>
                 </div>
             </div>
 
             <x-form id="api-form">
                 <input type="hidden" name="section" value="api">
-                <x-forms.checkbox fieldId="api_enabled" fieldName="api_enabled" fieldValue="1" :checked="$setting->api_enabled" fieldLabel="Accept applications from the website" />
+                <x-forms.checkbox fieldId="api_enabled" fieldName="api_enabled" fieldValue="1" :checked="$setting->api_enabled" :fieldLabel="__('Accept applications from the website')" />
                 <x-forms.button-primary id="save-api" class="mt-2" icon="check">{{ __('Save') }}</x-forms.button-primary>
             </x-form>
 
             <h6 class="f-14 font-weight-600 mt-4">{{ __('For the website developer') }}</h6>
-            <p class="f-13 mb-1"><code>POST {{ $apiUrl }}</code> {{ __('— header') }} <code>X-Api-Key: &lt;key&gt;</code>{{ __(', form data (multipart) or JSON.') }}</p>
-            <p class="f-13 mb-2">{{ __('Fields:') }} <code>{{ __('name') }}</code>*, <code>email</code>*, <code>{{ __('mobile') }}</code>, <code>{{ __('position') }}</code> (title or code of an open position),
-                <code>{{ __('total_experience') }}</code>, <code>{{ __('qualification') }}</code>, <code>{{ __('current_location') }}</code>, <code>current_company</code>, <code>{{ __('current_designation') }}</code>,
-                <code>{{ __('current_ctc') }}</code>, <code>{{ __('expected_ctc') }}</code>, <code>{{ __('notice_period_days') }}</code>, <code>{{ __('skills') }}</code>, <code>{{ __('message') }}</code>,
-                <code>{{ __('resume') }}</code> {{ __('(file: PDF/DOC/DOCX, 5 MB) — or') }} <code>resume_base64</code> + <code>{{ __('resume_name') }}</code> with JSON.
-                Answer: <code>201 {"status":"success","reference":"APP-000123"}</code>{{ __('. The open positions for a dropdown:') }} <code>GET {{ url('/api/recruit/v1/positions') }}</code>.</p>
+            <p class="f-13 mb-1"><code>POST {{ $apiUrl }}</code> — {{ __('header') }} <code>X-Api-Key: &lt;key&gt;</code>, {{ __('form data (multipart) or JSON.') }}</p>
+            <p class="f-13 mb-2">{{ __('Fields:') }}
+                @foreach (['name' => 1, 'email' => 1, 'mobile' => 0, 'position' => 0, 'total_experience' => 0, 'qualification' => 0, 'current_location' => 0, 'current_company' => 0, 'current_designation' => 0, 'current_ctc' => 0, 'expected_ctc' => 0, 'notice_period_days' => 0, 'skills' => 0, 'message' => 0, 'resume' => 0] as $apiField => $apiNeeded)<code>{{ $apiField }}</code>{{ $apiNeeded ? '*' : '' }}{{ $loop->last ? '' : ', ' }}@endforeach.
+                {{ __('"position" is the title or code of an open position; "resume" is a PDF, DOC or DOCX file up to 5 MB, or resume_base64 with resume_name in JSON.') }}
+                {{ __('Answer:') }} <code>201 {"status":"success","reference":"APP-000123"}</code>. {{ __('The open positions for a dropdown:') }} <code>GET {{ url('/api/recruit/v1/positions') }}</code>.</p>
 <pre class="bg-light border rounded p-3 f-12 mb-2" style="white-space: pre-wrap">curl -X POST "{{ $apiUrl }}" \
   -H "X-Api-Key: YOUR_KEY" \
   -F "name=Ravi Kumar" -F "email=ravi@example.com" -F "mobile=9876543210" \
@@ -199,9 +206,7 @@ $answer = json_decode(curl_exec($ch), true);   // ['status' => 'success', 'refer
     <div class="bg-white rounded border mb-4" id="hiring-rounds">
         <div class="p-20 border-bottom-grey">
             <h5 class="f-16 font-weight-600 mb-1"><i class="fa fa-route mr-1"></i>{{ __('Hiring Rounds') }}</h5>
-            <p class="f-13 text-dark-grey mb-0">The default plan: every position uses it unless it has its own (set on the position).
-                Once HR shortlists a candidate, the system suggests each round's slot for HR to confirm, scores the round, and moves the candidate on —
-                or rejects them under the cut-off — and drafts the offer after the last round.</p>
+            <p class="f-13 text-dark-grey mb-0">{{ __('The default plan: every position uses it unless it has its own (set on the position). Once HR shortlists a candidate, the system suggests each round\'s slot for HR to confirm, scores the round, and moves the candidate on — or rejects them under the cut-off — and drafts the offer after the last round.') }}</p>
         </div>
         <x-form id="rounds-form">
             <input type="hidden" name="section" value="rounds">
@@ -211,25 +216,28 @@ $answer = json_decode(curl_exec($ch), true);   // ['status' => 'success', 'refer
                 <h6 class="f-14 font-weight-600 mt-4 mb-2">{{ __('Timings') }}</h6>
                 <div class="row">
                     <div class="col-md-3 col-6">
-                        <x-forms.number fieldId="slot_lead_hours" fieldLabel="Earliest slot (hours from now)" fieldName="slot_lead_hours" :fieldValue="$setting->slot_lead_hours ?? 24" />
+                        <x-forms.number fieldId="slot_lead_hours" :fieldLabel="__('Earliest slot (hours from now)')" fieldName="slot_lead_hours" :fieldValue="$setting->slot_lead_hours ?? 24" />
                     </div>
                     <div class="col-md-3 col-6">
-                        <x-forms.number fieldId="slot_horizon_days" fieldLabel="Look for a slot within (days)" fieldName="slot_horizon_days" :fieldValue="$setting->slot_horizon_days ?? 14" />
+                        <x-forms.number fieldId="slot_horizon_days" :fieldLabel="__('Look for a slot within (days)')" fieldName="slot_horizon_days" :fieldValue="$setting->slot_horizon_days ?? 14" />
                     </div>
                     <div class="col-md-3 col-6">
-                        <x-forms.number fieldId="reminder_hours" fieldLabel="Remind the panel every (hours)" fieldName="reminder_hours" :fieldValue="$setting->reminder_hours ?? 24" />
+                        <x-forms.number fieldId="reminder_hours" :fieldLabel="__('Remind the panel every (hours)')" fieldName="reminder_hours" :fieldValue="$setting->reminder_hours ?? 24" />
                     </div>
                     <div class="col-md-3 col-6">
-                        <x-forms.number fieldId="escalate_hours" fieldLabel="Tell HR when overdue by (hours)" fieldName="escalate_hours" :fieldValue="$setting->escalate_hours ?? 48" />
+                        <x-forms.number fieldId="escalate_hours" :fieldLabel="__('Tell HR when overdue by (hours)')" fieldName="escalate_hours" :fieldValue="$setting->escalate_hours ?? 48" />
                     </div>
                 </div>
-                <p class="f-12 text-dark-grey mb-0">Slots are suggested inside office hours on office days, skipping holidays, the panel's leave, meetings and other interviews.</p>
+                <p class="f-12 text-dark-grey mb-0">{{ __('Slots are suggested inside office hours on office days, skipping holidays, the panel\'s leave, meetings and other interviews.') }}</p>
             </div>
             <x-form-actions>
                 <x-forms.button-primary id="save-rounds" icon="check">{{ __('Save') }}</x-forms.button-primary>
             </x-form-actions>
         </x-form>
     </div>
+
+    {{-- Careers page (app-modules/RecruitPlus) --}}
+    @includeIf('recruitplus::careers-settings')
 
     {{-- Lists --}}
     <div class="bg-white rounded border mb-4">
@@ -241,15 +249,15 @@ $answer = json_decode(curl_exec($ch), true);   // ['status' => 'success', 'refer
             <input type="hidden" name="section" value="lists">
             <div class="row p-20">
                 <div class="col-md-4">
-                    <x-forms.label fieldId="rejection_reasons" fieldLabel="Rejection reasons" />
+                    <x-forms.label fieldId="rejection_reasons" :fieldLabel="__('Rejection reasons')" />
                     <textarea class="form-control f-14" rows="8" name="rejection_reasons" id="rejection_reasons">{{ implode("\n", $setting->rejectionReasons()) }}</textarea>
                 </div>
                 <div class="col-md-4">
-                    <x-forms.label fieldId="interview_rounds" fieldLabel="Round names for extra interviews" />
+                    <x-forms.label fieldId="interview_rounds" :fieldLabel="__('Round names for extra interviews')" />
                     <textarea class="form-control f-14" rows="8" name="interview_rounds" id="interview_rounds">{{ implode("\n", $setting->rounds()) }}</textarea>
                 </div>
                 <div class="col-md-4">
-                    <x-forms.label fieldId="scorecard_questions" fieldLabel="Scorecard questions (rated 1–5)" />
+                    <x-forms.label fieldId="scorecard_questions" :fieldLabel="__('Scorecard questions (rated 1–5)')" />
                     <textarea class="form-control f-14" rows="8" name="scorecard_questions" id="scorecard_questions">{{ implode("\n", $setting->questions()) }}</textarea>
                 </div>
             </div>
@@ -274,6 +282,11 @@ $answer = json_decode(curl_exec($ch), true);   // ['status' => 'success', 'refer
             });
         }
 
+        $('#mail_provider').on('change', function () {
+            $('.mailbox-microsoft').toggleClass('d-none', this.value !== 'microsoft');
+            $('.mailbox-imap').toggleClass('d-none', this.value === 'microsoft');
+        });
+
         $('#save-mailbox').on('click', function () { save('mailbox-form', 'save-mailbox'); });
         $('#save-api').on('click', function () { save('api-form', 'save-api'); });
         $('#save-lists').on('click', function () { save('lists-form', 'save-lists'); });
@@ -292,9 +305,9 @@ $answer = json_decode(curl_exec($ch), true);   // ['status' => 'success', 'refer
 
         $('#new-api-key').on('click', function () {
             Swal.fire({
-                title: 'Make a new key?',
-                text: @json($setting->api_key_hash ? 'The current key stops working at once; the website must be given the new one.' : 'The key is shown once, to copy for the website.'),
-                icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, make it', cancelButtonText: "@lang('app.cancel')",
+                title: @js(__('Make a new key?')),
+                text: @js($setting->api_key_hash ? __('The current key stops working at once; the website must be given the new one.') : __('The key is shown once, to copy for the website.')),
+                icon: 'question', showCancelButton: true, confirmButtonText: @js(__('Yes, make it')), cancelButtonText: "@lang('app.cancel')",
                 customClass: {confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false
             }).then(function (result) {
                 if (result.isConfirmed) {

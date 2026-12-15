@@ -61,24 +61,24 @@
                                         <td>
                                             {{-- the role as people call it: the system names stay "admin" (the Super Admin)
                                                  and "manager_admin" (the Admin), which the code checks --}}
-                                            <span class="badge badge-secondary px-3 py-1" title="System name: {{ $role->name }}">
+                                            <span class="badge badge-secondary px-3 py-1" title="{{ __('System name: :v1', ['v1' => $role->name]) }}">
                                                 {{ ['admin' => 'Super Admin', 'manager_admin' => 'Admin'][$role->name]
                                                     ?? collect(explode('_', $role->name))->map(fn ($w) => in_array($w, ['hr', 'ceo', 'cfo', 'cto', 'coo', 'gis', 'it'], true) ? strtoupper($w) : ucfirst($w))->implode(' ') }}
                                             </span>
                                         </td>
 
                                         <td class="font-weight-bold">
-                                            {{ $role->display_name ?? $role->name }}
+                                            {{ __t($role->display_name ?? $role->name) }}
                                         </td>
 
                                         <td class="text-muted small">
-                                            {{ $role->description ?? '—' }}
+                                            {{ __t($role->description ?? '—') }}
                                         </td>
 
                                         <td>
                                             @if ($role->id == 1)
                                                 <span class="badge badge-success mb-1">
-                                                    <i class="fa fa-check-circle mr-1"></i> All Menus
+                                                    <i class="fa fa-check-circle mr-1"></i> {{ __('All Menus') }}
                                                 </span>
                                             @endif
                                             <details class="assigned-menu-details">
@@ -88,7 +88,7 @@
                                                 @if ($role->menus->isNotEmpty())
                                                     <ul class="assigned-menu-list mb-0 mt-2">
                                                         @foreach ($role->menus as $assignedMenu)
-                                                            <li>{{ $assignedMenu->menu_name ?? $assignedMenu->name }}</li>
+                                                            <li>{{ __t($assignedMenu->menu_name ?? $assignedMenu->name) }}</li>
                                                         @endforeach
                                                     </ul>
                                                 @else
@@ -101,18 +101,18 @@
                                             @if ($role->id == 1)
                                                 <button type="button" class="btn btn-secondary btn-sm" disabled
                                                         title="{{ __('Admin role always has full access') }}">
-                                                    <i class="fa fa-lock"></i> Full Access
+                                                    <i class="fa fa-lock"></i> {{ __('Full Access') }}
                                                 </button>
                                             @elseif (!in_array($role->id, $editable))
                                                 <button type="button" class="btn btn-secondary btn-sm" disabled
                                                         title="{{ __('Your own role: changed by the Super Admin') }}">
-                                                    <i class="fa fa-lock"></i> Your role
+                                                    <i class="fa fa-lock"></i> {{ __('Your role') }}
                                                 </button>
                                             @else
                                                 <button type="button" class="btn btn-primary btn-sm assign-menus-btn"
                                                         data-role-id="{{ $role->id }}"
                                                         data-role-name="{{ $role->display_name ?? $role->name }}">
-                                                    <i class="fa fa-key"></i> Give Access
+                                                    <i class="fa fa-key"></i> {{ __('Give Access') }}
                                                 </button>
                                             @endif
                                         </td>
@@ -152,12 +152,12 @@
                                 <i class="cs-module-icon {{ $module->icon ? $module->display_icon : 'fa fa-folder' }}"></i>
                                 <div class="cs-module-name">
                                     <b>{{ $module->name }}</b>
-                                    <small>{{ $pages ? $pages . ' ' . \Illuminate\Support\Str::plural('page', $pages) : 'one page' }}</small>
+                                    <small>{{ $pages ? $pages . ' ' . __t(\Illuminate\Support\Str::plural('page', $pages)) : __('one page') }}</small>
                                 </div>
                                 @if ($module->slug === 'settings')
                                     <span class="cs-module-state text-muted" title="{{ __('This page lives in Settings') }}">{{ __('Always open') }}</span>
                                 @else
-                                    <span class="cs-module-state">{{ $module->coming_soon ? 'Coming soon' : 'Open' }}</span>
+                                    <span class="cs-module-state">{{ $module->coming_soon ? __('Coming soon') : __('Open') }}</span>
                                     <label class="cs-switch" title="{{ __('Coming soon') }}">
                                         <input type="checkbox" class="cs-toggle" data-url="{{ route('assign-menus.coming-soon', $module->id) }}" @checked($module->coming_soon)>
                                         <span></span>
@@ -176,7 +176,7 @@
                         <p class="mb-0 text-muted">{{ __('Choose the menus available to this role.') }}</p>
                     </div>
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="closeAssignMenusPanel">
-                        <i class="fa fa-times mr-1"></i> Close
+                        <i class="fa fa-times mr-1"></i> {{ __('Close') }}
                     </button>
                 </div>
                 <div id="assignMenusPanelBody">

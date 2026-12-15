@@ -21,8 +21,8 @@
 
     <button type="button" class="btn btn-sm btn-outline-primary rp-add mt-1"><i class="fa fa-plus mr-1"></i>{{ __('Add round') }}</button>
     <p class="f-12 text-dark-grey mt-2 mb-0">
-        <strong>{{ __('Test / exam:') }}</strong> marks out of the total; at or over the cut-off clears it, under it rejects the candidate.
-        <strong>{{ __('Face-to-face:') }}</strong> each person on the panel scores 1–5; the average at or over the pass mark clears it.
+        <strong>{{ __('Test / exam:') }}</strong> {{ __('marks out of the total; at or over the cut-off clears it, under it rejects the candidate.') }}
+        <strong>{{ __('Face-to-face:') }}</strong> {{ __('each person on the panel scores 1–5; the average at or over the pass mark clears it.') }}
         {{ __('Leave the cut-off / pass mark empty for HR to decide that round.') }}
     </p>
 </div>
@@ -53,8 +53,8 @@
             var test = $row.find('.rp-type').val() === 'test';
             $row.find('.rp-test-only').toggleClass('d-none', !test);
             $row.find('.rp-interview-only').toggleClass('d-none', test);
-            $row.find('.rp-cut-label').text(test ? 'Cut-off (marks)' : 'Pass mark (of 5)');
-            $row.find('.rp-panel-label').text(test ? 'Conducted / marked by' : 'Interview panel');
+            $row.find('.rp-cut-label').text(test ? @js(__('Cut-off (marks)')) : @js(__('Pass mark (of 5)')));
+            $row.find('.rp-panel-label').text(test ? @js(__('Conducted / marked by')) : @js(__('Interview panel')));
         }
 
         function init($row) {

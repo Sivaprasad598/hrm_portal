@@ -17,10 +17,10 @@
                     @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select></div>
             <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Service line') }}</label>
                 <select name="line" class="form-control select-picker"><option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('service_line') + ['multiple' => 'Multiple'] as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('service_line') + ['multiple' => __('Multiple')] as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Expected close') }}</label>
                 <select name="month" class="form-control select-picker"><option value="">{{ __('Any month') }}</option>
-                    @foreach ($months as $m)<option value="{{ $m }}" @selected(request('month') === $m)>{{ \Carbon\Carbon::createFromFormat('Y-m-d', $m . '-01')->format('M Y') }}</option>@endforeach</select></div>
+                    @foreach ($months as $m)<option value="{{ $m }}" @selected(request('month') === $m)>{{ \Carbon\Carbon::createFromFormat('Y-m-d', $m . '-01')->translatedFormat('M Y') }}</option>@endforeach</select></div>
             <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Name, OPP-, account') }}"></div>
         </div>
@@ -47,7 +47,7 @@
                             <div class="f-13 f-w-500">{{ $o->name }}</div>
                             <div class="crm-muted">{{ $o->number }} · {{ $o->client_name ?: '--' }}</div>
                             <div class="crm-muted">{{ $o->currency }} {{ number_format((float) $o->estimated_value) }} · {{ $o->probability }}%{{ $o->service_line ? ' · ' . Opportunities::lineLabel($o->service_line) : '' }}</div>
-                            <div class="crm-muted">{{ $o->owner_name }}{{ $o->expected_close_date ? ' · close ' . \Carbon\Carbon::parse($o->expected_close_date)->format('d M') : '' }}</div>
+                            <div class="crm-muted">{{ $o->owner_name }}{{ $o->expected_close_date ? ' · ' . __('close') . ' ' . \Carbon\Carbon::parse($o->expected_close_date)->translatedFormat('d M') : '' }}</div>
                             @foreach ($flags[$o->id] ?? [] as $f)<span class="op-flag" data-f="{{ $f }}">{{ $f === 'overdue' ? __('Next step overdue') : __('No activity') }}</span>@endforeach
                         </div>
                     @empty

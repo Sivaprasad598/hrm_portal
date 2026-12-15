@@ -32,7 +32,7 @@
                             @foreach (\App\Models\JobApplication::STAGES as $key => [$label, $class, $icon])
                                 @continue(!in_array($key, $keys, true))
                                 <option value="{{ $key }}" @selected($stage === $key)
-                                    data-content="<span class='rc-stage-opt'><i class='fa {{ $icon }} text-{{ $class }} mr-2'></i>{{ $label }}</span>">{{ $label }}</option>
+                                    data-content="<span class='rc-stage-opt'><i class='fa {{ $icon }} text-{{ $class }} mr-2'></i>{{ __t($label) }}</span>">{{ __t($label) }}</option>
                             @endforeach
                         </optgroup>
                     @endforeach
@@ -43,7 +43,7 @@
                 <select name="source" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
                     @foreach (\App\Models\Candidate::SOURCES as $key => [$label])
-                        <option value="{{ $key }}" @selected(request('source') === $key)>{{ $label }}</option>
+                        <option value="{{ $key }}" @selected(request('source') === $key)>{{ __t($label) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -108,7 +108,7 @@
                                                 <div class="dropdown-divider"></div>
                                             @endif
                                             @foreach (\App\Services\Recruit\Pipeline::choices($application) as $to)
-                                                <a class="dropdown-item openRightModal" href="{{ route('job-applications.move-form', [$application->id, 'to' => $to]) }}">{{ __('Move to :v1', ['v1' => \App\Models\JobApplication::STAGES[$to][0]]) }}</a>
+                                                <a class="dropdown-item openRightModal" href="{{ route('job-applications.move-form', [$application->id, 'to' => $to]) }}">{{ __('Move to :v1', ['v1' => __t(\App\Models\JobApplication::STAGES[$to][0])]) }}</a>
                                             @endforeach
                                             @if (in_array($application->stage, ['new', 'shortlisted', 'interview', 'on_hold']))
                                                 <div class="dropdown-divider"></div>
@@ -127,14 +127,14 @@
                                     </div>
                                 @endif
                             </div>
-                            <div class="rc-meta">{{ $application->positionLabel() }}</div>
+                            <div class="rc-meta">{{ __t($application->positionLabel()) }}</div>
                             @if ($p = $progress[$application->id] ?? null)
                                 <div class="rc-progress">
                                     @if ($p['at'] && in_array($application->stage, ['shortlisted', 'interview']))<b>{{ __('Round :v1 of :v2', ['v1' => $p['at'], 'v2' => $p['of']]) }}</b>@if ($p['proposed']) · <span class="text-info">{{ __('slot to confirm') }}</span>@endif @endif
                                     @if ($p['scores']) · {{ implode(' · ', $p['scores']) }} @endif
                                 </div>
                             @endif
-                            <div class="rc-meta">{{ $application->candidate->experienceText() }}{{ $application->candidate->current_location ? ' · ' . $application->candidate->current_location : '' }}@if ($application->candidate->expected_ctc) · <span class="text-nowrap">{{ __('expects ₹') }}{{ rtrim(rtrim(number_format($application->candidate->expected_ctc / 100000, 2), '0'), '.') }}&nbsp;L</span>@endif</div>
+                            <div class="rc-meta">{{ $application->candidate->experienceText(true) }}{{ $application->candidate->current_location ? ' · ' . $application->candidate->current_location : '' }}@if ($application->candidate->expected_ctc) · <span class="text-nowrap">{{ __('expects ₹') }}{{ rtrim(rtrim(number_format($application->candidate->expected_ctc / 100000, 2), '0'), '.') }}&nbsp;L</span>@endif</div>
                             @if ($canManage && $application->stage === 'new' && $application->job_position_id)
                                 {{-- Screening the New column straight from the board --}}
                                 <div class="rc-quick-actions">
@@ -155,14 +155,14 @@
                             {{-- Offered: waiting for the candidate's answer, which HR records with its proof --}}
                             @if ($application->stage === 'offered' && $application->offer?->status === 'sent')
                                 @php $sentDays = $application->offer->sent_at ? (int) $application->offer->sent_at->diffInDays(now()) : null; @endphp
-                                <div class="rc-offer-draft rc-offer-sent"><i class="fa fa-paper-plane mr-1"></i>{{ __('Offer sent:v1:v2 · waiting for the reply:v3', ['v1' => $application->offer->sent_at ? ' ' . $application->offer->sent_at->format(company()->date_format) : '', 'v2' => $sentDays ? ' · ' . $sentDays . ' day' . ($sentDays > 1 ? 's' : '') . ' ago' : '', 'v3' => $application->offer->emailed_at ? ' · emailed, they can answer online' : '']) }}</div>
+                                <div class="rc-offer-draft rc-offer-sent"><i class="fa fa-paper-plane mr-1"></i>{{ __('Offer sent:v1:v2 · waiting for the reply:v3', ['v1' => $application->offer->sent_at ? ' ' . $application->offer->sent_at->format(company()->date_format) : '', 'v2' => $sentDays ? ' · ' . ($sentDays > 1 ? __(':v1 days ago', ['v1' => $sentDays]) : __('1 day ago')) : '', 'v3' => $application->offer->emailed_at ? ' · ' . __('emailed, they can answer online') : '']) }}</div>
                                 @if ($canManage)
                                     <div class="rc-quick-actions">
                                         <a href="{{ route('job-offers.respond-form', [$application->offer->id, 'to' => 'accepted']) }}" class="btn btn-success openRightModal"><i class="fa fa-check mr-1"></i>{{ __('Accepted') }}</a>
                                         <a href="{{ route('job-offers.respond-form', [$application->offer->id, 'to' => 'declined']) }}" class="btn btn-outline-danger openRightModal">{{ __('Declined') }}</a>
                                         @if ($application->candidate->email)
                                             <button type="button" class="btn btn-outline-secondary rc-email-offer" data-id="{{ $application->offer->id }}"
-                                                title="{{ __('Email the offer with a link to accept or decline online') }}"><i class="fa fa-envelope mr-1"></i>{{ $application->offer->emailed_at ? 'Resend' : 'Email offer' }}</button>
+                                                title="{{ __('Email the offer with a link to accept or decline online') }}"><i class="fa fa-envelope mr-1"></i>{{ $application->offer->emailed_at ? __('Resend') : __('Email offer') }}</button>
                                         @endif
                                     </div>
                                 @endif
@@ -181,7 +181,7 @@
                             @endif
                         </div>
                     @empty
-                        <div class="rc-empty">{{ __('No one here yet:v1', ['v1' => $canManage ? ' — drag a card in' : '']) }}</div>
+                        <div class="rc-empty">{{ __('No one here yet:v1', ['v1' => $canManage ? ' — ' . __('drag a card in') : '']) }}</div>
                     @endforelse
                     </div>
                 </div>
@@ -200,10 +200,10 @@
                             <a href="{{ route('candidates.show', $application->candidate_id) }}" class="text-darkest-grey font-weight-600">{{ $application->candidate->name }}</a>
                             <div class="f-12 text-dark-grey">{{ $application->candidate->email }}{{ $application->candidate->mobile ? ' · ' . $application->candidate->mobile : '' }}</div>
                         </td>
-                        <td class="f-13">{!! $application->position ? e($application->position->title) : '<span class="text-warning">Unassigned</span>' !!}</td>
+                        <td class="f-13">{!! $application->position ? e($application->position->title) : '<span class="text-warning">' . e(__('Unassigned')) . '</span>' !!}</td>
                         <td>{!! $application->stageBadge() !!}
                             @if ($application->stage_reason)<div class="f-12 text-dark-grey">{{ $application->stage_reason }}</div>@endif</td>
-                        <td class="f-13">{{ \App\Models\Candidate::SOURCES[$application->source][0] ?? $application->source }}
+                        <td class="f-13">{{ __t(\App\Models\Candidate::SOURCES[$application->source][0] ?? $application->source) }}
                             @if ($ref = $application->candidate->referrerLabel())<div class="f-12 text-dark-grey"><i class="fa fa-user-friends mr-1"></i>{{ $ref }}</div>@endif</td>
                         <td class="f-13">{{ $application->created_at->format($fmt) }}</td>
                         <td class="f-12">
@@ -216,7 +216,7 @@
                         </td>
                         <td class="text-right pr-4">
                             @if ($canManage && $application->stage !== 'joined')
-                                <a href="{{ route('job-applications.move-form', $application->id) }}" class="btn btn-sm btn-outline-secondary openRightModal">{{ $application->position ? 'Move' : 'Assign' }}</a>
+                                <a href="{{ route('job-applications.move-form', $application->id) }}" class="btn btn-sm btn-outline-secondary openRightModal">{{ $application->position ? __('Move') : __('Assign') }}</a>
                             @endif
                             @if ($application->stage === 'offer_accepted')
                                 @include('recruitment.partials.register-button', ['candidate' => $application->candidate])
@@ -298,7 +298,7 @@
                 // an offer already drafted: dropping it on Offered is sending it
                 if (from === 'selected' && dragged.dataset.offerStatus === 'draft') { openPanel(offerSentUrl.replace(':id', dragged.dataset.offerId)); }
                 else if (from === 'selected') { openPanel(offerUrlFor(id)); }
-                else { refuse('Only a Selected applicant can be offered. Move them to Selected first.'); }
+                else { refuse(@js(__('Only a Selected applicant can be offered. Move them to Selected first.'))); }
                 return;
             }
             if (to === 'offer_accepted' && from === 'offered' && dragged.dataset.offerStatus === 'sent') {
@@ -306,12 +306,12 @@
                 return;
             }
             if (to === 'offer_accepted' || to === 'joined') {
-                refuse(to === 'joined' ? 'An applicant joins by converting them to an employee, from an accepted offer.'
-                    : 'An offer is marked accepted from the offer itself.');
+                refuse(to === 'joined' ? @js(__('An applicant joins by converting them to an employee, from an accepted offer.'))
+                    : @js(__('An offer is marked accepted from the offer itself.')));
                 return;
             }
             if (choices.indexOf(to) === -1) {
-                refuse('An applicant in ' + names[from] + ' cannot be moved to ' + names[to] + '.');
+                refuse(@js(__('An applicant in :v1 cannot be moved to :v2.')).replace(':v1', names[from]).replace(':v2', names[to]));
                 return;
             }
             if (needsForm.indexOf(to) !== -1) {
@@ -335,7 +335,7 @@
     .rc-col.rc-drop { outline: 2px dashed var(--epic-blue, #cb6b4f); outline-offset: -4px; background: color-mix(in srgb, var(--epic-blue, #cb6b4f) 6%, #f4f6f9); }
 </style>
 @endpush
-@include('recruitment.partials.standard-bar', ['searchLabel' => $board ? 'Search in the board' : 'Search in the list', 'form' => '#rc-filter-form', 'active' => request()->anyFilled(['stage', 'source', 'referred_by', 'search'])])
+@include('recruitment.partials.standard-bar', ['searchLabel' => $board ? __('Search in the board') : __('Search in the list'), 'form' => '#rc-filter-form', 'active' => request()->anyFilled(['stage', 'source', 'referred_by', 'search'])])
 @endsection
 
 @push('scripts')

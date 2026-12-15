@@ -36,12 +36,12 @@
                                 <div class="col-md-6"><div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Paid on') }}<sup>*</sup></label>
                                     <input type="date" name="refund_date" class="form-control" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}"></div></div>
                                 <div class="col-md-6">
-                                    <x-forms.select fieldId="fm_rmode" fieldLabel="How" fieldName="mode" :fieldRequired="true">
-                                        @foreach (Receivables::MODES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
+                                    <x-forms.select fieldId="fm_rmode" :fieldLabel="__('How')" fieldName="mode" :fieldRequired="true">
+                                        @foreach (Receivables::MODES as $k => $l)<option value="{{ $k }}">{{ __t($l) }}</option>@endforeach
                                     </x-forms.select>
                                 </div>
-                                <div class="col-md-6"><x-forms.text fieldId="fm_rref" fieldLabel="Reference" fieldName="reference" fieldPlaceholder="UTR / cheque no." /></div>
-                                <div class="col-md-12"><x-forms.textarea fieldId="fm_rwhy" fieldLabel="Reason (printed)" fieldName="reason" fieldPlaceholder="e.g. Excess paid after credit note CN/26-27/004" /></div>
+                                <div class="col-md-6"><x-forms.text fieldId="fm_rref" :fieldLabel="__('Reference')" fieldName="reference" :fieldPlaceholder="__('UTR / cheque no.')" /></div>
+                                <div class="col-md-12"><x-forms.textarea fieldId="fm_rwhy" :fieldLabel="__('Reason (printed)')" fieldName="reason" :fieldPlaceholder="__('e.g. Excess paid after credit note CN/26-27/004')" /></div>
                             </div>
                         @endif
                     @endif

@@ -48,14 +48,20 @@ class RecruitSettingController extends RecruitBaseController
 
     public function update(Request $request)
     {
+        $needsServer = Rule::requiredIf($request->boolean('mailbox_enabled') && $request->mail_provider !== 'microsoft');
+
         $request->validate([
             'section' => 'required|in:mailbox,api,lists,rounds',
+            'mail_provider' => ['nullable', Rule::in(array_keys(RecruitSetting::MAIL_PROVIDERS))],
+            'ms_tenant_id' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9.-]+$/'],
+            'ms_client_id' => 'nullable|uuid',
+            'ms_client_secret' => 'nullable|string|max:500',
             'slot_lead_hours' => 'nullable|integer|min:0|max:336',
             'slot_horizon_days' => 'nullable|integer|min:1|max:60',
             'reminder_hours' => 'nullable|integer|min:1|max:168',
             'escalate_hours' => 'nullable|integer|min:1|max:720',
-            'imap_host' => 'nullable|required_if:mailbox_enabled,1|string|max:191',
-            'imap_port' => 'nullable|required_if:mailbox_enabled,1|integer|min:1|max:65535',
+            'imap_host' => ['nullable', $needsServer, 'string', 'max:191'],
+            'imap_port' => ['nullable', $needsServer, 'integer', 'min:1', 'max:65535'],
             'imap_encryption' => ['nullable', Rule::in(array_keys(RecruitSetting::ENCRYPTIONS))],
             'imap_username' => 'nullable|required_if:mailbox_enabled,1|string|max:191',
             'imap_password' => 'nullable|string|max:500',
@@ -67,16 +73,22 @@ class RecruitSettingController extends RecruitBaseController
             'interview_rounds' => 'nullable|string|max:2000',
             'scorecard_questions' => 'nullable|string|max:2000',
         ], [
-            'imap_host.required_if' => 'Enter the mail server (for Gmail: imap.gmail.com).',
+            'ms_tenant_id.regex' => 'Check the tenant ID: copy it as Microsoft shows it.',
+            'ms_client_id.uuid' => 'Check the client ID: copy it as Microsoft shows it.',
+            'imap_host.required' => 'Enter the mail server (for Gmail: imap.gmail.com).',
             'imap_username.required_if' => 'Enter the mailbox address.',
         ]);
 
         $setting = RecruitSetting::forCompany(company()->id);
 
         if ($request->section === 'mailbox') {
+            $oldApp = [strtolower((string) $setting->ms_tenant_id), strtolower((string) $setting->ms_client_id)];
             $oldServer = [strtolower((string) $setting->imap_host), strtolower((string) $setting->imap_username)];
             $setting->fill([
                 'mailbox_enabled' => $request->boolean('mailbox_enabled'),
+                'mail_provider' => $request->mail_provider ?: 'imap',
+                'ms_tenant_id' => trim((string) $request->ms_tenant_id) ?: null,
+                'ms_client_id' => trim((string) $request->ms_client_id) ?: null,
                 'imap_host' => trim((string) $request->imap_host) ?: null,
                 'imap_port' => $request->imap_port ?: 993,
                 'imap_encryption' => $request->imap_encryption ?: 'ssl',
@@ -95,6 +107,8 @@ class RecruitSettingController extends RecruitBaseController
 
             if ($request->boolean('remove_password')) {
                 $setting->setPassword(null);
+            } elseif ($serverChanged && !$request->filled('imap_password') && $setting->usesMicrosoft()) {
+                $setting->setPassword(null);   // not in use, and it belongs to the old address
             } elseif ($serverChanged && !$request->filled('imap_password')) {
                 return Reply::error('You changed the mail server or the mailbox address: enter its password again.');
             } elseif ($request->filled('imap_password')) {
@@ -102,7 +116,28 @@ class RecruitSettingController extends RecruitBaseController
                 $setting->setPassword(str_replace(' ', '', trim($request->imap_password)));
             }
 
-            if ($setting->mailbox_enabled && !$setting->password()) {
+            $appChanged = $setting->ms_client_secret
+                && $oldApp !== [strtolower((string) $setting->ms_tenant_id), strtolower((string) $setting->ms_client_id)];
+
+            if ($request->boolean('remove_secret')) {
+                $setting->setMicrosoftSecret(null);
+            } elseif ($request->filled('ms_client_secret')) {
+                if (\Illuminate\Support\Str::isUuid(trim($request->ms_client_secret))) {
+                    return Reply::error('That is the Secret ID. Copy the secret\'s Value instead.');
+                }
+
+                $setting->setMicrosoftSecret(trim($request->ms_client_secret));
+            } elseif ($appChanged && $setting->usesMicrosoft()) {
+                return Reply::error('You changed the tenant ID or the client ID: enter the client secret again.');
+            } elseif ($appChanged) {
+                $setting->setMicrosoftSecret(null);
+            }
+
+            if ($setting->mailbox_enabled && $setting->usesMicrosoft() && !$setting->mailboxDetails()) {
+                return Reply::error('Enter the tenant ID, the client ID and the client secret before switching the mailbox on.');
+            }
+
+            if ($setting->mailbox_enabled && !$setting->usesMicrosoft() && !$setting->password()) {
                 return Reply::error('Enter the mailbox password (for Gmail, an app password) before switching the mailbox on.');
             }
         } elseif ($request->section === 'rounds') {
@@ -150,14 +185,16 @@ class RecruitSettingController extends RecruitBaseController
     {
         $setting = RecruitSetting::forCompany(company()->id);
 
-        if (!$setting->imap_host || !$setting->imap_username || !$setting->password()) {
-            return Reply::error('Save the mail server, the mailbox address and the password first.');
+        if (!$setting->mailboxDetails()) {
+            return Reply::error($setting->usesMicrosoft()
+                ? 'Save the mailbox address, the tenant ID, the client ID and the client secret first.'
+                : 'Save the mail server, the mailbox address and the password first.');
         }
 
         try {
             return Reply::success($reader->test($setting));
         } catch (\Throwable $e) {
-            return Reply::error('Could not connect: ' . $this->explain($e->getMessage()));
+            return Reply::error(__('Could not connect: :error', ['error' => __m($this->explain($e->getMessage(), $setting))]));
         }
     }
 
@@ -175,10 +212,10 @@ class RecruitSettingController extends RecruitBaseController
         try {
             $result = $reader->fetch($setting);
         } catch (\Throwable $e) {
-            $setting->mail_last_result = now()->format('d M Y h:i A') . ': failed — ' . mb_substr($this->explain($e->getMessage()), 0, 400);
+            $setting->mail_last_result = now()->format('d M Y h:i A') . ': failed — ' . mb_substr($this->explain($e->getMessage(), $setting), 0, 400);
             $setting->save();
 
-            return Reply::error('Could not read the mailbox: ' . $this->explain($e->getMessage()));
+            return Reply::error(__('Could not read the mailbox: :error', ['error' => __m($this->explain($e->getMessage(), $setting))]));
         }
 
         return Reply::successWithData($reader->summary($result), ['redirectUrl' => route('recruitment-settings.index')]);
@@ -219,8 +256,16 @@ class RecruitSettingController extends RecruitBaseController
     }
 
     /** Plainer words for the usual mailbox errors. */
-    private function explain(string $error): string
+    private function explain(string $error, RecruitSetting $setting): string
     {
+        if ($setting->usesMicrosoft()) {
+            return $error;   // already in plain words
+        }
+
+        if (preg_match('/(^|\.)(office365|outlook)\.com$/i', (string) $setting->imap_host)) {
+            return 'Microsoft 365 does not take passwords for reading mail. Choose "Microsoft 365 (Outlook)" as the mailbox type.';
+        }
+
         $lower = strtolower($error);
 
         if (str_contains($lower, 'authenticat') || str_contains($lower, 'invalid credentials') || str_contains($lower, 'login')) {

@@ -1,6 +1,6 @@
 {{-- The headline of a baseline comparison (Schedule::compare): deadline, last due date, scope, work, done. --}}
 @php
-    $dd = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : '—';
+    $dd = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : '—';
     $shift = function ($days) {
         if ($days === null || $days === 0) { return '<span class="text-dark-grey">same</span>'; }
         return $days > 0 ? '<span class="ws-later">+' . $days . ' ' . ($days === 1 ? 'day' : 'days') . '</span>' : '<span class="ws-earlier">' . $days . ' ' . ($days === -1 ? 'day' : 'days') . '</span>';
@@ -11,7 +11,7 @@
         return '<span class="' . ($diff > 0 ? 'ws-later' : 'ws-earlier') . '">' . ($diff > 0 ? '+' : '−') . $num(abs($diff)) . $suffix . '</span>';
     };
 @endphp
-<div class="f-12 text-dark-grey mb-2">"{{ $baseline->name }}{{ __('" · saved') }} {{ \Carbon\Carbon::parse($baseline->created_at)->format($fmt) }}{{ $baseline->by_name ? ' by ' . $baseline->by_name : '' }}</div>
+<div class="f-12 text-dark-grey mb-2">"{{ $baseline->name }}{{ __('" · saved') }} {{ \Carbon\Carbon::parse($baseline->created_at)->translatedFormat($fmt) }}{{ $baseline->by_name ? ' by ' . $baseline->by_name : '' }}</div>
 <div class="table-responsive">
     <table class="ws-diff">
         <thead><tr><th></th><th>{{ __('Baseline') }}</th><th>{{ __('Now') }}</th><th class="num">{{ __('Change') }}</th></tr></thead>

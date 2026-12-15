@@ -5,7 +5,7 @@
 <div class="content-wrapper">
     <div class="row">
         <div class="col-sm-12">
-            <x-cards.data padding="false" title="Notifications">
+            <x-cards.data padding="false" :title="__('Notifications')">
                 <div class="nt-page">
                     @forelse ($notificationList as $notification)
 

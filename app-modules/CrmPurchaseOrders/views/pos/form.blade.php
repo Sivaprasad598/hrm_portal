@@ -7,10 +7,10 @@
     $p = $po;
     $o = $opportunity;
     $url = $p->id ? route('crm.pos.update', $p->id) : route('crm.pos.store');
-    $triggers = Options::pairs('milestone_trigger');
+    $triggers = Options::choices('milestone_trigger');
 @endphp
 <div class="crm-panel">
-    <div class="crm-panel-head"><h4>{{ $p->id ? 'Edit ' . $p->number : __('Record a purchase order') }}</h4>
+    <div class="crm-panel-head"><h4>{{ $p->id ? __('Edit') . ' ' . $p->number : __('Record a purchase order') }}</h4>
         @if ($o)<span class="op-stage" style="--c: {{ Opportunities::STAGES[$o->stage][1] }}">{{ __t(Opportunities::label($o->stage)) }}</span>@endif</div>
 
     @if (!$o)
@@ -43,25 +43,27 @@
                 <div class="col-md-4 col-6 form-group"><label for="po-value">{{ __('PO value (before tax)') }} <sup>*</sup></label>
                     <input type="text" name="value" id="po-value" class="form-control" value="{{ $p->value }}"></div>
                 <div class="col-md-2 col-6 form-group"><label for="po-cur">{{ __('Currency') }}</label>
-                    <select name="currency" id="po-cur" class="form-control">@foreach (Options::pairs('currency') as $k => $v)<option value="{{ $k }}" @selected(($p->currency ?: 'INR') === $k)>{{ $k }}</option>@endforeach</select></div>
+                    <select name="currency" id="po-cur" class="form-control">@foreach (Options::choices('currency') as $k => $v)<option value="{{ $k }}" @selected(($p->currency ?: 'INR') === $k)>{{ $k }}</option>@endforeach</select></div>
                 <div class="col-md-2 col-6 form-group" id="po-rate-row" @if (($p->currency ?: 'INR') === 'INR') style="display: none" @endif><label for="po-rate">{{ __('Rate to INR') }} <sup>*</sup></label>
                     <input type="text" name="exchange_rate" id="po-rate" class="form-control" value="{{ $p->exchange_rate }}"></div>
                 <div class="col-md-4 form-group"><label for="po-terms">{{ __('Payment terms') }}</label>
                     <select name="payment_terms" id="po-terms" class="form-control"><option value="">--</option>
-                        @foreach (Options::pairs('payment_terms') as $k => $v)<option value="{{ $k }}" @selected((string) $p->payment_terms === (string) $k)>{{ $v }}</option>@endforeach</select></div>
+                        @foreach (Options::choices('payment_terms') as $k => $v)<option value="{{ $k }}" @selected((string) $p->payment_terms === (string) $k)>{{ $v }}</option>@endforeach</select></div>
                 <div class="col-md-4 form-group"><label for="po-bd">{{ __('BD member credited') }} <sup>*</sup></label>
                     <select name="bd_member_id" id="po-bd" class="form-control select-picker" data-live-search="true" data-size="8"><option value="">{{ __('Choose') }}</option>
                         @foreach ($staffList as $u)<option value="{{ $u->id }}" @selected((int) $p->bd_member_id === (int) $u->id)>{{ $u->name }}</option>@endforeach</select>
                     <span class="crm-help">{{ __('Counts toward their quarterly target.') }}</span></div>
                 <div class="col-md-4 form-group"><label for="po-src">{{ __('Business generated through') }}</label>
                     <select name="source" id="po-src" class="form-control"><option value="">--</option>
-                        @foreach (Options::pairs('lead_source') as $k => $v)<option value="{{ $k }}" @selected((string) $p->source === (string) $k)>{{ $v }}</option>@endforeach</select></div>
+                        @foreach (Options::choices('lead_source') as $k => $v)<option value="{{ $k }}" @selected((string) $p->source === (string) $k)>{{ $v }}</option>@endforeach</select></div>
                 <div class="col-md-12 form-group"><label for="po-bill">{{ __('Billing address') }}</label>
                     <textarea name="billing_address" id="po-bill" class="form-control" rows="2" maxlength="1000">{{ $p->billing_address }}</textarea></div>
                 <div class="col-md-12 form-group"><label for="po-doc">{{ $p->award_evidence ? __('Award evidence') : __('PO document') }} {!! $hasDocument ? '' : '<sup>*</sup>' !!}</label>
                     <input type="file" name="document" id="po-doc" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.msg,.eml">
                     <span class="crm-help">{{ $hasDocument ? __('Already attached; choose a file only to add a newer one.') : __('The PO, or the award email / letter.') }} Up to {{ \AppModules\Crm\Services\Files::maxMb() }} MB.</span></div>
             </div>
+
+            @include('crmpurchaseorders::pos.items-form')
 
             <div class="crm-section">{{ __('Payment milestones') }} <span class="crm-muted f-12 ml-1" id="po-ms-sum"></span></div>
             <div class="table-responsive">
@@ -106,7 +108,7 @@
                             @foreach ($staffList as $u)<option value="{{ $u->id }}" @selected((int) $project['pe_id'] === (int) $u->id)>{{ $u->name }}</option>@endforeach</select>
                         <span class="crm-help">{{ __('Accepts the handoff.') }}</span></div>
                     <div class="col-md-4 col-6 form-group"><label for="po-prio">{{ __('Priority') }}</label>
-                        <select name="priority" id="po-prio" class="form-control">@foreach (Options::pairs('project_priority') as $k => $v)<option value="{{ $k }}" @selected($project['priority'] === $k)>{{ $v }}</option>@endforeach</select></div>
+                        <select name="priority" id="po-prio" class="form-control">@foreach (Options::choices('project_priority') as $k => $v)<option value="{{ $k }}" @selected($project['priority'] === $k)>{{ $v }}</option>@endforeach</select></div>
                     <div class="col-md-4 col-6 form-group"><label for="po-start">{{ __('Planned start') }} <sup>*</sup></label>
                         <input type="date" name="start_date" id="po-start" class="form-control" value="{{ $project['start_date'] }}"></div>
                 </div>

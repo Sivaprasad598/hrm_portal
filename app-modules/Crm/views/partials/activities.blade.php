@@ -13,7 +13,7 @@
             <div class="col-md-4 col-12 form-group">
                 <label>{{ __('Type') }} <sup>*</sup></label>
                 <select name="type" class="form-control select-picker" data-dropup-auto="false">
-                    @foreach (\AppModules\Crm\Support\Options::pairs('activity_type') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
+                    @foreach (\AppModules\Crm\Support\Options::choices('activity_type') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-4 col-6 form-group">
@@ -32,7 +32,7 @@
                 <label>{{ __('Outcome') }}</label>
                 <select name="outcome" class="form-control select-picker" data-dropup-auto="false">
                     <option value="">--</option>
-                    @foreach (\AppModules\Crm\Support\Options::pairs('activity_outcome') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
+                    @foreach (\AppModules\Crm\Support\Options::choices('activity_outcome') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-5 col-12 form-group">
@@ -56,17 +56,17 @@
             <li>
                 <span class="crm-dot"></span>
                 <div class="crm-when">
-                    <b class="text-dark">{{ \AppModules\Crm\Support\Options::label('activity_type', $a->type) }}</b>
+                    <b class="text-dark">{{ \AppModules\Crm\Support\Options::show('activity_type', $a->type) }}</b>
                     · {{ \Carbon\Carbon::parse($a->happened_at)->timezone($tz)->format($fmt . ' H:i') }} · {{ $a->by_name ?: '--' }}
                     @if ($a->subject_type !== $subjectType)<span class="crm-badge ml-1">{{ ucfirst($a->subject_type) }}</span>@endif
-                    @if ($a->outcome)<span class="crm-badge ml-1">{{ \AppModules\Crm\Support\Options::label('activity_outcome', $a->outcome) }}</span>@endif
+                    @if ($a->outcome)<span class="crm-badge ml-1">{{ \AppModules\Crm\Support\Options::show('activity_outcome', $a->outcome) }}</span>@endif
                     @if ($canEdit && \AppModules\Crm\Services\Activities::canRemove($a))
-                        <a href="#" class="ml-2 text-danger" title="{{ __('Remove') }}" onclick="event.preventDefault(); crmDelete('{{ route('crm.activities.destroy', $a->id) }}', 'Remove this activity?', '{{ $panelUrl }}')"><i class="fa fa-trash-alt"></i></a>
+                        <a href="#" class="ml-2 text-danger" title="{{ __('Remove') }}" onclick="event.preventDefault(); crmDelete('{{ route('crm.activities.destroy', $a->id) }}', '{{ __('Remove this activity?') }}', '{{ $panelUrl }}')"><i class="fa fa-trash-alt"></i></a>
                     @endif
                 </div>
                 <div class="crm-what">{{ $a->summary }}</div>
                 @if ($a->next_action)
-                    <span class="crm-next"><i class="fa fa-flag mr-1"></i>{{ $a->next_action }}{{ $a->next_action_date ? ' · ' . \Carbon\Carbon::parse($a->next_action_date)->format($fmt) : '' }}</span>
+                    <span class="crm-next"><i class="fa fa-flag mr-1"></i>{{ $a->next_action }}{{ $a->next_action_date ? ' · ' . \Carbon\Carbon::parse($a->next_action_date)->translatedFormat($fmt) : '' }}</span>
                 @endif
             </li>
         @endforeach

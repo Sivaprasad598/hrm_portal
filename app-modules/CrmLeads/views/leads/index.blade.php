@@ -36,28 +36,28 @@
                 <label class="f-13 text-dark-grey mb-1">{{ __('Service line') }}</label>
                 <select name="line" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('service_line') as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach
+                    @foreach (Options::choices('service_line') as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Source') }}</label>
                 <select name="source" class="form-control select-picker" data-size="8">
                     <option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('lead_source') as $k => $v)<option value="{{ $k }}" @selected(request('source') === $k)>{{ $v }}</option>@endforeach
+                    @foreach (Options::choices('lead_source') as $k => $v)<option value="{{ $k }}" @selected(request('source') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Rating') }}</label>
                 <select name="rating" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('lead_rating') as $k => $v)<option value="{{ $k }}" @selected(request('rating') === $k)>{{ $v }}</option>@endforeach
+                    @foreach (Options::choices('lead_rating') as $k => $v)<option value="{{ $k }}" @selected(request('rating') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Budget') }}</label>
                 <select name="budget" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('budget_status') as $k => $v)<option value="{{ $k }}" @selected(request('budget') === $k)>{{ $v }}</option>@endforeach
+                    @foreach (Options::choices('budget_status') as $k => $v)<option value="{{ $k }}" @selected(request('budget') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-12 mb-2">
@@ -115,7 +115,7 @@
     <div class="crm-card rc-list-card">
         @if ($canAssign)
             <div class="ld-bulk p-3 border-bottom align-items-center flex-wrap" style="gap: 10px; display: none">
-                <b class="f-13"><span class="ld-bulk-n">0</span> {{ __('selected') }}</b>
+                <b class="f-13"><span class="ld-bulk-n">0</span> {{ __('leads selected') }}</b>
                 <select id="ld-bulk-owner" class="form-control" style="max-width: 240px; height: 36px">
                     <option value="">{{ __('Assign to…') }}</option>
                     @foreach ($owners as $o)<option value="{{ $o->id }}">{{ $o->name }}</option>@endforeach
@@ -149,11 +149,11 @@
                             @if ($canAssign)<td><input type="checkbox" class="ld-pick" value="{{ $l->id }}" @disabled(!in_array($l->status, Leads::OPEN, true))></td>@endif
                             <td>
                                 <a href="{{ $panel }}" class="openRightModal text-dark f-w-500">{{ $l->company_name }}</a>
-                                <div class="crm-muted">{{ $l->number }}@if ($l->rating) · <span class="ld-rating" data-v="{{ $l->rating }}">{{ Options::label('lead_rating', $l->rating) }}</span>@endif
+                                <div class="crm-muted">{{ $l->number }}@if ($l->rating) · <span class="ld-rating" data-v="{{ $l->rating }}">{{ Options::show('lead_rating', $l->rating) }}</span>@endif
                                     @if ($l->duplicate_flag) · <span class="text-warning" title="{{ $l->duplicate_note }}"><i class="fa fa-clone"></i> {{ __('duplicate?') }}</span>@endif</div>
                             </td>
                             <td>{{ Leads::name($l) }}<div class="crm-muted">{{ $l->title }}</div></td>
-                            <td>{{ Leads::lines()[$l->service_line] ?? $l->service_line }}<div class="crm-muted">{{ Options::label('lead_source', $l->source) }}</div></td>
+                            <td>{{ Leads::lines()[$l->service_line] ?? $l->service_line }}<div class="crm-muted">{{ Options::show('lead_source', $l->source) }}</div></td>
                             <td>
                                 <span class="ld-status" style="--c: {{ Leads::STATUSES[$l->status][1] }}">{{ __t(Leads::STATUSES[$l->status][0]) }}</span>
                                 @if ($l->handoff_status === 'pending')
@@ -165,7 +165,7 @@
                             <td>{{ $l->owner_name ?: '--' }}</td>
                             <td class="{{ $late ? 'text-danger' : '' }}">
                                 {{ $l->next_action ?: '--' }}
-                                <div class="crm-muted {{ $late ? 'text-danger' : '' }}">{{ $l->next_action_date ? \Carbon\Carbon::parse($l->next_action_date)->format($fmt) : '' }}</div>
+                                <div class="crm-muted {{ $late ? 'text-danger' : '' }}">{{ $l->next_action_date ? \Carbon\Carbon::parse($l->next_action_date)->translatedFormat($fmt) : '' }}</div>
                                 @if ($band)<span class="eg-age" data-v="{{ $band }}" title="{{ \AppModules\CrmEngage\Services\Engage::bandLabel($band, $days) }}">{{ $days === 0 ? 'today' : $days . 'd' }}</span>@endif
                             </td>
                         </tr>
@@ -184,9 +184,9 @@
     $(function () {
         $('#ld-view-save').on('click', function (e) {
             e.preventDefault();
-            Swal.fire({ title: 'Save this view', input: 'text', inputPlaceholder: 'e.g. My hot GIS leads', inputAttributes: { maxlength: 60 },
+            Swal.fire({ title: {!! json_encode(__('Save this view')) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('e.g. My hot GIS leads')) !!}, inputAttributes: { maxlength: 60 },
                 @if ($canAssign) html: '<label class="f-13 mt-2"><input type="checkbox" id="ld-view-shared"> Share with the team</label>', @endif
-                showCancelButton: true, confirmButtonText: 'Save', customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false,
+                showCancelButton: true, confirmButtonText: {!! json_encode(__('Save')) !!}, customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false,
                 preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Name the view'); return false; } return v; } })
                 .then(function (res) {
                     if (!res.isConfirmed) { return; }

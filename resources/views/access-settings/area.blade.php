@@ -10,7 +10,7 @@
         <div class="acc-row {{ $page['on'] || $locked ? '' : 'off' }}">
             <div class="acc-name">{{ __t($page['name']) }}</div>
 
-            <div class="custom-control custom-switch" title="{{ $page['on'] ? 'In the sidebar' : 'Not in the sidebar' }}">
+            <div class="custom-control custom-switch" title="{{ $page['on'] ? __('In the sidebar') : __('Not in the sidebar') }}">
                 <input type="checkbox" class="custom-control-input acc-page" id="page-{{ $page['id'] }}"
                        data-role="{{ $role->id }}" data-menu="{{ $page['id'] }}"
                        @checked($page['on'] || $locked) @disabled($locked)>

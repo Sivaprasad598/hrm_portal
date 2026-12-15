@@ -40,7 +40,7 @@ class BoardDashboardController extends AccountBaseController
 
         [$from, $to, $label, $prevFrom, $prevTo, $prevLabel] = BoardFigures::period($key, $customFrom, $customTo);
 
-        $cacheKey = 'board-dashboard:v2:' . company()->id . ':' . $from->toDateString() . ':' . $to->toDateString() . ':' . ($investor ? 'i' : 'f');
+        $cacheKey = 'board-dashboard:v2:' . company()->id . ':' . $from->toDateString() . ':' . $to->toDateString() . ':' . ($investor ? 'i' : 'f') . ':' . app()->getLocale();   // month names are in the reader's language
 
         if ($request->boolean('refresh')) {
             Cache::forget($cacheKey);

@@ -20,7 +20,7 @@
             <label>{{ __('Kind') }}</label>
             <select name="{{ $name }}[type]" class="form-control f-14 rp-type">
                 @foreach (\App\Models\RecruitRound::TYPES as $key => $label)
-                    <option value="{{ $key }}" @selected($type === $key)>{{ $label }}</option>
+                    <option value="{{ $key }}" @selected($type === $key)>{{ __t($label) }}</option>
                 @endforeach
             </select>
         </div>
@@ -28,7 +28,7 @@
             <label>{{ __('Mode') }}</label>
             <select name="{{ $name }}[mode]" class="form-control f-14">
                 @foreach (\App\Models\RecruitInterview::MODES as $key => [$label])
-                    <option value="{{ $key }}" @selected(($r?->mode ?? 'in_person') === $key)>{{ $label }}</option>
+                    <option value="{{ $key }}" @selected(($r?->mode ?? 'in_person') === $key)>{{ __t($label) }}</option>
                 @endforeach
             </select>
         </div>
@@ -45,20 +45,20 @@
             <input type="number" step="0.5" min="1" name="{{ $name }}[max_marks]" class="form-control f-14" value="{{ $r?->max_marks !== null ? \App\Models\RecruitRound::num($r->max_marks) : '' }}" placeholder="100">
         </div>
         <div class="col-md-3 col-6 mb-2">
-            <label class="rp-cut-label">{{ $type === 'test' ? 'Cut-off (marks)' : 'Pass mark (of 5)' }}</label>
+            <label class="rp-cut-label">{{ $type === 'test' ? __('Cut-off (marks)') : __('Pass mark (of 5)') }}</label>
             <input type="number" step="0.1" min="0" name="{{ $name }}[cut_off]" class="form-control f-14" value="{{ $r?->cut_off !== null ? \App\Models\RecruitRound::num($r->cut_off) : '' }}" placeholder="{{ __('empty: HR decides') }}">
         </div>
         <div class="col-md-6 mb-2">
-            <label class="rp-panel-label">{{ $type === 'test' ? 'Conducted / marked by' : 'Interview panel' }}</label>
+            <label class="rp-panel-label">{{ $type === 'test' ? __('Conducted / marked by') : __('Interview panel') }}</label>
             <select name="{{ $name }}[interviewer_ids][]" class="form-control rp-panel" multiple data-live-search="true" data-size="8"
-                data-none-selected-text="Choose employees (HR assigns at confirm if empty)" data-container="body">
+                data-none-selected-text="{{ __('Choose employees (HR assigns at confirm if empty)') }}" data-container="body">
                 @foreach ($employees as $employee)
                     <option value="{{ $employee->id }}" @selected(in_array((int) $employee->id, $panel, true))>{{ $employee->name }}{{ $employee->employee_id ? ' (' . $employee->employee_id . ')' : '' }}</option>
                 @endforeach
             </select>
         </div>
         <div class="col-md-6 mb-2 rp-interview-only {{ $type === 'test' ? 'd-none' : '' }}">
-            <label>Scorecard questions (one per line; empty: the usual ones)</label>
+            <label>{{ __('Scorecard questions (one per line; empty: the usual ones)') }}</label>
             <textarea name="{{ $name }}[questions]" rows="2" class="form-control f-13" placeholder="Technical knowledge&#10;Communication">{{ $r?->questions }}</textarea>
         </div>
     </div>

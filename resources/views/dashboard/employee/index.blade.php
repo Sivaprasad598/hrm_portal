@@ -112,7 +112,7 @@
             <!-- WELOCOME NAME START -->
             <div>
                 <h3 class="heading-h3 mb-0 f-21 font-weight-bold">@lang('app.welcome') {{ $user->name }}</h3>
-                <p class="epic-welcome-sub mb-0">{{ now()->timezone(company()->timezone)->translatedFormat('l, d F Y') }} &middot; here is your day at a glance.</p>
+                <p class="epic-welcome-sub mb-0">{{ now()->timezone(company()->timezone)->translatedFormat('l, d F Y') }} &middot; {{ __('here is your day at a glance.') }}</p>
             </div>
             <!-- WELOCOME NAME END -->
 
@@ -319,7 +319,7 @@
                                     <span>{{ collect([$edDetail?->designation?->name, $edDetail?->department?->team_name])->filter()->implode(' · ') ?: 'Designation not set' }}</span>
                                     <small>
                                         @if ($edDetail?->employee_id)<i class="fa fa-id-badge mr-1"></i>{{ $edDetail->employee_id }}@endif
-                                        @if ($edJoined)<i class="fa fa-calendar-alt ml-2 mr-1"></i>Joined {{ $edJoined->format('d M Y') }} · {{ $edJoined->diffForHumans(['parts' => 1, 'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE]) }}@endif
+                                        @if ($edJoined)<i class="fa fa-calendar-alt ml-2 mr-1"></i>{{ __('Joined') }} {{ $edJoined->translatedFormat('d M Y') }} · {{ $edJoined->diffForHumans(['parts' => 1, 'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE]) }}@endif
                                         @if (isset($totalOpenTickets) && in_array('tickets', dashboard_modules()))<i class="fa fa-ticket-alt ml-2 mr-1"></i>{{ $totalOpenTickets }} open tickets @endif
                                     </small>
                                 </div>

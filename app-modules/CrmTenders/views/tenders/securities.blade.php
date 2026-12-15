@@ -15,7 +15,7 @@
     </div>
     <div class="crm-chips">
         @foreach (['open' => 'Still with clients', 'due' => 'Refund due', 'expiring' => 'Validity ending in 30 days', 'all' => 'All'] as $k => $v)
-            <a href="{{ route('crm.tenders.securities', ['show' => $k]) }}" class="crm-chip {{ $show === $k ? 'is-active' : '' }}">{{ $v }}</a>
+            <a href="{{ route('crm.tenders.securities', ['show' => $k]) }}" class="crm-chip {{ $show === $k ? 'is-active' : '' }}">{{ __t($v) }}</a>
         @endforeach
     </div>
     <div class="crm-card rc-list-card">
@@ -27,12 +27,12 @@
                         @php $due = $s->refund_due && $s->refund_due <= now()->toDateString() && in_array($s->status, ['held', 'refund_requested'], true); @endphp
                         <tr>
                             <td><a href="{{ route('crm.tenders.show', $s->tender_id) }}?tab=emd" class="openRightModal text-dark f-w-500">{{ $s->title }}</a><div class="crm-muted">{{ $s->number }} · {{ __t(\AppModules\CrmTenders\Services\Tenders::STATUSES[$s->tender_status][0] ?? '') }}</div></td>
-                            <td>{{ BidWork::SECURITY_KINDS[$s->kind] ?? $s->kind }}<div class="crm-muted">{{ BidWork::SECURITY_MODES[$s->mode] ?? $s->mode }}{{ $s->bank ? ' · ' . $s->bank : '' }}</div></td>
+                            <td>{{ __t(BidWork::SECURITY_KINDS[$s->kind] ?? $s->kind) }}<div class="crm-muted">{{ __t(BidWork::SECURITY_MODES[$s->mode] ?? $s->mode) }}{{ $s->bank ? ' · ' . $s->bank : '' }}</div></td>
                             <td class="text-right">{{ $s->amount !== null ? number_format((float) $s->amount, 2) : '--' }}</td>
                             <td>{{ $s->reference ?: '--' }}</td>
-                            <td>{{ $s->valid_until ? \Carbon\Carbon::parse($s->valid_until)->format('d M Y') : '--' }}</td>
-                            <td class="{{ $due ? 'text-danger f-w-500' : '' }}">{{ $s->refund_due ? \Carbon\Carbon::parse($s->refund_due)->format('d M Y') : '--' }}</td>
-                            <td>{{ BidWork::SECURITY_STATUS[$s->status] ?? $s->status }}</td>
+                            <td>{{ $s->valid_until ? \Carbon\Carbon::parse($s->valid_until)->translatedFormat('d M Y') : '--' }}</td>
+                            <td class="{{ $due ? 'text-danger f-w-500' : '' }}">{{ $s->refund_due ? \Carbon\Carbon::parse($s->refund_due)->translatedFormat('d M Y') : '--' }}</td>
+                            <td>{{ __t(BidWork::SECURITY_STATUS[$s->status] ?? $s->status) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="7" class="text-center crm-muted py-4">{{ __('Nothing here.') }}</td></tr>

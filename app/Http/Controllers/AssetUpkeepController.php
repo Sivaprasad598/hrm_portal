@@ -78,7 +78,7 @@ class AssetUpkeepController extends AccountBaseController
         $this->service = AssetService::with('asset')->whereNull('completed_on')->findOrFail($serviceId);
         $this->asset = $this->service->asset;
 
-        return $this->panel('assets.ajax.service-complete', 'Complete ' . $this->service->kindLabel());
+        return $this->panel('assets.ajax.service-complete', __('Complete :v1', ['v1' => __t($this->service->kindLabel())]));
     }
 
     public function complete(Request $request, $serviceId, AssetUpkeep $upkeep)
@@ -127,7 +127,7 @@ class AssetUpkeepController extends AccountBaseController
             $this->suggestEnd = null;
         }
 
-        return $this->panel('assets.ajax.renewal', $this->previous ? 'Renew ' . $this->previous->kindLabel() : 'Add Renewal');
+        return $this->panel('assets.ajax.renewal', $this->previous ? __('Renew :v1', ['v1' => __t($this->previous->kindLabel())]) : 'Add Renewal');
     }
 
     public function renewalStore(Request $request, $assetId, AssetUpkeep $upkeep)

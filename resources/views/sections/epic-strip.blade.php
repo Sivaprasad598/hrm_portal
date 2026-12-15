@@ -86,7 +86,7 @@
         @if ($selfService)
             @foreach ($shortcuts as [$label, $url, $icon, $active])
                 <a href="{{ $url }}" class="epic-strip__link {{ $active ? 'active' : '' }}"
-                   data-toggle="tooltip" data-placement="right" data-boundary="window" title="{{ $label }}">
+                   data-toggle="tooltip" data-placement="right" data-boundary="window" title="{{ __($label) }}">
                     <i class="{{ $icon }}"></i>
                 </a>
             @endforeach

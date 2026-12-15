@@ -22,12 +22,12 @@
             <div class="col-md-2 col-6 mb-2">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Type') }}</label>
                 <select name="type" class="form-control select-picker"><option value="">{{ __('All') }}</option>
-                    @foreach (Tenders::TYPES as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach</select>
+                    @foreach (Tenders::TYPES as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ __t($v) }}</option>@endforeach</select>
             </div>
             <div class="col-md-2 col-6 mb-2">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Deadline month') }}</label>
                 <select name="month" class="form-control select-picker"><option value="">{{ __('Any') }}</option>
-                    @foreach ($months as $m)<option value="{{ $m }}" @selected(request('month') === $m)>{{ \Carbon\Carbon::createFromFormat('Y-m', $m)->format('M Y') }}</option>@endforeach</select>
+                    @foreach ($months as $m)<option value="{{ $m }}" @selected(request('month') === $m)>{{ \Carbon\Carbon::createFromFormat('Y-m', $m)->translatedFormat('M Y') }}</option>@endforeach</select>
             </div>
             <div class="col-md-2 col-6 mb-2">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Bid owner') }}</label>
@@ -37,7 +37,7 @@
             <div class="col-md-2 col-6 mb-2">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Service line') }}</label>
                 <select name="line" class="form-control select-picker"><option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('service_line') as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach</select>
+                    @foreach (Options::choices('service_line') as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ __t($v) }}</option>@endforeach</select>
             </div>
             <div class="col-md-4 col-12 mb-2">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
@@ -92,15 +92,15 @@
                         @php [$band, $days] = Tenders::band($t); $appr = $approvals[$t->id] ?? null; $deadline = \Carbon\Carbon::parse($t->deadline_at)->timezone($tz); @endphp
                         <tr class="tn-{{ $band }}">
                             <td><a href="{{ route('crm.tenders.show', $t->id) }}" class="openRightModal text-dark f-w-500">{{ $t->title }}</a>
-                                <div class="crm-muted">{{ $t->number }} · {{ Tenders::TYPES[$t->type] ?? $t->type }}{{ $t->reference_no ? ' · ' . $t->reference_no : '' }}{{ $t->service_line ? ' · ' . Options::label('service_line', $t->service_line) : '' }}</div></td>
+                                <div class="crm-muted">{{ $t->number }} · {{ __t(Tenders::TYPES[$t->type] ?? $t->type) }}{{ $t->reference_no ? ' · ' . $t->reference_no : '' }}{{ $t->service_line ? ' · ' . Options::show('service_line', $t->service_line) : '' }}</div></td>
                             <td>{{ $t->client_name ?: $t->authority ?: '--' }}@if ($t->client_code)<div class="crm-muted">{{ $t->client_code }}</div>@endif</td>
                             <td><span class="tn-status" style="--c: {{ Tenders::STATUSES[$t->status][1] }}">{{ __t(Tenders::STATUSES[$t->status][0]) }}</span>
                                 @if ($appr && $appr !== 'none')<div class="mt-1"><span class="tn-approval" data-v="{{ $appr }}">Go/No-Go {{ $appr }}</span></div>@endif</td>
-                            <td class="text-nowrap">{{ $deadline->format('d M Y, H:i') }}
+                            <td class="text-nowrap">{{ $deadline->translatedFormat('d M Y, H:i') }}
                                 @if ($band !== 'done')<div><span class="tn-band" style="--c: {{ Tenders::BANDS[$band][1] }}">{{ $band === 'overdue' ? __('Overdue') : ($days === 0 ? __('Today') : $days . ' day' . ($days === 1 ? '' : 's')) }}</span></div>
-                                @elseif ($t->submitted_at)<div class="crm-muted">{{ __('Submitted :v1', ['v1' => \Carbon\Carbon::parse($t->submitted_at)->timezone($tz)->format('d M')]) }}</div>@endif</td>
+                                @elseif ($t->submitted_at)<div class="crm-muted">{{ __('Submitted :v1', ['v1' => \Carbon\Carbon::parse($t->submitted_at)->timezone($tz)->translatedFormat('d M')]) }}</div>@endif</td>
                             <td class="text-right text-nowrap">{{ $t->estimated_value !== null ? $t->currency . ' ' . number_format((float) $t->estimated_value) : '--' }}
-                                <div class="crm-muted">{{ $t->emd_exempt ? __('EMD exempt') : ($t->emd_amount !== null ? 'EMD ' . number_format((float) $t->emd_amount) : '') }}</div></td>
+                                <div class="crm-muted">{{ $t->emd_exempt ? __('EMD exempt') : ($t->emd_amount !== null ? __('EMD') . ' ' . number_format((float) $t->emd_amount) : '') }}</div></td>
                             <td>{{ $t->owner_name ?: '--' }}</td>
                             <td>{{ $t->next_action ?: '--' }}<div class="crm-muted">{{ $t->next_action_date ? \Carbon\Carbon::parse($t->next_action_date)->format(company()->date_format) : '' }}</div></td>
                         </tr>

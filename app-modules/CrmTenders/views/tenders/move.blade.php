@@ -31,13 +31,13 @@
             <div class="row">
                 <div class="col-md-6 form-group"><label for="mv-loss">{{ __('Loss reason') }} <sup>*</sup></label>
                     <select name="loss_reason" id="mv-loss" class="form-control"><option value="">{{ __('Choose') }}</option>
-                        @foreach (Options::pairs('tender_loss_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
+                        @foreach (Options::choices('tender_loss_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
                 <div class="col-md-6 form-group"><label for="mv-comp">{{ __('Awarded to (competitor)') }} <sup>*</sup></label><input type="text" name="competitor" id="mv-comp" class="form-control" maxlength="191"></div>
             </div>
         @elseif ($to === 'cancelled')
             <div class="form-group"><label for="mv-cancel">{{ __('Why') }} <sup>*</sup></label>
                 <select name="cancel_reason" id="mv-cancel" class="form-control"><option value="">{{ __('Choose') }}</option>
-                    @foreach (Options::pairs('tender_cancel_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('tender_cancel_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
         @elseif ($to === 'disqualified')
             <div class="form-group"><label for="mv-dq">{{ __('Why it was disqualified') }} <sup>*</sup></label><input type="text" name="close_note" id="mv-dq" class="form-control" maxlength="500"></div>
         @elseif ($to === 'awarded')

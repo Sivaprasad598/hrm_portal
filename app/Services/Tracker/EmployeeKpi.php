@@ -68,7 +68,7 @@ class EmployeeKpi
         for ($i = 5; $i >= 0; $i--) {
             $m = $month->copy()->startOfMonth()->subMonths($i);
             $r = $this->month([$userId], $m)[$userId] ?? null;
-            $trend[] = ['month' => $m->format('M Y'), 'score' => $r['score'] ?? null, 'utilisation' => $r['metrics']['utilisation'] ?? null, 'hours' => $r['hours'] ?? 0];
+            $trend[] = ['month' => $m->translatedFormat('M Y'), 'score' => $r['score'] ?? null, 'utilisation' => $r['metrics']['utilisation'] ?? null, 'hours' => $r['hours'] ?? 0];
         }
 
         return ['k' => $k, 'team' => $team, 'teamScore' => $scores->count() ? (int) round($scores->avg()) : null, 'teamSize' => $rows->count(),

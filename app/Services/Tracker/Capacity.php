@@ -89,7 +89,7 @@ class Capacity
                 $key = $start->toDateString();
 
                 if (!isset($out[$uid][$key])) {
-                    $out[$uid][$key] = ['label' => $unit === 'month' ? $start->format('M Y') : $start->format('d M'), 'start' => $key,
+                    $out[$uid][$key] = ['label' => $unit === 'month' ? $start->translatedFormat('M Y') : $start->translatedFormat('d M'), 'start' => $key,
                         'capacity' => 0.0, 'booked' => 0.0, 'free' => 0.0, 'load' => 0, 'byProject' => []];
                 }
 

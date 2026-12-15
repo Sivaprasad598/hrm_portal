@@ -138,14 +138,14 @@ class EmpanelmentController extends CrmBaseController
         $this->subjectType = 'empanelment';
         $this->subjectId = $id;
 
-        return $this->panel('crmengage::empanelment.panel', 'Vendor registration · ' . ($row->company_name ?: ''));
+        return $this->panel('crmengage::empanelment.panel', __('Vendor registration') . ' · ' . ($row->company_name ?: ''));
     }
 
     public function statusForm(int $id)
     {
         $this->row = $this->record($id, true);
 
-        return $this->panel('crmengage::empanelment.status', 'Update status · ' . ($this->row->company_name ?: ''));
+        return $this->panel('crmengage::empanelment.status', __('Update status') . ' · ' . ($this->row->company_name ?: ''));
     }
 
     public function status(Request $request, int $id)

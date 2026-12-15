@@ -16,20 +16,20 @@
     <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 10px">
         <a href="{{ route('crm.tenders.index') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-list mr-1"></i>{{ __('Register') }}</a>
         <a href="{{ route('crm.tenders.calendar', ['month' => $month->copy()->subMonth()->format('Y-m')]) }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-chevron-left"></i></a>
-        <h5 class="mb-0">{{ $month->format('F Y') }}</h5>
+        <h5 class="mb-0">{{ $month->translatedFormat('F Y') }}</h5>
         <a href="{{ route('crm.tenders.calendar', ['month' => $month->copy()->addMonth()->format('Y-m')]) }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-chevron-right"></i></a>
         <span class="ml-auto d-flex flex-wrap" style="gap: 12px">
             @foreach (['Deadline' => '#d92d20', 'Pre-bid' => '#7a5af8', 'Technical opening' => '#0ba5ec', 'Financial opening' => '#12b76a'] as $l => $c)
-                <span class="tn-band" style="--c: {{ $c }}">{{ $l }}</span>
+                <span class="tn-band" style="--c: {{ $c }}">{{ __t($l) }}</span>
             @endforeach
         </span>
     </div>
     <div class="tn-cal">
-        @foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $h)<div class="h">{{ $h }}</div>@endforeach
+        @foreach (['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $h)<div class="h">{{ __t($h) }}</div>@endforeach
         @for ($d = $from->copy(); $d->lte($to); $d->addDay())
             @php $key = $d->toDateString(); @endphp
             <div class="d {{ $d->month !== $month->month ? 'out' : '' }} {{ $key === $today ? 'today' : '' }}">
-                <b>{{ $d->format('j') }}</b> <span class="d-md-none crm-muted">{{ $d->format('D, d M') }}</span>
+                <b>{{ $d->format('j') }}</b> <span class="d-md-none crm-muted">{{ $d->translatedFormat('D, d M') }}</span>
                 @foreach ($events[$key] ?? [] as $ev)
                     <a href="{{ route('crm.tenders.show', $ev['t']->id) }}" class="ev openRightModal" style="--c: {{ $ev['colour'] }}" title="{{ __t($ev['label']) }} {{ $ev['time'] }} · {{ $ev['t']->number }} {{ $ev['t']->title }}">
                         {{ $ev['time'] }} {{ __t($ev['label']) }}: {{ $ev['t']->title }}</a>

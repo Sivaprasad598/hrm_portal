@@ -185,7 +185,7 @@
             <div class="col-lg-4">
                 <x-forms.text fieldId="date_of_birth_view" :fieldLabel="__('modules.employees.dateOfBirth')" fieldName="date_of_birth_view"
                     :fieldValue="$user->employeeDetail?->date_of_birth ? $user->employeeDetail->date_of_birth->format(company()->date_format) : '--'"
-                    fieldReadOnly="true" fieldHelp="Set by HR" />
+                    fieldReadOnly="true" :fieldHelp="__('Set by HR')" />
             </div>
             {{-- Hidden: Slack member ID (kept as it is).
             <div class="col-lg-4">
@@ -230,7 +230,7 @@
             <div class="col-lg-4 col-md-6">
                 <x-forms.text fieldId="joining_date_view" :fieldLabel="__('modules.employees.joiningDate')" fieldName="joining_date_view"
                     :fieldValue="$user->employeeDetail->joining_date ? $user->employeeDetail->joining_date->format(company()->date_format) : '--'"
-                    fieldReadOnly="true" fieldHelp="Set by HR" />
+                    fieldReadOnly="true" :fieldHelp="__('Set by HR')" />
             </div>
         @endif
         <style>#joining_date_view[readonly], #date_of_birth_view[readonly] { background: #f2f4f7; cursor: not-allowed; }</style>

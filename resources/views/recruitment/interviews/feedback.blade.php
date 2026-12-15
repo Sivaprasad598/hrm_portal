@@ -54,7 +54,7 @@
             <span class="iv-avatar">{{ $candidate->initials() }}</span>
             <div style="min-width: 0">
                 <p class="iv-name">{{ $candidate->name }}</p>
-                <div class="iv-sub">{{ $application->positionLabel() }}
+                <div class="iv-sub">{{ __t($application->positionLabel()) }}
                     @if ($ref = $candidate->referrerLabel()) · <i class="fa fa-user-friends mx-1"></i>Referred by {{ $ref }}@endif
                 </div>
             </div>
@@ -67,7 +67,7 @@
                 @endif
                 @if ($canManageHere && $interview->recruit_round_id && !in_array($interview->status, ['cancelled', 'proposed'], true))
                     <a href="{{ route('recruit-interviews.decide-form', $interview->id) }}" class="btn btn-sm btn-outline-primary openRightModal">
-                        <i class="fa fa-gavel mr-1"></i>{{ $interview->result ? 'Change decision' : 'Decide / waive' }}</a>
+                        <i class="fa fa-gavel mr-1"></i>{{ $interview->result ? __('Change decision') : __('Decide / waive') }}</a>
                 @endif
                 @include('recruitment.partials.confirm-slot', ['interview' => $interview])
             </div>
@@ -76,19 +76,19 @@
         <div class="iv-round">
             <strong>{{ $interview->round }}</strong> {!! $interview->statusBadge() !!} {!! $interview->resultBadge() !!}
             @if ($interview->score !== null || $interview->marks !== null)
-                <span class="iv-score ml-auto"><i class="fa fa-star"></i>{{ $automation->scoreText($interview) }}</span>
+                <span class="iv-score ml-auto"><i class="fa fa-star"></i>{{ __m($automation->scoreText($interview)) }}</span>
             @endif
         </div>
 
         <dl class="iv-facts mb-0">
             <div class="iv-fact"><dt><i class="fa fa-calendar"></i>{{ __('When') }}</dt><dd>{{ $interview->whenText() }}</dd></div>
-            <div class="iv-fact"><dt><i class="fa {{ $modeIcon }}"></i>{{ __('Mode') }}</dt><dd>{{ $interview->modeLabel() }}
+            <div class="iv-fact"><dt><i class="fa {{ $modeIcon }}"></i>{{ __('Mode') }}</dt><dd>{{ __t($interview->modeLabel()) }}
                 @if ($interview->meeting_link) · <a href="{{ $interview->meeting_link }}" target="_blank" class="no-swap">{{ __('Join') }}</a>@endif
                 @if ($interview->location)<div class="text-dark-grey f-13">{{ $interview->location }}</div>@endif</dd></div>
             <div class="iv-fact"><dt><i class="fa fa-users"></i>{{ __('Panel') }}</dt><dd>{{ $interview->interviewers()->pluck('name')->implode(', ') ?: '--' }}</dd></div>
-            <div class="iv-fact"><dt><i class="fa {{ $interview->isTest() ? 'fa-file-alt' : 'fa-comments' }}"></i>{{ $interview->isTest() ? 'Test' : 'Interview' }}</dt><dd>
+            <div class="iv-fact"><dt><i class="fa {{ $interview->isTest() ? 'fa-file-alt' : 'fa-comments' }}"></i>{{ $interview->isTest() ? __('Test') : __('Interview') }}</dt><dd>
                 @if ($interview->isTest())
-                    {{ __('Out of') }} {{ \App\Models\RecruitRound::num($interview->max_marks ?: 100) }}{{ $interview->cut_off !== null ? ' · cut-off ' . \App\Models\RecruitRound::num($interview->cut_off) : '' }}
+                    {{ __('Out of') }} {{ \App\Models\RecruitRound::num($interview->max_marks ?: 100) }}{{ $interview->cut_off !== null ? ' · ' . __('cut-off') . ' ' . \App\Models\RecruitRound::num($interview->cut_off) : '' }}
                 @elseif ($interview->cut_off !== null)
                     {{ __('Pass mark') }} {{ \App\Models\RecruitRound::num($interview->cut_off) }} / 5
                 @else
@@ -107,13 +107,13 @@
                     <x-form id="marks-form">
                         <div class="row align-items-end">
                             <div class="col-md-4">
-                                <x-forms.number fieldId="marks" :fieldLabel="'Marks (out of ' . \App\Models\RecruitRound::num($interview->max_marks ?: 100) . ')'" fieldName="marks" :fieldRequired="true" />
+                                <x-forms.number fieldId="marks" :fieldLabel="__('Marks (out of :v1)', ['v1' => \App\Models\RecruitRound::num($interview->max_marks ?: 100)])" fieldName="marks" :fieldRequired="true" />
                             </div>
                             <div class="col-md-8">
-                                <x-forms.text fieldId="marks_comments" fieldLabel="Remarks" fieldName="comments" fieldPlaceholder="Optional" />
+                                <x-forms.text fieldId="marks_comments" :fieldLabel="__('Remarks')" fieldName="comments" :fieldPlaceholder="__('Optional')" />
                             </div>
                         </div>
-                        <p class="f-12 text-dark-grey">{{ $interview->cut_off !== null ? 'At or over ' . \App\Models\RecruitRound::num($interview->cut_off) . ' clears the round and the next one is set up; under it, the candidate is not taken forward.' : 'There is no cut-off: HR decides this round.' }}</p>
+                        <p class="f-12 text-dark-grey">{{ $interview->cut_off !== null ? __('At or over :v1 clears the round and the next one is set up; under it, the candidate is not taken forward.', ['v1' => \App\Models\RecruitRound::num($interview->cut_off)]) : __('There is no cut-off: HR decides this round.') }}</p>
                         <x-forms.button-primary id="save-marks" icon="check">{{ __('Save marks') }}</x-forms.button-primary>
                     </x-form>
                 </div>
@@ -150,21 +150,21 @@
                             <label class="f-14 text-dark-grey">{{ __('Recommendation') }} <sup class="text-danger">*</sup></label>
                             <div>
                                 @foreach (\App\Models\RecruitInterviewFeedback::RECOMMENDATIONS as $key => [$label, $class])
-                                    <label class="mr-4 f-14"><input type="radio" name="recommendation" value="{{ $key }}" class="mr-1"><span class="text-{{ $class }} font-weight-600">{{ $label }}</span></label>
+                                    <label class="mr-4 f-14"><input type="radio" name="recommendation" value="{{ $key }}" class="mr-1"><span class="text-{{ $class }} font-weight-600">{{ __t($label) }}</span></label>
                                 @endforeach
                             </div>
                         </div>
 
-                        <x-forms.textarea fieldId="comments" fieldLabel="Why — strengths, concerns" fieldName="comments" :fieldRequired="true" />
+                        <x-forms.textarea fieldId="comments" :fieldLabel="__('Why — strengths, concerns')" fieldName="comments" :fieldRequired="true" />
 
-                        <p class="f-12 text-dark-grey">Once saved, the scorecard is kept as it is on the candidate's record.</p>
+                        <p class="f-12 text-dark-grey">{{ __('Once saved, the scorecard is kept as it is on the candidate\'s record.') }}</p>
                         <x-forms.button-primary id="save-feedback" icon="check">{{ __('Save scorecard') }}</x-forms.button-primary>
                     </x-form>
                 </div>
             @elseif ($isInterviewer && !$mine)
                 <div class="iv-card iv-wait"><span class="ic"><i class="fa {{ $interview->status === 'cancelled' ? 'fa-ban' : 'fa-hourglass-half' }}"></i></span>
-                    <div><strong class="f-14">{{ $interview->status === 'cancelled' ? 'This interview was cancelled' : 'Your scorecard opens when the interview starts' }}</strong>
-                        @unless ($interview->status === 'cancelled')<p>{{ $interview->whenText() }} &mdash; you are reminded to give it afterwards.</p>@endunless</div></div>
+                    <div><strong class="f-14">{{ $interview->status === 'cancelled' ? __('This interview was cancelled') : __('Your scorecard opens when the interview starts') }}</strong>
+                        @unless ($interview->status === 'cancelled')<p>{{ $interview->whenText() }} &mdash; {{ __('you are reminded to give it afterwards.') }}</p>@endunless</div></div>
             @endif
 
             @unless ($interview->isTest())
@@ -208,14 +208,14 @@
                 <h5><i class="fa fa-user text-lightest"></i>{{ __('Candidate') }}</h5>
                 <dl class="iv-dl">
                     @foreach ([
-                        'Experience' => $candidate->experienceText(),
-                        'Current role' => trim($candidate->current_designation . ($candidate->current_company ? ' at ' . $candidate->current_company : '')),
+                        'Experience' => $candidate->experienceText(true),
+                        'Current role' => trim($candidate->current_designation . ($candidate->current_company ? ', ' . $candidate->current_company : ''), ', '),
                         'Qualification' => $candidate->qualification,
                         'Location' => $candidate->current_location,
-                        'Notice period' => $candidate->notice_period_days !== null ? ($candidate->notice_period_days ? $candidate->notice_period_days . ' days' : 'Immediate') : null,
+                        'Notice period' => $candidate->notice_period_days !== null ? ($candidate->notice_period_days ? __(':v1 days', ['v1' => $candidate->notice_period_days]) : __('Immediate')) : null,
                     ] as $label => $value)
                         @continue(!$value || $value === '--')
-                        <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
+                        <div><dt>{{ __t($label) }}</dt><dd>{{ $value }}</dd></div>
                     @endforeach
                 </dl>
                 @if ($candidate->skills)

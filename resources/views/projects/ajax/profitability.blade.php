@@ -15,7 +15,7 @@
                 <a href="{{ route('projects.show', $project->id) }}?tab=profitability&basis={{ $key }}" class="{{ $f['method'] === $key ? 'active' : '' }}">{{ $label }}</a>
             @endforeach
         </div>
-        <span class="pf-cut"><i class="fa fa-info-circle mr-1"></i>{{ $f['cutoff'] ? 'Staff cost from payslips up to ' . $f['cutoff']->format('M Y') . '; months after are estimated from the monthly salary' : 'No payslips yet: staff cost is estimated from the monthly salary' }}</span>
+        <span class="pf-cut"><i class="fa fa-info-circle mr-1"></i>{{ $f['cutoff'] ? __('Staff cost from payslips up to') . ' ' . $f['cutoff']->translatedFormat('M Y') . '; months after are estimated from the monthly salary' : __('No payslips yet: staff cost is estimated from the monthly salary') }}</span>
     </div>
 
     {{-- The numbers --}}
@@ -23,7 +23,7 @@
         <div class="pf-tile"><span>{{ __('Budget') }}</span><b>{{ $f['budget'] ? $money($f['budget']) : '—' }}</b><small>{{ __('contract value') }}</small></div>
         <div class="pf-tile"><span>{{ __('Revenue to date') }}</span><b>{{ $money($t['revenue']) }}</b><small>{{ strtolower(explode(' (', $basisLabel[$f['method']])[0]) }}</small></div>
         <div class="pf-tile"><span>{{ __('Cost to date') }}</span><b>{{ $money($t['cost']) }}</b><small>{{ __('staff :v1 · expenses :v2 · overheads :v3', ['v1' => $money($t['staff']), 'v2' => $money($t['direct']), 'v3' => $money($t['overhead'])]) }}</small></div>
-        <div class="pf-tile {{ $t['profit'] < 0 ? 'is-bad' : 'is-good' }}"><span>{{ __('Profit to date') }}</span><b>{{ $money($t['profit']) }}</b><small>{{ $t['margin'] !== null ? $t['margin'] . '% margin' : 'no revenue yet' }}</small></div>
+        <div class="pf-tile {{ $t['profit'] < 0 ? 'is-bad' : 'is-good' }}"><span>{{ __('Profit to date') }}</span><b>{{ $money($t['profit']) }}</b><small>{{ $t['margin'] !== null ? $t['margin'] . '% margin' : __('no revenue yet') }}</small></div>
         <div class="pf-tile {{ ($fc['final_margin'] ?? 0) < 0 ? 'is-bad' : '' }}"><span>{{ __('At completion') }}</span><b>{{ $fc['final_profit'] !== null ? $money($fc['final_profit']) : '—' }}</b>
             <small>{{ __(':v1:v2 still to spend on :v3 h', ['v1' => $fc['final_margin'] !== null ? $fc['final_margin'] . '% margin · ' : '', 'v2' => $money($fc['remaining_cost']), 'v3' => $fc['remaining_hours']]) }}</small></div>
     </div>
@@ -33,7 +33,7 @@
             <div class="pd-card h-100">
                 <div class="pd-head"><h5><i class="fa fa-chart-line mr-1"></i>{{ __('Month by month') }}</h5><span class="text-dark-grey f-12">{{ __('revenue and cost bars · running profit line') }}</span></div>
                 @include('project-tracker.partials.chart', ['id' => 'pf-months', 'type' => 'axis-mixed', 'labels' => array_column($f['months'], 'month'),
-                    'datasets' => [['Revenue', array_column($f['months'], 'revenue'), 'bar'], ['Cost', array_column($f['months'], 'cost'), 'bar'], ['Running profit', array_column($f['months'], 'cumulative'), 'line']],
+                    'datasets' => [[__('Revenue'), array_column($f['months'], 'revenue'), 'bar'], [__('Cost'), array_column($f['months'], 'cost'), 'bar'], [__('Running profit'), array_column($f['months'], 'cumulative'), 'line']],
                     'colors' => ['#12b76a', '#f04438', '#3d78e3'], 'height' => 270, 'format' => 'money'])
             </div>
         </div>
@@ -41,7 +41,7 @@
             <div class="pd-card h-100">
                 <div class="pd-head"><h5><i class="fa fa-chart-pie mr-1"></i>{{ __('Where the cost goes') }}</h5></div>
                 @if ($t['cost'] > 0)
-                    @include('project-tracker.partials.chart', ['id' => 'pf-split', 'type' => 'donut', 'labels' => ['Staff', 'Expenses', 'Overheads'],
+                    @include('project-tracker.partials.chart', ['id' => 'pf-split', 'type' => 'donut', 'labels' => [__('Staff'), __('Expenses'), __('Overheads')],
                         'datasets' => [['Cost', [$t['staff'], $t['direct'], $t['overhead']]]], 'colors' => ['#3d78e3', '#f79009', '#98a2b3'], 'height' => 250, 'format' => 'money'])
                 @else
                     <p class="f-13 text-dark-grey mb-0">{{ __('No cost yet.') }}</p>

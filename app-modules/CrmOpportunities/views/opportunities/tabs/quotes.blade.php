@@ -15,7 +15,7 @@
                     <td class="text-right text-nowrap">{{ $q->currency }} {{ number_format((float) $q->value, 2) }}</td>
                     <td class="text-right text-nowrap">{{ number_format((float) $q->total, 2) }}</td>
                     @if ($margins)<td class="text-right">{{ $q->margin_pct !== null ? rtrim(rtrim(number_format((float) $q->margin_pct, 2), '0'), '.') . '%' : '--' }}</td>@endif
-                    <td class="text-nowrap">{{ $q->validity_date ? \Carbon\Carbon::parse($q->validity_date)->format($fmt) : '--' }}</td>
+                    <td class="text-nowrap">{{ $q->validity_date ? \Carbon\Carbon::parse($q->validity_date)->translatedFormat($fmt) : '--' }}</td>
                     <td>{{ $q->prepared_name }}</td>
                 </tr>
             @empty

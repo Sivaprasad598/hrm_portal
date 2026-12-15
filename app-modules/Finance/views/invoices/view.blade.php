@@ -20,8 +20,8 @@
     <div class="iv-head">
         <div>
             <a href="{{ route('invoices.index') }}" class="f-13 text-dark-grey"><i class="fa fa-arrow-left mr-1"></i>{{ __('Invoices') }}</a>
-            <h3>{{ $invoice->status === 'draft' ? 'Draft invoice' : $invoice->invoice_number }} <span class="iv-pill iv-pill--{{ $tone }}">{{ $label }}</span></h3>
-            <p>{{ $d['bill_to']['name'] ?? '—' }} · <b>{{ $money($invoice->total) }}</b> · due {{ \Carbon\Carbon::parse($invoice->due_date)->format('d M Y') }}
+            <h3>{{ $invoice->status === 'draft' ? __('Draft invoice') : $invoice->invoice_number }} <span class="iv-pill iv-pill--{{ $tone }}">{{ __t($label) }}</span></h3>
+            <p>{{ $d['bill_to']['name'] ?? '—' }} · <b>{{ $money($invoice->total) }}</b> · {{ __('due :v1', ['v1' => \Carbon\Carbon::parse($invoice->due_date)->translatedFormat('d M Y')]) }}
                 @if ($projectName) · {{ $projectName }}@endif</p>
             @if ($invoice->status === 'canceled' && $invoice->cancel_reason)<p class="text-danger mb-0"><i class="fa fa-ban mr-1"></i>{{ __('Cancelled: :v1', ['v1' => $invoice->cancel_reason]) }}</p>@endif
         </div>
@@ -40,6 +40,7 @@
     </div>
 
     @if ($invoice->status !== 'draft')@includeIf('finance-money.on-invoice')@endif
+    @include('finance-items.on-po')
 
     <div class="iv-paper">
         <iframe src="{{ route('invoices.sheet', $invoice->id) }}" title="{{ __('Invoice') }}"></iframe>
@@ -62,10 +63,10 @@
     $(function () {
         $('#iv-cancel').on('click', function () {
             Swal.fire({
-                title: 'Cancel {{ $invoice->invoice_number }}?', input: 'textarea', inputLabel: 'Why',
-                inputPlaceholder: 'e.g. Raised on the wrong client; replaced by a new invoice',
-                text: 'The number stays used and the invoice is kept, marked cancelled.', showCancelButton: true,
-                confirmButtonText: 'Cancel invoice', cancelButtonText: 'Keep it', reverseButtons: true,
+                title: {!! json_encode(__('Cancel :v1?', ['v1' => $invoice->invoice_number])) !!}, input: 'textarea', inputLabel: {!! json_encode(__('Why')) !!},
+                inputPlaceholder: {!! json_encode(__('e.g. Raised on the wrong client; replaced by a new invoice')) !!},
+                text: {!! json_encode(__('The number stays used and the invoice is kept, marked cancelled.')) !!}, showCancelButton: true,
+                confirmButtonText: {!! json_encode(__('Cancel invoice')) !!}, cancelButtonText: {!! json_encode(__('Keep it')) !!}, reverseButtons: true,
                 customClass: {confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false,
                 inputValidator: function (v) { if (!$.trim(v)) { return 'Say why it is cancelled.'; } }
             }).then(function (res) {
@@ -76,8 +77,8 @@
         });
         $('#iv-delete').on('click', function () {
             Swal.fire({
-                title: 'Delete this draft?', text: 'It was never issued, so nothing else changes.', icon: 'warning', showCancelButton: true,
-                confirmButtonText: 'Delete', cancelButtonText: 'Keep it', reverseButtons: true,
+                title: {!! json_encode(__('Delete this draft?')) !!}, text: {!! json_encode(__('It was never issued, so nothing else changes.')) !!}, icon: 'warning', showCancelButton: true,
+                confirmButtonText: {!! json_encode(__('Delete')) !!}, cancelButtonText: {!! json_encode(__('Keep it')) !!}, reverseButtons: true,
                 customClass: {confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false
             }).then(function (res) {
                 if (!res.isConfirmed) { return; }

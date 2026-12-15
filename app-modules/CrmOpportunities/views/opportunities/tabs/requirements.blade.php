@@ -9,12 +9,12 @@
         @csrf
         @if ($o->service_line === 'multiple')
             <div class="form-group"><label>{{ __('Service lines asked about') }}</label><div class="d-flex flex-wrap" style="gap: 14px">
-                @foreach ($all as $line => $qs)<label class="d-flex align-items-center f-13" style="gap: 6px"><input type="checkbox" name="lines[]" value="{{ $line }}" class="op-line-pick" @checked(in_array($line, $show, true)) @disabled(!$canEdit)> {{ Options::label('service_line', $line) }}</label>@endforeach
+                @foreach ($all as $line => $qs)<label class="d-flex align-items-center f-13" style="gap: 6px"><input type="checkbox" name="lines[]" value="{{ $line }}" class="op-line-pick" @checked(in_array($line, $show, true)) @disabled(!$canEdit)> {{ Options::show('service_line', $line) }}</label>@endforeach
             </div></div>
         @endif
         @foreach ($o->service_line === 'multiple' ? array_keys($all) : $show as $line)
             <div class="op-q-line" data-line="{{ $line }}" @if (!in_array($line, $show, true)) style="display: none" @endif>
-                <div class="crm-section">{{ Options::label('service_line', $line) }} {{ __('requirements') }}</div>
+                <div class="crm-section">{{ Options::show('service_line', $line) }} {{ __('requirements') }}</div>
                 <div class="row">
                     @foreach (Questionnaire::for($line) as $key => [$label, $type, $options, $gate])
                         @php $name = "answers[$line][$key]"; $a = $answers[$line][$key] ?? null; @endphp

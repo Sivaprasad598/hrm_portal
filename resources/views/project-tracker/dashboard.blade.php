@@ -21,15 +21,15 @@
     {{-- The numbers --}}
     <div class="row">
         @foreach ([
-            ['Active projects', $projects->count(), ($stateCounts['ok'] ?? 0) . ' on schedule', '#3d78e3', 'fa-project-diagram'],
-            ['Need attention', ($stateCounts['risk'] ?? 0) + ($stateCounts['grace'] ?? 0) + ($stateCounts['overdue'] ?? 0), ($stateCounts['overdue'] ?? 0) . ' overdue · ' . ($stateCounts['grace'] ?? 0) . ' in grace', '#f04438', 'fa-exclamation-triangle'],
+            ['Active projects', $projects->count(), __(':v1 on schedule', ['v1' => $stateCounts['ok'] ?? 0]), '#3d78e3', 'fa-project-diagram'],
+            ['Need attention', ($stateCounts['risk'] ?? 0) + ($stateCounts['grace'] ?? 0) + ($stateCounts['overdue'] ?? 0), __(':v1 overdue · :v2 in grace', ['v1' => $stateCounts['overdue'] ?? 0, 'v2' => $stateCounts['grace'] ?? 0]), '#f04438', 'fa-exclamation-triangle'],
             ['Done this week', $doneThisWeek, 'work items and tasks', '#12b76a', 'fa-check-circle'],
             ['Hours this week', $num($hoursThisWeek), 'logged on the projects', '#f79009', 'fa-clock'],
             ['Open blockers', $openBlockers, 'holding work up', '#7a5af8', 'fa-ban'],
         ] as [$label, $value, $sub, $colour, $icon])
             <div class="col-xl col-md-4 col-sm-6 mb-3">
                 <div class="pd-tile" style="--c: {{ $colour }}">
-                    <div><p>{{ $label }}</p><h3>{{ $value }}</h3><span>{{ $sub }}</span></div>
+                    <div><p>{{ __t($label) }}</p><h3>{{ $value }}</h3><span>{{ __t($sub) }}</span></div>
                     <span class="pd-ic"><i class="fa {{ $icon }}"></i></span>
                 </div>
             </div>
@@ -75,7 +75,7 @@
     @if ($canSeeMoney && $money->isNotEmpty())
         <div class="pd-card mb-3">
             <div class="pd-head"><h5><i class="fa fa-rupee-sign mr-1"></i>{{ __('Projects — revenue, cost and profit') }}</h5>
-                <span class="text-dark-grey f-12">{{ $cutoff ? 'Staff cost from payslips up to ' . $cutoff->format('M Y') . ', estimated from monthly salary after' : 'No payslips yet: staff cost estimated from monthly salary' }}</span></div>
+                <span class="text-dark-grey f-12">{{ $cutoff ? __('Staff cost from payslips up to') . ' ' . $cutoff->translatedFormat('M Y') . ', estimated from monthly salary after' : __('No payslips yet: staff cost estimated from monthly salary') }}</span></div>
             <div class="row">
                 <div class="col-12 mb-3">
                     @include('project-tracker.partials.chart', ['id' => 'pd-money', 'type' => 'axis-mixed', 'labels' => $moneyChart['labels'], 'datasets' => $moneyChart['datasets'],
@@ -116,19 +116,19 @@
                         <span class="pd-ring" style="--p: {{ $r->pct }}"><b>{{ $r->pct }}%</b></span>
                         <span class="pd-proj-main">
                             <span class="pd-proj-name">{{ $p->project_name }}</span>
-                            <span class="pd-proj-sub">{{ $type?->name ?? 'Tracker not set up' }} · {{ $r->tracker['totals']['done'] }}/{{ $r->tracker['totals']['items'] }} done
+                            <span class="pd-proj-sub">{{ $type?->name ?? __('Tracker not set up') }} · {{ $r->tracker['totals']['done'] }}/{{ $r->tracker['totals']['items'] }} done
                                 @if ($r->tracker['totals']['overdue']) · <b class="text-danger">{{ $r->tracker['totals']['overdue'] }} {{ __('overdue') }}</b>@endif
                                 @if ($r->tracker['totals']['blocked']) · <b class="pd-warn">{{ $r->tracker['totals']['blocked'] }} {{ __('blocked') }}</b>@endif</span>
                         </span>
                         <span class="pd-proj-date">
                             @if ($p->deadline)
-                                <b>{{ $p->deadline->format($fmt) }}</b>
-                                <small>{{ $r->daysLeft >= 0 ? $r->daysLeft . ' days left' : abs($r->daysLeft) . ' days past' }}{{ $r->grace ? ' · +' . $r->grace . ' grace' : '' }}</small>
+                                <b>{{ $p->deadline->translatedFormat($fmt) }}</b>
+                                <small>{{ $r->daysLeft >= 0 ? __(':v1 days left', ['v1' => $r->daysLeft]) : __(':v1 days past', ['v1' => abs($r->daysLeft)]) }}{{ $r->grace ? ' · ' . __('+:v1 grace', ['v1' => $r->grace]) : '' }}</small>
                             @else
                                 <small>{{ __('no deadline') }}</small>
                             @endif
                         </span>
-                        <span class="pd-state pd-state--{{ $st[1] }}">{{ $st[0] }}</span>
+                        <span class="pd-state pd-state--{{ $st[1] }}">{{ __t($st[0]) }}</span>
                     </a>
                 @empty
                     <x-cards.no-record icon="project-diagram" message="{{ __('No active projects.') }}" />
@@ -144,7 +144,7 @@
                             <a href="{{ route('tasks.show', $task->id) }}" class="pd-task openRightModal">
                                 <span class="pd-task-name">{{ $task->heading }}</span>
                                 <span class="pd-task-sub">{{ $task->project?->project_name }}</span>
-                                <span class="pd-task-due text-danger">{{ $task->due_date->format($fmt) }}</span>
+                                <span class="pd-task-due text-danger">{{ $task->due_date->translatedFormat($fmt) }}</span>
                             </a>
                         @empty
                             <div class="pd-clear"><i class="fa fa-check-circle mr-1"></i>{{ __('Nothing overdue.') }}</div>
@@ -158,7 +158,7 @@
                             <a href="{{ route('tasks.show', $task->id) }}" class="pd-task openRightModal">
                                 <span class="pd-task-name">{{ $task->heading }}</span>
                                 <span class="pd-task-sub">{{ $task->project?->project_name }}</span>
-                                <span class="pd-task-due">{{ $task->due_date->isToday() ? 'Today' : $task->due_date->format($fmt) }}</span>
+                                <span class="pd-task-due">{{ $task->due_date->isToday() ? __('Today') : $task->due_date->translatedFormat($fmt) }}</span>
                             </a>
                         @empty
                             <p class="f-13 text-dark-grey mb-0">{{ __('Nothing due this week.') }}</p>
@@ -190,7 +190,7 @@
                     <a href="{{ route('project-tracker.person', $row->user->id) }}" class="pd-load openRightModal">
                         <span class="pd-person"><img src="{{ $row->user->image_url }}" alt="">{{ $row->user->name }}</span>
                         @foreach (array_slice($row->weeks, 0, 2) as $w)
-                            <span class="pd-cell pd-cell--{{ $w['load'] > 100 ? 'over' : ($w['load'] >= 80 ? 'full' : ($w['load'] >= 40 ? 'mid' : 'low')) }}" title="{{ $w['booked'] }} of {{ $w['capacity'] }} h booked">{{ $w['load'] > 999 ? '—' : $w['load'] . '%' }}</span>
+                            <span class="pd-cell pd-cell--{{ $w['load'] > 100 ? 'over' : ($w['load'] >= 80 ? 'full' : ($w['load'] >= 40 ? 'mid' : 'low')) }}" title="{{ __(':v1 of :v2 h booked', ['v1' => $w['booked'], 'v2' => $w['capacity']]) }}">{{ $w['load'] > 999 ? '—' : $w['load'] . '%' }}</span>
                         @endforeach
                     </a>
                 @empty

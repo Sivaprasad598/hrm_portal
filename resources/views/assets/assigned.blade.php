@@ -20,7 +20,7 @@
                 <select name="type_id" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
                     @foreach ($types as $type)
-                        <option value="{{ $type->id }}" @selected(request('type_id') == $type->id)>{{ $type->name }}</option>
+                        <option value="{{ $type->id }}" @selected(request('type_id') == $type->id)>{{ __t($type->name) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -73,17 +73,17 @@
                         <a href="{{ route('assets.show', $a->asset_id) }}" class="openRightModal text-darkest-grey">{{ $a->asset?->name }}</a>
                         <br><span class="f-11 text-dark-grey">{{ $a->asset?->asset_code }}{{ $a->asset?->serial_number ? ' · SN ' . $a->asset->serial_number : '' }}</span>
                     </td>
-                    <td>{{ $a->asset?->type?->name ?? '--' }}</td>
-                    <td>{{ $a->assigned_on->format($fmt) }}</td>
+                    <td>{{ __t($a->asset?->type?->name ?? '--') }}</td>
+                    <td>{{ $a->assigned_on->translatedFormat($fmt) }}</td>
                     <td>
                         @if ($a->expected_return_on)
-                            <span class="{{ $a->isOverdue() ? 'text-danger font-weight-600' : '' }}">{{ $a->expected_return_on->format($fmt) }}</span>
+                            <span class="{{ $a->isOverdue() ? 'text-danger font-weight-600' : '' }}">{{ $a->expected_return_on->translatedFormat($fmt) }}</span>
                             @if ($a->isOverdue()) <span class="badge badge-danger">{{ __('Overdue') }}</span> @endif
                         @else
                             --
                         @endif
                     </td>
-                    <td>{{ \App\Models\Asset::CONDITIONS[$a->condition_out] ?? ($a->condition_out ?: '--') }}</td>
+                    <td>{{ __t(\App\Models\Asset::CONDITIONS[$a->condition_out] ?? ($a->condition_out ?: '--')) }}</td>
                     <td class="text-right pr-4">
                         <a href="{{ route('assets.handover', ['assignment' => $a->id]) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="{{ __('Print handover acknowledgement') }}"><i class="fa fa-print"></i></a>
                         <a href="{{ route('assets.return-form', $a->id) }}" class="btn btn-sm btn-outline-primary openRightModal"><i class="fa fa-undo mr-1"></i>{{ __('Take Return') }}</a>

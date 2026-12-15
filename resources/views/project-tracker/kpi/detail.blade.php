@@ -10,11 +10,11 @@
     $num = fn ($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
     $chartId = 'kpi-trend-' . $person->id . ($panel ? '-p' : '');
     $detail = [
-        'utilisation' => $k ? $num($k['hours']) . ' h logged of ' . $num($k['capacity']) . ' h available' : null,
-        'productivity' => $k && $k['expected'] > 0 ? $num($k['units']) . ' done of ' . $num($k['expected']) . ' expected at their rate' : 'No counted work, or no daily rate set for their designation',
-        'on_time' => $k && $k['finished'] ? $k['on_time_count'] . ' of ' . $k['finished'] . ' finished items by the due date' : 'No items finished this month',
-        'estimate' => $k && $k['finished'] ? 'On the ' . $k['finished'] . ' finished items' : 'No items finished this month',
-        'quality' => $k ? ($k['rework'] ? $k['rework'] . ' sent back for rework' : 'Nothing sent back') : null,
+        'utilisation' => $k ? __(':v1 h logged of :v2 h available', ['v1' => $num($k['hours']), 'v2' => $num($k['capacity'])]) : null,
+        'productivity' => $k && $k['expected'] > 0 ? __(':v1 done of :v2 expected at their rate', ['v1' => $num($k['units']), 'v2' => $num($k['expected'])]) : 'No counted work, or no daily rate set for their designation',
+        'on_time' => $k && $k['finished'] ? __(':v1 of :v2 finished items by the due date', ['v1' => $k['on_time_count'], 'v2' => $k['finished']]) : 'No items finished this month',
+        'estimate' => $k && $k['finished'] ? __('On the :v1 finished items', ['v1' => $k['finished']]) : 'No items finished this month',
+        'quality' => $k ? ($k['rework'] ? __(':v1 sent back for rework', ['v1' => $k['rework']]) : 'Nothing sent back') : null,
     ];
 @endphp
 <div class="kpi" data-swap-links>
@@ -25,7 +25,7 @@
             <p>{{ $person->employeeDetail?->designation?->name ?? '—' }}{{ $person->employeeDetail?->department ? ' · ' . $person->employeeDetail->department->team_name : '' }}</p>
             <span class="kpi-band" style="--c: {{ $bandColour }}">{{ $bandLabel }}</span>
             @if ($kp['teamScore'] !== null)
-                <span class="kpi-vs">{{ __('Division average :v1 · :v2 :v3', ['v1' => $kp['teamScore'], 'v2' => $kp['teamSize'], 'v3' => \Illuminate\Support\Str::plural('person', $kp['teamSize'])]) }}</span>
+                <span class="kpi-vs">{{ __('Division average :v1 · :v2 :v3', ['v1' => $kp['teamScore'], 'v2' => $kp['teamSize'], 'v3' => __t(\Illuminate\Support\Str::plural('person', $kp['teamSize']))]) }}</span>
             @endif
         </div>
         <div class="kpi-month">
@@ -33,14 +33,14 @@
             <select class="form-control f-14 kpi-month-pick" aria-label="{{ __('Month') }}" data-live-search="true" data-size="8"
                 data-live-search-placeholder="{{ __('Search month') }}">
                 @foreach ($months as $m)
-                    <option value="{{ $monthUrl($m) }}" @selected($m->format('Y-m') === $month->format('Y-m'))>{{ $m->format('F Y') }}</option>
+                    <option value="{{ $monthUrl($m) }}" @selected($m->format('Y-m') === $month->format('Y-m'))>{{ $m->translatedFormat('F Y') }}</option>
                 @endforeach
             </select>
         </div>
     </div>
 
     @if (!$k || ($k['hours'] <= 0 && $score === null))
-        <div class="kpi-none"><i class="fa fa-chart-bar"></i><p>{{ __('No project work recorded for :v1. KPIs come from hours logged on projects and the work moved on the project tracker.', ['v1' => $month->format('F Y')]) }}</p></div>
+        <div class="kpi-none"><i class="fa fa-chart-bar"></i><p>{{ __('No project work recorded for :v1. KPIs come from hours logged on projects and the work moved on the project tracker.', ['v1' => $month->translatedFormat('F Y')]) }}</p></div>
     @else
         <div class="kpi-grid">
             @foreach (\App\Services\Tracker\EmployeeKpi::METRICS as $key => [$label, $hint])
@@ -52,16 +52,16 @@
                     $low = $v !== null && ($key === 'utilisation' ? ($v < 60 || $v > 125) : $v < 60);
                 @endphp
                 <div class="kpi-card {{ $v === null ? 'is-empty' : ($good ? 'is-good' : ($low ? 'is-low' : '')) }}">
-                    <div class="kpi-card-head"><span>{{ $label }}</span><small title="{{ __('Share of the score') }}">{{ $w ? $w . '%' : 'not scored' }}</small></div>
+                    <div class="kpi-card-head"><span>{{ __t($label) }}</span><small title="{{ __('Share of the score') }}">{{ $w ? $w . '%' : __('not scored') }}</small></div>
                     <b>{{ $v === null ? '—' : $v . '%' }}</b>
-                    <div class="kpi-bar"><i style="width: {{ min(100, (int) $v) }}%"></i>@if ($avg !== null)<em style="left: {{ min(100, $avg) }}%" title="Division average {{ $avg }}%"></em>@endif</div>
-                    <p>{{ $detail[$key] ?? $hint }}</p>
-                    <small class="kpi-avg">{{ $avg !== null ? 'Division ' . $avg . '%' : $hint }}</small>
+                    <div class="kpi-bar"><i style="width: {{ min(100, (int) $v) }}%"></i>@if ($avg !== null)<em style="left: {{ min(100, $avg) }}%" title="{{ __('Division average :v1%', ['v1' => $avg]) }}"></em>@endif</div>
+                    <p>{{ __t($detail[$key] ?? $hint) }}</p>
+                    <small class="kpi-avg">{{ $avg !== null ? __('Division') . ' ' . $avg . '%' : __t($hint) }}</small>
                 </div>
             @endforeach
             <div class="kpi-card kpi-card--plain">
                 <div class="kpi-card-head"><span>{{ __('Held up') }}</span><small>{{ __('not scored') }}</small></div>
-                <b>{{ $k['blocked_days'] }} <small class="f-13 font-weight-normal">{{ \Illuminate\Support\Str::plural('day', $k['blocked_days']) }}</small></b>
+                <b>{{ $k['blocked_days'] }} <small class="f-13 font-weight-normal">{{ __t(\Illuminate\Support\Str::plural('day', $k['blocked_days'])) }}</small></b>
                 <p>{{ __('Days their open work was blocked') }}</p>
             </div>
         </div>
@@ -73,7 +73,7 @@
     <div class="kpi-trend">
         <div class="pd-head"><h5><i class="fa fa-chart-line mr-1"></i>{{ __('Last six months') }}</h5><span class="text-dark-grey f-12">{{ __('score and utilisation') }}</span></div>
         @include('project-tracker.partials.chart', ['id' => $chartId, 'type' => 'axis-mixed', 'labels' => array_column($kp['trend'], 'month'),
-            'datasets' => [['Score', array_map(fn ($r) => $r['score'] ?? 0, $kp['trend']), 'bar'], ['Utilisation %', array_map(fn ($r) => $r['utilisation'] ?? 0, $kp['trend']), 'line']],
+            'datasets' => [[__('Score'), array_map(fn ($r) => $r['score'] ?? 0, $kp['trend']), 'bar'], [__('Utilisation %'), array_map(fn ($r) => $r['utilisation'] ?? 0, $kp['trend']), 'line']],
             'colors' => ['#3d78e3', '#f79009'], 'height' => 220, 'fill' => false])
     </div>
 </div>

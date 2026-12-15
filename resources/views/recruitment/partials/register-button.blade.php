@@ -5,7 +5,7 @@
      $candidate; optional $regButtonClass, $regButtonLabel (own names: a page's $class / $label would leak in). --}}
 @php
     $regClass = $regButtonClass ?? 'btn btn-sm btn-success';
-    $regLabel = $regButtonLabel ?? 'Register as Employee';
+    $regLabel = $regButtonLabel ?? __('Register as Employee');
 @endphp
 @if (\App\Services\Recruit\RecruitAccess::can('manage') && !$candidate->user_id)
     @if ($regProblem = \App\Services\Recruit\CandidateConversion::problem($candidate))
@@ -16,6 +16,6 @@
         @endif
     @else
         <a href="{{ route('candidates.convert', $candidate->id) }}" class="{{ $regClass }} no-swap"
-           title="Opens Add Employee with {{ $candidate->name }}'s details and the accepted offer filled in"><i class="fa fa-user-plus mr-1"></i>{{ $regLabel }}</a>
+           title="{{ __('Opens Add Employee with the details of :v1 and the accepted offer filled in', ['v1' => $candidate->name]) }}"><i class="fa fa-user-plus mr-1"></i>{{ $regLabel }}</a>
     @endif
 @endif

@@ -9,35 +9,35 @@
                 <div class="p-20">
                     <div class="row">
                         <div class="col-md-6">
-                            <x-forms.text fieldId="ivs_gstin" fieldLabel="Company GSTIN" fieldName="gstin" :fieldValue="$s->gstin" fieldPlaceholder="37AAACA1234A1Z5" />
+                            <x-forms.text fieldId="ivs_gstin" :fieldLabel="__('Company GSTIN')" fieldName="gstin" :fieldValue="$s->gstin" fieldPlaceholder="37AAACA1234A1Z5" />
                         </div>
                         <div class="col-md-6">
-                            <x-forms.select fieldId="ivs_state" fieldLabel="Registered in (state)" fieldName="state_code" search="true" :fieldRequired="true">
-                                @foreach ($states as $code => $name)<option value="{{ $code }}" @selected((string) $s->state_code === (string) $code)>{{ $name }} ({{ $code }})</option>@endforeach
+                            <x-forms.select fieldId="ivs_state" :fieldLabel="__('Registered in (state)')" fieldName="state_code" search="true" :fieldRequired="true">
+                                @foreach ($states as $code => $name)<option value="{{ $code }}" @selected((string) $s->state_code === (string) $code)>{{ __t($name) }} ({{ $code }})</option>@endforeach
                             </x-forms.select>
                         </div>
                         <div class="col-md-4 col-6">
-                            <x-forms.text fieldId="ivs_prefix" fieldLabel="Number prefix" fieldName="prefix" :fieldValue="$s->prefix" fieldPlaceholder="INV" />
+                            <x-forms.text fieldId="ivs_prefix" :fieldLabel="__('Number prefix')" fieldName="prefix" :fieldValue="$s->prefix" fieldPlaceholder="INV" />
                         </div>
                         <div class="col-md-4 col-6">
-                            <x-forms.number fieldId="ivs_digits" fieldLabel="Digits" fieldName="digits" :fieldValue="$s->digits" minValue="1" maxValue="6" />
+                            <x-forms.number fieldId="ivs_digits" :fieldLabel="__('Digits')" fieldName="digits" :fieldValue="$s->digits" minValue="1" maxValue="6" />
                         </div>
                         <div class="col-md-4">
-                            <x-forms.number fieldId="ivs_due" fieldLabel="Due after (days)" fieldName="due_after" :fieldValue="$s->due_after" minValue="0" />
+                            <x-forms.number fieldId="ivs_due" :fieldLabel="__('Due after (days)')" fieldName="due_after" :fieldValue="$s->due_after" minValue="0" />
                         </div>
                         <div class="col-12">
                             <p class="rc-help mt-n2 mb-3">{{ __('Numbers look like') }} <b id="ivs-sample">{{ $s->prefix }}/{{ \AppModules\Finance\Services\GstInvoice::financialYear(now()) }}/{{ str_pad('1', $s->digits, '0', STR_PAD_LEFT) }}</b> {{ __('and start again each financial year (April). GST allows at most 16 characters.') }}</p>
                         </div>
                         <div class="col-12">
-                            <x-forms.textarea fieldId="ivs_bank" fieldLabel="Bank details (printed on invoices)" fieldName="bank" :fieldValue="$s->bank"
-                                fieldPlaceholder="Account name, account number, bank and branch, IFSC" />
+                            <x-forms.textarea fieldId="ivs_bank" :fieldLabel="__('Bank details (printed on invoices)')" fieldName="bank" :fieldValue="$s->bank"
+                                :fieldPlaceholder="__('Account name, account number, bank and branch, IFSC')" />
                         </div>
                         <div class="col-12">
-                            <x-forms.textarea fieldId="ivs_terms" fieldLabel="Terms (new invoices start with these)" fieldName="terms" :fieldValue="$s->terms"
-                                fieldPlaceholder="e.g. Payment within 15 days. Interest at 18% a year on late payments." />
+                            <x-forms.textarea fieldId="ivs_terms" :fieldLabel="__('Terms (new invoices start with these)')" fieldName="terms" :fieldValue="$s->terms"
+                                :fieldPlaceholder="__('e.g. Payment within 15 days. Interest at 18% a year on late payments.')" />
                         </div>
                         <div class="col-md-6">
-                            <x-forms.text fieldId="ivs_sign" fieldLabel="Authorised signatory" fieldName="signatory" :fieldValue="$s->signatory" fieldPlaceholder="Name" />
+                            <x-forms.text fieldId="ivs_sign" :fieldLabel="__('Authorised signatory')" fieldName="signatory" :fieldValue="$s->signatory" :fieldPlaceholder="__('Name')" />
                         </div>
                     </div>
                     <p class="rc-help mb-0">{{ __('Company name, address and contact details come from the letterhead (Letter Settings), so letters and invoices match.') }}</p>

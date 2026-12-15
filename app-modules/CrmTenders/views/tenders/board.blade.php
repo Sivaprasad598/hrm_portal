@@ -11,7 +11,7 @@
             <select name="owner" class="form-control" onchange="PageSwap.submit(this.form)"><option value="">{{ __('All bid owners') }}</option>
                 @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select>
             <select name="type" class="form-control" onchange="PageSwap.submit(this.form)"><option value="">{{ __('All types') }}</option>
-                @foreach (Tenders::TYPES as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach</select>
+                @foreach (Tenders::TYPES as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ __t($v) }}</option>@endforeach</select>
         </form>
         <span class="crm-muted">{{ __('Drag a card to move it; a move that needs details opens its form. Closed columns show the last 90 days.') }}</span>
     </div>
@@ -27,9 +27,9 @@
                              style="{{ in_array($band, ['overdue', 'le3'], true) ? 'border-left: 3px solid ' . Tenders::BANDS[$band][1] : '' }}">
                             <div class="f-13 f-w-500">{{ $t->title }}</div>
                             <div class="crm-muted">{{ $t->number }} · {{ $t->client_name ?: $t->authority }}</div>
-                            <div class="crm-muted">{{ \Carbon\Carbon::parse($t->deadline_at)->timezone($tz)->format('d M, H:i') }}
+                            <div class="crm-muted">{{ \Carbon\Carbon::parse($t->deadline_at)->timezone($tz)->translatedFormat('d M, H:i') }}
                                 @if ($band !== 'done') · <span class="tn-band" style="--c: {{ Tenders::BANDS[$band][1] }}">{{ $band === 'overdue' ? 'overdue' : $days . 'd' }}</span>@endif</div>
-                            <div class="crm-muted">{{ $t->owner_name }}{{ $t->scorecard_score !== null ? ' · score ' . $t->scorecard_score : '' }}</div>
+                            <div class="crm-muted">{{ $t->owner_name }}{{ $t->scorecard_score !== null ? ' · ' . __('score') . ' ' . $t->scorecard_score : '' }}</div>
                         </div>
                     @empty
                         <div class="rc-empty">{{ __('No tenders') }}</div>

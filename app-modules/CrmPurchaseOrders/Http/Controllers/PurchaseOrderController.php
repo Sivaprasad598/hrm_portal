@@ -11,6 +11,7 @@ use AppModules\CrmOpportunities\Services\OppAccess;
 use AppModules\CrmOpportunities\Services\Opportunities;
 use AppModules\CrmPurchaseOrders\Services\Handoff;
 use AppModules\CrmPurchaseOrders\Services\PoAccess;
+use AppModules\CrmPurchaseOrders\Services\PoItems;
 use AppModules\CrmPurchaseOrders\Services\Projects;
 use AppModules\CrmPurchaseOrders\Services\PurchaseOrders;
 use Illuminate\Http\Request;
@@ -90,6 +91,8 @@ class PurchaseOrderController extends CrmBaseController
         $this->project = ['line' => $o && $o->service_line !== 'multiple' ? $o->service_line : null, 'name' => $o->name ?? null,
             'pe_id' => $o->handoff_owner_id ?? null, 'priority' => 'medium', 'start_date' => $o->expected_start_date ?? null];
 
+        $this->poItems = PoItems::fromQuote($quote->id ?? null);
+
         return $this->form('Record PO' . ($o ? ' · ' . $o->number : ''));
     }
 
@@ -99,6 +102,7 @@ class PurchaseOrderController extends CrmBaseController
         $this->po = $p;
         $this->opportunity = Opportunities::find((int) $p->opportunity_id);
         $this->milestones = PurchaseOrders::milestones($po);
+        $this->poItems = PoItems::of($po);
 
         return $this->form('Edit ' . $p->number);
     }
@@ -130,11 +134,13 @@ class PurchaseOrderController extends CrmBaseController
     {
         $p = $this->record($po, false);
         $this->po = $p;
-        $this->tab = in_array($request->tab, ['overview', 'milestones', 'projects', 'documents', 'activities', 'history'], true) ? $request->tab : 'overview';
+        $this->tab = in_array($request->tab, ['overview', 'lines', 'milestones', 'projects', 'documents', 'activities', 'history'], true) ? $request->tab : 'overview';
         $this->canEdit = PoAccess::canEdit($p);
         $this->canVerify = PurchaseOrders::canVerify() && $p->status !== 'cancelled';
         $this->milestones = PurchaseOrders::milestonesWithInvoiced($p);
         $this->invoicedInr = PurchaseOrders::invoiced($p);
+        $this->poItems = PoItems::of($po);
+        $this->poInvoices = $this->tab === 'lines' ? PoItems::invoices($po) : collect();
         $this->computed = PurchaseOrders::computedStatus($p);
         $this->projects = PurchaseOrders::projects($po);
         $this->linkable = $this->canEdit ? PurchaseOrders::linkableProjects((int) $p->client_id)->whereNotIn('id', $this->projects->pluck('id')->all()) : collect();
@@ -212,7 +218,7 @@ class PurchaseOrderController extends CrmBaseController
         $this->canDecide = Handoff::canDecide($d);
         $this->history = Audit::history('project', $project);
 
-        return $this->panel('crmpurchaseorders::pos.handoff', 'Handoff · ' . ($pr->project_short_code ?: $pr->project_name));
+        return $this->panel('crmpurchaseorders::pos.handoff', __('Handoff') . ' · ' . ($pr->project_short_code ?: $pr->project_name));
     }
 
     public function handoffTick(Request $request, int $project)
@@ -284,13 +290,26 @@ class PurchaseOrderController extends CrmBaseController
     {
         $document = $request->file('document');
         [$v, $errors] = PurchaseOrders::validate($request->all(), $o, $current, $document);
+        // the PO's lines (the form says it sent them, so that none left = take them off)
+        $withItems = PoItems::ready() && $request->boolean('items_sent');
+        [$items, $itemProblem] = $withItems ? PoItems::validate((array) $request->items, $current ? (int) $current->id : null) : [[], null];
+        if ($itemProblem) {
+            $errors['items'] = $itemProblem;
+        }
 
         if ($errors) {
             return $this->fieldErrors($errors);
         }
 
         try {
-            [$id, $message] = PurchaseOrders::save($o, $current, $v, $document);
+            [$id, $message] = DB::transaction(function () use ($o, $current, $v, $document, $withItems, $items) {
+                $saved = PurchaseOrders::save($o, $current, $v, $document);
+                if ($withItems) {
+                    PoItems::save((int) $saved[0], $items);
+                }
+
+                return $saved;
+            });
         } catch (\InvalidArgumentException $e) {
             return Reply::error($e->getMessage());
         }

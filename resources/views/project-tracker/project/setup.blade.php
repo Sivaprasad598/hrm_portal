@@ -17,7 +17,7 @@
                                        data-grace="{{ $option->grace_days }}" @checked((int) $project->project_type_id === (int) $option->id)>
                                 <span class="st-type-body">
                                     <b>{{ $option->name }}</b>
-                                    <small>{{ $option->division?->team_name ?? 'Any Division' }} · {{ $option->unitText() }}</small>
+                                    <small>{{ $option->division?->team_name ?? __('Any Division') }} · {{ $option->unitText() }}</small>
                                     <span class="st-steps">{{ $option->stages->pluck('name')->implode(' → ') }}</span>
                                 </span>
                             </label>
@@ -30,7 +30,7 @@
                     <div class="row mt-2">
                         <div class="col-md-6 st-qty">
                             <div class="form-group">
-                                <x-forms.label fieldId="planned_units" fieldLabel="Planned quantity" />
+                                <x-forms.label fieldId="planned_units" :fieldLabel="__('Planned quantity')" />
                                 <div class="input-group">
                                     <input type="number" step="any" min="0" class="form-control f-14" id="planned_units" name="planned_units" value="{{ $project->planned_units !== null ? rtrim(rtrim(number_format($project->planned_units, 2, '.', ''), '0'), '.') : '' }}" placeholder="e.g. 1200">
                                     <div class="input-group-append"><span class="input-group-text f-13" id="unit-text">{{ $type?->unitText() ?? 'units' }}</span></div>
@@ -40,7 +40,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
-                                <x-forms.label fieldId="grace_days" fieldLabel="Grace days after the deadline" />
+                                <x-forms.label fieldId="grace_days" :fieldLabel="__('Grace days after the deadline')" />
                                 <input type="number" min="0" max="365" class="form-control f-14" id="grace_days" name="grace_days" value="{{ $project->grace_days }}" placeholder="{{ $type?->grace_days ?? 0 }} (the type's)">
                                 <small class="rc-help">Empty: the type's grace days.</small>
                             </div>

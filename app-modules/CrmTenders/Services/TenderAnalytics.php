@@ -48,7 +48,7 @@ class TenderAnalytics
             'loss_reasons' => $lost->groupBy('loss_reason')->map(fn ($g, $k) => ['label' => Options::label('tender_loss_reason', $k) ?: 'Not given', 'n' => $g->count()])
                 ->sortByDesc('n')->values()->all(),
             'by_month' => $rows->groupBy(fn ($t) => Carbon::parse($t->deadline_at)->timezone(company()->timezone)->format('Y-m'))->sortKeys()
-                ->map(fn ($g, $m) => ['label' => Carbon::createFromFormat('Y-m', $m)->format('M Y'), 'total' => $g->count(), 'won' => $g->where('status', 'awarded')->count()])->values()->all(),
+                ->map(fn ($g, $m) => ['label' => Carbon::createFromFormat('Y-m', $m)->translatedFormat('M Y'), 'total' => $g->count(), 'won' => $g->where('status', 'awarded')->count()])->values()->all(),
         ];
     }
 }

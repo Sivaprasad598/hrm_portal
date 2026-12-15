@@ -126,7 +126,7 @@ class PaymentController extends MoneyController
         $this->billTo = $this->invoice ? Receivables::billTo($this->invoice) : [];
         $this->canUndo = Receivables::canUndo() && $this->payment->status === 'complete';
 
-        return $this->panel('finance-money.payment-show', 'Receipt ' . $this->payment->receipt_number);
+        return $this->panel('finance-money.payment-show', __('Receipt :v1', ['v1' => $this->payment->receipt_number]));
     }
 
     public function receipt($id)

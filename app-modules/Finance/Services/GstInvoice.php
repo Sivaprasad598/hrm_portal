@@ -118,6 +118,7 @@ class GstInvoice
                 'name' => mb_substr($name, 0, 190), 'description' => trim((string) ($row['description'] ?? '')),
                 'hsn' => strtoupper(trim((string) ($row['hsn'] ?? ''))), 'unit' => trim((string) ($row['unit'] ?? '')),
                 'qty' => $qty, 'rate' => $rate, 'gst' => $gst, 'taxable' => $taxable, 'tax' => round($taxable * $gst / 100, 2),
+                'item_id' => (int) ($row['item_id'] ?? 0) ?: null, 'po_item_id' => (int) ($row['po_item_id'] ?? 0) ?: null,   // the saved item / PO line (InvoicePo)
             ];
         }
 
@@ -167,6 +168,7 @@ class GstInvoice
                 'email' => trim((string) ($in['client_email'] ?? '')),
             ],
             'po' => trim((string) ($in['po'] ?? '')),
+            'crm_po_id' => (int) ($in['crm_po_id'] ?? 0) ?: null,
             'reverse_charge' => !empty($in['reverse_charge']),
             'intro' => trim((string) ($in['intro'] ?? '')),
             'notes' => trim((string) ($in['notes'] ?? '')),
@@ -267,14 +269,15 @@ class GstInvoice
         $d = json_decode((string) $invoice->details, true) ?: [];
         $lines = DB::table('invoice_items')->where('invoice_id', $invoice->id)->where('type', 'item')->orderBy('field_order')->get()
             ->map(fn ($i) => ['name' => $i->item_name, 'description' => $i->item_summary, 'hsn' => $i->hsn_sac_code, 'unit' => $i->unit_label,
-                'qty' => (float) $i->quantity, 'rate' => (float) $i->unit_price, 'gst' => (float) $i->gst_rate])->all();
+                'qty' => (float) $i->quantity, 'rate' => (float) $i->unit_price, 'gst' => (float) $i->gst_rate,
+                'item_id' => $i->item_id ?? null, 'po_item_id' => $i->po_item_id ?? null])->all();
 
         return [
             'title' => $d['title'] ?? 'Tax Invoice', 'lines' => $lines, 'place_of_supply' => $invoice->place_of_supply,
             'client_id' => $invoice->client_id, 'project_id' => $invoice->project_id,
             'client_name' => $d['bill_to']['name'] ?? '', 'client_address' => $d['bill_to']['address'] ?? '',
             'client_gstin' => $d['bill_to']['gstin'] ?? '', 'client_email' => $d['bill_to']['email'] ?? '',
-            'po' => $d['po'] ?? '', 'reverse_charge' => !empty($d['reverse_charge']), 'intro' => $d['intro'] ?? '', 'notes' => $d['notes'] ?? '',
+            'po' => $d['po'] ?? '', 'crm_po_id' => $invoice->crm_po_id ?? null, 'reverse_charge' => !empty($d['reverse_charge']), 'intro' => $d['intro'] ?? '', 'notes' => $d['notes'] ?? '',
             'terms' => $d['terms'] ?? '', 'bank' => $d['bank'] ?? '', 'signatory' => $d['signatory'] ?? '', 'show_stamp' => !empty($d['show_stamp']),
             'issue_date' => $invoice->issue_date, 'due_date' => $invoice->due_date,
         ];

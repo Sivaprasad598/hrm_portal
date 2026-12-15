@@ -11,7 +11,7 @@
 @php
     $f = $formData;
     $fmt = company()->date_format;
-    $date = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : '';
+    $date = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : '';
     $lines = $f['lines'] ?: [['name' => '', 'description' => '', 'hsn' => '', 'unit' => '', 'qty' => 1, 'rate' => '', 'gst' => 18]];
     $num = fn ($v) => $v === '' || $v === null ? '' : rtrim(rtrim(number_format((float) $v, 3, '.', ''), '0'), '.');
 @endphp
@@ -25,12 +25,13 @@
         </div>
         <div>
             <a href="{{ route('invoices.index') }}" class="btn btn-secondary mr-2"><i class="fa fa-list mr-1"></i>{{ __('All invoices') }}</a>
+            <a href="{{ route('finance.items.index') }}" class="btn btn-secondary mr-2 openRightModal"><i class="fa fa-list-ul mr-1"></i>{{ __('Items') }}</a>
             <a href="{{ route('invoices.settings') }}" class="btn btn-secondary openRightModal"><i class="fa fa-cog mr-1"></i>{{ __('Invoice settings') }}</a>
         </div>
     </div>
 
     @if (!$settings->gstin)
-        <div class="iv-alert"><i class="fa fa-exclamation-triangle mr-1"></i>The company's GSTIN is not set, so it prints as "Not set".
+        <div class="iv-alert"><i class="fa fa-exclamation-triangle mr-1"></i>{{ __('The company\'s GSTIN is not set, so it prints as "Not set".') }}
             <a href="{{ route('invoices.settings') }}" class="openRightModal">{{ __('Add it in Invoice settings') }}</a>.</div>
     @endif
 
@@ -46,7 +47,7 @@
                         <label>{{ __('Type') }}</label>
                         <div class="iv-seg">
                             @foreach (\AppModules\Finance\Services\GstInvoice::TITLES as $t)
-                                <label class="{{ $f['title'] === $t ? 'active' : '' }}"><input type="radio" name="title" value="{{ $t }}" @checked($f['title'] === $t)>{{ $t }}</label>
+                                <label class="{{ $f['title'] === $t ? 'active' : '' }}"><input type="radio" name="title" value="{{ $t }}" @checked($f['title'] === $t)>{{ __t($t) }}</label>
                             @endforeach
                         </div>
                     </div>
@@ -65,8 +66,17 @@
                             @foreach ($projects as $p)<option value="{{ $p->id }}" @selected((int) $f['project_id'] === (int) $p->id)>{{ $p->project_name }}</option>@endforeach
                         </select>
                     </div>
+                    @if ($poOptions)
+                        <div class="col-12 form-group">
+                            <label for="iv_crmpo">{{ __('Client PO') }}</label>
+                            <select class="form-control select-picker" id="iv_crmpo" name="crm_po_id" data-live-search="true" data-size="8" data-show-subtext="true">
+                                <option value="">{{ __('No PO') }}</option>
+                            </select>
+                            <div class="iv-po-card" id="iv-po-card" style="display: none"></div>
+                        </div>
+                    @endif
                     <div class="col-12 form-group">
-                        <label for="iv_po">{{ __('PO / reference (optional)') }}</label>
+                        <label for="iv_po">{{ $poOptions ? __('PO reference printed on the invoice') : __('PO / reference (optional)') }}</label>
                         <input type="text" class="form-control" id="iv_po" name="po" value="{{ $f['po'] }}" maxlength="80" placeholder="{{ __('e.g. PO-4521 dated 02-11-2026') }}">
                     </div>
                 </div>
@@ -99,7 +109,7 @@
                 <div class="form-group mb-1">
                     <label for="iv_pos">{{ __('Place of supply') }}</label>
                     <select class="form-control select-picker" id="iv_pos" name="place_of_supply" data-live-search="true" data-size="8">
-                        @foreach ($states as $code => $name)<option value="{{ $code }}" data-subtext="{{ $code }}" @selected((string) $f['place_of_supply'] === (string) $code)>{{ $name }}</option>@endforeach
+                        @foreach ($states as $code => $name)<option value="{{ $code }}" data-subtext="{{ $code }}" @selected((string) $f['place_of_supply'] === (string) $code)>{{ __t($name) }}</option>@endforeach
                     </select>
                     <small class="lg-hint" id="iv-taxkind"></small>
                 </div>
@@ -113,8 +123,12 @@
                         <div class="iv-line">
                             <div class="iv-line-top">
                                 <input type="text" class="form-control iv-name" data-f="name" value="{{ $l['name'] }}" placeholder="{{ __('Item / service') }}" maxlength="190">
+                                <button type="button" class="it-pick" title="{{ __('Pick from the list') }}"><i class="fa fa-chevron-down"></i></button>
+                                <button type="button" class="it-keep" title="{{ __('Save this line to the item list') }}"><i class="far fa-bookmark"></i></button>
                                 <button type="button" class="iv-del" title="{{ __('Remove the line') }}"><i class="fa fa-times"></i></button>
                             </div>
+                            <input type="hidden" data-f="item_id" value="{{ $l['item_id'] ?? '' }}"><input type="hidden" data-f="po_item_id" value="{{ $l['po_item_id'] ?? '' }}">
+                            <div class="iv-po-chip"></div>
                             <textarea class="form-control iv-desc" data-f="description" rows="1" placeholder="{{ __('Details (optional)') }}">{{ $l['description'] }}</textarea>
                             <div class="iv-line-grid">
                                 <div><label>{{ __('HSN/SAC') }}</label><input type="text" class="form-control" data-f="hsn" value="{{ $l['hsn'] }}" maxlength="8" placeholder="998313"></div>
@@ -131,7 +145,7 @@
                     @endforeach
                 </div>
                 <a href="javascript:;" id="iv-add" class="f-13"><i class="fa fa-plus mr-1"></i>{{ __('Add a line') }}</a>
-                <p class="lg-hint mb-0 mt-2">Common SAC codes: 998313 IT consulting / software, 998331 mapping &amp; surveying, 998346 engineering drawing, 998399 other technical services.</p>
+                <p class="lg-hint mb-0 mt-2">{{ __('Common SAC codes: 998313 IT consulting / software, 998331 mapping & surveying, 998346 engineering drawing, 998399 other technical services.') }}</p>
             </div>
 
             <div class="lg-card">
@@ -143,7 +157,7 @@
                     <div class="form-group"><label for="iv_terms">{{ __('Terms') }}</label><textarea class="form-control" id="iv_terms" name="terms" rows="3">{{ $f['terms'] }}</textarea></div>
                     <div class="form-group"><label for="iv_notes">{{ __('Notes') }}</label><textarea class="form-control" id="iv_notes" name="notes" rows="2">{{ $f['notes'] }}</textarea></div>
                     <div class="form-group"><label for="iv_sign">{{ __('Signatory') }}</label><input type="text" class="form-control" id="iv_sign" name="signatory" value="{{ $f['signatory'] }}" maxlength="120" placeholder="{{ __('Name of the authorised signatory') }}"></div>
-                    <label class="lg-check f-13"><input type="checkbox" name="show_stamp" value="1" @checked($f['show_stamp'])> Print the company's sign and stamp</label>
+                    <label class="lg-check f-13"><input type="checkbox" name="show_stamp" value="1" @checked($f['show_stamp'])> {{ __('Print the company\'s sign and stamp') }}</label>
                 </div>
             </div>
 
@@ -285,8 +299,8 @@
         $('#iv-draft').on('click', function () { save('draft'); });
         $('#iv-issue').on('click', function () {
             Swal.fire({
-                title: 'Issue this invoice?', text: 'It gets the next number for its financial year and cannot be edited after that.',
-                icon: 'question', showCancelButton: true, confirmButtonText: 'Issue', cancelButtonText: 'Not yet', reverseButtons: true,
+                title: {!! json_encode(__('Issue this invoice?')) !!}, text: {!! json_encode(__('It gets the next number for its financial year and cannot be edited after that.')) !!},
+                icon: 'question', showCancelButton: true, confirmButtonText: {!! json_encode(__('Issue')) !!}, cancelButtonText: {!! json_encode(__('Not yet')) !!}, reverseButtons: true,
                 customClass: {confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false
             }).then(function (res) { if (res.isConfirmed) { save('issue'); } });
         });
@@ -294,4 +308,5 @@
         refresh();
     })();
 </script>
+@include('finance-items.invoice-js')
 @endpush

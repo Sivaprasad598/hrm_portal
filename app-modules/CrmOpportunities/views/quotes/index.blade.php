@@ -49,7 +49,7 @@
                             <td><span class="op-stage" style="--c: {{ Quotes::STATUSES[$r->status][1] }}">{{ __t(Quotes::label($r->status)) }}</span></td>
                             <td class="text-right text-nowrap">{{ $r->currency }} {{ number_format((float) $r->value, 2) }}<div class="crm-muted">{{ number_format((float) $r->total, 2) }}</div></td>
                             @if ($margins)<td class="text-right">{{ rtrim(rtrim(number_format((float) $r->discount_pct, 2), '0'), '.') }}%<div class="crm-muted">{{ $r->margin_pct !== null ? rtrim(rtrim(number_format((float) $r->margin_pct, 2), '0'), '.') . '%' : '--' }}</div></td>@endif
-                            <td class="text-nowrap">{{ $r->validity_date ? \Carbon\Carbon::parse($r->validity_date)->format($fmt) : '--' }}</td>
+                            <td class="text-nowrap">{{ $r->validity_date ? \Carbon\Carbon::parse($r->validity_date)->translatedFormat($fmt) : '--' }}</td>
                             <td>{{ $r->prepared_name ?: '--' }}</td>
                         </tr>
                     @empty

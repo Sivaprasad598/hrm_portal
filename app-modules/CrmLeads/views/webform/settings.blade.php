@@ -1,9 +1,8 @@
 @include('crm::partials.styles')
 @php $on = ($settings['webform.enabled'] ?? '0') === '1'; @endphp
 <div class="crm-panel" id="ld-webform">
-    <div class="crm-panel-head"><h4>{{ __('Website enquiry form') }}</h4><span class="crm-badge" data-v="{{ $on ? 'active' : '' }}">{{ $on ? 'On' : __('Off') }}</span></div>
-    <p class="crm-muted">A public form for the company website. Each enquiry becomes a New lead (source "Website enquiry") for the service line's default owner,
-        else the owner below, else a Sales Manager, who is told in the bell. An enquiry from an email already on an open lead is added to that lead.</p>
+    <div class="crm-panel-head"><h4>{{ __('Website enquiry form') }}</h4><span class="crm-badge" data-v="{{ $on ? 'active' : '' }}">{{ $on ? __('On') : __('Off') }}</span></div>
+    <p class="crm-muted">{{ __('A public form for the company website. Each enquiry becomes a New lead (source "Website enquiry") for the service line\'s default owner, else the owner below, else a Sales Manager, who is told in the bell. An enquiry from an email already on an open lead is added to that lead.') }}</p>
 
     <form id="ld-webform-form" class="crm-form" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.leads.webform.save') }}', {panel: '{{ route('crm.leads.webform') }}'})">
         @csrf
@@ -24,17 +23,16 @@
         <div class="form-group">
             <label>{{ __('Link') }}</label>
             <input type="text" class="form-control" readonly value="{{ $url }}" onclick="this.select()">
-            <span class="crm-help">Put it on the website as a link, or inside a page:
+            <span class="crm-help">{{ __('Put it on the website as a link, or inside a page:') }}
                 <code>&lt;iframe src="{{ $url }}" style="width:100%;height:760px;border:0"&gt;&lt;/iframe&gt;</code></span>
         </div>
         <label class="d-flex align-items-center mb-3" style="gap: 8px"><input type="checkbox" name="new_key" value="1"> {{ __('Make a new link (the old one stops working)') }}</label>
         @if (\App\Support\SchemaCache::hasColumn('crm_leads', 'utm_source'))
             <div class="crm-section">{{ __('Tracking') }}</div>
-            <p class="crm-help mb-3">{{ __('Ads and campaigns: add') }} <code>?utm_source=google&amp;utm_campaign=gis-dec</code> to the link and each enquiry keeps where it came from
-                (Sales Dashboard -> Lead source quality -> {{ __('Website ad source).') }}</p>
+            <p class="crm-help mb-3">{{ __('Ads and campaigns: add') }} <code>?utm_source=google&amp;utm_campaign=gis-dec</code> {{ __('to the link and each enquiry keeps where it came from (Sales Dashboard -> Lead source quality -> Website ad source).') }}</p>
             <div class="crm-section">{{ __('Automatic thank-you email') }}</div>
             <label class="d-flex align-items-center mb-2" style="gap: 8px"><input type="checkbox" name="ack_enabled" value="1" @checked(($settings['webform.ack_enabled'] ?? '0') === '1')>
-                Send the person who writes in a thank-you email (through the portal's mail settings)</label>
+                {{ __('Send the person who writes in a thank-you email (through the portal\'s mail settings)') }}</label>
             <div class="form-group">
                 <label for="wf-ack-subject">{{ __('Subject') }}</label>
                 <input type="text" name="ack_subject" id="wf-ack-subject" class="form-control" maxlength="191" value="{{ $settings['webform.ack_subject'] ?? '' }}">
@@ -42,7 +40,7 @@
             <div class="form-group">
                 <label for="wf-ack-body">{{ __('Message') }}</label>
                 <textarea name="ack_body" id="wf-ack-body" class="form-control" rows="6">{{ $settings['webform.ack_body'] ?? '' }}</textarea>
-                <span class="crm-help">Fields: {first_name}, {name}, {company}, {service_line}, {my_company}</span>
+                <span class="crm-help">{{ __('Fields:') }} {first_name}, {name}, {company}, {service_line}, {my_company}</span>
             </div>
         @endif
         <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14"><i class="fa fa-check mr-1"></i>{{ __('Save') }}</button>

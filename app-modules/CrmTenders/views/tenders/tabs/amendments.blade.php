@@ -3,9 +3,9 @@
 <ul class="crm-timeline mb-2">
     @forelse ($corrigenda as $c)
         <li><span class="crm-dot"></span>
-            <div class="crm-when">{{ \Carbon\Carbon::parse($c->issued_on)->format('d M Y') }}{{ $c->number ? ' · No. ' . $c->number : '' }} · {{ $c->by_name }}</div>
+            <div class="crm-when">{{ \Carbon\Carbon::parse($c->issued_on)->translatedFormat('d M Y') }}{{ $c->number ? ' · No. ' . $c->number : '' }} · {{ $c->by_name }}</div>
             <div class="crm-what">{{ $c->summary }}</div>
-            @if ($c->new_deadline_at)<span class="crm-next"><i class="fa fa-clock mr-1"></i>{{ __('Deadline :v1 →', ['v1' => \Carbon\Carbon::parse($c->old_deadline_at)->timezone($tz)->format('d M, H:i')]) }} <b>{{ \Carbon\Carbon::parse($c->new_deadline_at)->timezone($tz)->format('d M Y, H:i') }}</b></span>@endif
+            @if ($c->new_deadline_at)<span class="crm-next"><i class="fa fa-clock mr-1"></i>{{ __('Deadline :v1 →', ['v1' => \Carbon\Carbon::parse($c->old_deadline_at)->timezone($tz)->translatedFormat('d M, H:i')]) }} <b>{{ \Carbon\Carbon::parse($c->new_deadline_at)->timezone($tz)->translatedFormat('d M Y, H:i') }}</b></span>@endif
         </li>
     @empty
         <li class="crm-muted">{{ __('None.') }}</li>
@@ -26,8 +26,8 @@
 <div class="crm-section mt-3">{{ __('Pre-bid queries (:v1 · :v2 unanswered)', ['v1' => $queries->count(), 'v2' => $queries->whereNull('answer')->count()]) }}</div>
 @forelse ($queries as $q)
     <div class="crm-card p-3 mb-2 f-13">
-        <div><b>Q</b> ({{ \Carbon\Carbon::parse($q->asked_on)->format('d M') }}): {{ $q->question }}</div>
-        @if ($q->answer)<div class="mt-1 text-success"><b>A</b> ({{ \Carbon\Carbon::parse($q->answered_on)->format('d M') }}): {{ $q->answer }}</div>
+        <div><b>Q</b> ({{ \Carbon\Carbon::parse($q->asked_on)->translatedFormat('d M') }}): {{ $q->question }}</div>
+        @if ($q->answer)<div class="mt-1 text-success"><b>A</b> ({{ \Carbon\Carbon::parse($q->answered_on)->translatedFormat('d M') }}): {{ $q->answer }}</div>
         @elseif ($canEdit)
             <form class="d-flex mt-2 tn-answer" style="gap: 8px" id="tn-ans-{{ $q->id }}" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.tenders.queries.save', $t->id) }}', {panel: '{{ $tabUrl('amendments') }}'})">
                 @csrf<input type="hidden" name="id" value="{{ $q->id }}"><input type="hidden" name="question" value="{{ $q->question }}"><input type="hidden" name="asked_on" value="{{ $q->asked_on }}">

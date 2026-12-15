@@ -9,7 +9,7 @@
     $fmt = company()->date_format;
     $self = route('crm.opportunities.show', $o->id);
     $tabUrl = fn ($x) => $self . '?tab=' . $x;
-    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : null;
+    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : null;
     $money = fn ($v) => $v !== null ? $o->currency . ' ' . number_format((float) $v, 2) : null;
     $kv = function (array $pairs) { $out = '<dl class="op-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '') { $out .= '<dt>' . e(__t($k)) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
     $open = in_array($o->stage, Opportunities::OPEN, true);
@@ -24,7 +24,7 @@
         @if (Route::has('crm-ai.brief'))<a href="{{ route('crm-ai.brief', ['opportunity', $o->id]) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-magic mr-1"></i>{{ __('Brief me') }}</a>@endif
         @if ($canEdit)<a href="{{ route('crm.opportunities.edit', $o->id) }}" class="btn btn-outline-secondary btn-sm {{ Route::has('crm-ai.brief') ? '' : 'ml-auto' }}" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>@endif
     </div>
-    <div class="crm-muted mb-3">{{ $o->number }} · {{ Options::label('opportunity_type', $o->opp_type) }} · {{ $o->client_name ?: '--' }} · Owner {{ $o->owner_name ?: '--' }}
+    <div class="crm-muted mb-3">{{ $o->number }} · {{ Options::show('opportunity_type', $o->opp_type) }} · {{ $o->client_name ?: '--' }} · Owner {{ $o->owner_name ?: '--' }}
         @if ($lead) · Lead <a href="{{ route('crm.leads.show', $lead->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $lead->number }}</a>@endif
         @if ($tender && Route::has('crm.tenders.show')) · Tender <a href="{{ route('crm.tenders.show', $tender->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $tender->number }}</a>@endif
         @if ($parent) · Part of <a href="{{ route('crm.opportunities.show', $parent->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $parent->number }}</a>@endif
@@ -34,19 +34,19 @@
         <div class="op-banner is-late"><i class="fa fa-clock"></i><span>{{ __('Next step overdue since :v1: :v2', ['v1' => $d($o->next_step_date), 'v2' => $o->next_step]) }}</span></div>
     @endif
     @if ($o->stage === 'solve' && $review && $review->status === 'pending')
-        <div class="op-banner is-pending"><i class="fa fa-hourglass-half"></i><span>{{ __('Technical review with :v1 since :v2.', ['v1' => $review->reviewer_name ?: 'the reviewer', 'v2' => \Carbon\Carbon::parse($review->created_at)->timezone($tz)->format('d M')]) }}</span>
+        <div class="op-banner is-pending"><i class="fa fa-hourglass-half"></i><span>{{ __('Technical review with :v1 since :v2.', ['v1' => $review->reviewer_name ?: __('the reviewer'), 'v2' => \Carbon\Carbon::parse($review->created_at)->timezone($tz)->translatedFormat('d M')]) }}</span>
             @if ($canReview)<a href="#" class="btn btn-primary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel('{{ $tabUrl('review') }}')">{{ __('Record the review') }}</a>@endif</div>
     @endif
     @if ($o->stage === 'closed_won')
-        <div class="op-banner is-ok"><i class="fa fa-trophy"></i><span>Won {{ $o->closed_at ? \Carbon\Carbon::parse($o->closed_at)->timezone($tz)->format('d M Y') : '' }}
+        <div class="op-banner is-ok"><i class="fa fa-trophy"></i><span>Won {{ $o->closed_at ? \Carbon\Carbon::parse($o->closed_at)->timezone($tz)->translatedFormat('d M Y') : '' }}
             · {{ $money($o->estimated_value) }}{{ $o->award_reference ? ' · ' . $o->award_reference : '' }}.
             @if ($o->pending_po && !Route::has('crm.pos.create')) The purchase order and project hand-off follow when Purchase Orders is switched on.@endif</span>
             @if ($o->pending_po && Route::has('crm.pos.create') && \AppModules\CrmPurchaseOrders\Services\PoAccess::canAdd())
                 <a href="{{ route('crm.pos.create', ['opportunity' => $o->id]) }}" class="btn btn-primary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-file-signature mr-1"></i>{{ __('Record PO') }}</a>
             @elseif ($o->pending_po && Route::has('crm.pos.create'))<span class="crm-muted">{{ __('Waiting for the PO.') }}</span>@endif</div>
     @elseif ($o->stage === 'closed_lost')
-        <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>Lost: {{ Options::label('opportunity_loss_reason', $o->loss_reason) }}{{ $o->competitor ? ' · to ' . $o->competitor : '' }}{{ $o->loss_note ? ' · ' . $o->loss_note : '' }}
-            {{ $o->reengage_date ? ' · re-engage ' . $d($o->reengage_date) : '' }}</span></div>
+        <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>Lost: {{ Options::show('opportunity_loss_reason', $o->loss_reason) }}{{ $o->competitor ? ' · to ' . $o->competitor : '' }}{{ $o->loss_note ? ' · ' . $o->loss_note : '' }}
+            {{ $o->reengage_date ? ' · ' . __('re-engage') . ' ' . $d($o->reengage_date) : '' }}</span></div>
     @endif
     @if (Route::has('crm.pos.show') && ($pos = \AppModules\CrmPurchaseOrders\Services\PurchaseOrders::forOpportunity((int) $o->id))->count())
         <div class="op-banner is-info"><i class="fa fa-file-signature"></i><span>{{ $pos->count() === 1 ? 'PO' : __('POs') }}:
@@ -64,7 +64,7 @@
             @endforeach
             @if ($canEdit && $open)
                 <a href="{{ $latest && !in_array($latest->status, Quotes::EDITABLE, true) ? route('crm.quotes.show', $latest->id) : ($latest ? route('crm.quotes.edit', $latest->id) : route('crm.quotes.create', ['opportunity' => $o->id])) }}"
-                   class="btn btn-sm btn-outline-secondary ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-file-invoice mr-1"></i>{{ $latest ? 'Quote ' . $latest->number : __('Prepare quote') }}</a>
+                   class="btn btn-sm btn-outline-secondary ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-file-invoice mr-1"></i>{{ $latest ? __('Quote') . ' ' . $latest->number : __('Prepare quote') }}</a>
             @endif
         </div>
     @endif
@@ -90,7 +90,7 @@
                 {!! $kv(['Account' => $o->client_name ? $o->client_name . ($o->client_code ? ' (' . $o->client_code . ')' : '') : null,
                     'Primary contact' => $contacts[$o->contact_id] ?? null, 'Decision maker' => $contacts[$o->decision_maker_id] ?? null,
                     'Other contacts' => collect(explode(',', (string) $o->other_contact_ids))->map(fn ($id) => $contacts[$id] ?? null)->filter()->implode(', ') ?: null,
-                    'Service line' => Opportunities::lineLabel($o->service_line), 'Procurement' => Options::label('procurement_type', $o->procurement_type),
+                    'Service line' => Opportunities::lineLabel($o->service_line), 'Procurement' => Options::show('procurement_type', $o->procurement_type),
                     'Location' => $o->location, 'Competitor' => $o->competitor]) !!}
                 @if ($children->count())
                     <div class="crm-section mt-3">{{ __('Expansions / change orders') }}</div>
@@ -100,7 +100,7 @@
             <div class="col-lg-5">
                 <div class="crm-section">{{ __('Value and dates') }}</div>
                 {!! $kv(['Estimated value' => $money($o->estimated_value), 'Rate to INR' => $o->currency !== 'INR' ? $o->exchange_rate : null,
-                    'Probability' => $o->probability . '%', 'Expected revenue' => $money(Opportunities::expected($o)), 'Budget' => Options::label('budget_status', $o->budget_status),
+                    'Probability' => $o->probability . '%', 'Expected revenue' => $money(Opportunities::expected($o)), 'Budget' => Options::show('budget_status', $o->budget_status),
                     'Expected close' => $d($o->expected_close_date), 'Expected start' => $d($o->expected_start_date),
                     'Next step' => $o->next_step ? $o->next_step . ($o->next_step_date ? ' · ' . $d($o->next_step_date) : '') : null]) !!}
                 <div class="crm-section mt-3">{{ __('People') }}</div>
@@ -111,7 +111,7 @@
                         <a href="{{ route('crm.opportunities.create', ['parent' => $o->id]) }}" class="btn btn-outline-secondary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-plus mr-1"></i>{{ __('Expansion / change order') }}</a>
                     @endif
                     @if ($canEdit && \AppModules\CrmOpportunities\Services\OppAccess::isManager())
-                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.opportunities.destroy', $o->id) }}', 'The opportunity is removed from the pipeline.')">{{ __('Remove') }}</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.opportunities.destroy', $o->id) }}', '{{ __('The opportunity is removed from the pipeline.') }}')">{{ __('Remove') }}</button>
                     @endif
                 </div>
             </div>
@@ -147,7 +147,7 @@
         <ul class="crm-timeline">
             @foreach ($progress as $p)
                 <li><span class="crm-dot"></span>
-                    <div class="crm-when">{{ \Carbon\Carbon::parse($p->created_at)->timezone($tz)->format('d M Y, H:i') }} · {{ $p->by_name ?: __('System') }}</div>
+                    <div class="crm-when">{{ \Carbon\Carbon::parse($p->created_at)->timezone($tz)->translatedFormat('d M Y, H:i') }} · {{ $p->by_name ?: __('System') }}</div>
                     <div class="crm-what">@if ($p->from_stage && $p->from_stage !== $p->to_stage){{ __t(Opportunities::label($p->from_stage)) }} → @endif<b>{{ __t(Opportunities::label($p->to_stage)) }}</b>{{ $p->note ? ' · ' . $p->note : '' }}</div>
                 </li>
             @endforeach

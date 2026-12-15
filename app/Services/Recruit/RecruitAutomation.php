@@ -56,7 +56,7 @@ class RecruitAutomation
     {
         [$label, $class] = self::STATES[$state] ?? [ucfirst($state), 'secondary'];
 
-        return '<span class="badge badge-' . $class . '">' . e($label) . '</span>';
+        return '<span class="badge badge-' . $class . '">' . e(__t($label)) . '</span>';
     }
 
     /** The plan rounds of an application, each with its latest interview. */

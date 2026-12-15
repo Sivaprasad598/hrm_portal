@@ -19,10 +19,10 @@ $viewTasksPermission = user()->permission('view_tasks');
                         <select class="form-control select-picker change-status height-35">
                             @foreach ($projectStatus as $status)
                                 <option
-                                data-content="<i class='fa fa-circle mr-1 f-15' style='color:{{$status->color}}'></i>{{ $status->status_name == 'finished' ? $status->alias : $status->status_name }}"
+                                data-content="<i class='fa fa-circle mr-1 f-15' style='color:{{$status->color}}'></i>{{ __t($status->status_name == 'finished' ? $status->alias : $status->status_name) }}"
                                 @if ($project->status == $status->status_name)
                                 {{ __('selected') }} @endif
-                                value="{{$status->status_name}}"> {{ $status->status_name }}
+                                value="{{$status->status_name}}"> {{ __t($status->status_name) }}
                                 </option>
                             @endforeach
                         </select>
@@ -30,7 +30,7 @@ $viewTasksPermission = user()->permission('view_tasks');
                         @foreach ($projectStatus as $status)
                             @if ($project->status == $status->status_name)
                                 <div class="bg-white p-2 border rounded">
-                                    <i class='fa fa-circle mr-2' style="color:{{$status->color}}"></i>{{ $status->status_name }}
+                                    <i class='fa fa-circle mr-2' style="color:{{$status->color}}"></i>{{ __t($status->status_name) }}
                                 </div>
                             @endif
                         @endforeach

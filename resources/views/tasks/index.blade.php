@@ -32,7 +32,7 @@ $recurringTaskPermission = user()->permission('manage_recurring_task');
                     <option value="not finished">@lang('modules.tasks.hideCompletedTask')</option>
                     <option {{ request('status') == 'all' ? 'selected' : '' }} value="all">@lang('app.all')</option>
                     @foreach ($taskBoardStatus as $status)
-                        <option value="{{ $status->id }}">{{ $status->slug == 'completed' || $status->slug == 'incomplete' ? __('app.' . $status->slug) : $status->column_name }}</option>
+                        <option value="{{ $status->id }}">{{ $status->slug == 'completed' || $status->slug == 'incomplete' ? __('app.' . $status->slug) : __t($status->column_name) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -279,7 +279,7 @@ $recurringTaskPermission = user()->permission('manage_recurring_task');
                     <select name="status" class="form-control select-picker">
                         @foreach ($taskBoardStatus as $status)
                             @if ($status->slug != 'waiting_approval' && $status->slug != 'on_hold')
-                                <option value="{{ $status->id }}">{{ $status->slug == 'completed' || $status->slug == 'incomplete' ? __('app.' . $status->slug) : $status->column_name }}</option>
+                                <option value="{{ $status->id }}">{{ $status->slug == 'completed' || $status->slug == 'incomplete' ? __('app.' . $status->slug) : __t($status->column_name) }}</option>
                             @endif
                         @endforeach
                     </select>

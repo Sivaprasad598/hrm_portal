@@ -23,16 +23,21 @@ class RecruitSetting extends Model
 
     protected $guarded = ['id'];
 
-    protected $hidden = ['imap_password', 'api_key_hash'];
+    protected $hidden = ['imap_password', 'ms_client_secret', 'api_key_hash'];
 
     protected $casts = [
         'mailbox_enabled' => 'boolean',
         'mail_require_attachment' => 'boolean',
         'api_enabled' => 'boolean',
         'ai_autofill' => 'boolean',
+        'careers_enabled' => 'boolean',
+        'careers_show_salary' => 'boolean',
         'mail_last_fetched_at' => 'datetime',
         'api_key_created_at' => 'datetime',
     ];
+
+    /** How the careers mailbox is read. Microsoft 365 takes no passwords, so it has its own way. */
+    public const MAIL_PROVIDERS = ['imap' => 'Gmail or other mail server', 'microsoft' => 'Microsoft 365 (Outlook)'];
 
     public const ENCRYPTIONS = ['ssl' => 'SSL (port 993)', 'tls' => 'TLS', 'starttls' => 'STARTTLS (port 143)', 'notls' => 'None'];
 
@@ -52,7 +57,7 @@ class RecruitSetting extends Model
 
         if (!$setting->exists) {
             $setting->fill([
-                'imap_host' => 'imap.gmail.com', 'imap_port' => 993, 'imap_encryption' => 'ssl', 'imap_folder' => 'INBOX',
+                'mail_provider' => 'imap', 'imap_host' => 'imap.gmail.com', 'imap_port' => 993, 'imap_encryption' => 'ssl', 'imap_folder' => 'INBOX',
                 'mail_keywords' => self::DEFAULT_KEYWORDS, 'mail_ignore_senders' => self::DEFAULT_IGNORE,
                 'rejection_reasons' => self::DEFAULT_REJECTION_REASONS, 'interview_rounds' => self::DEFAULT_ROUNDS,
                 'scorecard_questions' => self::DEFAULT_QUESTIONS, 'ai_autofill' => true, 'mail_lookback_days' => 7,
@@ -62,14 +67,34 @@ class RecruitSetting extends Model
         return $setting;
     }
 
+    public function usesMicrosoft(): bool
+    {
+        return $this->mail_provider === 'microsoft';
+    }
+
     public function password(): ?string
     {
-        if (!$this->imap_password) {
+        return $this->decrypted('imap_password');
+    }
+
+    public function microsoftSecret(): ?string
+    {
+        return $this->decrypted('ms_client_secret');
+    }
+
+    public function setMicrosoftSecret(?string $plain): void
+    {
+        $this->ms_client_secret = $plain ? Crypt::encryptString($plain) : null;
+    }
+
+    private function decrypted(string $column): ?string
+    {
+        if (!$this->$column) {
             return null;
         }
 
         try {
-            return Crypt::decryptString($this->imap_password);
+            return Crypt::decryptString($this->$column);
         } catch (DecryptException) {
             return null;   // written under another APP_KEY - treat as not set
         }
@@ -82,7 +107,15 @@ class RecruitSetting extends Model
 
     public function mailboxReady(): bool
     {
-        return $this->mailbox_enabled && $this->imap_host && $this->imap_username && $this->password();
+        return $this->mailbox_enabled && $this->mailboxDetails();
+    }
+
+    /** Everything needed to connect is saved. */
+    public function mailboxDetails(): bool
+    {
+        return $this->imap_username && ($this->usesMicrosoft()
+            ? $this->ms_tenant_id && $this->ms_client_id && $this->microsoftSecret()
+            : $this->imap_host && $this->password());
     }
 
     /** A new website API key: saved as a hash, returned in full this once. */

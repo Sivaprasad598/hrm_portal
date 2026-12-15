@@ -15,27 +15,27 @@
                         </div>
                     @else
                         <div class="col-md-6">
-                            <x-forms.select fieldId="new_status" fieldLabel="New Status" fieldName="status" :fieldRequired="true">
+                            <x-forms.select fieldId="new_status" :fieldLabel="__('New Status')" fieldName="status" :fieldRequired="true">
                                 @foreach ($choices as $status)
-                                    <option value="{{ $status }}">{{ $status === 'available' && $asset->status === 'repair' ? 'Available (repaired)' : \App\Models\Asset::STATUSES[$status][0] }}</option>
+                                    <option value="{{ $status }}">{{ $status === 'available' && $asset->status === 'repair' ? __('Available (repaired)') : \App\Models\Asset::STATUSES[$status][0] }}</option>
                                 @endforeach
                             </x-forms.select>
                         </div>
                         {{-- Into repair: who has it. Out of repair: when it came back and what it cost. --}}
                         <div class="col-md-6 st-into-repair d-none">
-                            <x-forms.text fieldId="st_vendor" fieldLabel="Repair Vendor" fieldName="vendor" />
+                            <x-forms.text fieldId="st_vendor" :fieldLabel="__('Repair Vendor')" fieldName="vendor" />
                         </div>
                         <div class="col-md-6 st-into-repair d-none">
-                            <x-forms.datepicker fieldId="st_sent_on" fieldLabel="Sent On" fieldName="sent_on"
+                            <x-forms.datepicker fieldId="st_sent_on" :fieldLabel="__('Sent On')" fieldName="sent_on"
                                 :fieldValue="now(company()->timezone)->format(company()->date_format)" :fieldPlaceholder="__('placeholders.date')" />
                         </div>
                         @if ($asset->status === 'repair')
                             <div class="col-md-6 st-out-repair">
-                                <x-forms.datepicker fieldId="st_completed_on" fieldLabel="Repair Completed On" fieldName="completed_on"
+                                <x-forms.datepicker fieldId="st_completed_on" :fieldLabel="__('Repair Completed On')" fieldName="completed_on"
                                     :fieldValue="now(company()->timezone)->format(company()->date_format)" :fieldPlaceholder="__('placeholders.date')" />
                             </div>
                             <div class="col-md-6 st-out-repair">
-                                <x-forms.number fieldId="st_cost" fieldLabel="Repair Cost" fieldName="cost" />
+                                <x-forms.number fieldId="st_cost" :fieldLabel="__('Repair Cost')" fieldName="cost" />
                             </div>
                         @endif
                         @if ($asset->status === 'assigned')
@@ -46,8 +46,8 @@
                             </div>
                         @endif
                         <div class="col-12">
-                            <x-forms.textarea fieldId="status_notes" fieldLabel="Notes" fieldName="notes"
-                                fieldPlaceholder="Repair vendor and cost, how it was lost, disposal details" />
+                            <x-forms.textarea fieldId="status_notes" :fieldLabel="__('Notes')" fieldName="notes"
+                                :fieldPlaceholder="__('Repair vendor and cost, how it was lost, disposal details')" />
                         </div>
                     @endif
                 </div>

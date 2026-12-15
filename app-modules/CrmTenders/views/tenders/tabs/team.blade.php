@@ -10,8 +10,8 @@
         @endif
         <span class="{{ $k->status === 'done' ? 'text-lightest' : '' }}" style="{{ $k->status === 'done' ? 'text-decoration: line-through' : '' }}">{{ $k->title }}</span>
         <span class="crm-muted">· {{ $k->assignee_name ?: '--' }}</span>
-        @if ($k->due_date)<span class="{{ $late ? 'text-danger f-w-500' : 'crm-muted' }}">· by {{ \Carbon\Carbon::parse($k->due_date)->format('d M') }}{{ $late ? ' (late)' : '' }}</span>@endif
-        @if ($canEdit)<a href="#" class="crm-muted ml-auto" onclick="event.preventDefault(); crmDelete('{{ route('crm.tenders.tasks.destroy', [$t->id, $k->id]) }}', 'Remove this task.', '{{ $tabUrl('team') }}')"><i class="fa fa-times"></i></a>@endif
+        @if ($k->due_date)<span class="{{ $late ? 'text-danger f-w-500' : 'crm-muted' }}">· by {{ \Carbon\Carbon::parse($k->due_date)->translatedFormat('d M') }}{{ $late ? ' (' . __('late') . ')' : '' }}</span>@endif
+        @if ($canEdit)<a href="#" class="crm-muted ml-auto" onclick="event.preventDefault(); crmDelete('{{ route('crm.tenders.tasks.destroy', [$t->id, $k->id]) }}', '{{ __('Remove this task.') }}', '{{ $tabUrl('team') }}')"><i class="fa fa-times"></i></a>@endif
     </div>
 @empty
     <p class="crm-muted">{{ __('No tasks yet. Give each document to someone with a date; they see it on their My Day.') }}</p>
@@ -21,7 +21,7 @@
         @csrf
         <div class="col-md-4 form-group"><label>{{ __('Document') }}</label>
             <select name="document" class="form-control"><option value="">-- {{ __('other task') }} --</option>
-                @foreach (Options::pairs('tender_document') as $dk => $dv)<option value="{{ $dk }}">{{ $dv }}</option>@endforeach</select></div>
+                @foreach (Options::choices('tender_document') as $dk => $dv)<option value="{{ $dk }}">{{ $dv }}</option>@endforeach</select></div>
         <div class="col-md-4 form-group"><label>{{ __('Task') }}</label><input type="text" name="title" class="form-control" maxlength="191" placeholder="{{ __('Empty = Prepare: the document') }}"></div>
         <div class="col-md-2 form-group"><label>{{ __('Who') }} <sup>*</sup></label>
             <select name="assignee_id" class="form-control"><option value="">--</option>@foreach ($staffList as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach</select></div>

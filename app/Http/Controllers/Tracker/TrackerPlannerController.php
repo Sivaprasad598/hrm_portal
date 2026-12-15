@@ -95,7 +95,7 @@ class TrackerPlannerController extends TrackerBaseController
             ->groupBy('wk', 'division')->get();
         $weekKeys = collect(range(0, 11))->map(fn ($i) => $since->copy()->addWeeks($i));
         $this->hoursChart = [
-            'labels' => $weekKeys->map(fn ($w) => $w->format('d M'))->all(),
+            'labels' => $weekKeys->map(fn ($w) => $w->translatedFormat('d M'))->all(),
             'datasets' => $logged->pluck('division')->unique()->values()->map(fn ($division) => [
                 str_replace(' Department', '', $division),
                 $weekKeys->map(fn ($w) => (float) optional($logged->first(fn ($r) => $r->division === $division && (int) $r->wk === (int) $w->format('oW')))->h)->all(),
@@ -177,7 +177,7 @@ class TrackerPlannerController extends TrackerBaseController
         if ($this->columns->isEmpty()) {
             $this->columns = collect(\Carbon\CarbonPeriod::create($unit === 'day' ? $this->dayFrom : $from, $unit === 'month' ? '1 month' : ($unit === 'day' ? '1 day' : '1 week'),
                 $unit === 'day' ? $this->dayFrom->copy()->addDays(13) : $to))
-                ->map(fn ($d) => ['label' => $unit === 'month' ? $d->format('M Y') : $d->format('d M'), 'start' => $d->toDateString()])->values();
+                ->map(fn ($d) => ['label' => $unit === 'month' ? $d->translatedFormat('M Y') : $d->translatedFormat('d M'), 'start' => $d->toDateString()])->values();
         }
         if ($unit === 'day') {
             $last = $to->copy()->subDays(13)->startOfWeek(Carbon::MONDAY);
@@ -213,7 +213,7 @@ class TrackerPlannerController extends TrackerBaseController
             ->orderByRaw('due_date is null, due_date')->limit(12)->get();
         $this->hoursPerDay = $capacity->hoursPerDay();
 
-        return $this->panel('project-tracker.person', 'Availability — ' . $this->person->name);
+        return $this->panel('project-tracker.person', __('Availability') . ' — ' . $this->person->name);
     }
 
     /** The booking check: how free the chosen people are between two dates. */

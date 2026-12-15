@@ -16,10 +16,10 @@
         <x-form id="fm-note-form" method="POST">
             <input type="hidden" name="type" value="{{ $type }}">
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $credit ? 'New credit note' : 'New debit note' }}</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $credit ? __('New credit note') : __('New debit note') }}</h4>
                 <div class="p-20">
                     @if (!$invoice)
-                        <div class="rc-form-intro">{{ __(':v1 GST follows the invoice.', ['v1' => $credit ? 'A credit note lowers what the client owes on an invoice - a discount, a correction, work withdrawn.' : 'A debit note adds to an invoice - charged too little, extra work.']) }}</div>
+                        <div class="rc-form-intro">{{ __(':v1 GST follows the invoice.', ['v1' => $credit ? __('A credit note lowers what the client owes on an invoice - a discount, a correction, work withdrawn.') : 'A debit note adds to an invoice - charged too little, extra work.']) }}</div>
                         <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Against invoice') }}<sup>*</sup></label>
                             <select id="fm-pick" class="form-control select-picker" data-live-search="true" data-size="10">
                                 <option value="">{{ __('Choose the invoice') }}</option>
@@ -30,7 +30,7 @@
                         <input type="hidden" name="invoice_id" value="{{ $invoice->id }}">
                         <div class="fx-box mt-0 mb-3">
                             <div class="d-flex justify-content-between flex-wrap" style="gap:8px">
-                                <div><b>{{ $invoice->invoice_number }}</b> · {{ $bt['name'] ?? '—' }}<div class="fx-muted">{{ \Carbon\Carbon::parse($invoice->issue_date)->format('d M Y') }} · {{ GstInvoice::STATES[$invoice->place_of_supply] ?? '' }} · {{ $intra ? 'CGST + SGST' : 'IGST' }}</div></div>
+                                <div><b>{{ $invoice->invoice_number }}</b> · {{ $bt['name'] ?? '—' }}<div class="fx-muted">{{ \Carbon\Carbon::parse($invoice->issue_date)->translatedFormat('d M Y') }} · {{ __t(GstInvoice::STATES[$invoice->place_of_supply] ?? '') }} · {{ $intra ? __('CGST + SGST') : 'IGST' }}</div></div>
                                 <div class="text-right"><span class="fx-muted">{{ __('Billed after notes') }}</span><div style="font-size:18px;font-weight:600">{{ $money($balance['billed']) }}</div>
                                     <span class="fx-muted">{{ __('owed') }} {{ $money(max(0, $balance['due'])) }}</span></div>
                             </div>
@@ -41,7 +41,7 @@
                                     <input type="date" name="issue_date" class="form-control" value="{{ now()->toDateString() }}" min="{{ $invoice->issue_date }}" max="{{ now()->toDateString() }}"></div>
                             </div>
                             <div class="col-md-8">
-                                <x-forms.select fieldId="fm_reason" fieldLabel="Reason" fieldName="reason" :fieldRequired="true">
+                                <x-forms.select fieldId="fm_reason" :fieldLabel="__('Reason')" fieldName="reason" :fieldRequired="true">
                                     @foreach (Receivables::REASONS[$type] as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
                                 </x-forms.select>
                             </div>
@@ -61,7 +61,7 @@
                         <div class="fx-box mt-0 mb-3" id="fm-totals"></div>
                         <div class="row">
                             <div class="col-md-12">
-                                <x-forms.textarea fieldId="fm_rtext" fieldLabel="In words (printed)" fieldName="reason_text" fieldPlaceholder="e.g. 5% discount agreed on 10 Dec for early completion" />
+                                <x-forms.textarea fieldId="fm_rtext" :fieldLabel="__('In words (printed)')" fieldName="reason_text" :fieldPlaceholder="__('e.g. 5% discount agreed on 10 Dec for early completion')" />
                             </div>
                         </div>
                     @endif

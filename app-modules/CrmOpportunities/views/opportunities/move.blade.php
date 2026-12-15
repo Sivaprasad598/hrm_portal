@@ -50,7 +50,7 @@
             <div class="row">
                 <div class="col-md-6 form-group"><label for="mv-loss">{{ __('Loss reason') }} <sup>*</sup></label>
                     <select name="loss_reason" id="mv-loss" class="form-control"><option value="">{{ __('Choose') }}</option>
-                        @foreach (Options::pairs('opportunity_loss_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
+                        @foreach (Options::choices('opportunity_loss_reason') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
                 <div class="col-md-6 form-group"><label for="mv-comp">{{ __('Competitor') }}</label><input type="text" name="competitor" id="mv-comp" class="form-control" maxlength="191" value="{{ $o->competitor }}">
                     <span class="crm-help">{{ __('Needed when lost to a competitor.') }}</span></div>
                 <div class="col-md-6 form-group"><label for="mv-re">{{ __('Re-engage on') }}</label><input type="date" name="reengage_date" id="mv-re" class="form-control">

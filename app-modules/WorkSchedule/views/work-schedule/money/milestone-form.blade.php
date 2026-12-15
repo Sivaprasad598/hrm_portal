@@ -19,7 +19,7 @@
                     </div>
                     <div class="row">
                         <div class="col-md-12">
-                            <x-forms.text fieldId="wsm_name" fieldLabel="Milestone" fieldName="name" :fieldRequired="true" :fieldValue="$m->name" fieldPlaceholder="e.g. Zone 1 delivered" />
+                            <x-forms.text fieldId="wsm_name" :fieldLabel="__('Milestone')" fieldName="name" :fieldRequired="true" :fieldValue="$m->name" :fieldPlaceholder="__('e.g. Zone 1 delivered')" />
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">

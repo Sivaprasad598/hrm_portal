@@ -11,21 +11,21 @@
             @endif
 
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $editing ? 'Edit Position' : 'Add Position' }}</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $editing ? __('Edit Position') : __('Add Position') }}</h4>
 
                 <div class="row p-20">
                     <div class="col-md-8">
-                        <x-forms.text fieldId="title" fieldLabel="Job Title" fieldName="title" :fieldRequired="true"
-                            fieldPlaceholder="e.g. Site Engineer (Civil)" :fieldValue="$position->title"
-                            fieldHelp="Candidates who write this title in their email subject are matched to this position." />
+                        <x-forms.text fieldId="title" :fieldLabel="__('Job Title')" fieldName="title" :fieldRequired="true"
+                            :fieldPlaceholder="__('e.g. Site Engineer (Civil)')" :fieldValue="$position->title"
+                            :fieldHelp="__('Candidates who write this title in their email subject are matched to this position.')" />
                     </div>
                     <div class="col-md-4">
-                        <x-forms.text fieldId="code" fieldLabel="Code" fieldName="code" :fieldRequired="true" :fieldValue="$position->code"
-                            fieldHelp="The website can send this code." />
+                        <x-forms.text fieldId="code" :fieldLabel="__('Code')" fieldName="code" :fieldRequired="true" :fieldValue="$position->code"
+                            :fieldHelp="__('The website can send this code.')" />
                     </div>
 
                     <div class="col-md-4">
-                        <x-forms.select fieldId="department_id" fieldLabel="Division" fieldName="department_id" search="true">
+                        <x-forms.select fieldId="department_id" :fieldLabel="__('Division')" fieldName="department_id" search="true">
                             <option value="">--</option>
                             @foreach ($departments as $department)
                                 <option value="{{ $department->id }}" @selected($position->department_id == $department->id)>{{ $department->team_name }}</option>
@@ -33,7 +33,7 @@
                         </x-forms.select>
                     </div>
                     <div class="col-md-4">
-                        <x-forms.select fieldId="designation_id" fieldLabel="Designation" fieldName="designation_id" search="true">
+                        <x-forms.select fieldId="designation_id" :fieldLabel="__('Designation')" fieldName="designation_id" search="true">
                             <option value="">--</option>
                             @foreach ($designations as $designation)
                                 <option value="{{ $designation->id }}" @selected($position->designation_id == $designation->id)>{{ $designation->name }}</option>
@@ -41,7 +41,7 @@
                         </x-forms.select>
                     </div>
                     <div class="col-md-4">
-                        <x-forms.select fieldId="branch_id" fieldLabel="Branch" fieldName="branch_id">
+                        <x-forms.select fieldId="branch_id" :fieldLabel="__('Branch')" fieldName="branch_id">
                             <option value="">--</option>
                             @foreach ($branches as $branch)
                                 <option value="{{ $branch->id }}" @selected($position->branch_id == $branch->id)>{{ $branch->branch_name }}</option>
@@ -50,51 +50,51 @@
                     </div>
 
                     <div class="col-md-3 col-6">
-                        <x-forms.number fieldId="openings" fieldLabel="Openings" fieldName="openings" :fieldRequired="true" :fieldValue="$position->openings" />
+                        <x-forms.number fieldId="openings" :fieldLabel="__('Openings')" fieldName="openings" :fieldRequired="true" :fieldValue="$position->openings" />
                     </div>
                     <div class="col-md-3 col-6">
-                        <x-forms.select fieldId="employment_type" fieldLabel="Type" fieldName="employment_type" :fieldRequired="true">
+                        <x-forms.select fieldId="employment_type" :fieldLabel="__('Type')" fieldName="employment_type" :fieldRequired="true">
                             @foreach (\App\Models\JobPosition::TYPES as $key => $label)
-                                <option value="{{ $key }}" @selected($position->employment_type === $key)>{{ $label }}</option>
+                                <option value="{{ $key }}" @selected($position->employment_type === $key)>{{ __t($label) }}</option>
                             @endforeach
                         </x-forms.select>
                     </div>
                     <div class="col-md-3 col-6">
-                        <x-forms.select fieldId="status" fieldLabel="Status" fieldName="status" :fieldRequired="true">
+                        <x-forms.select fieldId="status" :fieldLabel="__('Status')" fieldName="status" :fieldRequired="true">
                             @foreach (\App\Models\JobPosition::STATUSES as $key => [$label])
-                                <option value="{{ $key }}" @selected($position->status === $key)>{{ $label }}</option>
+                                <option value="{{ $key }}" @selected($position->status === $key)>{{ __t($label) }}</option>
                             @endforeach
                         </x-forms.select>
                     </div>
                     <div class="col-md-3 col-6">
-                        <x-forms.datepicker fieldId="closing_date" fieldLabel="Closing Date" fieldName="closing_date"
+                        <x-forms.datepicker fieldId="closing_date" :fieldLabel="__('Closing Date')" fieldName="closing_date"
                             :fieldValue="$position->closing_date?->format($fmt)" :fieldPlaceholder="__('placeholders.date')" />
                     </div>
 
                     <div class="col-md-3 col-6">
-                        <x-forms.number fieldId="experience_min" fieldLabel="Experience from (yrs)" fieldName="experience_min" :fieldValue="$position->experience_min" />
+                        <x-forms.number fieldId="experience_min" :fieldLabel="__('Experience from (yrs)')" fieldName="experience_min" :fieldValue="$position->experience_min" />
                     </div>
                     <div class="col-md-3 col-6">
-                        <x-forms.number fieldId="experience_max" fieldLabel="Experience to (yrs)" fieldName="experience_max" :fieldValue="$position->experience_max" />
+                        <x-forms.number fieldId="experience_max" :fieldLabel="__('Experience to (yrs)')" fieldName="experience_max" :fieldValue="$position->experience_max" />
                     </div>
                     <div class="col-md-3 col-6">
-                        <x-forms.number fieldId="salary_min" fieldLabel="Salary from (CTC / year)" fieldName="salary_min" :fieldValue="$position->salary_min" />
+                        <x-forms.number fieldId="salary_min" :fieldLabel="__('Salary from (CTC / year)')" fieldName="salary_min" :fieldValue="$position->salary_min" />
                     </div>
                     <div class="col-md-3 col-6">
-                        <x-forms.number fieldId="salary_max" fieldLabel="Salary to (CTC / year)" fieldName="salary_max" :fieldValue="$position->salary_max" />
+                        <x-forms.number fieldId="salary_max" :fieldLabel="__('Salary to (CTC / year)')" fieldName="salary_max" :fieldValue="$position->salary_max" />
                     </div>
 
                     <div class="col-md-6">
-                        <x-forms.text fieldId="location" fieldLabel="Location" fieldName="location" :fieldValue="$position->location"
-                            fieldPlaceholder="e.g. Hyderabad, site-based" />
+                        <x-forms.text fieldId="location" :fieldLabel="__('Location')" fieldName="location" :fieldValue="$position->location"
+                            :fieldPlaceholder="__('e.g. Hyderabad, site-based')" />
                     </div>
                     <div class="col-md-6">
-                        <x-forms.text fieldId="skills" fieldLabel="Key Skills" fieldName="skills" :fieldValue="$position->skills"
+                        <x-forms.text fieldId="skills" :fieldLabel="__('Key Skills')" fieldName="skills" :fieldValue="$position->skills"
                             fieldPlaceholder="AutoCAD, site supervision, BOQ" />
                     </div>
                     <div class="col-12">
-                        <x-forms.textarea fieldId="description" fieldLabel="Job Description" fieldName="description" :fieldValue="$position->description"
-                            fieldPlaceholder="Responsibilities, requirements, what the role offers" />
+                        <x-forms.textarea fieldId="description" :fieldLabel="__('Job Description')" fieldName="description" :fieldValue="$position->description"
+                            :fieldPlaceholder="__('Responsibilities, requirements, what the role offers')" />
                     </div>
                 </div>
 
@@ -103,13 +103,13 @@
                     <h5 class="f-16 font-weight-600 mb-1 border-top-grey pt-3"><i class="fa fa-route mr-1"></i>{{ __('Hiring Rounds') }}</h5>
                     <p class="f-13 text-dark-grey mb-2">{{ __('The rounds a shortlisted candidate goes through, in order, and who takes each one.') }}</p>
                     <x-forms.checkbox fieldId="use_default_plan" fieldName="use_default_plan" fieldValue="1" :checked="!$ownPlan"
-                        fieldLabel="Use the default plan (Recruitment Settings → Hiring Rounds)" />
+                        :fieldLabel="__('Use the default plan (Recruitment Settings → Hiring Rounds)')" />
                     <div id="own-plan" class="mt-2 {{ $ownPlan ? '' : 'd-none' }}">
                         @include('recruitment.partials.round-plan', ['plan' => $plan, 'employees' => $employees, 'planId' => 'position-plan'])
                     </div>
                     <div id="default-plan-view" class="mt-2 f-13 {{ $ownPlan ? 'd-none' : '' }}">
                         @foreach ($plan as $i => $round)
-                            <span class="rc-chip">{{ $i + 1 }}. {{ $round->name }} · {{ $round->isTest() ? 'Test' : 'Interview' }} · {{ $round->passText() }}</span>
+                            <span class="rc-chip">{{ $i + 1 }}. {{ $round->name }} · {{ $round->isTest() ? __('Test') : __('Interview') }} · {{ $round->passText() }}</span>
                         @endforeach
                     </div>
                 </div>
@@ -149,7 +149,7 @@
         $('#delete-position').on('click', function () {
             Swal.fire({
                 title: "@lang('messages.sweetAlertTitle')",
-                text: 'The position is deleted. Only a position with no candidates can be deleted; otherwise close it.',
+                text: @js(__('The position is deleted. Only a position with no candidates can be deleted; otherwise close it.')),
                 icon: 'warning', showCancelButton: true, confirmButtonText: "@lang('messages.confirmDelete')", cancelButtonText: "@lang('app.cancel')",
                 customClass: {confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false
             }).then(function (result) {

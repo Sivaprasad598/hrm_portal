@@ -22,7 +22,7 @@
                             </div>
                             <div>
                                 <p class="f-12 text-dark-grey mb-1">{{ __('Since') }}</p>
-                                <p class="f-14 mb-0">{{ $assignment->assigned_on->format($fmt) }}
+                                <p class="f-14 mb-0">{{ $assignment->assigned_on->translatedFormat($fmt) }}
                                     · handed over {{ strtolower(\App\Models\Asset::CONDITIONS[$assignment->condition_out] ?? (string) $assignment->condition_out) }}</p>
                             </div>
                         </div>
@@ -32,30 +32,30 @@
                     </div>
 
                     <div class="col-md-4">
-                        <x-forms.datepicker fieldId="returned_on" fieldLabel="Returned On" fieldName="returned_on" :fieldRequired="true"
+                        <x-forms.datepicker fieldId="returned_on" :fieldLabel="__('Returned On')" fieldName="returned_on" :fieldRequired="true"
                             :fieldValue="now(company()->timezone)->format($fmt)" :fieldPlaceholder="__('placeholders.date')" />
                     </div>
                     <div class="col-md-4">
-                        <x-forms.select fieldId="back_to" fieldLabel="Outcome" fieldName="back_to" :fieldRequired="true">
+                        <x-forms.select fieldId="back_to" :fieldLabel="__('Outcome')" fieldName="back_to" :fieldRequired="true">
                             <option value="available">{{ __('Returned, back in stock') }}</option>
                             <option value="repair">{{ __('Returned, needs repair') }}</option>
                             <option value="lost">{{ __('Not returned, lost') }}</option>
                         </x-forms.select>
                     </div>
                     <div class="col-md-4 return-condition">
-                        <x-forms.select fieldId="return_condition" fieldLabel="Condition on Return" fieldName="condition" :fieldRequired="true">
+                        <x-forms.select fieldId="return_condition" :fieldLabel="__('Condition on Return')" fieldName="condition" :fieldRequired="true">
                             @foreach (\App\Models\Asset::CONDITIONS as $key => $label)
-                                <option value="{{ $key }}" @selected($assignment->condition_out === $key)>{{ $label }}</option>
+                                <option value="{{ $key }}" @selected($assignment->condition_out === $key)>{{ __t($label) }}</option>
                             @endforeach
                         </x-forms.select>
                     </div>
                     <div class="col-md-4 recovery d-none">
-                        <x-forms.number fieldId="recovery_amount" fieldLabel="Amount to Recover" fieldName="recovery_amount"
-                            fieldHelp="From the employee, for the loss or damage. Leave empty for none." />
+                        <x-forms.number fieldId="recovery_amount" :fieldLabel="__('Amount to Recover')" fieldName="recovery_amount"
+                            :fieldHelp="__('From the employee, for the loss or damage. Leave empty for none.')" />
                     </div>
                     <div class="col-12">
-                        <x-forms.textarea fieldId="return_notes" fieldLabel="Notes" fieldName="notes"
-                            fieldPlaceholder="What came back, damage seen, accessories missing" />
+                        <x-forms.textarea fieldId="return_notes" :fieldLabel="__('Notes')" fieldName="notes"
+                            :fieldPlaceholder="__('What came back, damage seen, accessories missing')" />
                     </div>
                 </div>
 

@@ -20,9 +20,9 @@
                     <td>{{ \AppModules\CrmLeads\Services\Leads::lines()[$r['values']['service_line']] ?? '--' }}</td>
                     <td>
                         @if ($r['errors'])
-                            <span class="text-danger f-13">{{ __('Skipped: :v1', ['v1' => implode('; ', $r['errors'])]) }}</span>
+                            <span class="text-danger f-13">{{ __('Skipped: :v1', ['v1' => implode('; ', array_map('__m', $r['errors']))]) }}</span>
                         @elseif ($r['warnings'])
-                            <span class="text-warning f-13">{{ __('Imported, flagged: :v1', ['v1' => implode(' ', $r['warnings'])]) }}</span>
+                            <span class="text-warning f-13">{{ __('Imported, flagged: :v1', ['v1' => implode(' ', array_map('__m', $r['warnings']))]) }}</span>
                         @else
                             <span class="text-success f-13">{{ __('Ready') }}</span>
                         @endif

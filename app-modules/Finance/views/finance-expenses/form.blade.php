@@ -13,28 +13,29 @@
         <x-form id="fx-exp-form" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="kind" value="{{ $e->kind }}">
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $e->id ? 'Edit' : ($claim ? 'New expense claim' : 'Add expense') }}</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $e->id ? __('Edit') : ($claim ? __('New expense claim') : __('Add expense')) }}</h4>
                 <div class="p-20">
                     @if ($claim)
                         <div class="rc-form-intro">{{ __('Something you paid for yourself for work. It goes to your reporting manager to approve, then Finance pays it back. Attach the bill (needed above ₹500).') }}</div>
                     @endif
+                    @include('finance-items.read-bill')
                     <div class="row">
                         <div class="col-md-8">
-                            <x-forms.text fieldId="fx_item" fieldLabel="What it was for" fieldName="item_name" :fieldValue="$e->item_name" :fieldRequired="true"
-                                fieldPlaceholder="{{ $claim ? 'e.g. Bus fare to site, Vijayawada' : 'e.g. Office rent, December' }}" />
+                            <x-forms.text fieldId="fx_item" :fieldLabel="__('What it was for')" fieldName="item_name" :fieldValue="$e->item_name" :fieldRequired="true"
+                                fieldPlaceholder="{{ $claim ? __('e.g. Bus fare to site, Vijayawada') : __('e.g. Office rent, December') }}" />
                         </div>
                         <div class="col-md-4">
                             <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Date') }}<sup>*</sup></label>
                                 <input type="date" name="purchase_date" class="form-control" value="{{ $e->purchase_date }}" max="{{ now()->toDateString() }}"></div>
                         </div>
                         <div class="col-md-6">
-                            <x-forms.select fieldId="fx_cat" fieldLabel="Category" fieldName="category_id" :fieldRequired="true">
+                            <x-forms.select fieldId="fx_cat" :fieldLabel="__('Category')" fieldName="category_id" :fieldRequired="true">
                                 <option value="">{{ __('Choose') }}</option>
-                                @foreach ($categories as $c)<option value="{{ $c->id }}" @selected((string) $e->category_id === (string) $c->id)>{{ $c->category_name }}{{ $c->cost_type === 'shared' ? ' (overhead)' : '' }}</option>@endforeach
+                                @foreach ($categories as $c)<option value="{{ $c->id }}" @selected((string) $e->category_id === (string) $c->id)>{{ __t($c->category_name) }}{{ $c->cost_type === 'shared' ? ' (' . __('overhead') . ')' : '' }}</option>@endforeach
                             </x-forms.select>
                         </div>
                         <div class="col-md-6">
-                            <x-forms.select fieldId="fx_project" fieldLabel="Project (if for one)" fieldName="project_id" search="true">
+                            <x-forms.select fieldId="fx_project" :fieldLabel="__('Project (if for one)')" fieldName="project_id" search="true">
                                 <option value="">{{ __('None') }}</option>
                                 @foreach ($projects as $p)<option value="{{ $p->id }}" @selected((string) $e->project_id === (string) $p->id)>{{ $p->project_name }}</option>@endforeach
                             </x-forms.select>
@@ -50,18 +51,18 @@
                                 @foreach ([5, 12, 18, 28] as $r)<button type="button" data-fx-rate="{{ $r }}">{{ $r }}%</button>@endforeach</div>
                         </div>
                         <div class="col-md-6">
-                            <x-forms.text fieldId="fx_from" fieldLabel="{{ $claim ? 'Paid to (shop, vendor)' : 'Vendor / paid to' }}" fieldName="purchase_from" :fieldValue="$e->purchase_from" fieldPlaceholder="Name" />
+                            <x-forms.text fieldId="fx_from" fieldLabel="{{ $claim ? __('Paid to (shop, vendor)') : __('Vendor / paid to') }}" fieldName="purchase_from" :fieldValue="$e->purchase_from" :fieldPlaceholder="__('Name')" />
                         </div>
                         <div class="col-md-6">
-                            <x-forms.text fieldId="fx_billno" fieldLabel="Bill / invoice no." fieldName="bill_no" :fieldValue="$e->bill_no" fieldPlaceholder="As on the bill" />
+                            <x-forms.text fieldId="fx_billno" :fieldLabel="__('Bill / invoice no.')" fieldName="bill_no" :fieldValue="$e->bill_no" :fieldPlaceholder="__('As on the bill')" />
                         </div>
                         @unless ($claim)
                             <div class="col-md-6">
-                                <x-forms.text fieldId="fx_gstin" fieldLabel="Vendor GSTIN" fieldName="vendor_gstin" :fieldValue="$e->vendor_gstin" fieldPlaceholder="For GST input credit" />
+                                <x-forms.text fieldId="fx_gstin" :fieldLabel="__('Vendor GSTIN')" fieldName="vendor_gstin" :fieldValue="$e->vendor_gstin" :fieldPlaceholder="__('For GST input credit')" />
                             </div>
                             <div class="col-md-6">
-                                <x-forms.select fieldId="fx_paid" fieldLabel="Paid by" fieldName="paid_mode">
-                                    @foreach (Expenses::MODES as $k => $l)<option value="{{ $k }}" @selected($paidMode === $k)>{{ $l }}</option>@endforeach
+                                <x-forms.select fieldId="fx_paid" :fieldLabel="__('Paid by')" fieldName="paid_mode">
+                                    @foreach (Expenses::MODES as $k => $l)<option value="{{ $k }}" @selected($paidMode === $k)>{{ __t($l) }}</option>@endforeach
                                     <option value="unpaid" @selected($paidMode === 'unpaid')>{{ __('Not paid yet (to pay later)') }}</option>
                                 </x-forms.select>
                             </div>
@@ -69,16 +70,16 @@
                         <div class="col-md-12">
                             <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Bill (photo or PDF)') }}</label>
                                 <input type="file" name="bill" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx">
-                                @if ($e->bill)<span class="rc-help">{{ __('Attached:') }} <a href="{{ route('finance.expenses.bill', $e->id) }}" target="_blank">{{ $e->bill_name ?: 'the bill' }}</a> {{ __('— choose a file to replace it.') }}</span>@else<span class="rc-help">{{ __('Up to :v1 MB. Kept privately; only Finance and the approver see it.', ['v1' => Expenses::MAX_MB]) }}</span>@endif
+                                @if ($e->bill)<span class="rc-help">{{ __('Attached:') }} <a href="{{ route('finance.expenses.bill', $e->id) }}" target="_blank">{{ $e->bill_name ?: __('the bill') }}</a> {{ __('— choose a file to replace it.') }}</span>@else<span class="rc-help">{{ __('Up to :v1 MB. Kept privately; only Finance and the approver see it.', ['v1' => Expenses::MAX_MB]) }}</span>@endif
                             </div>
                         </div>
                         <div class="col-md-12">
-                            <x-forms.textarea fieldId="fx_desc" fieldLabel="Notes" fieldName="description" :fieldValue="$e->description" fieldPlaceholder="Anything Finance should know" />
+                            <x-forms.textarea fieldId="fx_desc" :fieldLabel="__('Notes')" fieldName="description" :fieldValue="$e->description" :fieldPlaceholder="__('Anything Finance should know')" />
                         </div>
                     </div>
                 </div>
                 <x-form-actions>
-                    <x-forms.button-primary id="fx-exp-save" class="mr-3" icon="check">{{ $e->id ? 'Save' : ($claim ? 'Send for approval' : 'Add expense') }}</x-forms.button-primary>
+                    <x-forms.button-primary id="fx-exp-save" class="mr-3" icon="check">{{ $e->id ? __('Save') : ($claim ? __('Send for approval') : __('Add expense')) }}</x-forms.button-primary>
                     <x-forms.button-cancel id="fx-exp-cancel" class="border-0">@lang('app.cancel')</x-forms.button-cancel>
                 </x-form-actions>
             </div>

@@ -370,12 +370,12 @@ class TasksDataTable extends BaseDataTable
                 // Check if approval_send is 1, then disable the select dropdown
                 if ($row->approval_send == 1 && $row->need_approval_by_admin == 1 && (in_array('employee', user_roles())  && $row->project_admin != user()->id) && !in_array('admin', user_roles())) {
                     return '<span class="disabled-select"><i class="fa fa-circle mr-1 text-black"
-                            style="color: ' . $row->boardColumn->label_color . '"></i>' . $row->boardColumn->column_name . '</span>';
+                            style="color: ' . $row->boardColumn->label_color . '"></i>' . __t($row->boardColumn->column_name) . '</span>';
                 }
 
                 if (($row->board_column_id == $taskBoardColumn->id) && (in_array('admin', user_roles()) || (in_array('employee', user_roles()) && $row->project_admin == user()->id))) {
                     return '<a href="' . route('tasks.waiting-approval') . '"><span class=" disabled-select"><i class="fa fa-circle mr-1 text-black"
-                            style="color: ' . $row->boardColumn->label_color . '"></i>' . $row->boardColumn->column_name . '</span></a>';
+                            style="color: ' . $row->boardColumn->label_color . '"></i>' . __t($row->boardColumn->column_name) . '</span></a>';
                 } else {
                     $status = '<select class="form-control select-picker change-status" data-size="3" data-need-approval="' . $row->need_approval_by_admin . '" data-project-admin="' . $row->project_admin . '" data-task-id="' . $row->id . '">';
 
@@ -386,7 +386,7 @@ class TasksDataTable extends BaseDataTable
                             if ($item->id == $row->board_column_id) {
                                 $status .= 'selected';
                             }
-                            $status .= '  data-content="<i class=\'fa fa-circle mr-2\' style=\'color: ' . $item->label_color . '\'></i> ' . $item->column_name . '" value="' . $item->slug . '">' . $item->column_name . '</option>';
+                            $status .= '  data-content="<i class=\'fa fa-circle mr-2\' style=\'color: ' . $item->label_color . '\'></i> ' . __t($item->column_name) . '" value="' . $item->slug . '">' . __t($item->column_name) . '</option>';
                         }
                     }
 
@@ -397,7 +397,7 @@ class TasksDataTable extends BaseDataTable
             }
 
             return '<span class="p-2"><i class="fa fa-circle mr-1 text-yellow"
-                    style="color: ' . $row->boardColumn->label_color . '"></i>' . $row->boardColumn->column_name . '</span>';
+                    style="color: ' . $row->boardColumn->label_color . '"></i>' . __t($row->boardColumn->column_name) . '</span>';
         });
 
         $datatables->addColumn('milestone', function ($row) use ($incompleteMilestones) {

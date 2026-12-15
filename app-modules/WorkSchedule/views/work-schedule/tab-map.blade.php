@@ -219,7 +219,7 @@
                 nodes.forEach(function (n) { if (n.dataset.layer === id) { n.style.display = on ? '' : 'none'; } });
                 legend();
             });
-            $('[data-ws-del]').on('click', function () { wsDelete($(this).data('ws-del'), 'Delete this layer and its links? The work is not touched.'); });
+            $('[data-ws-del]').on('click', function () { wsDelete($(this).data('ws-del'), {!! json_encode(__('Delete this layer and its links? The work is not touched.')) !!}); });
 
             // find a feature by its label or link value
             $('#ws-find').on('keydown', function (e) {
@@ -229,7 +229,7 @@
                 $(nodes).removeClass('is-hl');
                 if (!q) { return; }
                 var hit = nodes.filter(function (n) { return n.style.display !== 'none' && ((n._f.l || '') + ' ' + (n._f.v || '')).toLowerCase().indexOf(q) !== -1; });
-                if (!hit.length) { Swal.fire({ text: 'No feature matches "' + this.value + '".', icon: 'info', customClass: { confirmButton: 'btn btn-primary' }, buttonsStyling: false }); return; }
+                if (!hit.length) { Swal.fire({ text: {!! json_encode(__('No feature matches ":v1".')) !!}.replace(':v1', this.value), icon: 'info', customClass: { confirmButton: 'btn btn-primary' }, buttonsStyling: false }); return; }
                 var b = [Infinity, Infinity, -Infinity, -Infinity];
                 hit.forEach(function (n) {
                     n.classList.add('is-hl'); n.setAttribute('stroke-width', 3 / k);

@@ -13,8 +13,8 @@
                     <td>{{ $r['line'] }}</td>
                     <td>{{ $r['values']['title'] ?: '--' }}<div class="crm-muted">{{ $r['values']['reference_no'] }}</div></td>
                     <td>{{ $r['values']['authority'] ?: ($r['values']['client_id'] ? DB::table('client_details')->where('user_id', $r['values']['client_id'])->value('company_name') : '--') }}</td>
-                    <td class="text-nowrap">{{ $r['values']['deadline_at'] ? \Carbon\Carbon::parse($r['values']['deadline_at'])->timezone($tz)->format('d M Y, H:i') : '--' }}</td>
-                    <td>@if ($r['errors'])<span class="text-danger f-13">{{ __('Left out: :v1', ['v1' => implode('; ', $r['errors'])]) }}</span>@else<span class="text-success f-13">{{ __('Ready') }}</span>@endif</td>
+                    <td class="text-nowrap">{{ $r['values']['deadline_at'] ? \Carbon\Carbon::parse($r['values']['deadline_at'])->timezone($tz)->translatedFormat('d M Y, H:i') : '--' }}</td>
+                    <td>@if ($r['errors'])<span class="text-danger f-13">{{ __('Left out: :v1', ['v1' => implode('; ', array_map('__m', $r['errors']))]) }}</span>@else<span class="text-success f-13">{{ __('Ready') }}</span>@endif</td>
                 </tr>
             @endforeach
         </tbody>

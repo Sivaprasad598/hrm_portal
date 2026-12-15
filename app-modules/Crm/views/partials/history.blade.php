@@ -18,7 +18,7 @@
             <tbody>
                 @foreach ($history as $h)
                     <tr>
-                        <td class="crm-muted text-nowrap">{{ \Carbon\Carbon::parse($h->created_at)->timezone(company()->timezone)->format($fmt) }}</td>
+                        <td class="crm-muted text-nowrap">{{ \Carbon\Carbon::parse($h->created_at)->timezone(company()->timezone)->translatedFormat($fmt) }}</td>
                         <td>{{ $h->user_name ?: '--' }}</td>
                         @if (isset($events[$h->field]))
                             <td colspan="3">{{ $events[$h->field] }}{{ $h->note ? ': ' . $h->note : '' }}</td>

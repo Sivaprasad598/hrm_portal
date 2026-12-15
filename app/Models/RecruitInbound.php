@@ -92,7 +92,7 @@ class RecruitInbound extends BaseModel
     {
         [$label, $class] = self::STATUSES[$this->status] ?? [ucfirst((string) $this->status), 'secondary'];
 
-        return '<span class="badge badge-' . $class . '">' . e($label) . '</span>';
+        return '<span class="badge badge-' . $class . '">' . e(__t($label)) . '</span>';
     }
 
 }

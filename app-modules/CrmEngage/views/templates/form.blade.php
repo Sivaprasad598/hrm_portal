@@ -31,7 +31,7 @@
             <div class="col-12 form-group">
                 <label for="tp-body">{{ __('Message') }} <sup>*</sup></label>
                 <textarea name="body" id="tp-body" class="form-control" rows="8">{{ $t->body }}</textarea>
-                <span class="crm-help">Fields (click to add):
+                <span class="crm-help">{{ __('Fields (click to add):') }}
                     @foreach ($fields as $k => $label)<a href="#" class="tp-field mr-2" data-f="{{ $k }}" title="{{ __t($label) }}">{{ '{' . $k . '}' }}</a>@endforeach
                 </span>
             </div>

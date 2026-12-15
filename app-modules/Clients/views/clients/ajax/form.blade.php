@@ -49,8 +49,8 @@
             <div class="cf-wrap add-client">
                 <div class="cf-head">
                     <div>
-                        <h4>{{ $editing ? 'Edit client' : 'Add client' }}</h4>
-                        <p>{{ $editing ? $client->name . ($d?->company_name ? ' · ' . $d->company_name : '') : 'Contact person, company, address and portal access' }}</p>
+                        <h4>{{ $editing ? __('Edit client') : __('Add client') }}</h4>
+                        <p>{{ $editing ? $client->name . ($d?->company_name ? ' · ' . $d->company_name : '') : __('Contact person, company, address and portal access') }}</p>
                     </div>
                 </div>
 

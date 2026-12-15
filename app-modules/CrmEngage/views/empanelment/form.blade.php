@@ -25,7 +25,7 @@
             <div class="col-md-3 form-group">
                 <label for="em-type">{{ __('Type') }} <sup>*</sup></label>
                 <select name="registration_type" id="em-type" class="form-control">
-                    @foreach (E::TYPES as $k => $v)<option value="{{ $k }}" @selected($r->registration_type === $k)>{{ $v }}</option>@endforeach
+                    @foreach (E::TYPES as $k => $v)<option value="{{ $k }}" @selected($r->registration_type === $k)>{{ __t($v) }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 form-group">
@@ -87,7 +87,7 @@
         <div class="row">
             <div class="col-md-4 form-group">
                 <label for="em-comp">{{ __('Compliance') }}</label>
-                <select name="compliance_status" id="em-comp" class="form-control">@foreach (E::COMPLIANCE as $k => $v)<option value="{{ $k }}" @selected($r->compliance_status === $k)>{{ $v }}</option>@endforeach</select>
+                <select name="compliance_status" id="em-comp" class="form-control">@foreach (E::COMPLIANCE as $k => $v)<option value="{{ $k }}" @selected($r->compliance_status === $k)>{{ __t($v) }}</option>@endforeach</select>
             </div>
             <div class="col-md-4 form-group"><label for="em-cert">{{ __('Certificate expiry') }}</label><input type="date" name="certificate_expiry" id="em-cert" class="form-control" value="{{ $r->certificate_expiry }}"></div>
             <div class="col-md-4 form-group"><label for="em-renew">{{ __('Renewal due') }}</label><input type="date" name="renewal_due" id="em-renew" class="form-control" value="{{ $r->renewal_due }}"></div>
@@ -95,7 +95,7 @@
                 <span class="crm-help">{{ __('Empty: 30 days before the renewal.') }}</span></div>
             <div class="col-md-4 form-group">
                 <label for="em-rstat">{{ __('Renewal status') }}</label>
-                <select name="renewal_status" id="em-rstat" class="form-control">@foreach (E::RENEWAL as $k => $v)<option value="{{ $k }}" @selected($r->renewal_status === $k)>{{ $v }}</option>@endforeach</select>
+                <select name="renewal_status" id="em-rstat" class="form-control">@foreach (E::RENEWAL as $k => $v)<option value="{{ $k }}" @selected($r->renewal_status === $k)>{{ __t($v) }}</option>@endforeach</select>
             </div>
         </div>
         <div class="crm-section">{{ __('Follow-up') }}</div>

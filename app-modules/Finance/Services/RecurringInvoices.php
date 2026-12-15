@@ -150,6 +150,7 @@ class RecurringInvoices
         $form['issue_date'] = $date->toDateString();
         $form['due_date'] = $date->copy()->addDays((int) $r->due_after)->toDateString();
         $c = GstInvoice::compute($form, $settings);
+        InvoicePo::tidy($c);
 
         $issuing = $r->mode === 'issue';
         $note = null;
@@ -158,6 +159,9 @@ class RecurringInvoices
             if (!$problems && class_exists(\AppModules\CrmPurchaseOrders\Services\PurchaseOrders::class) && Schema::hasTable('crm_po_projects')
                 && ($po = \AppModules\CrmPurchaseOrders\Services\PurchaseOrders::invoiceProblem((int) ($r->project_id ?? 0) ?: null))) {
                 $problems[] = $po;
+            }
+            if (!$problems) {
+                $problems = InvoicePo::problems($c, (int) $r->client_id ?: null, (int) $r->project_id ?: null, true);
             }
             if ($problems) {
                 $issuing = false;
@@ -182,7 +186,7 @@ class RecurringInvoices
             'details' => json_encode(array_diff_key($c, array_flip(['lines', 'summary'])), JSON_UNESCAPED_UNICODE),
             'finance_recurring_id' => $r->id, 'last_updated_by' => $by, 'added_by' => $by, 'created_by' => $by,
             'hash' => md5(microtime() . Str::random(8)), 'created_at' => now(), 'updated_at' => now(),
-        ];
+        ] + InvoicePo::column($c);
 
         if ($issuing) {
             DB::table('invoices')->where('company_id', $companyId)->where('financial_year', GstInvoice::financialYear($date))->lockForUpdate()->get(['id']);
@@ -200,7 +204,7 @@ class RecurringInvoices
                 'quantity' => $l['qty'], 'unit_price' => $l['rate'], 'amount' => $l['taxable'], 'hsn_sac_code' => $l['hsn'] ?: null,
                 'gst_rate' => $l['gst'], 'tax_amount' => $c['title'] === 'Bill of Supply' ? 0 : $l['tax'], 'unit_label' => $l['unit'] ?: null,
                 'field_order' => $i + 1, 'created_at' => now(), 'updated_at' => now(),
-            ]);
+            ] + InvoicePo::lineColumns($l));
         }
 
         return [$id, $note];

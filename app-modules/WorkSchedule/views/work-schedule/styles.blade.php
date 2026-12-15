@@ -157,7 +157,7 @@
             success: function (r) { if (r.status === 'success') { after ? after(r) : PageSwap.reload(); } } });
     };
     window.wsDelete = function (url, question, after) {
-        Swal.fire({ title: question || 'Delete this?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Delete', cancelButtonText: 'Cancel',
+        Swal.fire({ title: question || {!! json_encode(__('Delete this?')) !!}, icon: 'warning', showCancelButton: true, confirmButtonText: {!! json_encode(__('Delete')) !!}, cancelButtonText: {!! json_encode(__('Cancel')) !!},
             customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
             .then(function (res) { if (res.isConfirmed) { wsPost(url, { _method: 'DELETE' }, after); } });
     };

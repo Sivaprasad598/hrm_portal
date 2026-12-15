@@ -14,7 +14,7 @@
                     <div class="col-md-6"><div class="form-group"><label data-label>{{ __('Name') }}<sup>*</sup></label>
                         <input type="text" id="fx-cat-name" class="form-control f-14" maxlength="191" placeholder="{{ __('e.g. Travel') }}"></div></div>
                     <div class="col-md-6"><div class="form-group"><label data-label>{{ __('Counts as') }}</label>
-                        <select id="fx-cat-type" class="form-control f-14">@foreach (Expenses::COST_TYPES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div></div>
+                        <select id="fx-cat-type" class="form-control f-14">@foreach (Expenses::COST_TYPES as $k => $l)<option value="{{ $k }}">{{ __t($l) }}</option>@endforeach</select></div></div>
                 </div>
                 <div class="fx-actions">
                     <button type="button" class="btn btn-primary" id="fx-cat-save"><i class="fa fa-check mr-1"></i>{{ __('Save') }}</button>
@@ -29,8 +29,8 @@
                 <tbody>
                     @forelse ($catRows as $c)
                         <tr>
-                            <td><b>{{ $c->category_name }}</b></td>
-                            <td><span class="iv-pill {{ $c->cost_type === 'shared' ? 'iv-pill--amber' : 'iv-pill--blue' }}">{{ $c->cost_type === 'shared' ? 'Overhead' : 'Direct' }}</span></td>
+                            <td><b>{{ __t($c->category_name) }}</b></td>
+                            <td><span class="iv-pill {{ $c->cost_type === 'shared' ? 'iv-pill--amber' : 'iv-pill--blue' }}">{{ $c->cost_type === 'shared' ? __('Overhead') : __('Direct') }}</span></td>
                             <td class="text-right">{{ $c->used }}</td>
                             @if ($canPay)
                                 <td class="text-right text-nowrap">
@@ -66,7 +66,7 @@
         });
         $('[data-fx-cat-del]').on('click', function () {
             var url = $(this).data('fx-cat-del');
-            Swal.fire({ title: 'Delete this category?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Delete', cancelButtonText: 'Cancel',
+            Swal.fire({ title: {!! json_encode(__('Delete this category?')) !!}, icon: 'warning', showCancelButton: true, confirmButtonText: {!! json_encode(__('Delete')) !!}, cancelButtonText: {!! json_encode(__('Cancel')) !!},
                 customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
                 .then(function (res) { if (res.isConfirmed) {
                     $.easyAjax({ url: url, type: 'POST', blockUI: true, data: { _token: '{{ csrf_token() }}', _method: 'DELETE' },

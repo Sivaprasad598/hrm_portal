@@ -85,7 +85,7 @@
             inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
         });
         form.querySelectorAll('label').forEach(function (l) {
-            if (l.textContent.trim() === 'Search') { l.textContent = @json($searchLabel ?? 'Search in the table'); }   // what is being searched: the table, the board, the list
+            if (['Search', @js(__('Search'))].indexOf(l.textContent.trim()) !== -1) { l.textContent = @js($searchLabel ?? __('Search in the table')); }   // what is being searched: the table, the board, the list
         });
 
         // the top bar: the page's own buttons, then Filters
@@ -105,7 +105,7 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-secondary rounded f-14 rc-filter-btn' + (@json((bool) $active) ? ' has-filter' : '');
-        btn.innerHTML = '<i class="fa fa-filter mr-1"></i>Filters<span class="rc-dot"></span>';
+        btn.innerHTML = '<i class="fa fa-filter mr-1"></i>' + @js(__('Filters')) + '<span class="rc-dot"></span>';
         btn.addEventListener('click', function () {
             var open = document.body.classList.toggle('rc-filters-open');
             btn.classList.toggle('is-open', open);

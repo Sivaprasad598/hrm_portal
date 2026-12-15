@@ -50,7 +50,7 @@
     </div>
 
     @if ($t['open'] === 0)
-        <div class="rc-list-card p-4"><x-cards.no-record icon="check-circle" message="{{ request()->anyFilled(['project', 'search']) ? 'Nothing matches.' : 'No open work on you. New items appear here when you are assigned.' }}" /></div>
+        <div class="rc-list-card p-4"><x-cards.no-record icon="check-circle" message="{{ request()->anyFilled(['project', 'search']) ? __('Nothing matches.') : __('No open work on you. New items appear here when you are assigned.') }}" /></div>
     @endif
 
     @foreach ($groups as $key => $group)
@@ -74,13 +74,13 @@
                     @endphp
                     <div class="mw-item" style="--tc: {{ $type?->color ?: '#98a2b3' }}">
                         <div class="mw-main">
-                            <div class="mw-proj">{{ $task->project?->project_name ?? 'No project' }}@if ($task->trackerParent) <span>· {{ $task->trackerParent->heading }}</span>@endif</div>
+                            <div class="mw-proj">{{ $task->project?->project_name ?? __('No project') }}@if ($task->trackerParent) <span>· {{ $task->trackerParent->heading }}</span>@endif</div>
                             <a href="{{ route('project-tracker.my-work.edit', $task->id) }}" class="mw-title openRightModal">{{ $task->heading }}</a>
 
                             @if ($stages->isNotEmpty())
-                                <div class="mw-steps" title="{{ $current?->name ?? 'No step yet' }}">
+                                <div class="mw-steps" title="{{ $current?->name ?? __('No step yet') }}">
                                     @foreach ($stages as $i => $stage)
-                                        <span class="{{ $current && $stage->sort < $current->sort ? 'is-past' : '' }} {{ $current && $stage->id === $current->id ? 'is-now' : '' }}" style="--sc: {{ $stage->colour($i) }}">{{ $stage->name }}</span>
+                                        <span class="{{ $current && $stage->sort < $current->sort ? 'is-past' : '' }} {{ $current && $stage->id === $current->id ? 'is-now' : '' }}" style="--sc: {{ $stage->colour($i) }}">{{ __t($stage->name) }}</span>
                                     @endforeach
                                 </div>
                             @endif
@@ -98,8 +98,8 @@
                             @endif
                             <div class="mw-fig {{ $estimate > 0 && $spent > $estimate ? 'is-bad' : '' }}"><b>{{ $num($spent) }}<small> / {{ $estimate > 0 ? $num($estimate) . ' h' : '— h' }}</small></b><span>{{ isset($mine[$task->id]) ? $num($mine[$task->id]) . ' h by me' : 'hours' }}</span></div>
                             <div class="mw-fig mw-due {{ $daysLeft !== null && $daysLeft < 0 ? 'is-bad' : ($daysLeft !== null && $daysLeft <= 1 ? 'is-warn' : '') }}">
-                                <b>{{ $due ? $due->format('d M') : '—' }}</b>
-                                <span>{{ $daysLeft === null ? 'no due date' : ($daysLeft < 0 ? abs($daysLeft) . ' ' . \Illuminate\Support\Str::plural('day', abs($daysLeft)) . ' late' : ($daysLeft === 0 ? 'today' : ($daysLeft === 1 ? 'tomorrow' : 'in ' . $daysLeft . ' days'))) }}</span>
+                                <b>{{ $due ? $due->translatedFormat('d M') : '—' }}</b>
+                                <span>{{ $daysLeft === null ? __('no due date') : ($daysLeft < 0 ? (abs($daysLeft) === 1 ? __('1 day late') : __(':v1 days late', ['v1' => abs($daysLeft)])) : ($daysLeft === 0 ? __('today') : ($daysLeft === 1 ? __('tomorrow') : __('in :v1 days', ['v1' => $daysLeft])))) }}</span>
                             </div>
                         </div>
 
@@ -162,7 +162,7 @@
             var b = $(this);
             $.easyAjax({
                 url: b.data('url'), type: 'POST', blockUI: true, container: b.closest('.mw-item'), disableButton: true, buttonSelector: b,
-                data: {_token: '{{ csrf_token() }}', stage_id: b.data('stage'), date: '{{ now(company()->timezone)->format($fmt) }}'},
+                data: {_token: '{{ csrf_token() }}', stage_id: b.data('stage'), date: '{{ now(company()->timezone)->translatedFormat($fmt) }}'},
                 success: function (r) { if (r.status === 'success') { PageSwap.reload(); } }
             });
         }).on('click.mw', '.mw-block', function () {

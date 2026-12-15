@@ -8,12 +8,12 @@
     $fmt = company()->date_format;
     $self = route('crm.tenders.show', $t->id);
     $tabUrl = fn ($x) => $self . '?tab=' . $x;
-    $dt = fn ($v) => $v ? \Carbon\Carbon::parse($v)->timezone($tz)->format('d M Y, H:i') : null;
-    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : null;
+    $dt = fn ($v) => $v ? \Carbon\Carbon::parse($v)->timezone($tz)->translatedFormat('d M Y, H:i') : null;
+    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : null;
     $money = fn ($v) => $v !== null ? $t->currency . ' ' . number_format((float) $v, 2) : null;
     [$band, $days] = Tenders::band($t);
     $ticked = array_filter(explode(',', (string) $t->checklist));
-    $docs = Options::pairs('tender_document');
+    $docs = Options::choices('tender_document');
     $kv = function (array $pairs) { $out = '<dl class="tn-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '') { $out .= '<dt>' . e(__t($k)) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
 @endphp
 <div class="crm-panel" id="tn-panel">
@@ -22,13 +22,13 @@
         <span class="tn-status" style="--c: {{ Tenders::STATUSES[$t->status][1] }}">{{ __t(Tenders::STATUSES[$t->status][0]) }}</span>
         @if ($canEdit)<a href="{{ route('crm.tenders.edit', $t->id) }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>@endif
     </div>
-    <div class="crm-muted mb-3">{{ $t->number }} · {{ Tenders::TYPES[$t->type] ?? $t->type }} · {{ $t->client_name ?: $t->authority }} · Bid owner {{ $t->owner_name ?: '--' }}
+    <div class="crm-muted mb-3">{{ $t->number }} · {{ __t(Tenders::TYPES[$t->type] ?? $t->type) }} · {{ $t->client_name ?: $t->authority }} · Bid owner {{ $t->owner_name ?: '--' }}
         @if ($lead) · Lead <a href="{{ route('crm.leads.show', $lead->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $lead->number }}</a>@endif
         @if ($t->client_id && Route::has('crm.accounts.360')) · <a href="{{ route('crm.accounts.360', $t->client_id) }}">{{ __('Company 360') }}</a>@endif</div>
 
     @if ($band === 'overdue' || $band === 'le3')
         <div class="tn-banner {{ $band === 'overdue' ? 'is-late' : 'is-soon' }}"><i class="fa fa-clock"></i>
-            <span>{{ __(':v1 - :v2, not yet submitted.', ['v1' => $band === 'overdue' ? __('The submission deadline has passed') : 'Due in ' . ($days === 0 ? __('less than a day') : $days . ' day' . ($days === 1 ? '' : 's')), 'v2' => $dt($t->deadline_at)]) }}</span></div>
+            <span>{{ __(':v1 - :v2, not yet submitted.', ['v1' => $band === 'overdue' ? __('The submission deadline has passed') : __('Due in') . ' ' . ($days === 0 ? __('less than a day') : $days . ' day' . ($days === 1 ? '' : 's')), 'v2' => $dt($t->deadline_at)]) }}</span></div>
     @endif
 
     {{-- Go/No-Go: management decides (the approver themselves) --}}
@@ -82,7 +82,7 @@
             <div class="col-lg-7">
                 <div class="crm-section">{{ __('Identity') }}</div>
                 {!! $kv(['Reference no.' => $t->reference_no, 'Authority' => $t->authority, 'Account' => $t->client_name ? $t->client_name . ($t->client_code ? ' (' . $t->client_code . ')' : '') : null,
-                    'Service line' => Options::label('service_line', $t->service_line), 'Portal' => $t->portal_url]) !!}
+                    'Service line' => Options::show('service_line', $t->service_line), 'Portal' => $t->portal_url]) !!}
                 <div class="crm-section mt-3">{{ __('Dates') }}</div>
                 {!! $kv(['Published' => $d($t->publication_date), 'Pre-bid meeting' => $dt($t->prebid_at), 'Pre-bid link' => $t->prebid_link,
                     'Submission deadline' => $dt($t->deadline_at), 'Submitted' => $dt($t->submitted_at), 'Technical opening' => $dt($t->tech_opening_at),
@@ -96,7 +96,7 @@
                 <div class="crm-section mt-3">{{ __('Progress') }}</div>
                 {!! $kv(['Pending action' => $t->next_action ? $t->next_action . ($t->next_action_date ? ' · ' . $d($t->next_action_date) : '') : null,
                     'Award reference' => $t->award_reference, 'Award value' => $money($t->award_value),
-                    'Loss / cancel reason' => Options::label('tender_loss_reason', $t->loss_reason) ?: Options::label('tender_cancel_reason', $t->loss_reason),
+                    'Loss / cancel reason' => Options::show('tender_loss_reason', $t->loss_reason) ?: Options::show('tender_cancel_reason', $t->loss_reason),
                     'Competitor' => $t->competitor, 'Note' => $t->close_note,
                     'Opportunity' => $t->pending_opportunity && !Route::has('crm.opportunities.make') ? 'Made when Opportunities is switched on' : null]) !!}
                 @if (Route::has('crm.opportunities.make') && ($t->status === 'awarded' || $t->lead_id))
@@ -104,7 +104,7 @@
                 @endif
                 @if ($t->portal_url)<a href="{{ $t->portal_url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm mt-2"><i class="fa fa-external-link-alt mr-1"></i>{{ __('Open the portal') }}</a>@endif
                 @if ($canEdit && \AppModules\CrmTenders\Services\TenderAccess::isManager())
-                    <button type="button" class="btn btn-outline-danger btn-sm mt-2" onclick="crmDelete('{{ route('crm.tenders.destroy', $t->id) }}', 'The tender is removed from the register.')">{{ __('Remove') }}</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm mt-2" onclick="crmDelete('{{ route('crm.tenders.destroy', $t->id) }}', '{{ __('The tender is removed from the register.') }}')">{{ __('Remove') }}</button>
                 @endif
             </div>
         </div>
@@ -136,7 +136,7 @@
         <ul class="crm-timeline">
             @foreach ($progress as $p)
                 <li><span class="crm-dot"></span>
-                    <div class="crm-when">{{ \Carbon\Carbon::parse($p->created_at)->timezone($tz)->format('d M Y, H:i') }} · {{ $p->by_name ?: __('System') }}</div>
+                    <div class="crm-when">{{ \Carbon\Carbon::parse($p->created_at)->timezone($tz)->translatedFormat('d M Y, H:i') }} · {{ $p->by_name ?: __('System') }}</div>
                     <div class="crm-what">@if ($p->from_status && $p->from_status !== $p->to_status){{ __t(Tenders::STATUSES[$p->from_status][0] ?? $p->from_status) }} → @endif<b>{{ __t(Tenders::STATUSES[$p->to_status][0] ?? $p->to_status) }}</b>{{ $p->note ? ' · ' . $p->note : '' }}</div>
                 </li>
             @endforeach
@@ -155,12 +155,12 @@
                 success: function (r) { if (r.status === 'success') { crmReloadPanel('{{ $self }}'); } } });
         };
         $('#tn-go').on('click', function () {
-            Swal.fire({ title: 'Go ahead with this bid?', input: 'text', inputPlaceholder: 'Comment (optional)', showCancelButton: true, confirmButtonText: 'Go',
+            Swal.fire({ title: {!! json_encode(__('Go ahead with this bid?')) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('Comment (optional)')) !!}, showCancelButton: true, confirmButtonText: 'Go',
                 customClass: { confirmButton: 'btn btn-success mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
                 .then(function (res) { if (res.isConfirmed) { decide('approve', res.value); } });
         });
         $('#tn-nogo').on('click', function () {
-            Swal.fire({ title: 'No-Go', input: 'text', inputPlaceholder: 'Why not? The bid owner sees this.', showCancelButton: true, confirmButtonText: 'No-Go',
+            Swal.fire({ title: 'No-Go', input: 'text', inputPlaceholder: {!! json_encode(__('Why not? The bid owner sees this.')) !!}, showCancelButton: true, confirmButtonText: 'No-Go',
                 customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false,
                 preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Give the reason'); return false; } return v; } })
                 .then(function (res) { if (res.isConfirmed) { decide('reject', res.value); } });

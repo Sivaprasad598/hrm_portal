@@ -29,7 +29,7 @@
         </div>
         <div class="mr-4 mb-1">
             <span class="text-dark-grey">{{ __('Service every:') }}</span>
-            {{ $asset->service_interval_months ? $asset->service_interval_months . ' month(s)' : 'not set' }}
+            {{ $asset->service_interval_months ? $asset->service_interval_months . ' month(s)' : __('not set') }}
             <a href="{{ route('assets.edit', $asset->id) }}" class="openRightModal f-12 ml-1">{{ __('change') }}</a>
         </div>
         <div class="mr-4 mb-1"><span class="text-dark-grey">{{ __('Spent on repairs:') }}</span> {{ number_format($repairCost, 2) }}</div>
@@ -49,10 +49,10 @@
                     <tr>
                         <td>{{ $s->kindLabel() }}@if ($s->reference)<br><span class="text-dark-grey f-11">{{ $s->reference }}</span>@endif</td>
                         <td>{{ $s->vendor ?: '--' }}</td>
-                        <td class="text-nowrap">{{ $s->sent_on->format($fmt) }}</td>
+                        <td class="text-nowrap">{{ $s->sent_on->translatedFormat($fmt) }}</td>
                         <td class="text-nowrap">
                             @if ($s->completed_on)
-                                {{ $s->completed_on->format($fmt) }}
+                                {{ $s->completed_on->translatedFormat($fmt) }}
                             @else
                                 <span class="badge badge-warning">{{ __('Open, :v1 day(s)', ['v1' => (int) $s->sent_on->diffInDays(now())]) }}</span>
                             @endif
@@ -101,8 +101,8 @@
                         <td class="font-weight-500">{{ $r->kindLabel() }}</td>
                         <td>{{ $r->provider ?: '--' }}</td>
                         <td>{{ $r->reference_no ?: '--' }}</td>
-                        <td class="text-nowrap">{{ $r->starts_on?->format($fmt) ?? '--' }} to {{ $r->expires_on->format($fmt) }}</td>
-                        <td class="text-nowrap">{!! $live ? $r->dueBadge() : e($r->expires_on->format($fmt)) !!}</td>
+                        <td class="text-nowrap">{{ $r->starts_on?->translatedFormat($fmt) ?? '--' }} to {{ $r->expires_on->translatedFormat($fmt) }}</td>
+                        <td class="text-nowrap">{!! $live ? $r->dueBadge() : e($r->expires_on->translatedFormat($fmt)) !!}</td>
                         <td class="text-right">{{ $r->cost !== null ? number_format((float) $r->cost, 2) : '--' }}</td>
                         <td class="text-nowrap text-right">
                             @if ($r->documentUrl())
@@ -131,7 +131,7 @@
                         <td>{{ $r->kindLabel() }}</td>
                         <td>{{ $r->provider ?: '--' }}</td>
                         <td>{{ $r->reference_no ?: '--' }}</td>
-                        <td class="text-nowrap">{{ $r->starts_on?->format($fmt) ?? '--' }} to {{ $r->expires_on->format($fmt) }}</td>
+                        <td class="text-nowrap">{{ $r->starts_on?->translatedFormat($fmt) ?? '--' }} to {{ $r->expires_on->translatedFormat($fmt) }}</td>
                         <td class="text-right">{{ $r->cost !== null ? number_format((float) $r->cost, 2) : '--' }}</td>
                         <td class="text-right">@if ($r->documentUrl())<a href="{{ $r->documentUrl() }}" target="_blank"><i class="fa fa-file-alt"></i></a>@endif</td>
                     </tr>
@@ -147,7 +147,7 @@
         const id = $(this).data('renewal-id');
         Swal.fire({
             title: "@lang('messages.sweetAlertTitle')",
-            text: 'Remove this renewal period? If it renewed an earlier one, that one becomes current again.',
+            text: {!! json_encode(__('Remove this renewal period? If it renewed an earlier one, that one becomes current again.')) !!},
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: "@lang('messages.confirmDelete')",

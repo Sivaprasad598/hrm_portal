@@ -44,8 +44,8 @@
                                         <tr>
                                             <td>{{ $r->name }}@if ($r->note)<small class="d-block text-dark-grey">{{ $r->note }}</small>@endif</td>
                                             <td>₹{{ number_format((float) $r->hourly_rate, 2) }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($r->from_date)->format($fmt) }}</td>
-                                            <td>{{ $r->to_date ? \Carbon\Carbon::parse($r->to_date)->format($fmt) : __('open') }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($r->from_date)->translatedFormat($fmt) }}</td>
+                                            <td>{{ $r->to_date ? \Carbon\Carbon::parse($r->to_date)->translatedFormat($fmt) : __('open') }}</td>
                                             <td class="text-right"><a href="javascript:;" class="text-dark-grey" data-wsr-del="{{ route('work-schedule.money.rates.destroy', $r->id) }}" title="{{ __('Remove') }}"><i class="fa fa-trash"></i></a></td>
                                         </tr>
                                     @endforeach
@@ -83,7 +83,7 @@
                                 </div>
                             </div>
                             <div class="col-md-12">
-                                <x-forms.text fieldId="wsr_note" fieldLabel="Note" fieldName="note" fieldPlaceholder="e.g. Contract till March" />
+                                <x-forms.text fieldId="wsr_note" :fieldLabel="__('Note')" fieldName="note" :fieldPlaceholder="__('e.g. Contract till March')" />
                             </div>
                         </div>
                         <button type="button" class="btn btn-primary btn-sm" id="wsr-rate-save"><i class="fa fa-plus mr-1"></i>{{ __('Add rate') }}</button>

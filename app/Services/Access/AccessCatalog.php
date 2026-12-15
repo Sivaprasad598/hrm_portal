@@ -69,6 +69,7 @@ class AccessCatalog
         'job-applications-index' => ['view_recruitment' => 'See', 'manage_recruitment' => 'Add, edit, move stages, interviews, offers'],
         'candidates-index' => ['view_recruitment' => 'See', 'manage_recruitment' => 'Add, edit, move stages, interviews, offers'],
         'recruit-interviews-index' => ['view_recruitment' => 'See', 'manage_recruitment' => 'Schedule and close interviews'],
+        'recruitment-reports' => ['view_recruitment' => 'See'],
         'recruitment-settings-index' => ['manage_recruitment_settings' => 'Change (mailbox, website API, lists)'],
         'biometric-overview' => ['view_biometric' => 'See biometric', 'manage_biometric_exceptions' => 'Resolve exceptions',
             'manage_biometric_mapping' => 'Map employees', 'manage_biometric_system' => 'Technical setup'],

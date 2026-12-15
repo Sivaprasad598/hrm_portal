@@ -9,33 +9,33 @@
                 <div class="row p-20">
                     <div class="col-12">
                         <div class="p-3 rounded f-13" style="background:#f8f9fa">
-                            Sent on <strong>{{ $service->sent_on->format($fmt) }}</strong>
+                            Sent on <strong>{{ $service->sent_on->translatedFormat($fmt) }}</strong>
                             @if ($service->vendor) to <strong>{{ $service->vendor }}</strong>@endif
                             @if ($service->reference) · {{ __('Job') }} {{ $service->reference }}@endif
                             @if ($service->notes)<br><span class="text-dark-grey">{{ $service->notes }}</span>@endif
                         </div>
                     </div>
                     <div class="col-md-4">
-                        <x-forms.datepicker fieldId="complete_on" fieldLabel="Completed On" fieldName="completed_on" :fieldRequired="true"
+                        <x-forms.datepicker fieldId="complete_on" :fieldLabel="__('Completed On')" fieldName="completed_on" :fieldRequired="true"
                             :fieldValue="now(company()->timezone)->format($fmt)" :fieldPlaceholder="__('placeholders.date')" />
                     </div>
                     <div class="col-md-4">
-                        <x-forms.number fieldId="complete_cost" fieldLabel="Cost" fieldName="cost" :fieldValue="$service->cost" />
+                        <x-forms.number fieldId="complete_cost" :fieldLabel="__('Cost')" fieldName="cost" :fieldValue="$service->cost" />
                     </div>
                     <div class="col-md-4">
-                        <x-forms.datepicker fieldId="complete_next_on" fieldLabel="Next Service Due" fieldName="next_service_on"
+                        <x-forms.datepicker fieldId="complete_next_on" :fieldLabel="__('Next Service Due')" fieldName="next_service_on"
                             :fieldPlaceholder="__('placeholders.date')" />
                         @if ($service->kind === 'service' && $asset->service_interval_months)
                             <small class="text-dark-grey">{{ __('Empty = completed date + :v1 month(s).', ['v1' => $asset->service_interval_months]) }}</small>
                         @endif
                     </div>
                     <div class="col-md-8">
-                        <x-forms.file fieldId="complete_bill" fieldLabel="Bill / Job Sheet" fieldName="bill" fieldHeight="90"
+                        <x-forms.file fieldId="complete_bill" :fieldLabel="__('Bill / Job Sheet')" fieldName="bill" fieldHeight="90"
                             allowedFileExtensions="pdf png jpg jpeg webp" :fieldValue="$service->billUrl() ?? ''" />
                     </div>
                     <div class="col-12">
-                        <x-forms.textarea fieldId="complete_notes" fieldLabel="Notes" fieldName="notes"
-                            fieldPlaceholder="What was done, parts replaced" />
+                        <x-forms.textarea fieldId="complete_notes" :fieldLabel="__('Notes')" fieldName="notes"
+                            :fieldPlaceholder="__('What was done, parts replaced')" />
                     </div>
                     @if ($service->kind === 'repair' && $asset->status === 'repair')
                         <div class="col-12">

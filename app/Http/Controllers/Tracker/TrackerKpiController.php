@@ -80,7 +80,7 @@ class TrackerKpiController extends TrackerBaseController
         $this->kpiProfile = $kpi->profile($this->person->id, $this->month);
         $this->months = collect(range(0, 11))->map(fn ($i) => now()->startOfMonth()->subMonths($i));
 
-        return $this->panel('project-tracker.kpi.person', 'KPIs — ' . $this->person->name);
+        return $this->panel('project-tracker.kpi.person', __('KPIs') . ' — ' . $this->person->name);
     }
 
     public static function month(?string $ym): Carbon

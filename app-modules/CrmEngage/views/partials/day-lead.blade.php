@@ -16,7 +16,7 @@
         <div class="crm-muted mt-1">
             @if (in_array($kind, ['wait', 'queue'], true))
                 {{ $kind === 'queue' ? __('In the Sales Manager queue - assign a sales owner') : __('Handed to you') }}
-                @if ($l->handoff_due_at) · {{ __('answer by') }} {{ \Carbon\Carbon::parse($l->handoff_due_at)->timezone(company()->timezone)->format('d M') }}@endif
+                @if ($l->handoff_due_at) · {{ __('answer by') }} {{ \Carbon\Carbon::parse($l->handoff_due_at)->timezone(company()->timezone)->translatedFormat('d M') }}@endif
             @elseif ($nurture)
                 {{ __('Nurture re-check due') }} · {{ $l->nurture_reason ? ucfirst(str_replace('_', ' ', $l->nurture_reason)) : '' }}
             @else

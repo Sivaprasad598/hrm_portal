@@ -4,13 +4,13 @@
         <div class="list-group">
             @foreach ($lists as $key => [$title, $about])
                 <a href="{{ route('crm.settings.index', ['tab' => 'lists', 'list' => $key]) }}"
-                   class="list-group-item list-group-item-action f-14 {{ $list === $key ? 'active' : '' }}">{{ $title }}</a>
+                   class="list-group-item list-group-item-action f-14 {{ $list === $key ? 'active' : '' }}">{{ __t($title) }}</a>
             @endforeach
         </div>
     </div>
     <div class="col-lg-9">
-        <h6 class="f-16 font-weight-600 mb-1">{{ $lists[$list][0] }}</h6>
-        <p class="crm-muted mb-3">{{ __(':v1 Switch an option off to stop offering it; records that use it keep it.', ['v1' => $lists[$list][1]]) }}</p>
+        <h6 class="f-16 font-weight-600 mb-1">{{ __t($lists[$list][0]) }}</h6>
+        <p class="crm-muted mb-3">{{ __(':v1 Switch an option off to stop offering it; records that use it keep it.', ['v1' => __t($lists[$list][1])]) }}</p>
 
         <form id="crm-list-form" class="crm-form" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.settings.list', $list) }}')">
             @csrf
@@ -39,9 +39,9 @@
                 </div>
                 @if ($coded)
                     <div class="col-md-6 form-group">
-                        <label for="new_value">{{ explode(':', $coded[1])[0] }}</label>
+                        <label for="new_value">{{ __t(explode(':', $coded[1])[0]) }}</label>
                         <input type="text" name="new_value" id="new_value" class="form-control" maxlength="5">
-                        <span class="crm-help">{{ $coded[1] }}</span>
+                        <span class="crm-help">{{ __t($coded[1]) }}</span>
                     </div>
                 @endif
             </div>

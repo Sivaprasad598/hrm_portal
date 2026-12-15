@@ -10,11 +10,11 @@
                 <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ __('Save a baseline') }}</h4>
                 <div class="p-20">
                     <div class="rc-form-intro">{{ __('Keeps the plan of') }} <b>{{ $project->project_name }}</b> as it is now — the deadline
-                        ({{ $project->deadline ? $project->deadline->format($fmt) : 'none' }}), {{ __('and the dates, quantities and hours of its') }}
+                        ({{ $project->deadline ? $project->deadline->translatedFormat($fmt) : 'none' }}), {{ __('and the dates, quantities and hours of its') }}
                         {{ $t['tasks']->count() }} {{ __('pieces of work') }} ({{ $dated }} {{ __('with a due date). The Gantt then shows it under each bar, and the') }}
                         Baselines tab what moved since. Saving one does not change anything in the plan.</div>
-                    <x-forms.text fieldId="ws_baseline_name" fieldLabel="Name" fieldName="name" :fieldRequired="true"
-                        :fieldValue="$count ? 'Re-plan ' . now()->format('d M Y') : 'Agreed plan'" fieldPlaceholder="e.g. As agreed with the client" />
+                    <x-forms.text fieldId="ws_baseline_name" :fieldLabel="__('Name')" fieldName="name" :fieldRequired="true"
+                        :fieldValue="$count ? 'Re-plan ' . now()->format('d M Y') : 'Agreed plan'" :fieldPlaceholder="__('e.g. As agreed with the client')" />
                 </div>
                 <x-form-actions>
                     <x-forms.button-primary id="ws-baseline-save" class="mr-3" icon="check">{{ __('Save baseline') }}</x-forms.button-primary>

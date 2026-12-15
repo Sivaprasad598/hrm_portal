@@ -13,26 +13,35 @@
         if (abs($v) >= 100000) { return $sign . '₹' . rtrim(rtrim(number_format(abs($v) / 100000, 2), '0'), '.') . ' L'; }
         return $inr($v);
     };
-    $show = fn ($v) => is_array($v) && ($v[0] ?? null) === 'money' ? $short($v[1]) : $v;
+    $show = fn ($v) => is_array($v) && ($v[0] ?? null) === 'money' ? $short($v[1]) : (in_array($v, ['No', 'None yet'], true) ? __($v) : $v);
     $pay = $payroll['last'];
     $inv = $invoices;
     $url = fn ($m) => route('executive-dashboard.index', ['view' => $m]);
 
     $tiles = $mode === 'cfo' ? [
-        ['Invoiced · FY ' . $inv['fy'], $short($inv['invoiced']), $inv['count'] . ' invoices · GST ' . $short($inv['gst']), '#3d78e3', 'fa-file-invoice'],
-        ['Collected', $short($inv['collected']), $inv['invoiced'] > 0 ? round($inv['collected'] / $inv['invoiced'] * 100) . '% of invoiced' : 'nothing invoiced yet', '#12b76a', 'fa-hand-holding-usd'],
-        ['Outstanding', $short($inv['outstanding']), 'issued, not yet paid', '#f79009', 'fa-hourglass-half'],
-        ['Overdue', $short($inv['overdue']), $inv['overdueCount'] . ' past the due date', '#f04438', 'fa-exclamation-triangle'],
-        ['Payroll cost · ' . ($pay?->name ?? '—'), $pay ? $short($pay->ctc) : '—', $pay ? 'net pay ' . $short($pay->net) . ' · ' . $pay->slips . ' payslips' : 'no payroll run yet', '#7a5af8', 'fa-wallet'],
-        ['Project profit', $projectMoney ? $short($projectMoney['profit']) : '—', $projectMoney && $projectMoney['margin'] !== null ? $projectMoney['margin'] . '% margin on ' . $short($projectMoney['revenue']) : 'open projects', ($projectMoney['profit'] ?? 0) < 0 ? '#f04438' : '#067647', 'fa-chart-line'],
+        [__('Invoiced · FY :v1', ['v1' => $inv['fy']]), $short($inv['invoiced']), __(':v1 invoices · GST :v2', ['v1' => $inv['count'], 'v2' => $short($inv['gst'])]), '#3d78e3', 'fa-file-invoice'],
+        [__('Collected'), $short($inv['collected']), $inv['invoiced'] > 0 ? __(':v1% of invoiced', ['v1' => round($inv['collected'] / $inv['invoiced'] * 100)]) : __('nothing invoiced yet'), '#12b76a', 'fa-hand-holding-usd'],
+        [__('Outstanding'), $short($inv['outstanding']), __('issued, not yet paid'), '#f79009', 'fa-hourglass-half'],
+        [__('Overdue'), $short($inv['overdue']), __(':v1 past the due date', ['v1' => $inv['overdueCount']]), '#f04438', 'fa-exclamation-triangle'],
+        [__('Payroll cost · :v1', ['v1' => $pay?->name ?? '—']), $pay ? $short($pay->ctc) : '—', $pay ? __('net pay :v1 · :v2 payslips', ['v1' => $short($pay->net), 'v2' => $pay->slips]) : __('no payroll run yet'), '#7a5af8', 'fa-wallet'],
+        [__('Project profit'), $projectMoney ? $short($projectMoney['profit']) : '—', $projectMoney && $projectMoney['margin'] !== null ? __(':v1% margin on :v2', ['v1' => $projectMoney['margin'], 'v2' => $short($projectMoney['revenue'])]) : __('open projects'), ($projectMoney['profit'] ?? 0) < 0 ? '#f04438' : '#067647', 'fa-chart-line'],
     ] : [
-        ['Employees', number_format($people['active']), '+' . $people['joined'] . ' joined · ' . $people['exited'] . ' left this month', '#3d78e3', 'fa-users'],
-        ['Present today', $attendance['present'], $attendance['pct'] . '% · ' . $attendance['onLeave'] . ' on leave' . ($attendance['holiday'] ? ' · ' . $attendance['holiday'] : ''), '#12b76a', 'fa-user-check'],
-        ['Active projects', $work['active'], $work['overdue'] . ' past deadline · ' . $work['dueSoon'] . ' due in 14 days', '#cb6b4f', 'fa-project-diagram'],
-        ['Open positions', $hiring['positions'], $hiring['openings'] . ' openings · ' . $hiring['pipeline'] . ' candidates', '#ee46bc', 'fa-user-plus'],
-        ['Invoiced · FY ' . $inv['fy'], $short($inv['invoiced']), $short($inv['outstanding']) . ' outstanding', '#067647', 'fa-file-invoice'],
-        ['Payroll cost · ' . ($pay?->name ?? '—'), $pay ? $short($pay->ctc) : '—', $pay ? $pay->slips . ' payslips' : 'no payroll run yet', '#7a5af8', 'fa-wallet'],
+        [__('Employees'), number_format($people['active']), __('+:v1 joined · :v2 left this month', ['v1' => $people['joined'], 'v2' => $people['exited']]), '#3d78e3', 'fa-users'],
+        [__('Present today'), $attendance['present'], __(':v1% · :v2 on leave', ['v1' => $attendance['pct'], 'v2' => $attendance['onLeave']]) . ($attendance['holiday'] ? ' · ' . $attendance['holiday'] : ''), '#12b76a', 'fa-user-check'],
+        [__('Active projects'), $work['active'], __(':v1 past deadline · :v2 due in 14 days', ['v1' => $work['overdue'], 'v2' => $work['dueSoon']]), '#cb6b4f', 'fa-project-diagram'],
+        [__('Open positions'), $hiring['positions'], __(':v1 openings · :v2 candidates', ['v1' => $hiring['openings'], 'v2' => $hiring['pipeline']]), '#ee46bc', 'fa-user-plus'],
+        [__('Invoiced · FY :v1', ['v1' => $inv['fy']]), $short($inv['invoiced']), __(':v1 outstanding', ['v1' => $short($inv['outstanding'])]), '#067647', 'fa-file-invoice'],
+        [__('Payroll cost · :v1', ['v1' => $pay?->name ?? '—']), $pay ? $short($pay->ctc) : '—', $pay ? __(':v1 payslips', ['v1' => $pay->slips]) : __('no payroll run yet'), '#7a5af8', 'fa-wallet'],
     ];
+    // labels made in ExecutiveDashboardController / ExecutiveOverview (English): the words translated, a period after " · " or "FY " kept
+    $tl = function ($text) {
+        $text = (string) $text;
+        if (preg_match('/^(.+?)( · | FY )(.+)$/u', $text, $m)) {
+            return __($m[1]) . $m[2] . $m[3];
+        }
+
+        return __($text);
+    };
 @endphp
 @include('project-tracker.partials.dash-styles')
 
@@ -46,8 +55,8 @@
     <div class="ex-hero">
         <div class="ex-hero-top">
             <div class="ex-hello">
-                <h2>{{ $greeting }}, {{ \Illuminate\Support\Str::of(user()->name)->before(' ') ?: user()->name }}</h2>
-                <p>{{ __(':v1 at a glance · :v2 · updated :v3', ['v1' => $mode === 'cfo' ? 'The money' : 'The company', 'v2' => $asOf->format('l, d F Y'), 'v3' => $asOf->format('h:i a')]) }}</p>
+                <h2>{{ __($greeting) }}, {{ \Illuminate\Support\Str::of(user()->name)->before(' ') ?: user()->name }}</h2>
+                <p>{{ __(':v1 at a glance · :v2 · updated :v3', ['v1' => $mode === 'cfo' ? __('The money') : __('The company'), 'v2' => $asOf->translatedFormat('l, d F Y'), 'v3' => $asOf->format('h:i a')]) }}</p>
             </div>
             <div class="ex-actions">
                 <div class="ex-switch" role="tablist">
@@ -63,7 +72,7 @@
         <div class="ex-attn">
             <span class="ex-attn-title"><i class="fa fa-bell mr-1"></i>{{ __('Needs attention') }}</span>
             @forelse ($attention as $a)
-                <{{ $a->url ? 'a href=' . e($a->url) : 'span' }} class="ex-chip is-{{ $a->tone }}"><b>{{ $a->count }}</b>{{ $a->label }}</{{ $a->url ? 'a' : 'span' }}>
+                <{{ $a->url ? 'a href=' . e($a->url) : 'span' }} class="ex-chip is-{{ $a->tone }}"><b>{{ $a->count }}</b>{{ __($a->label) }}</{{ $a->url ? 'a' : 'span' }}>
             @empty
                 <span class="ex-chip is-ok"><i class="fa fa-check-circle mr-1"></i>{{ __('Nothing waiting: all clear') }}</span>
             @endforelse
@@ -89,28 +98,28 @@
         $td = $teamDay;
         $waitingCount = $td['leaves']->count() + $td['corrections']->count();
         $initials = fn ($name) => collect(preg_split('/\s+/', trim((string) $name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
-        $when = fn ($days) => $days === 0 ? 'Today' : ($days === 1 ? 'Tomorrow' : 'In ' . $days . ' days');
+        $when = fn ($days) => $days === 0 ? __('Today') : ($days === 1 ? __('Tomorrow') : __('In :v1 days', ['v1' => $days]));
     @endphp
-    <div class="pd-head mt-1"><h5><i class="fa fa-user-friends mr-1"></i>{{ __('Team today') }}</h5><span class="text-dark-grey f-12">{{ $td['today']->format('l, d M') }}</span></div>
+    <div class="pd-head mt-1"><h5><i class="fa fa-user-friends mr-1"></i>{{ __('Team today') }}</h5><span class="text-dark-grey f-12">{{ $td['today']->translatedFormat('l, d M') }}</span></div>
     <div class="row">
         <div class="col-xl-4 mb-3">
             <div class="pd-card h-100">
                 <div class="pd-head"><h5><i class="fa fa-inbox mr-1"></i>{{ __('Waiting for you') }}</h5>
-                    <span class="f-12 {{ $waitingCount ? 'text-warning' : 'text-dark-grey' }}">{{ $waitingCount ? $waitingCount . ' to decide' : 'nothing waiting' }}</span></div>
+                    <span class="f-12 {{ $waitingCount ? 'text-warning' : 'text-dark-grey' }}">{{ $waitingCount ? __(':v1 to decide', ['v1' => $waitingCount]) : __('nothing waiting') }}</span></div>
                 @if (!$waitingCount)
                     <div class="pd-clear"><i class="fa fa-check-circle mr-1"></i>{{ __('No leave or attendance corrections are waiting for you.') }}</div>
                 @else
                     @foreach ($td['leaves']->take(5) as $l)
                         <div class="ex-row">
                             <span class="ex-av">{{ $initials($l->user?->name) }}</span>
-                            <div class="ex-row-main"><b>{{ $l->user?->name }}</b><small>{{ $l->type?->type_name ?: 'Leave' }} · {{ $l->leave_date->format('d M') }}</small></div>
+                            <div class="ex-row-main"><b>{{ $l->user?->name }}</b><small>{{ $l->type?->type_name ?: __('Leave') }} · {{ $l->leave_date->translatedFormat('d M') }}</small></div>
                             <a href="{{ route('leaves.show', $l->unique_id ?: $l->id) }}" class="btn btn-secondary btn-sm rounded ex-review">{{ __('Review') }}</a>
                         </div>
                     @endforeach
                     @foreach ($td['corrections']->take(3) as $c)
                         <div class="ex-row">
                             <span class="ex-av">{{ $initials($c->user?->name) }}</span>
-                            <div class="ex-row-main"><b>{{ $c->user?->name }}</b><small>{{ __('Attendance correction · :v1', ['v1' => \Carbon\Carbon::parse($c->date)->format('d M')]) }}</small></div>
+                            <div class="ex-row-main"><b>{{ $c->user?->name }}</b><small>{{ __('Attendance correction · :v1', ['v1' => \Carbon\Carbon::parse($c->date)->translatedFormat('d M')]) }}</small></div>
                             <a href="{{ route('attendances.by_request') }}?waiting=me" class="btn btn-secondary btn-sm rounded ex-review">{{ __('Review') }}</a>
                         </div>
                     @endforeach
@@ -139,7 +148,7 @@
                     <div class="ex-names" title="{{ implode(', ', $td['team']['out']) }}">{{ __('Not in: :v1:v2', ['v1' => implode(', ', array_slice($td['team']['out'], 0, 6)), 'v2' => count($td['team']['out']) > 6 ? '…' : '']) }}</div>
                 @endif
                 <div class="ex-mini2"><span><i class="fa fa-home mr-1"></i>{{ __(':v1 working from home', ['v1' => $td['wfh']->count()]) }}</span><span><i class="fa fa-clock mr-1"></i>{{ $attendance['late'] }} {{ __('late') }}</span></div>
-                <a href="{{ $td['team'] && Route::has('my-team.attendance') ? route('my-team.attendance') : route('attendances.index') }}" class="ex-more">{{ $td['team'] ? 'Team attendance' : 'Attendance register' }} →</a>
+                <a href="{{ $td['team'] && Route::has('my-team.attendance') ? route('my-team.attendance') : route('attendances.index') }}" class="ex-more">{{ $td['team'] ? __('Team attendance') : __('Attendance register') }} →</a>
             </div>
         </div>
         {{-- Office hours: arrivals by hour today (each employee once, at their first check-in), by branch --}}
@@ -152,7 +161,7 @@
                         <tbody>
                             <tr class="is-total"><td>{{ __('All') }}</td>@foreach ($officeHours['slots'] as $slot)<td>{{ $slot['started'] ? $slot['total'] : '–' }}</td>@endforeach</tr>
                             @foreach ($officeHours['branches'] as $b)
-                                <tr><td title="{{ $b['size'] }} people">{{ $b['name'] }}</td>@foreach ($b['counts'] as $c)<td class="{{ $c === 0 ? 'is-zero' : '' }}">{{ $c === null ? '–' : $c }}</td>@endforeach</tr>
+                                <tr><td title="{{ __(':v1 people', ['v1' => $b['size']]) }}">{{ $b['name'] }}</td>@foreach ($b['counts'] as $c)<td class="{{ $c === 0 ? 'is-zero' : '' }}">{{ $c === null ? '–' : $c }}</td>@endforeach</tr>
                             @endforeach
                         </tbody>
                     </table>
@@ -161,12 +170,12 @@
         </div>
         <div class="col-xl-3 col-md-6 mb-3">
             <div class="pd-card h-100">
-                <div class="pd-head"><h5><i class="fa fa-plane-departure mr-1"></i>{{ __('On leave today') }}</h5><span class="text-dark-grey f-12">{{ $td['onLeave']->count() }} {{ \Illuminate\Support\Str::plural('person', $td['onLeave']->count()) }}</span></div>
+                <div class="pd-head"><h5><i class="fa fa-plane-departure mr-1"></i>{{ __('On leave today') }}</h5><span class="text-dark-grey f-12">{{ __(':v1 people', ['v1' => $td['onLeave']->count()]) }}</span></div>
                 @forelse ($td['onLeave']->take(6) as $l)
                     <div class="ex-row">
                         <span class="ex-av">{{ $initials($l->name) }}</span>
-                        <div class="ex-row-main"><b>{{ $l->name }}</b><small>{{ $l->duration === 'half day' ? ($l->half_day_type === 'first_half' ? 'First half' : 'Second half') : 'Full day' }}</small></div>
-                        <span class="ex-tag" style="--t: {{ $l->color ?: '#3d78e3' }}">{{ $l->type_name ?: 'Leave' }}</span>
+                        <div class="ex-row-main"><b>{{ $l->name }}</b><small>{{ $l->duration === 'half day' ? ($l->half_day_type === 'first_half' ? __('First half') : __('Second half')) : __('Full day') }}</small></div>
+                        <span class="ex-tag" style="--t: {{ $l->color ?: '#3d78e3' }}">{{ $l->type_name ?: __('Leave') }}</span>
                     </div>
                 @empty
                     <div class="ex-empty-line"><i class="fa fa-check-circle mr-1"></i>{{ __('Everyone is in today.') }}</div>
@@ -183,7 +192,7 @@
                     <a href="{{ route('employees.show', $b->id) }}" class="ex-row">
                         <span class="ex-av is-cake">{{ $initials($b->name) }}</span>
                         <div class="ex-row-main"><b>{{ $b->name }}</b><small>{{ $b->designation ?: '—' }}</small></div>
-                        <span class="ex-when {{ $b->days === 0 ? 'is-today' : '' }}">{{ $b->days === 0 ? '🎂 Today' : $when($b->days) }}<small>{{ $b->on->format('d M') }}</small></span>
+                        <span class="ex-when {{ $b->days === 0 ? 'is-today' : '' }}">{{ $b->days === 0 ? '🎂 ' . __('Today') : $when($b->days) }}<small>{{ $b->on->translatedFormat('d M') }}</small></span>
                     </a>
                 @empty
                     <div class="ex-empty-line">{{ __('No birthdays this week.') }}</div>
@@ -196,8 +205,8 @@
                 @forelse ($td['anniversaries']->take(5) as $w)
                     <a href="{{ route('employees.show', $w->id) }}" class="ex-row">
                         <span class="ex-av is-award">{{ $initials($w->name) }}</span>
-                        <div class="ex-row-main"><b>{{ $w->name }}</b><small>{{ $w->years }} {{ \Illuminate\Support\Str::plural('year', $w->years) }} · {{ $w->designation ?: '—' }}</small></div>
-                        <span class="ex-when {{ $w->days === 0 ? 'is-today' : '' }}">{{ $when($w->days) }}<small>{{ $w->on->format('d M') }}</small></span>
+                        <div class="ex-row-main"><b>{{ $w->name }}</b><small>{{ $w->years == 1 ? __('1 year') : __(':v1 years', ['v1' => $w->years]) }} · {{ $w->designation ?: '—' }}</small></div>
+                        <span class="ex-when {{ $w->days === 0 ? 'is-today' : '' }}">{{ $when($w->days) }}<small>{{ $w->on->translatedFormat('d M') }}</small></span>
                     </a>
                 @empty
                     <div class="ex-empty-line">{{ __('No work anniversaries this week.') }}</div>
@@ -212,10 +221,10 @@
                         <span class="ex-av is-new">{{ $initials($j->name) }}</span>
                         <div class="ex-row-main"><b>{{ $j->name }}</b><small>{{ $j->designation ?: '—' }}</small></div>
                         @php $jd = \Carbon\Carbon::parse($j->joining_date); $jdays = (int) $td['today']->diffInDays($jd); @endphp
-                        <span class="ex-when {{ $jdays === 0 ? 'is-today' : '' }}">{{ $when($jdays) }}<small>{{ $jd->format('d M') }}</small></span>
+                        <span class="ex-when {{ $jdays === 0 ? 'is-today' : '' }}">{{ $when($jdays) }}<small>{{ $jd->translatedFormat('d M') }}</small></span>
                     </a>
                 @empty
-                    <div class="ex-empty-line">Nobody is joining in the next 30 days.
+                    <div class="ex-empty-line">{{ __('Nobody is joining in the next 30 days.') }}
                         @if ($hiring['offers'] || $hiring['pipeline'])<br><a href="{{ route('recruitment.dashboard') }}">{{ __(':v1 candidates in recruitment →', ['v1' => $hiring['pipeline']]) }}</a>@endif</div>
                 @endforelse
             </div>
@@ -230,7 +239,7 @@
                     <div class="pd-head"><h5><i class="fa fa-users mr-1"></i>{{ __('Joiners and leavers') }}</h5>
                         <span class="text-dark-grey f-12">{{ __('last 12 months · headcount :v1 → :v2', ['v1' => $people['trend'][0]['count'], 'v2' => end($people['trend'])['count']]) }}</span></div>
                     @include('project-tracker.partials.chart', ['id' => 'ex-people', 'type' => 'bar', 'labels' => array_column($people['trend'], 'label'),
-                        'datasets' => [['Joined', array_column($people['trend'], 'joined')], ['Left', array_column($people['trend'], 'left')]],
+                        'datasets' => [[__('Joined'), array_column($people['trend'], 'joined')], [__('Left'), array_column($people['trend'], 'left')]],
                         'colors' => ['#12b76a', '#f04438'], 'height' => 240])
                 </div>
             </div>
@@ -252,13 +261,13 @@
                 <div class="pd-card h-100">
                     <div class="pd-head"><h5><i class="fa fa-user-check mr-1"></i>{{ __('Attendance') }}</h5><span class="text-dark-grey f-12">{{ __('share of employees who clocked in · last 14 days') }}</span></div>
                     @include('project-tracker.partials.chart', ['id' => 'ex-att', 'type' => 'line', 'labels' => array_column($attendance['trend'], 'label'),
-                        'datasets' => [['Present', array_column($attendance['trend'], 'pct')]], 'colors' => ['#12b76a'], 'height' => 220, 'format' => '%'])
+                        'datasets' => [[__('Present'), array_column($attendance['trend'], 'pct')]], 'colors' => ['#12b76a'], 'height' => 220, 'format' => '%'])
                 </div>
             </div>
             <div class="col-xl-6 mb-3">
                 <div class="pd-card h-100">
                     <div class="pd-head"><h5><i class="fa fa-exclamation-triangle mr-1"></i>{{ __('Projects past their deadline') }}</h5>
-                        <span class="f-12 {{ $work['overdue'] ? 'text-danger' : 'text-dark-grey' }}">{{ $work['overdue'] }} {{ \Illuminate\Support\Str::plural('project', $work['overdue']) }}</span></div>
+                        <span class="f-12 {{ $work['overdue'] ? 'text-danger' : 'text-dark-grey' }}">{{ $work['overdue'] == 1 ? __('1 project') : __(':v1 projects', ['v1' => $work['overdue']]) }}</span></div>
                     @forelse ($work['late'] as $p)
                         <a href="{{ route('projects.show', $p->id) }}" class="pd-task">
                             <span class="pd-task-name">{{ $p->project_name }}</span>
@@ -266,8 +275,8 @@
                             <span class="pd-task-due text-danger">{{ \Carbon\Carbon::parse($p->deadline)->diffForHumans(['parts' => 1]) }}</span>
                         </a>
                     @empty
-                        <div class="pd-clear"><i class="fa fa-check-circle mr-1"></i>Every active project is within its deadline.
-                            {{ $work['dueSoon'] ? $work['dueSoon'] . ' due in the next 14 days.' : '' }}</div>
+                        <div class="pd-clear"><i class="fa fa-check-circle mr-1"></i>{{ __('Every active project is within its deadline.') }}
+                            {{ $work['dueSoon'] ? __(':v1 due in the next 14 days.', ['v1' => $work['dueSoon']]) : '' }}</div>
                     @endforelse
                     <div class="ex-mini mt-3">
                         <div><b>{{ $hiring['interviews'] }}</b><span>{{ __('interviews next 7 days') }}</span></div>
@@ -286,7 +295,7 @@
                     <div class="pd-head"><h5><i class="fa fa-file-invoice mr-1"></i>{{ __('Invoiced by month') }}</h5><span class="text-dark-grey f-12">FY {{ $inv['fy'] }}</span></div>
                     @if (array_sum($inv['months']['values']) > 0)
                         @include('project-tracker.partials.chart', ['id' => 'ex-inv', 'type' => 'bar', 'labels' => $inv['months']['labels'],
-                            'datasets' => [['Invoiced', $inv['months']['values']]], 'colors' => ['#3d78e3'], 'height' => 240, 'format' => 'money'])
+                            'datasets' => [[__('Invoiced'), $inv['months']['values']]], 'colors' => ['#3d78e3'], 'height' => 240, 'format' => 'money'])
                     @else
                         <div class="ex-empty"><div class="ex-empty-ic"><i class="fa fa-file-invoice"></i></div>{{ __('No invoices issued this financial year yet.') }}</div>
                     @endif
@@ -294,11 +303,11 @@
             </div>
             <div class="col-xl-6 mb-3">
                 <div class="pd-card h-100">
-                    <div class="pd-head"><h5><i class="fa fa-wallet mr-1"></i>{{ __('Payroll cost by month') }}</h5><span class="text-dark-grey f-12">{{ count($payroll['periods']) > 1 ? 'last ' . count($payroll['periods']) . ' pay periods' : 'pay periods run so far' }}</span></div>
+                    <div class="pd-head"><h5><i class="fa fa-wallet mr-1"></i>{{ __('Payroll cost by month') }}</h5><span class="text-dark-grey f-12">{{ count($payroll['periods']) > 1 ? __('last :v1 pay periods', ['v1' => count($payroll['periods'])]) : __('pay periods run so far') }}</span></div>
                     @if ($payroll['periods'])
                         @include('project-tracker.partials.chart', ['id' => 'ex-pay', 'type' => 'bar', 'labels' => array_map(fn ($r) => $r->label, $payroll['periods']),
-                            'datasets' => [['Net pay', array_map(fn ($r) => $r->net, $payroll['periods'])], ['Deductions', array_map(fn ($r) => $r->deductions, $payroll['periods'])],
-                                ['Employer PF / ESI', array_map(fn ($r) => $r->employer, $payroll['periods'])]],
+                            'datasets' => [[__('Net pay'), array_map(fn ($r) => $r->net, $payroll['periods'])], [__('Deductions'), array_map(fn ($r) => $r->deductions, $payroll['periods'])],
+                                [__('Employer PF / ESI'), array_map(fn ($r) => $r->employer, $payroll['periods'])]],
                             'colors' => ['#7a5af8', '#f79009', '#0ba5ec'], 'stacked' => true, 'height' => 240, 'format' => 'money'])
                     @else
                         <div class="ex-empty"><div class="ex-empty-ic"><i class="fa fa-wallet"></i></div>{{ __('No payroll has been run yet.') }}</div>
@@ -311,7 +320,7 @@
                     @php $maxAge = max(1, max($inv['ageing'])); @endphp
                     @foreach ($inv['ageing'] as $age => $amount)
                         <div class="ex-age">
-                            <span>{{ $age }}</span>
+                            <span>{{ __($age) }}</span>
                             <div class="pd-bar"><span style="width: {{ $amount / $maxAge * 100 }}%; background: {{ $age === 'Not due' ? '#12b76a' : ($age === '1–30 days' ? '#f79009' : '#f04438') }}"></span></div>
                             <b>{{ $inr($amount) }}</b>
                         </div>
@@ -322,7 +331,7 @@
                 <div class="pd-card h-100">
                     <div class="pd-head"><h5><i class="fa fa-handshake mr-1"></i>{{ __('Top clients') }}</h5><span class="text-dark-grey f-12">{{ __('invoiced · FY :v1', ['v1' => $inv['fy']]) }}</span></div>
                     @forelse ($inv['clients'] as $c)
-                        <div class="ex-age"><span>{{ $c->client_name }}</span><small>{{ $c->n }} {{ \Illuminate\Support\Str::plural('invoice', $c->n) }}</small><b>{{ $inr($c->total) }}</b></div>
+                        <div class="ex-age"><span>{{ $c->client_name }}</span><small>{{ $c->n == 1 ? __('1 invoice') : __(':v1 invoices', ['v1' => $c->n]) }}</small><b>{{ $inr($c->total) }}</b></div>
                     @empty
                         <div class="ex-empty"><div class="ex-empty-ic"><i class="fa fa-handshake"></i></div>{{ __('No invoices to clients this year yet.') }}</div>
                     @endforelse
@@ -330,10 +339,10 @@
             </div>
             <div class="col-xl-4 mb-3">
                 <div class="pd-card h-100">
-                    <div class="pd-head"><h5><i class="fa fa-landmark mr-1"></i>{{ __('Statutory dues') }}</h5><span class="text-dark-grey f-12">{{ $pay?->name ?? 'no payroll yet' }}</span></div>
+                    <div class="pd-head"><h5><i class="fa fa-landmark mr-1"></i>{{ __('Statutory dues') }}</h5><span class="text-dark-grey f-12">{{ $pay?->name ?? __('no payroll yet') }}</span></div>
                     @if ($pay)
                         @foreach ([['PF (employee)', $pay->pf], ['ESI (employee)', $pay->esi], ['Employer PF / ESI', $pay->employerShare], ['Professional Tax', $pay->pt], ['TDS', $pay->tds]] as [$what, $amount])
-                            <div class="ex-age"><span>{{ $what }}</span><b>{{ $inr($amount) }}</b></div>
+                            <div class="ex-age"><span>{{ __($what) }}</span><b>{{ $inr($amount) }}</b></div>
                         @endforeach
                         <div class="ex-age ex-total"><span>{{ __('To pay over') }}</span><b>{{ $inr($pay->statutory) }}</b></div>
                     @else
@@ -370,7 +379,7 @@
     @endif
 
     {{-- Every module at a glance --}}
-    <div class="pd-head mt-2"><h5><i class="fa fa-th-large mr-1"></i>Modules</h5><span class="text-dark-grey f-12">{{ __('click a card to open the module') }}</span></div>
+    <div class="pd-head mt-2"><h5><i class="fa fa-th-large mr-1"></i>{{ __('All modules') }}</h5><span class="text-dark-grey f-12">{{ __('click a card to open the module') }}</span></div>
     <div class="ex-modules">
         @foreach ($modules as $m)
             @php
@@ -381,22 +390,22 @@
             <{{ $tag === 'a' ? 'a href=' . e($m->url) : 'div' }} class="ex-mod {{ $m->soon ? 'is-soon' : '' }}" style="--c: {{ $m->colour }}">
                 <div class="ex-mod-head">
                     <span class="ex-mod-ic"><i class="fa {{ $m->icon }}"></i></span>
-                    <b>{{ $m->title }}</b>
+                    <b>{{ __($m->title) }}</b>
                     @if ($m->soon)<span class="ex-soon">{{ __('Soon') }}</span>@endif
                 </div>
                 <div class="ex-mod-lead {{ isset($lead[2]) ? 'is-' . $lead[2] : '' }}">
                     <strong>{{ $show($lead[1]) }}</strong>
-                    <span>{{ $lead[0] }}</span>
+                    <span>{{ $tl($lead[0]) }}</span>
                 </div>
                 <div class="ex-mod-grid">
                     @foreach ($rest as $stat)
-                        <div class="{{ isset($stat[2]) ? 'is-' . $stat[2] : '' }}" title="{{ $stat[0] }}">
+                        <div class="{{ isset($stat[2]) ? 'is-' . $stat[2] : '' }}" title="{{ $tl($stat[0]) }}">
                             <b>{{ $show($stat[1]) }}</b>
-                            <span>{{ $stat[0] }}</span>
+                            <span>{{ $tl($stat[0]) }}</span>
                         </div>
                     @endforeach
                 </div>
-                <div class="ex-mod-foot">{{ $m->soon ? 'Being built' : 'Open ' . $m->title }} @unless ($m->soon)<i class="fa fa-arrow-right"></i>@endunless</div>
+                <div class="ex-mod-foot">{{ $m->soon ? __('Being built') : __('Open :v1', ['v1' => __($m->title)]) }} @unless ($m->soon)<i class="fa fa-arrow-right"></i>@endunless</div>
             </{{ $tag }}>
         @endforeach
     </div>

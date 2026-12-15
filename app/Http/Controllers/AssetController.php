@@ -89,7 +89,7 @@ class AssetController extends AccountBaseController
     {
         $this->asset = Asset::findOrFail($id);
 
-        return $this->panel('assets.ajax.form', 'Edit Asset — ' . $this->asset->name);
+        return $this->panel('assets.ajax.form', __('Edit Asset') . ' — ' . $this->asset->name);
     }
 
     public function update(Request $request, $id)

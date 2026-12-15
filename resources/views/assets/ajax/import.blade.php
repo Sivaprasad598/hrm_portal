@@ -6,13 +6,13 @@
             <div class="p-20" id="import-upload">
                 <ol class="f-14 text-dark-grey pl-3 mb-3">
                     <li><a href="{{ route('assets.import.template') }}" class="font-weight-600"><i class="fa fa-download mr-1"></i>{{ __('Download the template') }}</a>
-                        and fill one row per asset. The second sheet explains each column.</li>
+                        {{ __('and fill one row per asset. The second sheet explains each column.') }}</li>
                     <li>{{ __('To load assets that people already hold, put their') }} <strong>{{ __('Employee ID') }}</strong> {{ __('and the') }} <strong>{{ __('Assigned On') }}</strong> {{ __('date.') }}</li>
-                    <li>Upload it. Every row is checked and shown to you first; nothing is saved until you press Import.</li>
+                    <li>{{ __('Upload it. Every row is checked and shown to you first; nothing is saved until you press Import.') }}</li>
                 </ol>
 
                 <x-form id="asset-import-form">
-                    <x-forms.file allowedFileExtensions="xlsx xls csv" fieldLabel="Spreadsheet" fieldName="import_file" fieldId="import_file"
+                    <x-forms.file allowedFileExtensions="xlsx xls csv" :fieldLabel="__('Spreadsheet')" fieldName="import_file" fieldId="import_file"
                         :fieldRequired="true" fieldHeight="110" />
                 </x-form>
 

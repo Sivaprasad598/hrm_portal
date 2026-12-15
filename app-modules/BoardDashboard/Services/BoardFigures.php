@@ -54,13 +54,13 @@ class BoardFigures
             case 'month':
                 $from = $now->copy()->startOfMonth();
                 $to = $now->copy()->endOfMonth();
-                $label = $from->format('F Y');
+                $label = $from->translatedFormat('F Y');
                 $months = 1;
                 break;
             case 'last_month':
                 $from = $now->copy()->startOfMonth()->subMonthNoOverflow();
                 $to = $from->copy()->endOfMonth();
-                $label = $from->format('F Y');
+                $label = $from->translatedFormat('F Y');
                 $months = 1;
                 break;
             case 'quarter':
@@ -85,7 +85,7 @@ class BoardFigures
                         $days = (int) $from->diffInDays($to) + 1;
                         $prevTo = $from->copy()->subDay()->endOfDay();
 
-                        return [$from, $to, $from->format('d M Y') . ' – ' . $to->format('d M Y'), $prevTo->copy()->subDays($days - 1)->startOfDay(), $prevTo, 'previous ' . $days . ' days'];
+                        return [$from, $to, $from->translatedFormat('d M Y') . ' – ' . $to->translatedFormat('d M Y'), $prevTo->copy()->subDays($days - 1)->startOfDay(), $prevTo, 'previous ' . $days . ' days'];
                     }
                 } catch (\Throwable) {
                 }
@@ -202,7 +202,7 @@ class BoardFigures
             ->selectRaw("DATE_FORMAT(i.issue_date, '%Y-%m') as ym, sum(i.total) as t")->groupBy('ym')->pluck('t', 'ym');
         $months = [];
         for ($m = $start->copy(); $m->lte($end); $m->addMonth()) {
-            $months[] = ['label' => $m->format('M y'), 'now' => (float) ($byMonth[$m->format('Y-m')] ?? 0), 'ly' => (float) ($byMonth[$m->copy()->subYear()->format('Y-m')] ?? 0)];
+            $months[] = ['label' => $m->translatedFormat('M y'), 'now' => (float) ($byMonth[$m->format('Y-m')] ?? 0), 'ly' => (float) ($byMonth[$m->copy()->subYear()->format('Y-m')] ?? 0)];
         }
 
         $clients = (clone $inPeriod)->leftJoin('client_details as c', 'c.user_id', '=', 'i.client_id')->leftJoin('users as u', 'u.id', '=', 'i.client_id')
@@ -499,7 +499,7 @@ class BoardFigures
             $k = $m->format('Y-m');
             $rev = (float) ($sales[$k] ?? 0) + (float) ($noteRows[$k] ?? 0);
             $cost = (float) ($exp[$k] ?? 0) + (float) ($wages[$k] ?? 0);
-            $months[] = ['label' => $m->format('M y'), 'revenue' => round($rev), 'cost' => round($cost), 'profit' => round($rev - $cost), 'collected' => round((float) ($cash[$k] ?? 0))];
+            $months[] = ['label' => $m->translatedFormat('M y'), 'revenue' => round($rev), 'cost' => round($cost), 'profit' => round($rev - $cost), 'collected' => round((float) ($cash[$k] ?? 0))];
         }
 
         $inPeriod = DB::table('expenses as e')->leftJoin('expenses_category as c', 'c.id', '=', 'e.category_id')->where('e.company_id', $this->company)

@@ -26,7 +26,7 @@
                     <option value="company" @selected(request('kind') === 'company')>{{ __('Company expenses') }}</option><option value="claim" @selected(request('kind') === 'claim')>{{ __('Employee claims') }}</option></select></div>
             <div class="col-md-2 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Category') }}</label>
                 <select name="category" class="form-control select-picker" data-size="8"><option value="">{{ __('All') }}</option>
-                    @foreach ($categories as $c)<option value="{{ $c->id }}" @selected(request('category') == $c->id)>{{ $c->category_name }}</option>@endforeach</select></div>
+                    @foreach ($categories as $c)<option value="{{ $c->id }}" @selected(request('category') == $c->id)>{{ __t($c->category_name) }}</option>@endforeach</select></div>
             <div class="col-md-2 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Project') }}</label>
                 <select name="project" class="form-control select-picker" data-live-search="true" data-size="8"><option value="">{{ __('All') }}</option>
                     @foreach ($projects as $p)<option value="{{ $p->id }}" @selected(request('project') == $p->id)>{{ $p->project_name }}</option>@endforeach</select></div>
@@ -40,13 +40,12 @@
 
     <div class="d-inline-flex" data-rc-bar data-no-bar>
         <a href="{{ route('finance.expenses.create') }}" class="btn btn-primary openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Add Expense') }}</a>
-        <a href="{{ route('finance.expenses.create', ['kind' => 'claim']) }}" class="btn btn-secondary openRightModal ml-2" title="{{ __('An expense you paid yourself, to be paid back') }}"><i class="fa fa-receipt mr-1"></i>{{ __('My Claim') }}</a>
         <a href="{{ route('finance.expenses.recurring') }}" class="btn btn-secondary ml-2" title="{{ __('Rent, internet ... made every month') }}"><i class="fa fa-redo mr-1"></i>{{ __('Recurring') }}</a>
         <a href="{{ route('finance.expenses.categories') }}" class="btn btn-secondary openRightModal ml-2" title="{{ __('Categories') }}"><i class="fa fa-tags"></i></a>
     </div>
 
     <div class="iv-tiles">
-        <div class="iv-tile"><span>{{ __('Spent · :v1', ['v1' => $periodName]) }}</span><b>{{ $money($summary['spent']) }}</b><small>{{ $summary['count'] }} {{ __('approved') }} {{ \Illuminate\Support\Str::plural('expense', $summary['count']) }}</small></div>
+        <div class="iv-tile"><span>{{ __('Spent · :v1', ['v1' => $periodName]) }}</span><b>{{ $money($summary['spent']) }}</b><small>{{ $summary['count'] }} {{ __('approved') }} {{ __t(\Illuminate\Support\Str::plural('expense', $summary['count'])) }}</small></div>
         <div class="iv-tile"><span>{{ __('GST in it (input)') }}</span><b>{{ $money($summary['gst']) }}</b><small>{{ __('on bills with GST') }}</small></div>
         <div class="iv-tile {{ $summary['toPay'] > 0 ? 'is-warn' : '' }}"><span>{{ __('To pay') }}</span><b>{{ $money($summary['toPay']) }}</b><small>{{ __(':v1 approved, not paid yet', ['v1' => $summary['toPayCount']]) }}</small></div>
         <div class="iv-tile {{ $summary['waiting'] ? 'is-warn' : '' }}"><span>{{ __('Claims waiting') }}</span><b>{{ $summary['waiting'] }}</b><small>{{ __(':v1 to approve', ['v1' => $money($summary['waitingValue'])]) }}</small></div>
@@ -73,11 +72,11 @@
                     @forelse ($expenses as $e)
                         @php [$label, $tone] = Expenses::state($e); @endphp
                         <tr class="{{ $e->status === 'rejected' ? 'is-off' : '' }}">
-                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($e->purchase_date)->format('d M Y') }}</td>
+                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($e->purchase_date)->translatedFormat('d M Y') }}</td>
                             <td><a href="{{ route('finance.expenses.show', $e->id) }}" class="iv-no openRightModal">{{ $e->item_name }}</a>
-                                <small>{{ $e->category_name ?: 'No category' }}{{ $e->project_name ? ' · ' . $e->project_name : '' }}{{ $e->expenses_recurring_id ? ' · recurring' : '' }}</small></td>
-                            <td>{{ $e->purchase_from ?: '—' }}<small>{{ $e->kind === 'claim' ? 'claimed by ' . ($e->user_name ?: '—') : ($e->bill_no ? 'bill ' . $e->bill_no : '') }}</small></td>
-                            <td><span class="iv-pill {{ $e->kind === 'claim' ? 'iv-pill--violet' : 'iv-pill--grey' }}">{{ $e->kind === 'claim' ? 'Claim' : 'Company' }}</span></td>
+                                <small>{{ $e->category_name ? __t($e->category_name) : __('No category') }}{{ $e->project_name ? ' · ' . $e->project_name : '' }}{{ $e->expenses_recurring_id ? ' · ' . __('recurring') : '' }}</small></td>
+                            <td>{{ $e->purchase_from ?: '—' }}<small>{{ $e->kind === 'claim' ? __('claimed by') . ' ' . ($e->user_name ?: '—') : ($e->bill_no ? __('bill') . ' ' . $e->bill_no : '') }}</small></td>
+                            <td><span class="iv-pill {{ $e->kind === 'claim' ? 'iv-pill--violet' : 'iv-pill--grey' }}">{{ $e->kind === 'claim' ? __('Claim') : __('Company') }}</span></td>
                             <td class="text-right text-nowrap"><b>{{ $money($e->price) }}</b>@if ((float) $e->gst_amount > 0)<small>GST {{ $money($e->gst_amount) }}</small>@endif</td>
                             <td><span class="iv-pill iv-pill--{{ $tone }}">{{ $label }}</span></td>
                             <td class="text-right text-nowrap">
@@ -86,7 +85,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="p-4"><x-cards.no-record icon="receipt" message="{{ $filtering || $show !== 'all' ? 'No expenses match.' : 'No expenses in this period. Add one with Add Expense.' }}" /></td></tr>
+                        <tr><td colspan="7" class="p-4"><x-cards.no-record icon="receipt" message="{{ $filtering || $show !== 'all' ? __('No expenses match.') : __('No expenses in this period. Add one with Add Expense.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

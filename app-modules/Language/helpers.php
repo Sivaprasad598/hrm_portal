@@ -25,3 +25,11 @@ if (!function_exists('__t')) {
         return is_string($app) && $app !== 'app.' . strtolower($text) ? $app : $text;
     }
 }
+
+/* __m(): a finished message with values in it ("Same email as row 4") in the user's language. */
+if (!function_exists('__m')) {
+    function __m($text)
+    {
+        return is_string($text) ? \AppModules\Language\Support\MessageTranslator::translate($text) : $text;
+    }
+}

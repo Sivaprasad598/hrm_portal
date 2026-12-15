@@ -62,7 +62,7 @@
                     @forelse ($messages as $m)
                         @php [$label, $colour] = \AppModules\WhatsappLeads\Services\CardLeads::STATUSES[$m->status] ?? [$m->status, '#98a2b3']; @endphp
                         <tr>
-                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($m->received_at ?? $m->created_at)->timezone($tz)->format($fmt) }}<div class="crm-muted">{{ \Carbon\Carbon::parse($m->received_at ?? $m->created_at)->timezone($tz)->format('H:i') }}</div></td>
+                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($m->received_at ?? $m->created_at)->timezone($tz)->translatedFormat($fmt) }}<div class="crm-muted">{{ \Carbon\Carbon::parse($m->received_at ?? $m->created_at)->timezone($tz)->format('H:i') }}</div></td>
                             <td>{{ $m->employee ?? ($m->sender_name ?: __t('Unknown')) }}<div class="crm-muted">+{{ ltrim($m->from_number, '+') }}</div></td>
                             <td>{{ ['image' => __t('Card photo'), 'document' => __t('Card file'), 'contacts' => __t('Shared contact'), 'text' => __t('Text')][$m->type] ?? $m->type }}
                                 @if ($m->is_sample)<span class="crm-badge ml-1">{{ __t('Sample') }}</span>@endif

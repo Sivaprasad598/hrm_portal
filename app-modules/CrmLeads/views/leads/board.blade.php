@@ -39,7 +39,7 @@
                 <label class="f-13 text-dark-grey mb-1">{{ __('Service line') }}</label>
                 <select name="line" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('service_line') as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach
+                    @foreach (Options::choices('service_line') as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-6 col-12 mb-2">
@@ -92,7 +92,7 @@
                             <div class="ld-card-meta">{{ $l->owner_name ?: '--' }}{{ $l->estimated_value !== null ? ' · ' . $l->currency . ' ' . number_format((float) $l->estimated_value) : '' }}
                                 @if ($l->handoff_status === 'pending') · <span class="text-warning">{{ __('waiting acceptance') }}</span>@endif</div>
                             @if (in_array($l->status, Leads::OPEN, true) && $l->next_action)
-                                <div class="ld-card-next {{ $late ? 'is-late' : '' }}"><i class="fa fa-flag mr-1"></i>{{ $l->next_action }} · {{ \Carbon\Carbon::parse($l->next_action_date)->format($fmt) }}</div>
+                                <div class="ld-card-next {{ $late ? 'is-late' : '' }}"><i class="fa fa-flag mr-1"></i>{{ $l->next_action }} · {{ \Carbon\Carbon::parse($l->next_action_date)->translatedFormat($fmt) }}</div>
                             @endif
                         </div>
                     @empty

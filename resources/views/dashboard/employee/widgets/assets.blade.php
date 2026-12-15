@@ -39,9 +39,9 @@
                 <div class="asset-stats">
                     @foreach ([['Total', $assetCounts->sum(), 'text-dark', null], ['Available', $assetCounts['available'] ?? 0, 'text-success', 'available'],
                                ['Assigned', $assetCounts['assigned'] ?? 0, 'text-primary', 'assigned'], ['In Repair', $assetCounts['repair'] ?? 0, 'text-warning', 'repair']] as [$label, $n, $class, $status])
-                        <a href="{{ route('assets.index', $status ? ['status' => $status] : []) }}" title="{{ $label }}: open the list">
+                        <a href="{{ route('assets.index', $status ? ['status' => $status] : []) }}" title="{{ __(':v1: open the list', ['v1' => __($label)]) }}">
                             <h3 class="{{ $class }}">{{ $n }}</h3>
-                            <span>{{ $label }}</span>
+                            <span>{{ __($label) }}</span>
                         </a>
                     @endforeach
                 </div>

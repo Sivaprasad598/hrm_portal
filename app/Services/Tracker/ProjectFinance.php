@@ -112,7 +112,7 @@ class ProjectFinance
             $running += $profit;
 
             $rows[] = [
-                'month' => $m->format('M Y'), 'ym' => $ym, 'hours' => round((float) $hours->where('ym', $ym)->sum('h'), 1),
+                'month' => $m->translatedFormat('M Y'), 'ym' => $ym, 'hours' => round((float) $hours->where('ym', $ym)->sum('h'), 1),
                 'revenue' => round($revenue), 'staff' => round($staff), 'direct' => round($directCost), 'overhead' => round($overhead),
                 'cost' => round($staff + $directCost + $overhead), 'profit' => round($profit), 'cumulative' => round($running),
                 'pct' => (int) round($pct), 'estimated' => $estimated || ($cutoff && $m->gt($cutoff)) || !$cutoff,

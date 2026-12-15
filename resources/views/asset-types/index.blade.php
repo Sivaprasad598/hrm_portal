@@ -30,7 +30,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-secondary rename-type"><i class="fa fa-edit"></i> {{ __('Rename') }}</button>
                                 <button type="button" class="btn btn-sm btn-primary save-type d-none"><i class="fa fa-check"></i> {{ __('Save') }}</button>
                                 <button type="button" class="btn btn-sm btn-outline-danger delete-type at-icon" @disabled($type->assets_count)
-                                    title="{{ $type->assets_count ? 'Assets are filed under this type' : 'Delete' }}"><i class="fa fa-trash"></i></button>
+                                    title="{{ $type->assets_count ? __('Assets are filed under this type') : __('Delete') }}"><i class="fa fa-trash"></i></button>
                             </td>
                         </tr>
                     @empty
@@ -77,7 +77,7 @@
 
         $('#add-type').on('click', function () {
             if (!$.trim($('#add-type-form input[name="name"]').val())) {
-                Swal.fire({ icon: 'warning', text: 'Type a name for the asset type.', confirmButtonText: 'OK', customClass: { confirmButton: 'btn btn-primary' }, buttonsStyling: false });
+                Swal.fire({ icon: 'warning', text: {!! json_encode(__('Type a name for the asset type.')) !!}, confirmButtonText: 'OK', customClass: { confirmButton: 'btn btn-primary' }, buttonsStyling: false });
                 return;
             }
             var btn = $('#add-type').prop('disabled', true);
@@ -119,7 +119,7 @@
             const row = $(this).closest('tr');
             Swal.fire({
                 title: "@lang('messages.sweetAlertTitle')",
-                text: 'Delete the type ' + row.find('.type-name').text() + '?',
+                text: {!! json_encode(__('Delete the type :v1?')) !!}.replace(':v1', row.find('.type-name').text()),
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: "@lang('messages.confirmDelete')",

@@ -8,7 +8,7 @@
     <div class="crm-panel-head">
         <h4>{{ $account->company_name ?: $account->name }}</h4>
         @if ($account->client_code)<span class="crm-code">{{ $account->client_code }}</span>@else<span class="crm-code is-missing">{{ __('No Client Code') }}</span>@endif
-        <span class="crm-badge" data-v="{{ $account->lifecycle_status }}">{{ Options::label('lifecycle', $account->lifecycle_status) }}</span>
+        <span class="crm-badge" data-v="{{ $account->lifecycle_status }}">{{ Options::show('lifecycle', $account->lifecycle_status) }}</span>
         <span class="ml-auto d-inline-flex flex-wrap align-items-center" style="gap: 8px">
             @if (Route::has('crm.accounts.360'))
                 <a href="{{ route('crm.contact', ['account', $account->user_id]) }}" class="btn btn-primary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-phone-alt mr-1"></i>{{ __('Contact') }}</a>
@@ -19,7 +19,7 @@
             @endif
         </span>
     </div>
-    <div class="crm-muted mb-3">{{ \AppModules\Crm\Services\Accounts::number($account) }} · {{ $account->name }}{{ $account->email ? ' · ' . $account->email : '' }}{{ $account->owner_name ? ' · Owner ' . $account->owner_name : '' }}</div>
+    <div class="crm-muted mb-3">{{ \AppModules\Crm\Services\Accounts::number($account) }} · {{ $account->name }}{{ $account->email ? ' · ' . $account->email : '' }}{{ $account->owner_name ? ' · ' . __('Owner') . ' ' . $account->owner_name : '' }}</div>
 
     <div class="crm-tabs">
         @foreach (['details' => 'Details', 'activities' => 'Activities', 'meetings' => 'Meetings', 'files' => 'Files', 'history' => 'History'] as $key => $label)
@@ -54,14 +54,14 @@
                         <label for="organisation_type">{{ __('Organisation type') }}</label>
                         <select name="organisation_type" id="organisation_type" class="form-control select-picker" data-dropup-auto="false">
                             <option value="">--</option>
-                            @foreach (Options::pairs('organisation_type') as $k => $v)<option value="{{ $k }}" @selected($account->organisation_type === $k)>{{ $v }}</option>@endforeach
+                            @foreach (Options::choices('organisation_type') as $k => $v)<option value="{{ $k }}" @selected($account->organisation_type === $k)>{{ $v }}</option>@endforeach
                         </select>
                     </div>
                     <div class="col-md-4 form-group">
                         <label for="industry">{{ __('Industry / sector') }}</label>
                         <select name="industry" id="industry" class="form-control select-picker" data-dropup-auto="false">
                             <option value="">--</option>
-                            @foreach (Options::pairs('industry') as $k => $v)<option value="{{ $k }}" @selected($account->industry === $k)>{{ $v }}</option>@endforeach
+                            @foreach (Options::choices('industry') as $k => $v)<option value="{{ $k }}" @selected($account->industry === $k)>{{ $v }}</option>@endforeach
                         </select>
                     </div>
                 </div>
@@ -78,7 +78,7 @@
                     <div class="col-md-4 form-group">
                         <label for="lifecycle_status">{{ __('Lifecycle') }}</label>
                         <select name="lifecycle_status" id="lifecycle_status" class="form-control select-picker" data-dropup-auto="false">
-                            @foreach (Options::pairs('lifecycle') as $k => $v)<option value="{{ $k }}" @selected($account->lifecycle_status === $k)>{{ $v }}</option>@endforeach
+                            @foreach (Options::choices('lifecycle') as $k => $v)<option value="{{ $k }}" @selected($account->lifecycle_status === $k)>{{ $v }}</option>@endforeach
                         </select>
                         <span class="crm-help">{{ __('Set by the system from won deals later; change by hand for At risk.') }}</span>
                     </div>
@@ -86,7 +86,7 @@
                         <label for="account_tier">{{ __('Account tier') }}</label>
                         <select name="account_tier" id="account_tier" class="form-control select-picker" data-dropup-auto="false">
                             <option value="">--</option>
-                            @foreach (Options::pairs('account_tier') as $k => $v)<option value="{{ $k }}" @selected($account->account_tier === $k)>{{ $v }}</option>@endforeach
+                            @foreach (Options::choices('account_tier') as $k => $v)<option value="{{ $k }}" @selected($account->account_tier === $k)>{{ $v }}</option>@endforeach
                         </select>
                     </div>
                 </div>
@@ -97,14 +97,14 @@
                         <label for="default_currency">{{ __('Default currency') }}</label>
                         <select name="default_currency" id="default_currency" class="form-control select-picker" data-dropup-auto="false">
                             <option value="">--</option>
-                            @foreach (Options::pairs('currency') as $k => $v)<option value="{{ $k }}" @selected($account->default_currency === $k)>{{ $v }}</option>@endforeach
+                            @foreach (Options::choices('currency') as $k => $v)<option value="{{ $k }}" @selected($account->default_currency === $k)>{{ $v }}</option>@endforeach
                         </select>
                     </div>
                     <div class="col-md-6 form-group">
                         <label for="default_payment_terms">{{ __('Default payment terms') }}</label>
                         <select name="default_payment_terms" id="default_payment_terms" class="form-control select-picker" data-dropup-auto="false">
                             <option value="">--</option>
-                            @foreach (Options::pairs('payment_terms') as $k => $v)<option value="{{ $k }}" @selected($account->default_payment_terms === $k)>{{ $v }}</option>@endforeach
+                            @foreach (Options::choices('payment_terms') as $k => $v)<option value="{{ $k }}" @selected($account->default_payment_terms === $k)>{{ $v }}</option>@endforeach
                         </select>
                         <span class="crm-help">{{ __('Copied to quotes, POs and invoices.') }}</span>
                     </div>
@@ -116,7 +116,7 @@
                         <label for="gst_registration_type">{{ __('Registration type') }}</label>
                         <select name="gst_registration_type" id="gst_registration_type" class="form-control select-picker" data-dropup-auto="false">
                             <option value="">--</option>
-                            @foreach (Options::pairs('gst_registration') as $k => $v)<option value="{{ $k }}" @selected($account->gst_registration_type === $k)>{{ $v }}</option>@endforeach
+                            @foreach (Options::choices('gst_registration') as $k => $v)<option value="{{ $k }}" @selected($account->gst_registration_type === $k)>{{ $v }}</option>@endforeach
                         </select>
                     </div>
                     <div class="col-md-4 form-group">
@@ -127,7 +127,7 @@
                         <label for="state_code">{{ __('Billing state (place of supply)') }}</label>
                         <select name="state_code" id="state_code" class="form-control select-picker" data-live-search="true" data-size="8" data-dropup-auto="false">
                             <option value="">--</option>
-                            @foreach ($states as $code => $name)<option value="{{ $code }}" @selected($stateCode === (string) $code)>{{ $code }} - {{ $name }}</option>@endforeach
+                            @foreach ($states as $code => $name)<option value="{{ $code }}" @selected($stateCode === (string) $code)>{{ $code }} - {{ __t($name) }}</option>@endforeach
                         </select>
                         <span class="crm-help">{{ __('The GSTIN must start with this code.') }}</span>
                     </div>

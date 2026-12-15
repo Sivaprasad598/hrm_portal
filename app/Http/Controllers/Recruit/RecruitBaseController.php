@@ -41,6 +41,7 @@ abstract class RecruitBaseController extends AccountBaseController
 
     protected function panel(string $view, string $title)
     {
+        $title = __m($title);
         $this->pageTitle = $title;
         $this->view = $view;
 

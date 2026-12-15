@@ -11,14 +11,14 @@
         <x-form id="type-form" method="POST">
             @if ($editing)<input type="hidden" name="_method" value="PUT">@endif
             <div class="add-client bg-white rounded rc-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $editing ? 'Edit Project Type' : 'Add Project Type' }}</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $editing ? __('Edit Project Type') : __('Add Project Type') }}</h4>
                 <div class="p-20">
                     <div class="row">
                         <div class="col-md-6">
-                            <x-forms.text fieldId="name" fieldLabel="Name" fieldName="name" :fieldRequired="true" :fieldValue="$type->name" fieldPlaceholder="e.g. GIS, Steel detailing" />
+                            <x-forms.text fieldId="name" :fieldLabel="__('Name')" fieldName="name" :fieldRequired="true" :fieldValue="$type->name" :fieldPlaceholder="__('e.g. GIS, Steel detailing')" />
                         </div>
                         <div class="col-md-6">
-                            <x-forms.select fieldId="team_id" fieldLabel="Division" fieldName="team_id" search="true">
+                            <x-forms.select fieldId="team_id" :fieldLabel="__('Division')" fieldName="team_id" search="true">
                                 <option value="">{{ __('Any Division') }}</option>
                                 @foreach ($divisions as $division)
                                     <option value="{{ $division->id }}" @selected((int) $type->team_id === (int) $division->id)>{{ $division->team_name }}</option>
@@ -26,34 +26,34 @@
                             </x-forms.select>
                         </div>
                         <div class="col-md-5">
-                            <x-forms.select fieldId="unit_kind" fieldLabel="The work is counted in" fieldName="unit_kind" :fieldRequired="true">
+                            <x-forms.select fieldId="unit_kind" :fieldLabel="__('The work is counted in')" fieldName="unit_kind" :fieldRequired="true">
                                 @foreach (\App\Models\ProjectType::UNIT_KINDS as $key => $label)
-                                    <option value="{{ $key }}" @selected($type->unit_kind === $key)>{{ $label }}</option>
+                                    <option value="{{ $key }}" @selected($type->unit_kind === $key)>{{ __t($label) }}</option>
                                 @endforeach
                             </x-forms.select>
                         </div>
                         <div class="col-md-3 pt-unit-label">
-                            <x-forms.text fieldId="unit_label" fieldLabel="Called" fieldName="unit_label" :fieldValue="$type->unit_kind === 'hours' ? '' : $type->unit_label"
-                                fieldPlaceholder="features, sheets" />
+                            <x-forms.text fieldId="unit_label" :fieldLabel="__('Called')" fieldName="unit_label" :fieldValue="$type->unit_kind === 'hours' ? '' : $type->unit_label"
+                                :fieldPlaceholder="__('features, sheets')" />
                         </div>
                         <div class="col-md-2 col-6">
-                            <x-forms.number fieldId="grace_days" fieldLabel="Grace days" fieldName="grace_days" :fieldRequired="true" :fieldValue="$type->grace_days ?? 0" />
+                            <x-forms.number fieldId="grace_days" :fieldLabel="__('Grace days')" fieldName="grace_days" :fieldRequired="true" :fieldValue="$type->grace_days ?? 0" />
                         </div>
                         <div class="col-md-2 col-6">
                             <div class="form-group">
-                                <x-forms.label fieldId="color" fieldLabel="Colour" />
+                                <x-forms.label fieldId="color" :fieldLabel="__('Colour')" />
                                 <input type="color" class="form-control pt-color" name="color" id="color" value="{{ $type->color ?: '#cb6b4f' }}">
                             </div>
                         </div>
                         <div class="col-12">
-                            <x-forms.textarea fieldId="description" fieldLabel="Notes" fieldName="description" :fieldValue="$type->description"
-                                fieldPlaceholder="What this kind of project delivers, the files it works on ..." />
+                            <x-forms.textarea fieldId="description" :fieldLabel="__('Notes')" fieldName="description" :fieldValue="$type->description"
+                                :fieldPlaceholder="__('What this kind of project delivers, the files it works on ...')" />
                         </div>
                     </div>
 
                     {{-- The steps --}}
                     <div class="pt-block">
-                        <div class="pt-block-head"><b>{{ __('Steps') }}</b><span>In order. A task moves through them; the last one means the work is done.</span></div>
+                        <div class="pt-block-head"><b>{{ __('Steps') }}</b><span>{{ __('In order. A task moves through them; the last one means the work is done.') }}</span></div>
                         <div id="stage-rows">
                             @foreach ($stages as $i => $stage)
                                 @php $used = $stage->id && in_array($stage->id, $usedStageIds); @endphp
@@ -64,7 +64,7 @@
                                     <input type="text" class="form-control f-14" name="stage_name[]" value="{{ $stage->name }}" placeholder="{{ __('Step name') }}">
                                     <span class="pt-done">{{ $loop->last ? 'done' : '' }}</span>
                                     <button type="button" class="btn pt-icon stage-up" title="{{ __('Move up') }}"><i class="fa fa-arrow-up"></i></button>
-                                    <button type="button" class="btn pt-icon stage-remove" title="{{ $used ? 'Tasks are at this step' : 'Remove' }}" @disabled($used)><i class="fa fa-times"></i></button>
+                                    <button type="button" class="btn pt-icon stage-remove" title="{{ $used ? __('Tasks are at this step') : __('Remove') }}" @disabled($used)><i class="fa fa-times"></i></button>
                                 </div>
                             @endforeach
                         </div>
@@ -86,7 +86,7 @@
                                     <select name="rate_stage[]" class="form-control f-14">
                                         <option value="">{{ __('Whole job') }}</option>
                                         @foreach ($stages->filter(fn ($s) => $s->id) as $stage)
-                                            <option value="{{ $stage->id }}" @selected((int) $rate->stage_id === (int) $stage->id)>{{ $stage->name }}</option>
+                                            <option value="{{ $stage->id }}" @selected((int) $rate->stage_id === (int) $stage->id)>{{ __t($stage->name) }}</option>
                                         @endforeach
                                     </select>
                                     <div class="input-group pt-units">
@@ -104,11 +104,11 @@
                     {{-- KPI weights: how much each measure counts in the score of people on this type's work --}}
                     @php $kpiWeights = \App\Services\Tracker\EmployeeKpi::weightsFor($type->exists ? $type : null); @endphp
                     <div class="pt-block">
-                        <div class="pt-block-head"><b>{{ __('KPI weights') }}</b><span>How much each measure counts in the KPI score of the people whose hours go mostly to this type. 0 leaves a measure out; they are shares, so they need not add up to 100.</span></div>
+                        <div class="pt-block-head"><b>{{ __('KPI weights') }}</b><span>{{ __('How much each measure counts in the KPI score of the people whose hours go mostly to this type. 0 leaves a measure out; they are shares, so they need not add up to 100.') }}</span></div>
                         <div class="pt-kpi">
                             @foreach (\App\Services\Tracker\EmployeeKpi::METRICS as $key => [$label, $hint])
-                                <label class="pt-kpi-item" title="{{ $hint }}">
-                                    <span>{{ $label }}</span>
+                                <label class="pt-kpi-item" title="{{ __t($hint) }}">
+                                    <span>{{ __t($label) }}</span>
                                     <div class="input-group">
                                         <input type="number" min="0" max="100" step="5" class="form-control f-14 kpi-weight" name="kpi[{{ $key }}]" value="{{ (int) ($kpiWeights[$key] ?? 0) }}">
                                         <div class="input-group-append"><span class="input-group-text f-13 kpi-share">%</span></div>
@@ -120,7 +120,7 @@
                     </div>
 
                     <div class="mt-3">
-                        <x-forms.checkbox fieldId="active" fieldName="active" fieldValue="1" :checked="$type->active ?? true" fieldLabel="In use (new projects can be of this type)" />
+                        <x-forms.checkbox fieldId="active" fieldName="active" fieldValue="1" :checked="$type->active ?? true" :fieldLabel="__('In use (new projects can be of this type)')" />
                     </div>
                 </div>
 
@@ -234,8 +234,8 @@
         @if ($editing)
         $('#delete-type').on('click', function () {
             Swal.fire({
-                title: 'Delete this project type?', text: 'Its steps and rates go with it.', icon: 'warning', showCancelButton: true,
-                confirmButtonText: 'Delete', cancelButtonText: 'Cancel', customClass: {confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false
+                title: {!! json_encode(__('Delete this project type?')) !!}, text: {!! json_encode(__('Its steps and rates go with it.')) !!}, icon: 'warning', showCancelButton: true,
+                confirmButtonText: {!! json_encode(__('Delete')) !!}, cancelButtonText: {!! json_encode(__('Cancel')) !!}, customClass: {confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false
             }).then(function (r) {
                 if (!r.isConfirmed) { return; }
                 $.easyAjax({

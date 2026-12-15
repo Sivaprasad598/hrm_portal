@@ -17,12 +17,12 @@
                         <tr>
                             <td><a href="{{ $p->url }}" target="_blank" rel="noopener" class="f-w-500">{{ $p->name }} <i class="fa fa-external-link-alt f-11"></i></a>
                                 <div class="crm-muted">{{ $p->notes ?: $p->url }}</div></td>
-                            <td class="{{ $stale ? 'text-warning' : '' }}">{{ $p->last_checked_at ? \Carbon\Carbon::parse($p->last_checked_at)->timezone(company()->timezone)->format('d M Y, H:i') . ' · ' . $p->checked_by : __('Never') }}</td>
+                            <td class="{{ $stale ? 'text-warning' : '' }}">{{ $p->last_checked_at ? \Carbon\Carbon::parse($p->last_checked_at)->timezone(company()->timezone)->translatedFormat('d M Y, H:i') . ' · ' . $p->checked_by : __('Never') }}</td>
                             <td class="text-right text-nowrap">
                                 <button type="button" class="btn btn-outline-secondary btn-sm tn-checked" data-url="{{ route('crm.tenders.portals.checked', $p->id) }}"><i class="fa fa-check mr-1"></i>{{ __('Checked today') }}</button>
                                 @if ($canEdit)<a href="{{ route('crm.tenders.create') }}?portal={{ urlencode($p->url) }}" class="btn btn-primary btn-sm openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('New tender seen') }}</a>@endif
                                 @if (\AppModules\CrmTenders\Services\TenderAccess::isManager())
-                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.tenders.portals.destroy', $p->id) }}', 'Remove this portal from the list.')"><i class="fa fa-trash-alt"></i></button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.tenders.portals.destroy', $p->id) }}', '{{ __('Remove this portal from the list.') }}')"><i class="fa fa-trash-alt"></i></button>
                                 @endif
                             </td>
                         </tr>

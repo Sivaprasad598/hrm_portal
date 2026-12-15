@@ -25,7 +25,7 @@
                 <select name="source" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
                     @foreach (\App\Models\Candidate::SOURCES as $key => [$label])
-                        <option value="{{ $key }}" @selected(request('source') === $key)>{{ $label }}</option>
+                        <option value="{{ $key }}" @selected(request('source') === $key)>{{ __t($label) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -55,6 +55,7 @@
 
     @if ($canManage)
         <a href="{{ route('candidates.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-user-plus mr-1"></i>{{ __('Add Candidate') }}</a>
+        @includeIf('recruitplus::import-button')
     @endif
 
     {{-- The list and its foot in one card, as the app's tables (Employees) --}}
@@ -87,9 +88,9 @@
                         </div>
                     </td>
                     <td class="f-13">
-                        {{ $candidate->experienceText() }}
+                        {{ $candidate->experienceText(true) }}
                         @if ($candidate->current_designation || $candidate->current_company)
-                            <div class="f-12 text-dark-grey">{{ trim($candidate->current_designation . ($candidate->current_company ? ' at ' . $candidate->current_company : '')) }}</div>
+                            <div class="f-12 text-dark-grey">{{ trim($candidate->current_designation . ($candidate->current_company ? ', ' . $candidate->current_company : '')) }}</div>
                         @endif
                         @if ($candidate->qualification)
                             <div class="f-12 text-dark-grey">{{ $candidate->qualification }}</div>
@@ -102,12 +103,12 @@
                     </td>
                     <td class="f-13">
                         @forelse ($candidate->applications->take(3) as $application)
-                            <div>{{ $application->positionLabel() }} {!! $application->stageBadge() !!}</div>
+                            <div>{{ __t($application->positionLabel()) }} {!! $application->stageBadge() !!}</div>
                         @empty
                             <span class="text-dark-grey">--</span>
                         @endforelse
                     </td>
-                    <td class="f-13">{{ $candidate->sourceLabel() }}<div class="f-12 text-dark-grey">{{ $candidate->created_at->format($fmt) }}</div></td>
+                    <td class="f-13">{{ __t($candidate->sourceLabel()) }}<div class="f-12 text-dark-grey">{{ $candidate->created_at->format($fmt) }}</div></td>
                     <td class="text-right pr-4">
                         @if ($candidate->resume)
                             <a href="{{ $candidate->resume->url }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="{{ $candidate->resume->filename }}"><i class="fa fa-file-alt"></i></a>

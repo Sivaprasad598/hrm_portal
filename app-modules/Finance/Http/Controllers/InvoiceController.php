@@ -5,6 +5,7 @@ namespace AppModules\Finance\Http\Controllers;
 use App\Helper\Reply;
 use App\Http\Controllers\AccountBaseController;
 use AppModules\Finance\Services\GstInvoice;
+use AppModules\Finance\Services\InvoicePo;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -115,6 +116,11 @@ class InvoiceController extends AccountBaseController
             $form = array_merge($form, $this->clientFields((int) $request->client));
         }
 
+        // From a purchase order: its client, reference, project and the lines still to bill
+        if ($request->po && ($po = InvoicePo::prefill((int) $request->po))) {
+            $form = array_merge($form, $this->clientFields((int) $po['client_id']), $po);
+        }
+
         return $this->form($form, null);
     }
 
@@ -157,8 +163,9 @@ class InvoiceController extends AccountBaseController
     {
         $this->invoice = $this->invoice($id);
         $this->d = json_decode((string) $this->invoice->details, true) ?: [];
-        $this->pageTitle = $this->invoice->status === 'draft' ? 'Draft invoice' : 'Invoice ' . $this->invoice->invoice_number;
+        $this->pageTitle = $this->invoice->status === 'draft' ? __('Draft invoice') : __('Invoice :v1', ['v1' => $this->invoice->invoice_number]);
         $this->projectName = $this->projectName($this->invoice->project_id);
+        $this->onPo = InvoicePo::forInvoice($this->invoice);
 
         return view('invoices.view', $this->data);
     }
@@ -277,6 +284,7 @@ class InvoiceController extends AccountBaseController
         $this->clients = $this->clientList();
         $this->projects = DB::table('projects')->where('company_id', company()->id)->whereNull('deleted_at')->whereNotIn('status', ['canceled'])
             ->orderBy('project_name')->get(['id', 'project_name']);
+        $this->poOptions = InvoicePo::options((int) ($form['crm_po_id'] ?? 0) ?: null);
         $this->pageTitle = $invoice ? 'Edit draft invoice' : 'New invoice';
 
         return view('invoices.form', $this->data);
@@ -287,6 +295,7 @@ class InvoiceController extends AccountBaseController
         $in = $this->input($request);
         $issuing = $request->input('action') === 'issue';
         $c = GstInvoice::compute($in);
+        InvoicePo::tidy($c);
         $problems = GstInvoice::problems($c, $in, $issuing);
         if (!$problems && $in['due_date'] < $in['issue_date']) {
             $problems[] = 'The due date cannot be before the invoice date.';
@@ -295,6 +304,10 @@ class InvoiceController extends AccountBaseController
         if (!$problems && $issuing && class_exists(\AppModules\CrmPurchaseOrders\Services\PurchaseOrders::class) && \Illuminate\Support\Facades\Schema::hasTable('crm_po_projects')
             && ($poProblem = \AppModules\CrmPurchaseOrders\Services\PurchaseOrders::invoiceProblem((int) ($in['project_id'] ?? 0) ?: null))) {
             $problems[] = $poProblem;
+        }
+        // the PO attached to it: the client's own, verified, and no line above what is left
+        if (!$problems) {
+            $problems = InvoicePo::problems($c, (int) ($in['client_id'] ?? 0) ?: null, (int) ($in['project_id'] ?? 0) ?: null, $issuing, $invoice ? (int) $invoice->id : null);
         }
         if ($problems) {
             $this->fail(implode(' ', $problems));
@@ -314,10 +327,14 @@ class InvoiceController extends AccountBaseController
             'place_of_supply' => $c['place_of_supply'], 'supply_type' => $c['supply_type'], 'cgst' => $c['cgst'], 'sgst' => $c['sgst'], 'igst' => $c['igst'],
             'details' => json_encode(array_diff_key($c, array_flip(['lines', 'summary'])), JSON_UNESCAPED_UNICODE),
             'last_updated_by' => user()->id, 'updated_at' => now(),
-        ];
+        ] + InvoicePo::column($c);
 
-        $id = DB::transaction(function () use ($row, $invoice, $c, $issuing, $issueDate) {
+        $id = DB::transaction(function () use ($row, $invoice, $c, $issuing, $issueDate, $clientId, $projectId) {
             if ($issuing) {
+                InvoicePo::lock($c);
+                if ($late = InvoicePo::problems($c, $clientId, $projectId, true, $invoice ? (int) $invoice->id : null)) {
+                    $this->fail(implode(' ', $late));   // someone billed the same PO lines meanwhile
+                }
                 // the number, in the year of the invoice date; locked against two people issuing at once
                 DB::table('invoices')->where('company_id', company()->id)->where('financial_year', GstInvoice::financialYear($issueDate))->lockForUpdate()->get(['id']);
                 [$number, $seq] = GstInvoice::nextNumber($issueDate);
@@ -342,7 +359,7 @@ class InvoiceController extends AccountBaseController
                     'quantity' => $l['qty'], 'unit_price' => $l['rate'], 'amount' => $l['taxable'], 'hsn_sac_code' => $l['hsn'] ?: null,
                     'gst_rate' => $l['gst'], 'tax_amount' => $c['title'] === 'Bill of Supply' ? 0 : $l['tax'], 'unit_label' => $l['unit'] ?: null,
                     'field_order' => $i + 1, 'created_at' => now(), 'updated_at' => now(),
-                ]);
+                ] + InvoicePo::lineColumns($l));
             }
 
             return $id;
@@ -364,7 +381,7 @@ class InvoiceController extends AccountBaseController
     private function input(Request $request): array
     {
         $in = $request->only(['title', 'lines', 'place_of_supply', 'client_id', 'project_id', 'client_name', 'client_address', 'client_gstin', 'client_email',
-            'po', 'reverse_charge', 'intro', 'notes', 'terms', 'bank', 'signatory', 'show_stamp']);
+            'po', 'crm_po_id', 'reverse_charge', 'intro', 'notes', 'terms', 'bank', 'signatory', 'show_stamp']);
         $fmt = company()->date_format;
         foreach (['issue_date', 'due_date'] as $f) {
             $in[$f] = rescue(fn () => $request->filled($f) ? Carbon::createFromFormat($fmt, $request->input($f))->toDateString() : null, null, false);

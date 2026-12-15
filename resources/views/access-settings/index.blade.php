@@ -56,7 +56,7 @@
                 <div class="acc-roles mb-4">
                     @foreach ($roles as $r)
                         <a href="{{ route('access-settings.index', ['role' => $r->id]) }}" class="{{ $r->id === $role->id ? 'active' : '' }}">
-                            {{ $r->name === 'admin' ? 'Super Admin' : $r->display_name }}<small>{{ $r->users_count }}</small>
+                            {{ $r->name === 'admin' ? __('Super Admin') : __t($r->display_name) }}<small>{{ $r->users_count }}</small>
                         </a>
                     @endforeach
                 </div>

@@ -15,7 +15,7 @@
                        'past' => ['Past', 'fa-history'], 'feedback' => ['Waiting for scores', 'fa-star-half-alt']] as $key => [$label, $icon])
                 <a href="{{ route('recruit-interviews.index', array_merge(request()->except('page'), ['when' => $key])) }}"
                    class="rc-tab {{ $when === $key ? 'active' : '' }}" @if ($when === $key) aria-current="page" @endif>
-                    <i class="fa {{ $icon }}"></i>{{ $label }}
+                    <i class="fa {{ $icon }}"></i>{{ __t($label) }}
                     @if (($tabCounts[$key] ?? null) !== null)<span class="rc-tab-n {{ $key === 'confirm' || $key === 'feedback' ? 'is-hot' : '' }}">{{ $tabCounts[$key] }}</span>@endif
                 </a>
             @endforeach
@@ -31,7 +31,7 @@
             <select name="status" class="form-control f-13" onchange="PageSwap.submit(this.form)" aria-label="{{ __('Status') }}">
                 <option value="">{{ __('Any status') }}</option>
                 @foreach (\App\Models\RecruitInterview::STATUSES as $key => [$label])
-                    <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
+                    <option value="{{ $key }}" @selected(request('status') === $key)>{{ __t($label) }}</option>
                 @endforeach
             </select>
             <label class="rc-check mb-0">
@@ -51,9 +51,9 @@
         @forelse ($groups as $day => $list)
             @php $d = \Carbon\Carbon::parse($day); @endphp
             <div class="iv-day {{ $day === $todayDate ? 'is-today' : '' }}">
-                <span class="iv-day-name">{{ $day === $todayDate ? 'Today' : ($day === $tomorrowDate ? 'Tomorrow' : $d->format('l')) }}</span>
+                <span class="iv-day-name">{{ $day === $todayDate ? __('Today') : ($day === $tomorrowDate ? __('Tomorrow') : $d->translatedFormat('l')) }}</span>
                 <span class="iv-day-date">{{ $d->format($fmt) }}</span>
-                <span class="iv-day-n">{{ $list->count() }} {{ __('interview') }}{{ $list->count() > 1 ? 's' : '' }}</span>
+                <span class="iv-day-n">{{ $list->count() > 1 ? __(':v1 interviews', ['v1' => $list->count()]) : __('1 interview') }}</span>
             </div>
             @foreach ($list as $interview)
                 @php
@@ -76,14 +76,14 @@
                         <span class="rc-avatar">{{ $candidate->initials() }}</span>
                         <div style="min-width: 0">
                             <a href="{{ route('candidates.show', $interview->application->candidate_id) }}" class="iv-name">{{ $candidate->name }}</a>
-                            <div class="iv-sub">{{ $interview->application->positionLabel() }}</div>
+                            <div class="iv-sub">{{ __t($interview->application->positionLabel()) }}</div>
                         </div>
                     </div>
                     <div class="iv-round">
                         <div class="iv-round-name">{{ $interview->round }}</div>
                         <div class="iv-chips">
-                            <span><i class="fa {{ $interview->isTest() ? 'fa-file-alt' : 'fa-comments' }}"></i>{{ $interview->isTest() ? 'Test' : 'Interview' }}</span>
-                            <span><i class="fa {{ \App\Models\RecruitInterview::MODES[$interview->mode][1] ?? 'fa-circle' }}"></i>{{ $interview->modeLabel() }}</span>
+                            <span><i class="fa {{ $interview->isTest() ? 'fa-file-alt' : 'fa-comments' }}"></i>{{ $interview->isTest() ? __('Test') : __('Interview') }}</span>
+                            <span><i class="fa {{ \App\Models\RecruitInterview::MODES[$interview->mode][1] ?? 'fa-circle' }}"></i>{{ __t($interview->modeLabel()) }}</span>
                             @if ($interview->meeting_link)<a href="{{ $interview->meeting_link }}" target="_blank" class="no-swap"><i class="fa fa-video"></i>{{ __('Join') }}</a>@endif
                         </div>
                     </div>
@@ -118,7 +118,7 @@
                             @include('recruitment.partials.confirm-slot', ['interview' => $interview])
                         @else
                             @if ($myTurn)
-                                <a href="{{ route('recruit-interviews.feedback', $interview->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-clipboard-check mr-1"></i>{{ $interview->isTest() ? 'Enter marks' : 'Give scorecard' }}</a>
+                                <a href="{{ route('recruit-interviews.feedback', $interview->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-clipboard-check mr-1"></i>{{ $interview->isTest() ? __('Enter marks') : __('Give scorecard') }}</a>
                             @else
                                 <a href="{{ route('recruit-interviews.feedback', $interview->id) }}" class="btn btn-sm btn-outline-secondary">{{ __('Open') }}</a>
                             @endif

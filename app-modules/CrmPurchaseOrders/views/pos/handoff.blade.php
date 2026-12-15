@@ -16,14 +16,14 @@
         <h4>{{ $pr->project_short_code ?: '#' . $pr->id }} · {{ $pr->project_name }}</h4>
         <span class="op-stage" style="--c: {{ Handoff::STATUSES[$details->handoff_status][1] }}">{{ __t(Handoff::STATUSES[$details->handoff_status][0]) }}</span>
     </div>
-    <div class="crm-muted mb-3">Project {{ ucfirst($pr->status) }} · PE {{ $details->pe_name ?: '--' }} · Priority {{ Options::label('project_priority', $details->priority) }}
+    <div class="crm-muted mb-3">Project {{ ucfirst($pr->status) }} · PE {{ $details->pe_name ?: '--' }} · Priority {{ Options::show('project_priority', $details->priority) }}
         · <a href="{{ route('projects.show', $pr->id) }}">{{ __('Open the project') }}</a>
         @foreach ($pos as $x) · <a href="{{ route('crm.pos.show', $x->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $x->number }}</a>@endforeach</div>
 
     @if ($details->handoff_status === 'accepted')
-        <div class="op-banner is-ok"><i class="fa fa-check-circle"></i><span>{{ __('Accepted:v1; the project may move to In progress.', ['v1' => $details->handoff_accepted_at ? ' on ' . \Carbon\Carbon::parse($details->handoff_accepted_at)->timezone($tz)->format('d M Y') : '']) }}</span></div>
+        <div class="op-banner is-ok"><i class="fa fa-check-circle"></i><span>{{ __('Accepted:v1; the project may move to In progress.', ['v1' => $details->handoff_accepted_at ? ' on ' . \Carbon\Carbon::parse($details->handoff_accepted_at)->timezone($tz)->translatedFormat('d M Y') : '']) }}</span></div>
     @elseif ($details->handoff_status === 'submitted')
-        <div class="op-banner is-pending"><i class="fa fa-hourglass-half"></i><span>{{ __('With :v1 for acceptance since :v2.', ['v1' => $details->pe_name ?: 'the PE', 'v2' => \Carbon\Carbon::parse($details->handoff_submitted_at)->timezone($tz)->format('d M, H:i')]) }}</span></div>
+        <div class="op-banner is-pending"><i class="fa fa-hourglass-half"></i><span>{{ __('With :v1 for acceptance since :v2.', ['v1' => $details->pe_name ?: __('the PE'), 'v2' => \Carbon\Carbon::parse($details->handoff_submitted_at)->timezone($tz)->translatedFormat('d M, H:i')]) }}</span></div>
     @elseif ($details->handoff_status === 'returned')
         <div class="op-banner is-rejected"><i class="fa fa-undo"></i><span>{{ __('Returned by the PE: :v1', ['v1' => $details->handoff_note]) }}</span></div>
     @else
@@ -42,7 +42,7 @@
                 @endif
                 <div class="what">{{ $i->label }}
                     @if ($i->auto)<div class="who">{{ __('Set from the PO verification:v1.', ['v1' => $i->note ? ': ' . $i->note : '']) }}</div>
-                    @elseif ($i->done)<div class="who">{{ $i->by_name ?: '--' }}{{ $i->done_at ? ' · ' . \Carbon\Carbon::parse($i->done_at)->timezone($tz)->format('d M, H:i') : '' }}{{ $i->note ? ' · ' . $i->note : '' }}</div>@endif
+                    @elseif ($i->done)<div class="who">{{ $i->by_name ?: '--' }}{{ $i->done_at ? ' · ' . \Carbon\Carbon::parse($i->done_at)->timezone($tz)->translatedFormat('d M, H:i') : '' }}{{ $i->note ? ' · ' . $i->note : '' }}</div>@endif
                 </div>
             </li>
         @endforeach

@@ -31,6 +31,7 @@ class Ai extends AiClient
         'bid' => ['Bid / no-bid help', 'Suggests the tender scorecard ratings from the tender text and our company profile.'],
         'inbox' => ['Enquiry mailbox', 'Reads enquiry e-mails from the sales mailbox and fills the lead details for each.'],
         'review' => ['Monthly review', 'Writes the monthly sales review from the month\'s figures.'],
+        'bill' => ['Read bills for expenses', 'Finance → Expenses and My Expense Claims: fills the form from a photo or PDF of the bill.'],
     ];
 
     /** The note when an AI call failed and the plain way was used instead. */

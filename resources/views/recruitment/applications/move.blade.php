@@ -7,11 +7,11 @@
             <div class="add-client bg-white rounded rc-form">
                 <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $application->candidate->name }}</h4>
                 <div class="p-20">
-                    <p class="f-14 mb-3">{{ __('Now') }}: {!! $application->stageBadge() !!} {{ __('for') }} <strong>{{ $application->positionLabel() }}</strong></p>
+                    <p class="f-14 mb-3">{{ __('Now') }}: {!! $application->stageBadge() !!} {{ __('for') }} <strong>{{ __t($application->positionLabel()) }}</strong></p>
 
                     @if ($canChangePosition)
-                        <x-forms.select fieldId="job_position_id" fieldLabel="Position" fieldName="job_position_id" search="true">
-                            <option value="">{{ $application->position ? 'Keep: ' . $application->position->title : '-- choose --' }}</option>
+                        <x-forms.select fieldId="job_position_id" :fieldLabel="__('Position')" fieldName="job_position_id" search="true">
+                            <option value="">{{ $application->position ? __('Keep: :v1', ['v1' => $application->position->title]) : __('-- choose --') }}</option>
                             @foreach ($positions as $position)
                                 @continue($position->id === $application->job_position_id)
                                 <option value="{{ $position->id }}">{{ $position->title }} ({{ $position->code }})</option>
@@ -19,15 +19,15 @@
                         </x-forms.select>
                     @endif
 
-                    <x-forms.select fieldId="stage" fieldLabel="Move to" fieldName="stage">
-                        <option value="">{{ __('-- stay at :v1 --', ['v1' => $application->stageLabel()]) }}</option>
+                    <x-forms.select fieldId="stage" :fieldLabel="__('Move to')" fieldName="stage">
+                        <option value="">{{ __('-- stay at :v1 --', ['v1' => __t($application->stageLabel())]) }}</option>
                         @foreach ($choices as $to)
-                            <option value="{{ $to }}" @selected($preset === $to)>{{ \App\Models\JobApplication::STAGES[$to][0] }}</option>
+                            <option value="{{ $to }}" @selected($preset === $to)>{{ __t(\App\Models\JobApplication::STAGES[$to][0]) }}</option>
                         @endforeach
                     </x-forms.select>
 
                     <div id="reason-box" class="d-none">
-                        <x-forms.select fieldId="reason_pick" fieldLabel="Reason" fieldName="reason_pick" :fieldRequired="true">
+                        <x-forms.select fieldId="reason_pick" :fieldLabel="__('Reason')" fieldName="reason_pick" :fieldRequired="true">
                             <option value="">--</option>
                             @foreach ($reasons as $reason)
                                 <option value="{{ $reason }}">{{ $reason }}</option>
@@ -37,11 +37,10 @@
                         <input type="text" name="reason" id="reason" class="form-control f-14 d-none" maxlength="191" placeholder="{{ __('The reason') }}">
                     </div>
 
-                    <x-forms.textarea fieldId="notes" fieldLabel="Note" fieldName="notes" fieldPlaceholder="Kept on the candidate's timeline" />
+                    <x-forms.textarea fieldId="notes" :fieldLabel="__('Note')" fieldName="notes" :fieldPlaceholder="__('Kept on the candidate\'s timeline')" />
 
                     <p class="f-12 text-dark-grey mb-0">
-                        <strong>{{ __('Selected') }}</strong> needs a completed interview with every scorecard in. Offered and Offer Accepted follow the offer;
-                        Joined follows "Register as Employee". Rejected, On Hold and Withdrawn need a reason.
+                        {{ __('Selected needs a completed interview with every scorecard in. Offered and Offer Accepted follow the offer; Joined follows "Register as Employee". Rejected, On Hold and Withdrawn need a reason.') }}
                     </p>
                 </div>
                 <x-form-actions>

@@ -4,7 +4,7 @@
     use AppModules\CrmEngage\Services\Empanelments as E;
     $r = $row;
     $fmt = company()->date_format;
-    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : null;
+    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : null;
     $self = route('crm.empanelment.show', $r->id);
     $tabUrl = fn ($t) => $self . '?tab=' . $t;
     $kv = function (array $pairs) { $out = '<dl class="ld-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '') { $out .= '<dt>' . e(__t($k)) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
@@ -25,7 +25,7 @@
 
     @if ($r->next_action && in_array($r->status, E::OPEN, true))
         @php $late = $r->next_action_date && $r->next_action_date < now()->toDateString(); @endphp
-        <div class="ld-banner {{ $late ? 'is-late' : 'is-next' }}"><i class="fa fa-flag"></i><span><b>{{ __('Next:') }}</b> {{ $r->next_action }} · {{ $d($r->next_action_date) }}{{ $late ? ' (overdue)' : '' }}</span></div>
+        <div class="ld-banner {{ $late ? 'is-late' : 'is-next' }}"><i class="fa fa-flag"></i><span><b>{{ __('Next:') }}</b> {{ $r->next_action }} · {{ $d($r->next_action_date) }}{{ $late ? ' (' . __('overdue') . ')' : '' }}</span></div>
     @endif
 
     <div class="crm-tabs">
@@ -45,7 +45,7 @@
             'Remarks' => $r->remarks]) !!}
         @if ($r->portal_url)<a href="{{ $r->portal_url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm mt-2"><i class="fa fa-external-link-alt mr-1"></i>{{ __('Open the portal') }}</a>@endif
         @if ($canEdit)
-            <button type="button" class="btn btn-outline-danger btn-sm mt-2" onclick="crmDelete('{{ route('crm.empanelment.destroy', $r->id) }}', 'The registration is removed from the register.')">{{ __('Remove') }}</button>
+            <button type="button" class="btn btn-outline-danger btn-sm mt-2" onclick="crmDelete('{{ route('crm.empanelment.destroy', $r->id) }}', '{{ __('The registration is removed from the register.') }}')">{{ __('Remove') }}</button>
         @endif
     @endif
 
@@ -53,8 +53,8 @@
         <ul class="crm-timeline">
             @forelse ($progress as $p)
                 <li><span class="crm-dot"></span>
-                    <div class="crm-when">{{ \Carbon\Carbon::parse($p->created_at)->timezone(company()->timezone)->format('d M Y, H:i') }} · {{ $p->by_name ?: __('System') }}
-                        · <b>{{ __t(E::STATUSES[$p->status][0] ?? $p->status) }}</b>{{ $p->pending_with ? ' · pending with ' . $p->pending_with : '' }}</div>
+                    <div class="crm-when">{{ \Carbon\Carbon::parse($p->created_at)->timezone(company()->timezone)->translatedFormat('d M Y, H:i') }} · {{ $p->by_name ?: __('System') }}
+                        · <b>{{ __t(E::STATUSES[$p->status][0] ?? $p->status) }}</b>{{ $p->pending_with ? ' · ' . __('pending with') . ' ' . $p->pending_with : '' }}</div>
                     @if ($p->action_taken)<div class="crm-what">{{ $p->action_taken }}</div>@endif
                     @if ($p->remarks)<div class="crm-muted">{{ $p->remarks }}</div>@endif
                     @if ($p->next_action)<span class="crm-next"><i class="fa fa-flag mr-1"></i>{{ $p->next_action }}{{ $p->next_action_date ? ' · ' . $d($p->next_action_date) : '' }}</span>@endif

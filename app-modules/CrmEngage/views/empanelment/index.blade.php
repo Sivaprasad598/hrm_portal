@@ -7,7 +7,7 @@
     use AppModules\CrmEngage\Services\Empanelments as E;
     $fmt = company()->date_format;
     $today = now()->toDateString();
-    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : '--';
+    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : '--';
     $q = fn (array $extra) => route('crm.empanelment.index', array_filter(array_merge(request()->except(['page', 'status', 'expiring', 'renewal', 'due']), $extra), fn ($v) => $v !== null && $v !== ''));
     $status = request('status', 'open');
     $filtering = request()->anyFilled(['owner', 'category', 'search']);
@@ -66,12 +66,12 @@
                         <tr>
                             <td><a href="{{ route('crm.empanelment.show', $e->id) }}" class="openRightModal text-dark f-w-500">{{ $e->company_name }}</a>
                                 @if ($e->client_code)<div class="crm-muted">{{ $e->client_code }}</div>@endif</td>
-                            <td>{{ E::TYPES[$e->registration_type] ?? $e->registration_type }}<div class="crm-muted">{{ str_replace(',', ', ', (string) $e->vendor_categories) }}</div></td>
+                            <td>{{ __t(E::TYPES[$e->registration_type] ?? $e->registration_type) }}<div class="crm-muted">{{ str_replace(',', ', ', (string) $e->vendor_categories) }}</div></td>
                             <td><span class="ld-status" style="--c: {{ E::STATUSES[$e->status][1] }}">{{ __t(E::STATUSES[$e->status][0]) }}</span></td>
                             <td>{!! $e->vendor_code ? '<span class="crm-code">' . e($e->vendor_code) . '</span>' : '<span class="crm-muted">--</span>' !!}</td>
-                            <td>{{ E::COMPLIANCE[$e->compliance_status] ?? $e->compliance_status }}</td>
+                            <td>{{ __t(E::COMPLIANCE[$e->compliance_status] ?? $e->compliance_status) }}</td>
                             <td class="{{ $soon ? 'text-danger f-w-500' : '' }}">{{ $d($e->certificate_expiry) }}</td>
-                            <td>{{ E::RENEWAL[$e->renewal_status] ?? $e->renewal_status }}<div class="crm-muted">{{ $e->renewal_due ? 'due ' . $d($e->renewal_due) : '' }}</div></td>
+                            <td>{{ __t(E::RENEWAL[$e->renewal_status] ?? $e->renewal_status) }}<div class="crm-muted">{{ $e->renewal_due ? __('due') . ' ' . $d($e->renewal_due) : '' }}</div></td>
                             <td>{{ $e->owner_name ?: '--' }}</td>
                             <td class="{{ $late ? 'text-danger' : '' }}">{{ $e->next_action ?: '--' }}<div class="crm-muted {{ $late ? 'text-danger' : '' }}">{{ $e->next_action_date ? $d($e->next_action_date) : '' }}</div></td>
                         </tr>

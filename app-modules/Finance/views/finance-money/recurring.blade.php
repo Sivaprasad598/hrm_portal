@@ -17,7 +17,7 @@
         <div class="row align-items-end">
             <div class="col-md-4 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Show') }}</label>
                 <select name="show" class="form-control select-picker">
-                    @foreach (['active' => 'Running', 'paused' => 'Paused', 'finished' => 'Finished', 'all' => 'All'] as $k => $l)<option value="{{ $k }}" @selected($show === $k)>{{ $l }}</option>@endforeach
+                    @foreach (['active' => 'Running', 'paused' => 'Paused', 'finished' => 'Finished', 'all' => 'All'] as $k => $l)<option value="{{ $k }}" @selected($show === $k)>{{ __t($l) }}</option>@endforeach
                 </select></div>
             <div class="col-md-8 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Schedule, client, line') }}"></div>
@@ -29,9 +29,9 @@
     </div>
 
     <div class="iv-tiles">
-        <div class="iv-tile"><span>{{ __('Running') }}</span><b>{{ $summary['active'] }}</b><small>{{ \Illuminate\Support\Str::plural('schedule', $summary['active']) }}</small></div>
+        <div class="iv-tile"><span>{{ __('Running') }}</span><b>{{ $summary['active'] }}</b><small>{{ __t(\Illuminate\Support\Str::plural('schedule', $summary['active'])) }}</small></div>
         <div class="iv-tile"><span>{{ __('Billed a month') }}</span><b>{{ $money($summary['monthly']) }}</b><small>{{ __('the running ones, as a month, GST included') }}</small></div>
-        <div class="iv-tile"><span>{{ __('Due in 30 days') }}</span><b>{{ $summary['next30'] }}</b><small>{{ __(':v1 to be made', ['v1' => \Illuminate\Support\Str::plural('invoice', $summary['next30'])]) }}</small></div>
+        <div class="iv-tile"><span>{{ __('Due in 30 days') }}</span><b>{{ $summary['next30'] }}</b><small>{{ __(':v1 to be made', ['v1' => __t(\Illuminate\Support\Str::plural('invoice', $summary['next30']))]) }}</small></div>
         <div class="iv-tile {{ $summary['drafts'] ? 'is-warn' : '' }}"><span>{{ __('Drafts to check') }}</span><b>{{ $summary['drafts'] }}</b>
             <small>{{ __('made by schedules, not yet issued') }}</small></div>
     </div>
@@ -47,16 +47,16 @@
                             <td><a href="{{ route('finance.recurring.edit', $r->id) }}" class="iv-no openRightModal">{{ $r->name }}</a>
                                 <small>{{ $r->client }}{{ $r->project_name ? ' · ' . $r->project_name : '' }}</small>
                                 @if ($r->last_note)<small class="text-warning"><i class="fa fa-exclamation-triangle mr-1"></i>{{ \Illuminate\Support\Str::limit($r->last_note, 90) }}</small>@endif</td>
-                            <td>{{ RecurringInvoices::FREQUENCIES[$r->frequency] ?? $r->frequency }}
-                                <small>{{ $r->mode === 'issue' ? 'issued' : 'as drafts' }} · {{ $r->end_type === 'count' ? $r->end_count . ' in all' : ($r->end_type === 'date' ? 'until ' . \Carbon\Carbon::parse($r->end_date)->format('d M Y') : 'until stopped') }}</small></td>
+                            <td>{{ __t(RecurringInvoices::FREQUENCIES[$r->frequency] ?? $r->frequency) }}
+                                <small>{{ $r->mode === 'issue' ? 'issued' : __('as drafts') }} · {{ $r->end_type === 'count' ? $r->end_count . ' in all' : ($r->end_type === 'date' ? __('until') . ' ' . \Carbon\Carbon::parse($r->end_date)->translatedFormat('d M Y') : __('until stopped')) }}</small></td>
                             <td class="text-right text-nowrap"><b>{{ $money($r->amount) }}</b></td>
-                            <td class="text-nowrap">{{ $r->status === 'active' && $r->next_date ? \Carbon\Carbon::parse($r->next_date)->format('d M Y') : '—' }}</td>
+                            <td class="text-nowrap">{{ $r->status === 'active' && $r->next_date ? \Carbon\Carbon::parse($r->next_date)->translatedFormat('d M Y') : '—' }}</td>
                             <td>{{ $r->made_count }}
-                                @if ($r->last_invoice_id)<small><a href="{{ route('invoices.show', $r->last_invoice_id) }}">{{ $r->last_status === 'draft' ? 'last: draft' : $r->last_number }}</a></small>@endif</td>
+                                @if ($r->last_invoice_id)<small><a href="{{ route('invoices.show', $r->last_invoice_id) }}">{{ $r->last_status === 'draft' ? __('last: draft') : $r->last_number }}</a></small>@endif</td>
                             <td><span class="iv-pill iv-pill--{{ $tone }}">{{ $label }}</span></td>
                             <td class="text-right text-nowrap">
                                 @if ($r->status !== 'finished')
-                                    <a href="javascript:;" class="iv-icon" data-fx-toggle="{{ route('finance.recurring.toggle', $r->id) }}" title="{{ $r->status === 'active' ? 'Pause' : 'Resume' }}">
+                                    <a href="javascript:;" class="iv-icon" data-fx-toggle="{{ route('finance.recurring.toggle', $r->id) }}" title="{{ $r->status === 'active' ? __('Pause') : __('Resume') }}">
                                         <i class="fa {{ $r->status === 'active' ? 'fa-pause' : 'fa-play' }}"></i></a>
                                 @endif
                                 <a href="{{ route('finance.recurring.edit', $r->id) }}" class="iv-icon openRightModal" title="{{ __('Open') }}"><i class="fa fa-pen"></i></a>
@@ -66,7 +66,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="p-4"><x-cards.no-record icon="redo" message="{{ $filtering ? 'No schedules match.' : 'No recurring invoices. Open an invoice and choose Repeat, or add one here from an invoice.' }}" /></td></tr>
+                        <tr><td colspan="7" class="p-4"><x-cards.no-record icon="redo" message="{{ $filtering ? __('No schedules match.') : __('No recurring invoices. Open an invoice and choose Repeat, or add one here from an invoice.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -78,7 +78,7 @@
 <script>
     $(function () {
         $('[data-fx-toggle]').on('click', function () { fxPost($(this).data('fx-toggle')); });
-        $('[data-fx-del]').on('click', function () { fxDelete($(this).data('fx-del'), 'Delete this schedule? The invoices it made are kept.'); });
+        $('[data-fx-del]').on('click', function () { fxDelete($(this).data('fx-del'), {!! json_encode(__('Delete this schedule? The invoices it made are kept.')) !!}); });
     });
 </script>
 @endsection

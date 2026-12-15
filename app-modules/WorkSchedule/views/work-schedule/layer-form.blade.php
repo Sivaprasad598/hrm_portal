@@ -30,7 +30,7 @@
                         {{ __('from a') }} {{ strtoupper($layer->format) }}{{ $layer->crs ? ' · ' . $layer->crs : '' }}{{ __('. Choose the attribute that says which work a feature belongs to, then') }}
                         the work item for each value: the feature takes that work's step colour on the map, green when it is done.</div>
                     <div class="row">
-                        <div class="col-md-7"><x-forms.text fieldId="ws_link_name" fieldLabel="Name" fieldName="name" :fieldValue="$layer->name" :fieldRequired="true" /></div>
+                        <div class="col-md-7"><x-forms.text fieldId="ws_link_name" :fieldLabel="__('Name')" fieldName="name" :fieldValue="$layer->name" :fieldRequired="true" /></div>
                         <div class="col-md-5"><div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Colour of the layer') }}</label>
                             <div class="ws-swatch">
                                 @foreach ($palette as $c)

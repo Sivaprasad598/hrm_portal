@@ -81,7 +81,7 @@ class BoardTrends
         for ($m = $start->copy(); $m->lte($end); $m->addMonth()) {
             $k = $m->format('Y-m');
             $rows[] = [
-                'ym' => $k, 'label' => $m->format('M y'),
+                'ym' => $k, 'label' => $m->translatedFormat('M y'),
                 'invoiced' => (float) ($invoiced[$k] ?? 0), 'collected' => (float) ($collected[$k] ?? 0),
                 'leads' => (int) ($leads[$k] ?? 0), 'won' => (float) ($won[$k] ?? 0), 'wonCount' => (int) ($wonCount[$k] ?? 0),
                 'lost' => (int) ($lost[$k] ?? 0), 'pos' => (float) ($pos[$k] ?? 0),
@@ -137,7 +137,7 @@ class BoardTrends
         $cum = ['labels' => [], 'now' => [], 'ly' => []];
         $runNow = $runLy = 0;
         for ($m = Carbon::create($fyStart, 4, 1); $m->lte(Carbon::create($fyStart + 1, 3, 1)); $m->addMonth()) {
-            $cum['labels'][] = $m->format('M');
+            $cum['labels'][] = $m->translatedFormat('M');
             $runLy += (float) ($byYm[$m->copy()->subYear()->format('Y-m')]['invoiced'] ?? 0);
             $cum['ly'][] = $runLy;
             if ($m->lte($periodEnd->copy()->startOfMonth())) {
@@ -236,7 +236,7 @@ class BoardTrends
         }
 
         return [
-            'labels' => $col($last12, 'label'), 'endLabel' => $periodEnd->format('M Y'), 'marginLabels' => $marginLabels,
+            'labels' => $col($last12, 'label'), 'endLabel' => $periodEnd->translatedFormat('M Y'), 'marginLabels' => $marginLabels,
             'invoiced' => $col($last12, 'invoiced'), 'collected' => $col($last12, 'collected'), 'avg3' => $avg3,
             'growth' => $growth, 'collection' => $collection, 'winRate' => $winRate, 'margin' => $margin,
             'leads' => $col($last12, 'leads'), 'wonCount' => $col($last12, 'wonCount'), 'lost' => $col($last12, 'lost'),

@@ -8,7 +8,7 @@
                     @if ($positions->isEmpty())
                         <p class="f-14 text-dark-grey">{{ __('There is no open position this candidate is not already being considered for.') }}</p>
                     @else
-                        <x-forms.select fieldId="job_position_id" fieldLabel="Position" fieldName="job_position_id" :fieldRequired="true" search="true">
+                        <x-forms.select fieldId="job_position_id" :fieldLabel="__('Position')" fieldName="job_position_id" :fieldRequired="true" search="true">
                             <option value="">--</option>
                             @foreach ($positions as $position)
                                 <option value="{{ $position->id }}">{{ $position->title }} ({{ $position->code }})</option>

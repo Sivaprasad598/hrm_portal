@@ -34,7 +34,7 @@
                 <div class="ms-stat {{ $toDo->isNotEmpty() ? 'is-warn' : '' }}">
                     <div class="lbl"><span class="ic" style="--ic-bg:#fff4e5;--ic-fg:#b45309"><i class="fa fa-clipboard-check"></i></span>{{ __('To do') }}</div>
                     <div class="val">{{ $toDo->count() }}</div>
-                    <div class="sub">{{ $toDo->isNotEmpty() ? 'waiting for your scorecard / marks' : 'nothing waiting on you' }}</div>
+                    <div class="sub">{{ $toDo->isNotEmpty() ? __('waiting for your scorecard / marks') : __('nothing waiting on you') }}</div>
                 </div>
                 @if ($toConfirm->isNotEmpty())
                     <div class="ms-stat is-warn">
@@ -63,10 +63,10 @@
                         <div class="ms-item d-flex flex-wrap justify-content-between align-items-center f-13" style="gap: 10px">
                             <div class="mr-2">
                                 <a href="{{ route('candidates.show', $i->application?->candidate_id) }}" class="f-14 font-weight-600 text-dark">{{ $i->application?->candidate?->name }}</a>
-                                <span class="ms-muted">· {{ $i->application?->positionLabel() }}</span>
+                                <span class="ms-muted">· {{ __t($i->application?->positionLabel()) }}</span>
                                 <div class="text-dark-grey mt-1">
-                                    <b>{{ $i->round }}</b> ({{ $i->isTest() ? 'Test' : 'Interview' }}) ·
-                                    <i class="fa {{ \App\Models\RecruitInterview::MODES[$i->mode][1] ?? 'fa-circle' }} mx-1"></i>{{ $i->modeLabel() }} · {{ $i->whenText() }}
+                                    <b>{{ $i->round }}</b> ({{ $i->isTest() ? __('Test') : __('Interview') }}) ·
+                                    <i class="fa {{ \App\Models\RecruitInterview::MODES[$i->mode][1] ?? 'fa-circle' }} mx-1"></i>{{ __t($i->modeLabel()) }} · {{ $i->whenText() }}
                                     @if ($i->interviewer_ids) · <i class="fa fa-users mx-1"></i>{{ $i->interviewers()->pluck('name')->implode(', ') }}@endif
                                 </div>
                             </div>
@@ -82,7 +82,7 @@
                     $kind = $section['kind'];
                 @endphp
                 <div class="mi-card">
-                <div class="mi-card-head"><h5>{{ $section['title'] }}</h5><span class="mi-count">{{ $list->count() }}</span></div>
+                <div class="mi-card-head"><h5>{{ __t($section['title']) }}</h5><span class="mi-count">{{ $list->count() }}</span></div>
                 @forelse ($list as $i)
                     @php
                         $application = $i->application;
@@ -92,17 +92,17 @@
                     <div class="ms-item d-flex flex-wrap justify-content-between align-items-center f-13">
                         <div class="mr-2">
                             <b class="f-14">{{ $candidate?->name }}</b>
-                            <span class="ms-muted">· {{ $application?->positionLabel() }}</span>
+                            <span class="ms-muted">· {{ __t($application?->positionLabel()) }}</span>
                             <div class="text-dark-grey mt-1">
-                                <b>{{ $i->round }}</b> ({{ $i->isTest() ? 'Test' : 'Interview' }}) ·
-                                <i class="fa {{ \App\Models\RecruitInterview::MODES[$i->mode][1] ?? 'fa-circle' }} mx-1"></i>{{ $i->modeLabel() }} · {{ $i->whenText() }}
+                                <b>{{ $i->round }}</b> ({{ $i->isTest() ? __('Test') : __('Interview') }}) ·
+                                <i class="fa {{ \App\Models\RecruitInterview::MODES[$i->mode][1] ?? 'fa-circle' }} mx-1"></i>{{ __t($i->modeLabel()) }} · {{ $i->whenText() }}
                                 @if ($i->meeting_link) · <a href="{{ $i->meeting_link }}" target="_blank">{{ __('Join') }}</a> @endif
                                 @if ($i->location) · {{ $i->location }} @endif
                             </div>
                             @if ($kind === 'done')
                                 <div class="text-dark-grey mt-1">
                                     @if ($i->isTest())
-                                        {{ $i->marks !== null ? 'Marks: ' . $automation->scoreText($i) : '' }}
+                                        {{ $i->marks !== null ? __('Marks') . ': ' . __m($automation->scoreText($i)) : '' }}
                                     @elseif ($myCard)
                                         {{ __('Your score') }}: {{ $myCard->overall }}/5 {!! $myCard->recommendationBadge() !!}
                                     @endif
@@ -112,7 +112,7 @@
                         </div>
                         <a href="{{ route('recruit-interviews.feedback', $i->id) }}" class="btn btn-sm {{ $kind === 'todo' ? 'btn-primary' : 'btn-outline-secondary' }}">
                             @if ($kind === 'todo')
-                                <i class="fa fa-clipboard-check mr-1"></i>{{ $i->isTest() ? 'Enter marks' : 'Give scorecard' }}
+                                <i class="fa fa-clipboard-check mr-1"></i>{{ $i->isTest() ? __('Enter marks') : __('Give scorecard') }}
                             @else
                                 {{ __('Open') }}
                             @endif

@@ -44,8 +44,8 @@ class Engage
 
     public static function bandLabel(string $band, int $days): string
     {
-        return $days === 0 ? 'Touched today' : ($days === 1 ? 'Touched yesterday' : "Last touched $days days ago")
-            . ($band === 'cold' ? ' - going cold' : ($band === 'ageing' ? ' - follow up soon' : ''));
+        return __m(($days === 0 ? 'Touched today' : ($days === 1 ? 'Touched yesterday' : "Last touched $days days ago"))
+            . ($band === 'cold' ? ' - going cold' : ($band === 'ageing' ? ' - follow up soon' : '')));
     }
 
     /** Digits for wa.me: an Indian 10-digit mobile gets 91 in front; anything shorter than 10 digits is no number. */

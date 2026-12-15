@@ -189,7 +189,7 @@ class LeadController extends CrmBaseController
         $this->owners = $this->staff();
         $this->suggested = $to === 'qualified' ? \AppModules\CrmLeads\Services\Assignment::salesOwner($row) : null;
 
-        return $this->panel('crmleads::leads.move', 'Move ' . $row->number . ' to ' . Leads::STATUSES[$to][0]);
+        return $this->panel('crmleads::leads.move', __('Move :v1 to :v2', ['v1' => $row->number, 'v2' => __t(Leads::STATUSES[$to][0])]));
     }
 
     public function move(Request $request, int $lead)
@@ -239,7 +239,7 @@ class LeadController extends CrmBaseController
         unset($problems['client_code'], $problems['client_id']);
         $this->problems = $problems;
 
-        return $this->panel('crmleads::leads.convert', 'Convert ' . $row->number);
+        return $this->panel('crmleads::leads.convert', __('Convert :v1', ['v1' => $row->number]));
     }
 
     public function convert(Request $request, int $lead)

@@ -6,18 +6,18 @@
                 <div class="p-20">
                     <p class="f-14">{{ $interview->application->candidate->name }} · {{ $interview->round }} · {{ $interview->whenText() }}</p>
 
-                    <x-forms.select fieldId="status" fieldLabel="What happened" fieldName="status" :fieldRequired="true">
+                    <x-forms.select fieldId="status" :fieldLabel="__('What happened')" fieldName="status" :fieldRequired="true">
                         <option value="completed" @selected($preset === 'completed')>{{ __('Completed — the interview took place') }}</option>
                         <option value="no_show" @selected($preset === 'no_show')>{{ __('No-show — the candidate did not come') }}</option>
                         <option value="cancelled" @selected($preset === 'cancelled')>{{ __('Cancelled') }}</option>
                     </x-forms.select>
 
-                    <x-forms.textarea fieldId="note" fieldLabel="Note" fieldName="note"
-                        fieldPlaceholder="Needed for a no-show or a cancellation; kept on the candidate's record" />
+                    <x-forms.textarea fieldId="note" :fieldLabel="__('Note')" fieldName="note"
+                        :fieldPlaceholder="__('Needed for a no-show or a cancellation; kept on the candidate\'s record')" />
 
                     <div id="email-box" class="d-none">
                         <x-forms.checkbox fieldId="email_candidate" fieldName="email_candidate" fieldValue="1" :checked="(bool) $interview->application->candidate->email"
-                            fieldLabel="Email the candidate that it is cancelled" />
+                            :fieldLabel="__('Email the candidate that it is cancelled')" />
                     </div>
 
                     <p class="f-12 text-dark-grey mt-3 mb-0">{{ __('Completing it asks every interviewer who has not given a scorecard yet to do so.') }}</p>

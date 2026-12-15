@@ -24,6 +24,9 @@ use Webklex\PHPIMAP\Message;
  *     (application, resume, CV, job ...);
  *   - when "needs an attachment" is on, a PDF / Word file is attached.
  *
+ * The mailbox is read over IMAP (Gmail and others: address and password), or
+ * through Microsoft Graph for Microsoft 365 (RecruitPlus GraphMailbox).
+ *
  * A forwarded email (HR or a colleague passing a resume on) is the original
  * sender's application, not the forwarder's.
  */
@@ -40,6 +43,13 @@ class MailboxReader
     /** Connect and open the folder, to prove the settings work. @return string what was found */
     public function test(RecruitSetting $setting): string
     {
+        if ($setting->usesMicrosoft()) {
+            [$box, $folder] = $this->microsoft($setting);
+            $days = max(1, (int) $setting->mail_lookback_days);
+
+            return 'Connected to Microsoft 365. ' . $box->count($folder['id'], now()->subDays($days)) . ' email(s) in "' . $folder['name'] . '" in the last ' . $days . ' day(s).';
+        }
+
         $client = $this->client($setting);
         $client->connect();
 
@@ -74,6 +84,12 @@ class MailboxReader
             ? $setting->mail_last_fetched_at->copy()->subDay()
             : now()->subDays(max(1, (int) $setting->mail_lookback_days));
 
+        if ($setting->usesMicrosoft()) {
+            $full = $this->fetchMicrosoft($setting, $since->startOfDay(), $result);
+
+            return $this->finish($setting, $result, $full);
+        }
+
         $client = $this->client($setting);
         $client->connect();
 
@@ -95,8 +111,7 @@ class MailboxReader
 
                 $externalId = $this->messageId($message);
 
-                if (RecruitInbound::withoutGlobalScopes()->where('company_id', $companyId)->where('channel', 'email')
-                    ->where('external_id', $externalId)->exists()) {
+                if ($this->known($companyId, $externalId)) {
                     $result['seen']++;
                     continue;
                 }
@@ -108,6 +123,59 @@ class MailboxReader
             $client->disconnect();
         }
 
+        return $this->finish($setting, $result, $full);
+    }
+
+    /** The same over Microsoft Graph. @return bool more left than one run takes */
+    protected function fetchMicrosoft(RecruitSetting $setting, \DateTimeInterface $since, array &$result): bool
+    {
+        [$box, $folder] = $this->microsoft($setting);
+
+        foreach ($box->messages($folder['id'], $since) as $mail) {
+            if ($this->known($setting->company_id, $mail['external_id'])) {
+                $result['seen']++;
+                continue;
+            }
+
+            if ($result['read'] >= self::BATCH) {
+                return true;
+            }
+
+            $content = $box->read($mail['id']);
+
+            if ($content === null) {
+                continue;   // moved or deleted since the list was made
+            }
+
+            $result['read']++;
+            $result[$this->take($mail + $content, $setting)]++;
+        }
+
+        return false;
+    }
+
+    /** @return array{0: \AppModules\RecruitPlus\Services\GraphMailbox, 1: array{id: string, name: string}} */
+    protected function microsoft(RecruitSetting $setting): array
+    {
+        $box = new \AppModules\RecruitPlus\Services\GraphMailbox((string) $setting->ms_tenant_id, (string) $setting->ms_client_id,
+            (string) $setting->microsoftSecret(), (string) $setting->imap_username);
+        $folder = $box->folder($setting->imap_folder);
+
+        if (!$folder) {
+            throw new \RuntimeException('The folder "' . $setting->imap_folder . '" was not found in the mailbox.');
+        }
+
+        return [$box, $folder];
+    }
+
+    protected function known(int $companyId, string $externalId): bool
+    {
+        return RecruitInbound::withoutGlobalScopes()->where('company_id', $companyId)->where('channel', 'email')
+            ->where('external_id', $externalId)->exists();
+    }
+
+    protected function finish(RecruitSetting $setting, array $result, bool $full): array
+    {
         // Moved on only when everything since was looked at; with a batch cut short the next run
         // reads from the same day again (the emails done are skipped by their Message-ID).
         if (!$full) {
@@ -124,10 +192,6 @@ class MailboxReader
     protected function handle(Message $message, string $externalId, RecruitSetting $setting): string
     {
         $from = $message->getFrom()->first();
-        $fromEmail = strtolower(trim((string) ($from->mail ?? '')));
-        $fromName = trim((string) ($from->personal ?? ''));
-        $subject = trim((string) $message->getSubject()->toString());
-        $body = $this->body($message);
         $attachments = [];
 
         foreach ($message->getAttachments() as $attachment) {
@@ -135,6 +199,23 @@ class MailboxReader
             // The type the email claims is not used: files are kept by their extension and content
             $attachments[] = ['name' => $name, 'content' => (string) $attachment->getContent()];
         }
+
+        return $this->take([
+            'external_id' => $externalId,
+            'from_email' => strtolower(trim((string) ($from->mail ?? ''))),
+            'from_name' => trim((string) ($from->personal ?? '')),
+            'subject' => trim((string) $message->getSubject()->toString()),
+            'body' => $this->body($message),
+            'attachments' => $attachments,
+            'received_at' => $this->date($message),
+        ], $setting);
+    }
+
+    /** One email, however it was read. @return string imported | updated | skipped | failed */
+    protected function take(array $mail, RecruitSetting $setting): string
+    {
+        ['external_id' => $externalId, 'from_email' => $fromEmail, 'from_name' => $fromName, 'subject' => $subject,
+            'body' => $body, 'attachments' => $attachments] = $mail;
 
         $record = RecruitInbound::claim([
             'company_id' => $setting->company_id,
@@ -144,24 +225,28 @@ class MailboxReader
             'from_name' => mb_substr($fromName, 0, 191),
             'subject' => mb_substr($subject, 0, 500),
             'body' => mb_substr($body, 0, 50000),
-            'payload' => ['attachments' => array_map(fn ($a) => ['name' => $a['name'], 'size' => strlen($a['content'])], $attachments)],
-            'received_at' => $this->date($message),
+            'payload' => ['attachments' => array_map(fn ($a) => ['name' => $a['name'], 'size' => $a['size'] ?? strlen($a['content'])], $attachments)],
+            'received_at' => $mail['received_at'],
         ]);
 
         if (!$record) {
             return 'seen';   // another run (Fetch now / the 15-minute run) has this email
         }
 
-        $why = $this->notAnApplication($setting, $fromEmail, $subject, $body, $attachments);
+        // A job board's own mail (Naukri, LinkedIn, Indeed): the applicant is in the text, not the sender
+        $board = $this->jobBoard($setting, $fromEmail, $subject, $body, $attachments);
+        $why = $board ? ($board['skip'] ?? null) : $this->notAnApplication($setting, $fromEmail, $subject, $body, $attachments);
 
         // Forwarded to the careers mailbox (by HR, a colleague, a referral): the applicant is the
         // original sender in the forwarded part, not the person who forwarded it
         $forwardedBy = null;
 
-        if ($why === null && ($original = $this->forwarded($body))) {
+        if (!$board && $why === null && ($original = $this->forwarded($body))) {
             if (strcasecmp($original['email'], (string) $setting->imap_username) !== 0 && strcasecmp($original['email'], $fromEmail) !== 0) {
                 $forwardedBy = $fromName ?: $fromEmail;
                 [$fromEmail, $fromName, $body] = [$original['email'], $original['name'], $original['body']];
+                $board = $this->jobBoard($setting, (string) $fromEmail, $subject, $body, $attachments);
+                $why = $board['skip'] ?? null;
             }
         }
 
@@ -174,18 +259,18 @@ class MailboxReader
         }
 
         try {
-            $outcome = $this->intake->receive([
+            $outcome = $this->intake->receive(($board ? $board['applicant'] + ['email' => null, 'mobile' => null] : []) + [
                 'name' => $fromName ?: null,
                 'email' => $fromEmail,
                 'mobile' => $this->mobileIn($body),
                 'message' => $this->coverNote($subject, $body),
-                'source_detail' => mb_substr(($forwardedBy ? 'Email forwarded by ' . $forwardedBy . ': ' : 'Email: ') . ($subject ?: '(no subject)'), 0, 191),
-            ], $attachments, 'email', $setting->company_id, $subject . "\n" . mb_substr($body, 0, 3000));
+                'source_detail' => mb_substr(($forwardedBy ? 'Email forwarded by ' . $forwardedBy . ': ' : ($board ? $board['board'] . ' email: ' : 'Email: ')) . ($subject ?: '(no subject)'), 0, 191),
+            ], $attachments, $board['source'] ?? 'email', $setting->company_id, $subject . "\n" . mb_substr($body, 0, 3000));
 
             $record->status = $outcome['status'];
             $record->candidate_id = $outcome['candidate']->id;
             $record->job_application_id = $outcome['application']->id;
-            $record->reason = trim(($forwardedBy ? 'Forwarded by ' . $forwardedBy . '; applicant ' . $fromEmail . '. ' : '')
+            $record->reason = trim(($forwardedBy ? 'Forwarded by ' . $forwardedBy . '; applicant ' . ($board ? $board['applicant']['email'] ?? $board['applicant']['name'] ?? '-' : $fromEmail) . '. ' : '')
                 . ($outcome['position_matched'] ? '' : 'No open position named - waiting under Unassigned.')) ?: null;
             $record->save();
 
@@ -204,6 +289,24 @@ class MailboxReader
 
             return 'failed';
         }
+    }
+
+    /** What a job board's mail says (JobBoards::read), or null: not from one, or HR put the board itself on the ignore list. */
+    protected function jobBoard(RecruitSetting $setting, string $fromEmail, string $subject, string $body, array $attachments): ?array
+    {
+        if (!class_exists(\AppModules\RecruitPlus\Services\JobBoards::class)) {
+            return null;
+        }
+
+        $domain = Str::after($fromEmail, '@');
+
+        foreach ($setting->ignoredSenders() as $ignore) {
+            if ($ignore !== '' && str_contains($domain, ltrim(strtolower($ignore), '@'))) {
+                return null;
+            }
+        }
+
+        return \AppModules\RecruitPlus\Services\JobBoards::read($fromEmail, $subject, $body, $attachments, $setting->imap_username);
     }
 
     /** Why this email is not taken as a job application, or null when it is one. */

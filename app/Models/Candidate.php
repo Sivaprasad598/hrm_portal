@@ -36,6 +36,10 @@ class Candidate extends BaseModel
         'website' => ['Website', 'fa-globe'],
         'manual' => ['Added by HR', 'fa-user-edit'],
         'referral' => ['Referral', 'fa-user-friends'],
+        'naukri' => ['Naukri', 'fa-briefcase'],
+        'linkedin' => ['LinkedIn', 'fa-briefcase'],
+        'indeed' => ['Indeed', 'fa-briefcase'],
+        'job_board' => ['Other job board', 'fa-briefcase'],
         'other' => ['Other', 'fa-circle'],
     ];
 
@@ -114,13 +118,16 @@ class Candidate extends BaseModel
         return strtoupper(mb_substr($parts[0] ?? '?', 0, 1) . (count($parts) > 1 ? mb_substr(end($parts), 0, 1) : ''));
     }
 
-    public function experienceText(): string
+    /** $local: in the user's language, for the portal's pages. */
+    public function experienceText(bool $local = false): string
     {
         if ($this->total_experience === null) {
             return '--';
         }
 
-        return $this->total_experience == 0 ? 'Fresher' : rtrim(rtrim(number_format($this->total_experience, 1), '0'), '.') . ' yrs';
+        $years = rtrim(rtrim(number_format($this->total_experience, 1), '0'), '.');
+
+        return $this->total_experience == 0 ? ($local ? __('Fresher') : 'Fresher') : $years . ' ' . ($local ? __('yrs') : 'yrs');
     }
 
 }

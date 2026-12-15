@@ -102,7 +102,7 @@ class TrackerSettingController extends TrackerBaseController
         $this->lookups();
         $this->usedStageIds = Task::whereIn('project_stage_id', $this->type->stages->pluck('id'))->distinct()->pluck('project_stage_id')->all();
 
-        return $this->panel('project-tracker.settings.type-form', 'Edit Project Type — ' . $this->type->name);
+        return $this->panel('project-tracker.settings.type-form', __('Edit Project Type') . ' — ' . $this->type->name);
     }
 
     public function store(Request $request)

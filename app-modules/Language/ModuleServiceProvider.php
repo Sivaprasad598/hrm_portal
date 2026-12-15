@@ -22,5 +22,7 @@ class ModuleServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__ . '/routes.php');
         View::addNamespace('language', __DIR__ . '/views');
+        // the messages a save answers with, in the user's language
+        $this->app['router']->pushMiddlewareToGroup('web', Http\Middleware\TranslateReplies::class);
     }
 }

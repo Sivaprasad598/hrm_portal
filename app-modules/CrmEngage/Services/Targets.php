@@ -37,7 +37,7 @@ class Targets
     {
         [$s, $e] = self::range($fy, $quarter);
 
-        return 'Q' . $quarter . ' FY ' . $fy . '-' . substr((string) ($fy + 1), 2) . ' (' . $s->format('M') . '-' . $e->format('M Y') . ')';
+        return 'Q' . $quarter . ' FY ' . $fy . '-' . substr((string) ($fy + 1), 2) . ' (' . $s->translatedFormat('M') . '-' . $e->translatedFormat('M Y') . ')';
     }
 
     public static function current(): array

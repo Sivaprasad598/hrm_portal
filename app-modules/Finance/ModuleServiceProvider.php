@@ -24,6 +24,8 @@ class ModuleServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__ . '/routes-receivables.php');
         // Recurring invoices, e-invoice (IRN) details - added 2026-12-12
         $this->loadRoutesFrom(__DIR__ . '/routes-recurring.php');
+        // Saved items, PO lines on invoices, reading bills - added 2026-12-15
+        $this->loadRoutesFrom(__DIR__ . '/routes-items.php');
         if ($this->app->runningInConsole()) {
             $this->commands([Console\RecurringExpenses::class, Console\RecurringInvoices::class]);
         }

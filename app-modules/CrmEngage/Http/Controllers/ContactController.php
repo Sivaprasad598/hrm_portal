@@ -83,7 +83,7 @@ class ContactController extends CrmBaseController
         $this->backUrl = $type === 'lead' ? route('crm.leads.show', $id) : route('crm.accounts.show', $id);
         $this->canLog = Subjects::type($type)->canEdit($record);
 
-        return $this->panel('crmengage::contact', 'Contact · ' . ($type === 'lead' ? $record->company_name : ($record->company_name ?: $record->name)));
+        return $this->panel('crmengage::contact', __('Contact') . ' · ' . ($type === 'lead' ? $record->company_name : ($record->company_name ?: $record->name)));
     }
 
     public function logForm(Request $request, string $type, int $id)
@@ -96,7 +96,7 @@ class ContactController extends CrmBaseController
         $this->needsNext = $type === 'lead' && in_array($record->status, Leads::OPEN, true);
         $this->backUrl = $request->back ?: ($type === 'lead' ? route('crm.leads.show', $id) : route('crm.accounts.show', $id));
 
-        return $this->panel('crmengage::quick-log', 'How did it go? · ' . ($type === 'lead' ? $record->company_name : ($record->company_name ?: $record->name)));
+        return $this->panel('crmengage::quick-log', __('How did it go?') . ' · ' . ($type === 'lead' ? $record->company_name : ($record->company_name ?: $record->name)));
     }
 
     public function log(Request $request, string $type, int $id)

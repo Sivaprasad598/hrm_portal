@@ -97,7 +97,7 @@ class Dashboards
         for ($m = $start->copy(); $m->lte(now($tz)); $m->addMonth()) {
             $key = $m->format('Y-m');
             $in = $rows->filter(fn ($r) => Carbon::parse($r->created_at)->timezone($tz)->format('Y-m') === $key);
-            $out[] = ['label' => $m->format('M'), 'leads' => $in->count(),
+            $out[] = ['label' => $m->translatedFormat('M'), 'leads' => $in->count(),
                 'qualified' => $in->filter(fn ($r) => $r->handoff_at || in_array($r->status, ['qualified', 'converted'], true))->count()];
         }
 

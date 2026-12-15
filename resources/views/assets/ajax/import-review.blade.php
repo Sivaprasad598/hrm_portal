@@ -1,7 +1,7 @@
 @php
     $counts = $preview['counts'];
     $fmt = company()->date_format;
-    $d = fn ($ymd) => $ymd ? \Carbon\Carbon::parse($ymd)->format($fmt) : '';
+    $d = fn ($ymd) => $ymd ? \Carbon\Carbon::parse($ymd)->translatedFormat($fmt) : '';
 @endphp
 
 <div class="d-flex flex-wrap mb-3 mt-3">
@@ -32,17 +32,17 @@
                 <td>{{ $row['type'] ?: '--' }}</td>
                 <td>{{ $row['serial_number'] ?: '--' }}</td>
                 <td>{{ $row['branch'] ?: '--' }}</td>
-                <td>{{ \App\Models\Asset::CONDITIONS[$row['condition']] ?? '--' }}</td>
+                <td>{{ __t(\App\Models\Asset::CONDITIONS[$row['condition']] ?? '--') }}</td>
                 <td>{{ $d($row['purchase_date']) }}</td>
                 <td>{{ $row['purchase_cost'] !== null ? number_format($row['purchase_cost'], 2) : '' }}</td>
                 <td>{{ $d($row['warranty_until']) }}</td>
                 <td>{{ $row['employee_name'] ? $row['employee_name'] . ' (' . $row['employee_code'] . '), ' . $d($row['assigned_on']) : ($row['employee_code'] ?: '--') }}</td>
                 <td>
                     @foreach ($row['errors'] as $error)
-                        <div class="text-danger"><i class="fa fa-times-circle mr-1"></i>{{ $error }}</div>
+                        <div class="text-danger"><i class="fa fa-times-circle mr-1"></i>{{ __m($error) }}</div>
                     @endforeach
                     @foreach ($row['hints'] as $note)
-                        <div class="text-dark-grey"><i class="fa fa-info-circle mr-1"></i>{{ $note }}</div>
+                        <div class="text-dark-grey"><i class="fa fa-info-circle mr-1"></i>{{ __m($note) }}</div>
                     @endforeach
                     @if (!$row['errors'] && !$row['hints'])
                         <span class="text-success"><i class="fa fa-check-circle"></i> OK</span>

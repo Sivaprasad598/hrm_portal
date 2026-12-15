@@ -42,7 +42,7 @@ class BoardSample
             $wonCount = max(1, (int) round($leads * (0.12 + mt_rand(0, 8) / 100)));
             $lost = max(1, (int) round($wonCount * (1.2 + mt_rand(0, 10) / 10)) - ($age > 15 ? 1 : 0));
             $rows[] = [
-                'ym' => $m->format('Y-m'), 'label' => $m->format('M y'), 'date' => $m->copy(),
+                'ym' => $m->format('Y-m'), 'label' => $m->translatedFormat('M y'), 'date' => $m->copy(),
                 'invoiced' => $invoiced, 'collected' => $collected,
                 'leads' => $leads, 'won' => round($wonCount * (1150000 + mt_rand(0, 900000)), -4), 'wonCount' => $wonCount, 'lost' => $lost,
                 'pos' => round($invoiced * (0.9 + mt_rand(0, 50) / 100), -4),

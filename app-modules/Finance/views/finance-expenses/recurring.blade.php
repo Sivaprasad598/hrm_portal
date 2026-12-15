@@ -18,10 +18,10 @@
     </div>
 
     <div class="iv-tiles">
-        <div class="iv-tile"><span>{{ __('Running') }}</span><b>{{ $active->count() }}</b><small>{{ __('of :v1 recurring :v2', ['v1' => $rows->count(), 'v2' => \Illuminate\Support\Str::plural('expense', $rows->count())]) }}</small></div>
+        <div class="iv-tile"><span>{{ __('Running') }}</span><b>{{ $active->count() }}</b><small>{{ __('of :v1 recurring :v2', ['v1' => $rows->count(), 'v2' => __t(\Illuminate\Support\Str::plural('expense', $rows->count()))]) }}</small></div>
         <div class="iv-tile"><span>{{ __('Monthly commitment') }}</span><b>{{ $money($monthly) }}</b><small>{{ __('the running ones, as a month') }}</small></div>
-        <div class="iv-tile"><span>{{ __('Next due') }}</span><b>{{ $active->min('next_expense_date') ? \Carbon\Carbon::parse($active->min('next_expense_date'))->format('d M') : '—' }}</b>
-            <small>{{ optional($active->sortBy('next_expense_date')->first())->item_name ?: 'nothing running' }}</small></div>
+        <div class="iv-tile"><span>{{ __('Next due') }}</span><b>{{ $active->min('next_expense_date') ? \Carbon\Carbon::parse($active->min('next_expense_date'))->translatedFormat('d M') : '—' }}</b>
+            <small>{{ optional($active->sortBy('next_expense_date')->first())->item_name ?: __('nothing running') }}</small></div>
         <div class="iv-tile"><span>{{ __('Entries made') }}</span><b>{{ $rows->sum('made') }}</b><small>{{ __('so far, by all of them') }}</small></div>
     </div>
 
@@ -33,14 +33,14 @@
                     @forelse ($rows as $r)
                         <tr class="{{ $r->status === 'active' ? '' : 'is-off' }}">
                             <td><a href="{{ route('finance.expenses.recurring.edit', $r->id) }}" class="iv-no openRightModal">{{ $r->item_name }}</a>
-                                <small>{{ $r->category_name ?: 'No category' }}{{ $r->project_name ? ' · ' . $r->project_name : '' }}{{ $r->purchase_from ? ' · ' . $r->purchase_from : '' }}</small></td>
-                            <td>{{ Expenses::ROTATIONS[$r->rotation] ?? $r->rotation }}<small>{{ $r->unlimited_recurring ? 'until stopped' : $r->billing_cycle . ' times in all' }}</small></td>
+                                <small>{{ $r->category_name ? __t($r->category_name) : __('No category') }}{{ $r->project_name ? ' · ' . $r->project_name : '' }}{{ $r->purchase_from ? ' · ' . $r->purchase_from : '' }}</small></td>
+                            <td>{{ __t(Expenses::ROTATIONS[$r->rotation] ?? $r->rotation) }}<small>{{ $r->unlimited_recurring ? __('until stopped') : __(':v1 times in all', ['v1' => $r->billing_cycle]) }}</small></td>
                             <td class="text-right text-nowrap"><b>{{ $money($r->price) }}</b>@if ((float) $r->gst_amount > 0)<small>GST {{ $money($r->gst_amount) }}</small>@endif</td>
-                            <td class="text-nowrap">{{ $r->status === 'active' && $r->next_expense_date ? \Carbon\Carbon::parse($r->next_expense_date)->format('d M Y') : '—' }}</td>
+                            <td class="text-nowrap">{{ $r->status === 'active' && $r->next_expense_date ? \Carbon\Carbon::parse($r->next_expense_date)->translatedFormat('d M Y') : '—' }}</td>
                             <td>{{ $r->made }}</td>
-                            <td><span class="iv-pill {{ $r->status === 'active' ? 'iv-pill--green' : 'iv-pill--grey' }}">{{ $r->status === 'active' ? 'Running' : 'Stopped' }}</span></td>
+                            <td><span class="iv-pill {{ $r->status === 'active' ? 'iv-pill--green' : 'iv-pill--grey' }}">{{ $r->status === 'active' ? __('Running') : __('Stopped') }}</span></td>
                             <td class="text-right text-nowrap">
-                                <a href="javascript:;" class="iv-icon" data-fx-toggle="{{ route('finance.expenses.recurring.toggle', $r->id) }}" title="{{ $r->status === 'active' ? 'Stop' : 'Start again' }}">
+                                <a href="javascript:;" class="iv-icon" data-fx-toggle="{{ route('finance.expenses.recurring.toggle', $r->id) }}" title="{{ $r->status === 'active' ? __('Stop') : __('Start again') }}">
                                     <i class="fa {{ $r->status === 'active' ? 'fa-pause' : 'fa-play' }}"></i></a>
                                 <a href="{{ route('finance.expenses.recurring.edit', $r->id) }}" class="iv-icon openRightModal" title="{{ __('Edit') }}"><i class="fa fa-pen"></i></a>
                                 @if (Expenses::canPay())<a href="javascript:;" class="iv-icon" data-fx-del="{{ route('finance.expenses.recurring.delete', $r->id) }}" title="{{ __('Delete') }}"><i class="fa fa-trash"></i></a>@endif
@@ -57,7 +57,7 @@
 <script>
     $(function () {
         $('[data-fx-toggle]').on('click', function () { fxPost($(this).data('fx-toggle')); });
-        $('[data-fx-del]').on('click', function () { fxDelete($(this).data('fx-del'), 'Delete this recurring expense? The entries it made stay.'); });
+        $('[data-fx-del]').on('click', function () { fxDelete($(this).data('fx-del'), {!! json_encode(__('Delete this recurring expense? The entries it made stay.')) !!}); });
     });
 </script>
 @endsection

@@ -23,16 +23,16 @@
                     @forelse ($docs as $d)
                         @php $s = Library::state($d); @endphp
                         <tr class="{{ $d->is_active ? '' : 'text-lightest' }}">
-                            <td class="f-w-500">{{ $d->name }}{{ $d->is_active ? '' : ' (not in use)' }}@if ($d->notes)<div class="crm-muted">{{ $d->notes }}</div>@endif</td>
-                            <td>{{ Options::label('tender_document', $d->category) ?: '--' }}</td>
+                            <td class="f-w-500">{{ $d->name }}{{ $d->is_active ? '' : ' (' . __('not in use') . ')' }}@if ($d->notes)<div class="crm-muted">{{ $d->notes }}</div>@endif</td>
+                            <td>{{ Options::show('tender_document', $d->category) ?: '--' }}</td>
                             <td>{{ $d->doc_number ?: '--' }}</td>
-                            <td>{{ $d->issued_on ? \Carbon\Carbon::parse($d->issued_on)->format('d M Y') : '--' }}</td>
-                            <td><span class="tn-band" style="--c: {{ Library::STATES[$s][1] }}">{{ $d->expires_on ? \Carbon\Carbon::parse($d->expires_on)->format('d M Y') : __('No expiry') }}</span></td>
+                            <td>{{ $d->issued_on ? \Carbon\Carbon::parse($d->issued_on)->translatedFormat('d M Y') : '--' }}</td>
+                            <td><span class="tn-band" style="--c: {{ Library::STATES[$s][1] }}">{{ $d->expires_on ? \Carbon\Carbon::parse($d->expires_on)->translatedFormat('d M Y') : __('No expiry') }}</span></td>
                             <td>@if ($d->file_path)<a href="{{ route('crm.tenders.library.download', $d->id) }}" download><i class="fa fa-download mr-1"></i>{{ \Illuminate\Support\Str::limit($d->file_name, 28) }}</a>@endif</td>
                             <td class="text-right text-nowrap">
                                 @if ($canEdit)<a href="{{ route('crm.tenders.library.edit', $d->id) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-edit"></i></a>@endif
                                 @if ($d->is_active && \AppModules\CrmTenders\Services\TenderAccess::isManager())
-                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.tenders.library.destroy', $d->id) }}', 'Take this document out of use (tenders that have it keep it).')"><i class="fa fa-archive"></i></button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.tenders.library.destroy', $d->id) }}', '{{ __('Take this document out of use (tenders that have it keep it).') }}')"><i class="fa fa-archive"></i></button>
                                 @endif
                             </td>
                         </tr>

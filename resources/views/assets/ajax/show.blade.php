@@ -34,15 +34,15 @@
         <div class="col-md-8">
             <div class="row">
                 @foreach ([
-                    'Type' => $asset->type?->name, 'Serial Number' => $asset->serial_number,
+                    'Type' => __t($asset->type?->name), 'Serial Number' => $asset->serial_number,
                     'Brand / Model' => trim($asset->brand . ' ' . $asset->model), 'Branch' => $asset->branch?->branch_name,
-                    'Condition' => \App\Models\Asset::CONDITIONS[$asset->condition] ?? $asset->condition,
-                    'Purchase Date' => $asset->purchase_date?->format($fmt),
+                    'Condition' => __t(\App\Models\Asset::CONDITIONS[$asset->condition] ?? $asset->condition),
+                    'Purchase Date' => $asset->purchase_date?->translatedFormat($fmt),
                     'Purchase Cost' => $asset->purchase_cost !== null ? number_format((float) $asset->purchase_cost, 2) : null,
-                    'Vendor' => $asset->vendor, 'Warranty Until' => $asset->warranty_until?->format($fmt),
+                    'Vendor' => $asset->vendor, 'Warranty Until' => $asset->warranty_until?->translatedFormat($fmt),
                 ] as $label => $value)
                     <div class="col-sm-6 col-lg-4 mb-3">
-                        <p class="f-12 text-dark-grey mb-1">{{ $label }}</p>
+                        <p class="f-12 text-dark-grey mb-1">{{ __t($label) }}</p>
                         <p class="f-14 mb-0">{{ $value ?: '--' }}</p>
                     </div>
                 @endforeach
@@ -63,10 +63,10 @@
                 <div class="border rounded p-3 mt-3" style="background:#f8f9fa">
                     <p class="f-12 text-dark-grey mb-1">{{ __('Held by') }}</p>
                     <a href="{{ route('employees.show', $current->user_id) }}?tab=assets" class="f-15 font-weight-600 text-darkest-grey">{{ $current->user->name }}</a>
-                    <p class="f-13 mb-0 mt-1">{{ __('Since :v1', ['v1' => $current->assigned_on->format($fmt)]) }}</p>
+                    <p class="f-13 mb-0 mt-1">{{ __('Since :v1', ['v1' => $current->assigned_on->translatedFormat($fmt)]) }}</p>
                     @if ($current->expected_return_on)
                         <p class="f-13 mb-0 {{ $current->isOverdue() ? 'text-danger font-weight-600' : '' }}">
-                            Return by {{ $current->expected_return_on->format($fmt) }}{{ $current->isOverdue() ? ' (overdue)' : '' }}</p>
+                            Return by {{ $current->expected_return_on->translatedFormat($fmt) }}{{ $current->isOverdue() ? ' (' . __('overdue') . ')' : '' }}</p>
                     @endif
                     <a href="{{ route('assets.handover', ['assignment' => $current->id]) }}" target="_blank" class="f-13 d-inline-block mt-2">
                         <i class="fa fa-print mr-1"></i>{{ __('Print handover acknowledgement') }}</a>
@@ -91,16 +91,16 @@
                     @foreach ($asset->assignments as $a)
                         <tr>
                             <td>{{ $a->user?->name ?? '--' }}</td>
-                            <td>{{ $a->assigned_on->format($fmt) }}</td>
-                            <td>{{ \App\Models\Asset::CONDITIONS[$a->condition_out] ?? ($a->condition_out ?: '--') }}</td>
+                            <td>{{ $a->assigned_on->translatedFormat($fmt) }}</td>
+                            <td>{{ __t(\App\Models\Asset::CONDITIONS[$a->condition_out] ?? ($a->condition_out ?: '--')) }}</td>
                             <td>
                                 @if ($a->returned_on)
-                                    {{ $a->returned_on->format($fmt) }}
+                                    {{ $a->returned_on->translatedFormat($fmt) }}
                                 @else
                                     <span class="badge badge-primary">{{ __('With employee') }}</span>
                                 @endif
                             </td>
-                            <td>{{ $a->condition_in === 'lost' ? 'Lost' : (\App\Models\Asset::CONDITIONS[$a->condition_in] ?? ($a->condition_in ?: '--')) }}</td>
+                            <td>{{ $a->condition_in === 'lost' ? __('Lost') : (\App\Models\Asset::CONDITIONS[$a->condition_in] ?? ($a->condition_in ?: '--')) }}</td>
                             <td>{{ $a->recovery_amount ? number_format((float) $a->recovery_amount, 2) : '--' }}</td>
                             <td>{{ trim(($a->assign_notes ?? '') . ($a->return_notes ? ' / ' . $a->return_notes : ''), ' /') ?: '--' }}</td>
                         </tr>

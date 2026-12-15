@@ -12,7 +12,7 @@
 @endphp
 @if (collect($gantt)->whereNotNull('start')->isEmpty())
     <div class="pd-card"><div class="ws-empty"><div><i class="fa fa-bars"></i></div>
-        {{ $t['tasks']->isEmpty() ? 'No work yet. Add Epics and Work items on the Tracker tab.' : 'No work has dates yet. Give the Work items a start and due date on the Tracker tab and they appear here.' }}</div></div>
+        {{ $t['tasks']->isEmpty() ? __('No work yet. Add Epics and Work items on the Tracker tab.') : __('No work has dates yet. Give the Work items a start and due date on the Tracker tab and they appear here.') }}</div></div>
 @else
     <div class="ws-gbar">
         <div class="d-flex flex-wrap align-items-center" style="gap: 10px">

@@ -7,15 +7,15 @@
 <div class="bg-white rounded">
     <div class="p-20 border-bottom-grey d-flex align-items-start justify-content-between flex-wrap" style="gap:10px">
         <div><h4 class="mb-1 f-21 font-weight-normal">{{ __('Refund :v1', ['v1' => $r->number]) }}</h4>
-            <span class="iv-pill {{ $r->status === 'issued' ? 'iv-pill--green' : 'iv-pill--red' }}">{{ $r->status === 'issued' ? 'Paid back' : 'Cancelled' }}</span></div>
+            <span class="iv-pill {{ $r->status === 'issued' ? 'iv-pill--green' : 'iv-pill--red' }}">{{ $r->status === 'issued' ? __('Paid back') : __('Cancelled') }}</span></div>
         <div style="font-size:24px;font-weight:600;color:#101828">{{ Receivables::money($r->amount) }}</div>
     </div>
     <div class="p-20">
         <dl class="fx-dl">
-            <dt>{{ __('Paid on') }}</dt><dd>{{ \Carbon\Carbon::parse($r->refund_date)->format('d M Y') }}</dd>
+            <dt>{{ __('Paid on') }}</dt><dd>{{ \Carbon\Carbon::parse($r->refund_date)->translatedFormat('d M Y') }}</dd>
             <dt>{{ __('To') }}</dt><dd>{{ $billTo['name'] ?? '—' }}</dd>
             <dt>{{ __('Invoice') }}</dt><dd>@if ($invoice)<a href="{{ route('invoices.show', $invoice->id) }}">{{ $invoice->invoice_number }}</a>@else — @endif</dd>
-            <dt>{{ __('How') }}</dt><dd>{{ Receivables::MODES[$r->mode] ?? $r->mode }}{{ $r->reference ? ' · ' . $r->reference : '' }}</dd>
+            <dt>{{ __('How') }}</dt><dd>{{ __t(Receivables::MODES[$r->mode] ?? $r->mode) }}{{ $r->reference ? ' · ' . $r->reference : '' }}</dd>
             @if ($r->reason)<dt>{{ __('Reason') }}</dt><dd style="white-space:pre-line">{{ $r->reason }}</dd>@endif
             @if ($r->status !== 'issued')<dt>{{ __('Cancelled') }}</dt><dd>{{ $r->cancel_reason }}</dd>@endif
         </dl>

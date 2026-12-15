@@ -7,8 +7,8 @@
     $editing = (bool) $l->id;
     $val = fn ($k) => old($k, $l->{$k} ?? null);
     $sel = function ($name, $list, $label, $required = false, $extra = '') use ($val) {
-        $out = '<label for="f-' . $name . '">' . e($label) . ($required ? ' <sup>*</sup>' : '') . '</label><select name="' . $name . '" id="f-' . $name . '" class="form-control select-picker" data-dropup-auto="false" data-size="8" ' . $extra . '><option value="">--</option>';
-        foreach (Options::pairs($list) as $k => $v) { $out .= '<option value="' . e($k) . '"' . ((string) $val($name) === (string) $k ? ' selected' : '') . '>' . e($v) . '</option>'; }
+        $out = '<label for="f-' . $name . '">' . e(__t($label)) . ($required ? ' <sup>*</sup>' : '') . '</label><select name="' . $name . '" id="f-' . $name . '" class="form-control select-picker" data-dropup-auto="false" data-size="8" ' . $extra . '><option value="">--</option>';
+        foreach (Options::choices($list) as $k => $v) { $out .= '<option value="' . e($k) . '"' . ((string) $val($name) === (string) $k ? ' selected' : '') . '>' . e($v) . '</option>'; }
         return $out . '</select>';
     };
     $chosenLines = array_filter(explode(',', (string) ($l->service_lines ?? '')));
@@ -109,7 +109,7 @@
             <div class="col-md-8 form-group" id="ld-lines-wrap" style="{{ $val('service_line') === 'multiple' ? '' : 'display:none' }}">
                 <label for="f-service_lines">{{ __('Which lines') }} <sup>*</sup></label>
                 <select name="service_lines[]" id="f-service_lines" class="form-control select-picker" multiple title="--" data-dropup-auto="false">
-                    @foreach (Options::pairs('service_line') as $k => $v)<option value="{{ $k }}" @selected(in_array($k, $chosenLines, true))>{{ $v }}</option>@endforeach
+                    @foreach (Options::choices('service_line') as $k => $v)<option value="{{ $k }}" @selected(in_array($k, $chosenLines, true))>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-4 form-group">{!! $sel('source', 'lead_source', 'Lead source', true) !!}</div>
@@ -193,7 +193,7 @@
         <p class="crm-muted" id="ld-q-none">{{ __('Choose the service line to see its questions.') }}</p>
         @foreach ($questions as $line => $qs)
             <div class="ld-q-line" data-line="{{ $line }}" style="display: none">
-                <h6>{{ Options::label('service_line', $line) }} {{ __('requirements') }}</h6>
+                <h6>{{ Options::show('service_line', $line) }} {{ __('requirements') }}</h6>
                 <div class="row">
                     @foreach ($qs as $key => [$label, $type, $options, $gate])
                         @php $name = "answers[$line][$key]"; $a = $answers[$line][$key] ?? null; @endphp
@@ -208,11 +208,11 @@
                                     @break
                                 @case('select')
                                     <select name="{{ $name }}" class="form-control select-picker" data-dropup-auto="false" data-size="8"><option value="">--</option>
-                                        @foreach ($options as $o)<option @selected($a === $o)>{{ $o }}</option>@endforeach</select>
+                                        @foreach ($options as $o)<option value="{{ $o }}" @selected($a === $o)>{{ __t($o) }}</option>@endforeach</select>
                                     @break
                                 @case('multi')
                                     <select name="{{ $name }}[]" class="form-control select-picker" multiple title="--" data-dropup-auto="false" data-size="8" data-selected-text-format="count > 4">
-                                        @foreach ($options as $o)<option @selected(in_array($o, (array) $a, true))>{{ $o }}</option>@endforeach</select>
+                                        @foreach ($options as $o)<option value="{{ $o }}" @selected(in_array($o, (array) $a, true))>{{ __t($o) }}</option>@endforeach</select>
                                     @break
                                 @default<input type="text" name="{{ $name }}" class="form-control" maxlength="255" value="{{ $a }}">
                             @endswitch

@@ -40,7 +40,7 @@ class RecruitInterviewFeedback extends Model
     {
         [$label, $class] = self::RECOMMENDATIONS[$this->recommendation] ?? [ucfirst((string) $this->recommendation), 'secondary'];
 
-        return '<span class="badge badge-' . $class . '">' . e($label) . '</span>';
+        return '<span class="badge badge-' . $class . '">' . e(__t($label)) . '</span>';
     }
 
 }

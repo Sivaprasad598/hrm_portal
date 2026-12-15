@@ -15,7 +15,7 @@
             <div class="col-md-3 mb-2 rc-col-wide">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Month') }}</label>
                 <select name="month" class="form-control select-picker" data-size="8">
-                    @foreach ($months as $m)<option value="{{ $m->format('Y-m') }}" @selected($m->format('Y-m') === $month->format('Y-m'))>{{ $m->format('F Y') }}</option>@endforeach
+                    @foreach ($months as $m)<option value="{{ $m->format('Y-m') }}" @selected($m->format('Y-m') === $month->format('Y-m'))>{{ $m->translatedFormat('F Y') }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 mb-2">
@@ -43,10 +43,10 @@
     <div class="row">
         <div class="col-xl-7 mb-3">
             <div class="kx-tiles h-100">
-                <div class="kx-tile"><span>{{ __('People') }}</span><b>{{ $summary['people'] }}</b><small>{{ __('worked on projects in :v1', ['v1' => $month->format('M Y')]) }}</small></div>
+                <div class="kx-tile"><span>{{ __('People') }}</span><b>{{ $summary['people'] }}</b><small>{{ __('worked on projects in :v1', ['v1' => $month->translatedFormat('M Y')]) }}</small></div>
                 <div class="kx-tile"><span>{{ __('Average score') }}</span><b style="color: {{ \App\Services\Tracker\EmployeeKpi::band($summary['avg'])[1] }}">{{ $summary['avg'] ?? '—' }}</b><small>{{ __(':v1 with enough data to score', ['v1' => $summary['scored']]) }}</small></div>
                 <div class="kx-tile"><span>{{ __('Utilisation') }}</span><b>{{ $summary['utilisation'] !== null ? $summary['utilisation'] . '%' : '—' }}</b><small>{{ __('hours logged of hours available') }}</small></div>
-                <div class="kx-tile"><span>{{ __('Hours logged') }}</span><b>{{ $num($summary['hours']) }}</b><small>{{ __(':v1 :v2 sent back for rework', ['v1' => $summary['rework'], 'v2' => \Illuminate\Support\Str::plural('item', $summary['rework'])]) }}</small></div>
+                <div class="kx-tile"><span>{{ __('Hours logged') }}</span><b>{{ $num($summary['hours']) }}</b><small>{{ __(':v1 :v2 sent back for rework', ['v1' => $summary['rework'], 'v2' => __t(\Illuminate\Support\Str::plural('item', $summary['rework']))]) }}</small></div>
             </div>
         </div>
         <div class="col-xl-5 mb-3">
@@ -66,7 +66,7 @@
                         <th class="kx-rank">#</th>
                         <th>{{ __('Employee') }}</th>
                         <th class="text-center">{{ __('Score') }}</th>
-                        @foreach (\App\Services\Tracker\EmployeeKpi::METRICS as [$label, $hint])<th class="text-center" title="{{ $hint }}">{{ $label }}</th>@endforeach
+                        @foreach (\App\Services\Tracker\EmployeeKpi::METRICS as [$label, $hint])<th class="text-center" title="{{ __t($hint) }}">{{ __t($label) }}</th>@endforeach
                         <th class="text-right">{{ __('Hours') }}</th>
                     </tr>
                 </thead>

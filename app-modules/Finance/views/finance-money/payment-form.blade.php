@@ -17,13 +17,13 @@
                                 <option value="">{{ __('Choose the invoice paid') }}</option>
                                 @foreach ($invoices as $i)<option value="{{ $i->id }}">{{ $i->invoice_number }} · {{ $i->client }} · {{ $money($i->due_amount) }} {{ __('owed') }}</option>@endforeach
                             </select>
-                            <span class="rc-help">{{ $invoices->count() ? 'Issued invoices with something still owed.' : 'No issued invoice has anything owed.' }}</span></div>
+                            <span class="rc-help">{{ $invoices->count() ? __('Issued invoices with something still owed.') : __('No issued invoice has anything owed.') }}</span></div>
                     @else
                         @php $bt = Receivables::billTo($invoice); @endphp
                         <input type="hidden" name="invoice_id" value="{{ $invoice->id }}">
                         <div class="fx-box mt-0 mb-3">
                             <div class="d-flex justify-content-between flex-wrap" style="gap:8px">
-                                <div><b>{{ $invoice->invoice_number }}</b> · {{ $bt['name'] ?? '—' }}<div class="fx-muted">{{ __('dated :v1, due :v2', ['v1' => \Carbon\Carbon::parse($invoice->issue_date)->format('d M Y'), 'v2' => \Carbon\Carbon::parse($invoice->due_date)->format('d M Y')]) }}</div></div>
+                                <div><b>{{ $invoice->invoice_number }}</b> · {{ $bt['name'] ?? '—' }}<div class="fx-muted">{{ __('dated :v1, due :v2', ['v1' => \Carbon\Carbon::parse($invoice->issue_date)->translatedFormat('d M Y'), 'v2' => \Carbon\Carbon::parse($invoice->due_date)->translatedFormat('d M Y')]) }}</div></div>
                                 <div class="text-right"><span class="fx-muted">{{ __('Owed now') }}</span><div style="font-size:20px;font-weight:600">{{ $money(max(0, $balance['due'])) }}</div></div>
                             </div>
                             <div class="fx-muted mt-1">{{ __('Invoice') }} {{ $money($balance['total']) }}@if ($balance['debits'] > 0) + {{ __('debit notes') }} {{ $money($balance['debits']) }}@endif @if ($balance['credits'] > 0) {{ __('− credit notes') }} {{ $money($balance['credits']) }}@endif @if ($balance['settled'] > 0) {{ __('− settled') }} {{ $money($balance['settled']) }}@endif</div>
@@ -48,15 +48,15 @@
                                         <input type="date" name="paid_on" class="form-control" value="{{ now()->toDateString() }}" min="{{ $invoice->issue_date }}" max="{{ now()->toDateString() }}"></div>
                                 </div>
                                 <div class="col-md-6">
-                                    <x-forms.select fieldId="fm_mode" fieldLabel="How" fieldName="mode" :fieldRequired="true">
-                                        @foreach (Receivables::MODES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
+                                    <x-forms.select fieldId="fm_mode" :fieldLabel="__('How')" fieldName="mode" :fieldRequired="true">
+                                        @foreach (Receivables::MODES as $k => $l)<option value="{{ $k }}">{{ __t($l) }}</option>@endforeach
                                     </x-forms.select>
                                 </div>
                                 <div class="col-md-12">
-                                    <x-forms.text fieldId="fm_ref" fieldLabel="Reference" fieldName="reference" fieldPlaceholder="UTR / cheque no. / UPI ref" />
+                                    <x-forms.text fieldId="fm_ref" :fieldLabel="__('Reference')" fieldName="reference" :fieldPlaceholder="__('UTR / cheque no. / UPI ref')" />
                                 </div>
                                 <div class="col-md-12">
-                                    <x-forms.textarea fieldId="fm_rem" fieldLabel="Notes" fieldName="remarks" fieldPlaceholder="Anything to remember (printed on the receipt)" />
+                                    <x-forms.textarea fieldId="fm_rem" :fieldLabel="__('Notes')" fieldName="remarks" :fieldPlaceholder="__('Anything to remember (printed on the receipt)')" />
                                 </div>
                             </div>
                             <div class="fx-muted" id="fm-left"></div>

@@ -26,14 +26,14 @@
                 <label class="f-13 text-dark-grey mb-1">{{ __('Organisation type') }}</label>
                 <select name="type" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
-                    @foreach ($types as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach
+                    @foreach ($types as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ __t($v) }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
                 <label class="f-13 text-dark-grey mb-1">{{ __('Lifecycle') }}</label>
                 <select name="lifecycle" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
-                    @foreach ($lifecycles as $k => $v)<option value="{{ $k }}" @selected(request('lifecycle') === $k)>{{ $v }}</option>@endforeach
+                    @foreach ($lifecycles as $k => $v)<option value="{{ $k }}" @selected(request('lifecycle') === $k)>{{ __t($v) }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-2 col-6 mb-2">
@@ -92,7 +92,7 @@
                         <tr>
                             <td>
                                 <a href="{{ $panel }}" class="openRightModal text-dark f-w-500">{{ $a->company_name ?: $a->name }}</a>
-                                <div class="crm-muted">{{ \AppModules\Crm\Services\Accounts::number($a) }} · {{ $a->name }}{{ $a->user_status !== 'active' ? ' · inactive' : '' }}</div>
+                                <div class="crm-muted">{{ \AppModules\Crm\Services\Accounts::number($a) }} · {{ $a->name }}{{ $a->user_status !== 'active' ? ' · ' . __('inactive') : '' }}</div>
                             </td>
                             <td>
                                 @if ($a->client_code)
@@ -102,23 +102,23 @@
                                 @endif
                             </td>
                             <td>{!! $a->owner_name ? e($a->owner_name) : '<span class="crm-muted">--</span>' !!}</td>
-                            <td>{{ \AppModules\Crm\Support\Options::label('organisation_type', $a->organisation_type) ?? '--' }}</td>
-                            <td>{{ $a->default_currency ?: '--' }}<span class="crm-muted"> · {{ \AppModules\Crm\Support\Options::label('payment_terms', $a->default_payment_terms) ?? '--' }}</span></td>
+                            <td>{{ \AppModules\Crm\Support\Options::show('organisation_type', $a->organisation_type) ?? '--' }}</td>
+                            <td>{{ $a->default_currency ?: '--' }}<span class="crm-muted"> · {{ \AppModules\Crm\Support\Options::show('payment_terms', $a->default_payment_terms) ?? '--' }}</span></td>
                             <td>
                                 @if ($a->gst_number)
                                     <span class="f-13">{{ $a->gst_number }}</span>
                                 @endif
-                                <div class="crm-muted">{{ \AppModules\Crm\Support\Options::label('gst_registration', $a->gst_registration_type) ?? __('Registration not set') }}</div>
+                                <div class="crm-muted">{{ \AppModules\Crm\Support\Options::show('gst_registration', $a->gst_registration_type) ?? __('Registration not set') }}</div>
                             </td>
-                            <td><span class="crm-badge" data-v="{{ $a->lifecycle_status }}">{{ \AppModules\Crm\Support\Options::label('lifecycle', $a->lifecycle_status) ?? '--' }}</span></td>
+                            <td><span class="crm-badge" data-v="{{ $a->lifecycle_status }}">{{ \AppModules\Crm\Support\Options::show('lifecycle', $a->lifecycle_status) ?? '--' }}</span></td>
                             @if ($health)
                                 @php $hh = $health[(int) $a->user_id] ?? null; @endphp
-                                <td>@if ($hh)<span class="eg-health" data-v="{{ __t($hh['label']) }}" title="{{ collect($hh['parts'])->map(fn ($p) => $p[2])->implode(' · ') }}">{{ $hh['score'] }}</span>@endif</td>
+                                <td>@if ($hh)<span class="eg-health" data-v="{{ $hh['label'] }}" title="{{ collect($hh['parts'])->map(fn ($p) => $p[2])->implode(' · ') }}">{{ $hh['score'] }}</span>@endif</td>
                             @endif
                             <td class="crm-muted">
-                                {{ $act && $act->last_at ? \Carbon\Carbon::parse($act->last_at)->timezone(company()->timezone)->format($fmt) : __('None yet') }}
+                                {{ $act && $act->last_at ? \Carbon\Carbon::parse($act->last_at)->timezone(company()->timezone)->translatedFormat($fmt) : __('None yet') }}
                                 @if ($act && $act->next_at)
-                                    <div class="text-warning">{{ __('Next :v1', ['v1' => \Carbon\Carbon::parse($act->next_at)->format($fmt)]) }}</div>
+                                    <div class="text-warning">{{ __('Next :v1', ['v1' => \Carbon\Carbon::parse($act->next_at)->translatedFormat($fmt)]) }}</div>
                                 @endif
                             </td>
                             <td class="text-right text-nowrap">

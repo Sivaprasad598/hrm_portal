@@ -33,7 +33,7 @@
                     : $empty('No invoices, payroll or expenses in these months yet.')) !!}
         </div>
         <div class="bdx-span-7">
-            {!! $card($t('Revenue, costs and profit by month'), 'bi-bar-chart-line', $t('12 months to') . ' ' . (end($mm)['label'] ?? $range[1]->format('M y')),
+            {!! $card($t('Revenue, costs and profit by month'), 'bi-bar-chart-line', $t('12 months to') . ' ' . (end($mm)['label'] ?? $range[1]->translatedFormat('M y')),
                 $any(array_column($mm, 'revenue')) || $any(array_column($mm, 'cost'))
                     ? $chart('plm', ['kind' => 'combo', 'unit' => 'money', 'height' => 320, 'group' => 'months', 'labels' => array_column($mm, 'label'), 'series' => [
                         ['name' => $t('Net revenue'), 'type' => 'bar', 'data' => $num(array_column($mm, 'revenue'))],

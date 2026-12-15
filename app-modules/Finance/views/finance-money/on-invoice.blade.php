@@ -31,7 +31,7 @@
         @if ($b['tds'] > 0)<div><span>{{ __('− TDS') }}</span><b>{{ $money($b['tds']) }}</b></div>@endif
         @if ($b['refunds'] > 0)<div><span>{{ __('+ Refunded') }}</span><b>{{ $money($b['refunds']) }}</b></div>@endif
         <div class="fm-due {{ $b['due'] > 0.004 ? 'is-owed' : ($b['due'] < -0.004 ? 'is-back' : 'is-done') }}">
-            <span>{{ $b['due'] < -0.004 ? 'Owed back to client' : 'Owed now' }}</span><b>{{ $money(abs($b['due'])) }}</b></div>
+            <span>{{ $b['due'] < -0.004 ? __('Owed back to client') : __('Owed now') }}</span><b>{{ $money(abs($b['due'])) }}</b></div>
     </div>
     <div class="fx-actions mt-3">
         @if ($b['due'] > 0.004)<a href="{{ route('finance.payments.create', ['invoice' => $invoice->id]) }}" class="btn btn-primary openRightModal" data-no-bar><i class="fa fa-wallet mr-1"></i>{{ __('Record payment') }}</a>@endif
@@ -41,7 +41,7 @@
         @if (\AppModules\Finance\Services\RecurringInvoices::ready())
             <a href="{{ route('finance.recurring.create', ['invoice' => $invoice->id]) }}" class="btn btn-secondary openRightModal" data-no-bar><i class="fa fa-redo mr-1"></i>{{ __('Repeat') }}</a>
             @if ((json_decode((string) $invoice->details, true)['title'] ?? 'Tax Invoice') === 'Tax Invoice')
-                <a href="{{ route('finance.irn.edit', $invoice->id) }}" class="btn btn-secondary openRightModal" data-no-bar><i class="fa fa-qrcode mr-1"></i>{{ !empty($invoice->irn) ? 'E-invoice ✓' : 'E-invoice (IRN)' }}</a>
+                <a href="{{ route('finance.irn.edit', $invoice->id) }}" class="btn btn-secondary openRightModal" data-no-bar><i class="fa fa-qrcode mr-1"></i>{{ !empty($invoice->irn) ? __('E-invoice ✓') : __('E-invoice (IRN)') }}</a>
             @endif
         @endif
     </div>
@@ -54,9 +54,9 @@
                 <tbody>
                     @foreach ($rows as $r)
                         <tr class="{{ $r['off'] ? 'is-off' : '' }}">
-                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($r['date'])->format('d M Y') }}</td>
+                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($r['date'])->translatedFormat('d M Y') }}</td>
                             <td><span class="iv-pill iv-pill--{{ $r['tone'] }}">{{ $r['what'] }}</span></td>
-                            <td><a href="{{ $r['open'] }}" class="iv-no {{ $r['panel'] ? 'openRightModal' : '' }}">{{ $r['no'] }}</a><small>{{ $r['more'] }}{{ $r['off'] ? ' · cancelled' : '' }}</small></td>
+                            <td><a href="{{ $r['open'] }}" class="iv-no {{ $r['panel'] ? 'openRightModal' : '' }}">{{ $r['no'] }}</a><small>{{ $r['more'] }}{{ $r['off'] ? ' · ' . __('cancelled') : '' }}</small></td>
                             <td class="text-right text-nowrap"><b>{{ $r['amount'] < 0 ? '−' : '+' }} {{ $money(abs($r['amount'])) }}</b></td>
                             <td class="text-right"><a href="{{ $r['pdf'] }}" class="iv-icon" title="PDF"><i class="fa fa-file-pdf"></i></a></td>
                         </tr>

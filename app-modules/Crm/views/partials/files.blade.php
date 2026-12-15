@@ -13,7 +13,7 @@
             <div class="col-md-4 col-12 form-group">
                 <label>{{ __('Category') }} <sup>*</sup></label>
                 <select name="category" class="form-control select-picker" data-dropup-auto="false">
-                    @foreach (\AppModules\Crm\Support\Options::pairs('file_category') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
+                    @foreach (\AppModules\Crm\Support\Options::choices('file_category') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-8 col-12 form-group">
@@ -38,8 +38,8 @@
                     <tr>
                         <td><a href="{{ route('crm.files.download', $f->id) }}" class="no-swap" download><i class="fa fa-file-alt mr-1"></i>{{ $f->name }}</a>
                             <div class="crm-muted">{{ \AppModules\Crm\Services\Files::size((int) $f->size) }}</div></td>
-                        <td>{{ \AppModules\Crm\Support\Options::label('file_category', $f->category) }}</td>
-                        <td class="crm-muted">{{ \Carbon\Carbon::parse($f->created_at)->timezone(company()->timezone)->format($fmt) }} · {{ $f->by_name ?: '--' }}</td>
+                        <td>{{ \AppModules\Crm\Support\Options::show('file_category', $f->category) }}</td>
+                        <td class="crm-muted">{{ \Carbon\Carbon::parse($f->created_at)->timezone(company()->timezone)->translatedFormat($fmt) }} · {{ $f->by_name ?: '--' }}</td>
                         <td class="text-right">
                             @if ($canEdit)
                                 <a href="#" class="text-danger" title="{{ __('Remove') }}" onclick="event.preventDefault(); crmDelete('{{ route('crm.files.destroy', $f->id) }}', 'Remove {{ addslashes($f->name) }}?', '{{ $panelUrl }}')"><i class="fa fa-trash-alt"></i></a>

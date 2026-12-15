@@ -22,7 +22,7 @@
                      id="ai-switch-card" style="background: {{ $setting->enabled ? '#f0fdf4' : '#f8fafc' }}">
                     <div class="mr-3">
                         <h5 class="f-16 f-w-500 mb-1">
-                            AI features are <span id="ai-state">{{ $setting->enabled ? 'ON' : 'OFF' }}</span>
+                            {{ __('AI features are') }} <span id="ai-state">{{ $setting->enabled ? 'ON' : 'OFF' }}</span>
                         </h5>
                         <p class="f-13 text-dark-grey mb-0" id="ai-state-note">
                             @if ($setting->enabled)
@@ -43,10 +43,8 @@
                 </div>
 
                 <p class="f-13 text-dark-grey mb-4">
-                    Used by <strong>{{ __('Add / Edit Employee → Upload resume → Extract with AI') }}</strong>: the resume PDF is sent
-                    {{ __('to the provider chosen here, which reads the name, contact details, qualification and work experience') }}
-                    {{ __('into the form for HR to check before saving. The resume leaves this server for that request, under the') }}
-                    provider's own data terms. Keys are stored encrypted and are never shown again after saving.
+                    {{ __('Used by') }} <strong>{{ __('Add / Edit Employee → Upload resume → Extract with AI') }}</strong>:
+                    {{ __('the resume PDF is sent to the provider chosen here, which reads the name, contact details, qualification and work experience into the form for HR to check before saving. The resume leaves this server for that request, under the provider\'s own data terms. Keys are stored encrypted and are never shown again after saving.') }}
                 </p>
 
                 <x-form id="ai-settings-form">
@@ -66,17 +64,17 @@
                             <h5 class="f-15 f-w-500 mb-1">{{ $label }}</h5>
                             <p class="f-12 text-lightest mb-2">
                                 @switch($value)
-                                    @case('openai') Key from platform.openai.com → API keys (starts with <code>sk-</code>). @break
-                                    @case('anthropic') Key from console.anthropic.com → API keys (starts with <code>sk-ant-</code>). @break
+                                    @case('openai') {{ __('Key from platform.openai.com → API keys (starts with') }} <code>sk-</code>). @break
+                                    @case('anthropic') {{ __('Key from console.anthropic.com → API keys (starts with') }} <code>sk-ant-</code>). @break
                                     @case('gemini') {{ __('Key from aistudio.google.com → Get API key.') }} @break
                                 @endswitch
                             </p>
                             <div class="row">
                                 <div class="col-lg-6 col-md-12">
-                                    <x-forms.label :fieldId="$value . '_key'" fieldLabel="API key"></x-forms.label>
+                                    <x-forms.label :fieldId="$value . '_key'" :fieldLabel="__('API key')"></x-forms.label>
                                     <input type="password" class="form-control height-35 f-14" autocomplete="new-password"
                                            id="{{ $value }}_key" name="{{ $value }}_key"
-                                           placeholder="{{ $setting->maskedKey($value) ? 'Saved: ' . $setting->maskedKey($value) . ' — leave empty to keep' : 'Paste the API key' }}">
+                                           placeholder="{{ $setting->maskedKey($value) ? __('Saved: :v1 — leave empty to keep', ['v1' => $setting->maskedKey($value)]) : __('Paste the API key') }}">
                                     @if ($setting->maskedKey($value))
                                         <div class="custom-control custom-checkbox mt-1">
                                             <input type="checkbox" class="custom-control-input" id="remove_{{ $value }}_key"
@@ -86,13 +84,13 @@
                                     @endif
                                 </div>
                                 <div class="col-lg-4 col-md-8">
-                                    <x-forms.text :fieldId="$value . '_model'" :fieldName="$value . '_model'" fieldLabel="Model"
+                                    <x-forms.text :fieldId="$value . '_model'" :fieldName="$value . '_model'" :fieldLabel="__('Model')"
                                                   :fieldValue="$setting->{$value . '_model'}"
-                                                  :fieldPlaceholder="$defaultModels[$value] . ' (default)'" />
+                                                  :fieldPlaceholder="$defaultModels[$value] . ' (' . __('default') . ')'" />
                                 </div>
                                 <div class="col-lg-2 col-md-4 d-flex align-items-end">
                                     <button type="button" class="btn btn-outline-secondary btn-block mb-3 ai-test" data-provider="{{ $value }}">
-                                        <i class="fa fa-plug mr-1"></i> Test
+                                        <i class="fa fa-plug mr-1"></i> {{ __('Test') }}
                                     </button>
                                 </div>
                             </div>

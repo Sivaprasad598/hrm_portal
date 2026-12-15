@@ -10,7 +10,7 @@
     $ticked = array_filter(explode(',', (string) ($t->checklist ?? '')));
 @endphp
 <div class="crm-panel">
-    <div class="crm-panel-head"><h4>{{ $t->id ? 'Edit ' . $t->number : __('Register tender') }}</h4>
+    <div class="crm-panel-head"><h4>{{ $t->id ? __('Edit') . ' ' . $t->number : __('Register tender') }}</h4>
         @if (!$t->id && ($t->lead_id ?? null))<span class="crm-muted">{{ __('from lead :v1', ['v1' => DB::table('crm_leads')->where('id', $t->lead_id)->value('number')]) }}</span>@endif</div>
     @if (Route::has('crm-ai.fill'))@include('crmai::fill', ['kind' => 'tender', 'form' => '#tn-form'])@endif
     <form id="tn-form" class="crm-form" onsubmit="event.preventDefault(); tnSave(this)">
@@ -22,7 +22,7 @@
             <div class="col-md-8 form-group"><label for="tn-title">{{ __('Tender title') }} <sup>*</sup></label>
                 <input type="text" name="title" id="tn-title" class="form-control" maxlength="255" value="{{ $t->title ?? '' }}"></div>
             <div class="col-md-4 form-group"><label for="tn-type">{{ __('Type') }}</label>
-                <select name="type" id="tn-type" class="form-control">@foreach (Tenders::TYPES as $k => $v)<option value="{{ $k }}" @selected(($t->type ?? 'government') === $k)>{{ $v }}</option>@endforeach</select></div>
+                <select name="type" id="tn-type" class="form-control">@foreach (Tenders::TYPES as $k => $v)<option value="{{ $k }}" @selected(($t->type ?? 'government') === $k)>{{ __t($v) }}</option>@endforeach</select></div>
             <div class="col-md-6 form-group"><label for="tn-client">{{ __('Department / client (account)') }}</label>
                 <select name="client_id" id="tn-client" class="form-control select-picker" data-live-search="true" data-size="8">
                     <option value="">-- {{ __('not an account yet') }} --</option>
@@ -34,7 +34,7 @@
             <div class="col-md-4 form-group"><label for="tn-portal">{{ __('Portal URL') }}</label><input type="url" name="portal_url" id="tn-portal" class="form-control" maxlength="500" value="{{ $t->portal_url ?? '' }}" placeholder="https://"></div>
             <div class="col-md-4 form-group"><label for="tn-line">{{ __('Service line') }}</label>
                 <select name="service_line" id="tn-line" class="form-control"><option value="">--</option>
-                    @foreach (Options::pairs('service_line') as $k => $v)<option value="{{ $k }}" @selected(($t->service_line ?? null) === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('service_line') as $k => $v)<option value="{{ $k }}" @selected(($t->service_line ?? null) === $k)>{{ __t($v) }}</option>@endforeach</select></div>
         </div>
         <div class="crm-section">{{ __('Dates') }}</div>
         <div class="row">
@@ -52,7 +52,7 @@
         <div class="row">
             <div class="col-md-4 form-group"><label for="tn-value">{{ __('Estimated value') }}</label><input type="text" name="estimated_value" id="tn-value" class="form-control" value="{{ $t->estimated_value ?? '' }}"></div>
             <div class="col-md-2 form-group"><label for="tn-cur">{{ __('Currency') }}</label>
-                <select name="currency" id="tn-cur" class="form-control">@foreach (Options::pairs('currency') as $k => $v)<option value="{{ $k }}" @selected(($t->currency ?? 'INR') === $k)>{{ $k }}</option>@endforeach</select></div>
+                <select name="currency" id="tn-cur" class="form-control">@foreach (Options::choices('currency') as $k => $v)<option value="{{ $k }}" @selected(($t->currency ?? 'INR') === $k)>{{ $k }}</option>@endforeach</select></div>
             <div class="col-md-3 form-group"><label for="tn-fee">{{ __('Tender fee') }}</label><input type="text" name="tender_fee" id="tn-fee" class="form-control" value="{{ $t->tender_fee ?? '' }}"></div>
             <div class="col-md-3 form-group"><label for="tn-emd">{{ __('EMD amount') }}</label><input type="text" name="emd_amount" id="tn-emd" class="form-control" value="{{ $t->emd_amount ?? '' }}"></div>
             <div class="col-md-4 form-group"><label class="d-flex align-items-center mt-4" style="gap: 8px"><input type="checkbox" name="emd_exempt" value="1" id="tn-exempt" @checked($t->emd_exempt ?? 0)> {{ __('EMD exempt') }}</label></div>
@@ -69,7 +69,7 @@
         </div>
         <div class="crm-section">{{ __('Document checklist') }}</div>
         <div class="tn-check form-group">
-            @foreach (Options::pairs('tender_document') as $k => $v)<label><input type="checkbox" name="checklist[]" value="{{ $k }}" @checked(in_array($k, $ticked, true))> {{ $v }}</label>@endforeach
+            @foreach (Options::choices('tender_document') as $k => $v)<label><input type="checkbox" name="checklist[]" value="{{ $k }}" @checked(in_array($k, $ticked, true))> {{ __t($v) }}</label>@endforeach
         </div>
         <div class="form-group"><label for="tn-desc">{{ __('Notes') }}</label><textarea name="description" id="tn-desc" class="form-control" rows="3">{{ $t->description ?? '' }}</textarea></div>
         <label class="d-flex align-items-center mb-3 crm-muted" style="gap: 8px"><input type="checkbox" name="confirm_duplicate" value="1"> {{ __('It is a different tender (save even if it looks like one on file)') }}</label>

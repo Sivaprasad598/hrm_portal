@@ -13,7 +13,7 @@
                     <option value="all">{{ __('All') }}</option>
                     @foreach (\App\Models\Asset::STATUSES as $key => [$label])
                         {{-- ?status= preselects it (the dashboard's counts link here) --}}
-                        <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
+                        <option value="{{ $key }}" @selected(request('status') === $key)>{{ __t($label) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -25,7 +25,7 @@
                 <select class="form-control select-picker" id="filter_type" data-live-search="true">
                     <option value="all">{{ __('All') }}</option>
                     @foreach ($types as $type)
-                        <option value="{{ $type->id }}">{{ $type->name }}</option>
+                        <option value="{{ $type->id }}">{{ __t($type->name) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -116,7 +116,7 @@
                      onclick="filterByStatus('{{ $status }}')">
                     <div class="card-body p-3 d-flex align-items-center justify-content-between">
                         <div>
-                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">{{ $label }}</p>
+                            <p class="text-muted f-12 mb-1 text-uppercase font-weight-600">{{ __t($label) }}</p>
                             <h3 class="font-weight-700 mb-0" style="color:{{ $colour }}">{{ $count }}</h3>
                         </div>
                         <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:46px;height:46px;background:{{ $bg }};">
@@ -227,7 +227,7 @@
 
                 Swal.fire({
                     title: "@lang('messages.sweetAlertTitle')",
-                    text: 'The asset is removed from the register. Only an asset that was never assigned can be deleted.',
+                    text: {!! json_encode(__('The asset is removed from the register. Only an asset that was never assigned can be deleted.')) !!},
                     icon: 'warning',
                     showCancelButton: true,
                     focusConfirm: false,

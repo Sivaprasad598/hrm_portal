@@ -8,7 +8,7 @@
 @php
     use AppModules\Finance\Services\Expenses;
     $money = fn ($v) => Expenses::money($v);
-    $d = fn ($v) => \Carbon\Carbon::parse($v)->format('d M Y');
+    $d = fn ($v) => \Carbon\Carbon::parse($v)->translatedFormat('d M Y');
 @endphp
 <div class="content-wrapper" data-swap-links>
 
@@ -43,7 +43,7 @@
                             <tr>
                                 <td class="text-nowrap">{{ $d($e->purchase_date) }}</td>
                                 <td>{{ $e->user_name ?: '—' }}</td>
-                                <td><a href="{{ route('finance.expenses.show', $e->id) }}" class="iv-no openRightModal">{{ $e->item_name }}</a><small>{{ $e->category_name ?: 'No category' }}</small></td>
+                                <td><a href="{{ route('finance.expenses.show', $e->id) }}" class="iv-no openRightModal">{{ $e->item_name }}</a><small>{{ $e->category_name ? __t($e->category_name) : __('No category') }}</small></td>
                                 <td class="text-right text-nowrap"><b>{{ $money($e->price) }}</b></td>
                                 <td class="text-right">@if ($e->bill)<a href="{{ route('finance.expenses.bill', $e->id) }}" target="_blank" class="iv-icon" title="{{ __('The bill') }}"><i class="fa fa-paperclip"></i></a>@endif
                                     <a href="{{ route('finance.expenses.show', $e->id) }}" class="btn btn-sm btn-primary openRightModal">{{ __('Decide') }}</a></td>
@@ -65,14 +65,14 @@
                         <tr class="{{ $e->status === 'rejected' ? 'is-off' : '' }}">
                             <td class="text-nowrap">{{ $d($e->purchase_date) }}</td>
                             <td><a href="{{ route('finance.expenses.show', $e->id) }}" class="iv-no openRightModal">{{ $e->item_name }}</a>
-                                <small>{{ $e->category_name ?: 'No category' }}{{ $e->project_name ? ' · ' . $e->project_name : '' }}</small></td>
+                                <small>{{ $e->category_name ? __t($e->category_name) : __('No category') }}{{ $e->project_name ? ' · ' . $e->project_name : '' }}</small></td>
                             <td>{{ $e->purchase_from ?: '—' }}</td>
                             <td class="text-right text-nowrap"><b>{{ $money($e->price) }}</b></td>
                             <td><span class="iv-pill iv-pill--{{ $tone }}">{{ $label }}</span>@if ($e->status === 'rejected' && $e->decision_note)<small>{{ \Illuminate\Support\Str::limit($e->decision_note, 60) }}</small>@endif</td>
                             <td class="text-right"><a href="{{ route('finance.expenses.show', $e->id) }}" class="iv-icon openRightModal" title="{{ __('Open') }}"><i class="fa fa-chevron-right"></i></a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="p-4"><x-cards.no-record icon="receipt" message="{{ $show ? 'No claims match.' : 'No claims yet. Paid for something for work? Add it with New Claim.' }}" /></td></tr>
+                        <tr><td colspan="6" class="p-4"><x-cards.no-record icon="receipt" message="{{ $show ? __('No claims match.') : __('No claims yet. Paid for something for work? Add it with New Claim.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

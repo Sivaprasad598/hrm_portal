@@ -25,13 +25,13 @@
                     @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((string) request('owner') === (string) $o->id)>{{ $o->name }}</option>@endforeach</select></div>
             <div class="col-md-2 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Service line') }}</label>
                 <select name="line" class="form-control select-picker"><option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('service_line') + ['multiple' => 'Multiple'] as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('service_line') + ['multiple' => __('Multiple')] as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-2 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Type') }}</label>
                 <select name="type" class="form-control select-picker"><option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('opportunity_type') as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('opportunity_type') as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-2 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Expected close') }}</label>
                 <select name="month" class="form-control select-picker"><option value="">{{ __('Any month') }}</option>
-                    @foreach ($months as $m)<option value="{{ $m }}" @selected(request('month') === $m)>{{ \Carbon\Carbon::createFromFormat('Y-m-d', $m . '-01')->format('M Y') }}</option>@endforeach</select></div>
+                    @foreach ($months as $m)<option value="{{ $m }}" @selected(request('month') === $m)>{{ \Carbon\Carbon::createFromFormat('Y-m-d', $m . '-01')->translatedFormat('M Y') }}</option>@endforeach</select></div>
             <div class="col-md-4 col-12 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('Name, OPP-, account') }}"></div>
         </div>
@@ -69,15 +69,15 @@
                         @php $late = in_array($o->stage, Opportunities::OPEN, true) && $o->next_step_date && $o->next_step_date < $today; @endphp
                         <tr>
                             <td><a href="{{ route('crm.opportunities.show', $o->id) }}" class="openRightModal text-dark f-w-500">{{ $o->name }}</a>
-                                <div class="crm-muted">{{ $o->number }} · {{ Options::label('opportunity_type', $o->opp_type) }}{{ $o->service_line ? ' · ' . Opportunities::lineLabel($o->service_line) : '' }}</div></td>
+                                <div class="crm-muted">{{ $o->number }} · {{ Options::show('opportunity_type', $o->opp_type) }}{{ $o->service_line ? ' · ' . Opportunities::lineLabel($o->service_line) : '' }}</div></td>
                             <td>{{ $o->client_name ?: '--' }}@if ($o->client_code)<div class="crm-muted">{{ $o->client_code }}</div>@endif</td>
                             <td><span class="op-stage" style="--c: {{ Opportunities::STAGES[$o->stage][1] ?? '#667085' }}">{{ __t(Opportunities::label($o->stage)) }}</span>
                                 <div class="crm-muted">{{ $o->probability }}%</div></td>
                             <td class="text-right text-nowrap">{{ $o->currency }} {{ number_format((float) $o->estimated_value) }}
                                 <div class="crm-muted">{{ number_format(Opportunities::expected($o)) }}</div></td>
-                            <td class="text-nowrap">{{ $o->expected_close_date ? \Carbon\Carbon::parse($o->expected_close_date)->format($fmt) : '--' }}</td>
+                            <td class="text-nowrap">{{ $o->expected_close_date ? \Carbon\Carbon::parse($o->expected_close_date)->translatedFormat($fmt) : '--' }}</td>
                             <td>{{ $o->owner_name ?: '--' }}</td>
-                            <td>{{ $o->next_step ?: '--' }}<div class="{{ $late ? 'text-danger f-w-500 f-12' : 'crm-muted' }}">{{ $o->next_step_date ? \Carbon\Carbon::parse($o->next_step_date)->format($fmt) . ($late ? ' · overdue' : '') : '' }}</div></td>
+                            <td>{{ $o->next_step ?: '--' }}<div class="{{ $late ? 'text-danger f-w-500 f-12' : 'crm-muted' }}">{{ $o->next_step_date ? \Carbon\Carbon::parse($o->next_step_date)->translatedFormat($fmt) . ($late ? ' · ' . __('overdue') : '') : '' }}</div></td>
                         </tr>
                     @empty
                         <tr><td colspan="7"><x-cards.no-record icon="handshake" message="{{ $filtering || request('due') ? __('No opportunity matches these filters.') : __('No opportunities yet. Converting a lead or winning a tender makes one; or add it here.') }}" /></td></tr>

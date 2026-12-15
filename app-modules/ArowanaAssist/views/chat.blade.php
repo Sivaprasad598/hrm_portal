@@ -26,7 +26,7 @@
                     <div class="dropdown-menu dropdown-menu-right aa-history">
                         @foreach ($aaChats as $c)
                             <a href="#" class="dropdown-item text-truncate" data-aa-open="{{ $c->id }}">{{ $c->title }}
-                                <small class="d-block text-lightest">{{ \Carbon\Carbon::parse($c->updated_at)->timezone(company()->timezone)->format('d M, h:i a') }}</small></a>
+                                <small class="d-block text-lightest">{{ \Carbon\Carbon::parse($c->updated_at)->timezone(company()->timezone)->translatedFormat('d M, h:i a') }}</small></a>
                         @endforeach
                     </div>
                 </div>

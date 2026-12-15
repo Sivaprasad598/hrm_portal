@@ -19,7 +19,7 @@
                     <option value="not finished">@lang('modules.tasks.hideCompletedTask')</option>
                     <option value="all">@lang('app.all')</option>
                     @foreach ($taskBoardStatus as $status)
-                        <option value="{{ $status->id }}">{{ $status->slug == 'completed' || $status->slug == 'incomplete' ? __('app.' . $status->slug) : $status->column_name }}</option>
+                        <option value="{{ $status->id }}">{{ $status->slug == 'completed' || $status->slug == 'incomplete' ? __('app.' . $status->slug) : __t($status->column_name) }}</option>
                     @endforeach
                 </select>
             </div>

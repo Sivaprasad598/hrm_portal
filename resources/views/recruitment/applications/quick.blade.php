@@ -52,11 +52,11 @@
         <div class="flex-grow-1">
             <p class="qv-name">{{ $c->name }}</p>
             <div class="qv-sub">
-                {{ $application->positionLabel() }} · {!! $application->stageBadge() !!}
+                {{ __t($application->positionLabel()) }} · {!! $application->stageBadge() !!}
                 @if ($application->stage_reason)<span class="ml-1">({{ $application->stage_reason }})</span>@endif
             </div>
             <div class="qv-sub mt-1">
-                {{ __('Applied') }} {{ $application->created_at->format($fmt) }} · {{ $c->sourceLabel() }}{{ $c->source_detail ? ' · ' . $c->source_detail : '' }}
+                {{ __('Applied') }} {{ $application->created_at->format($fmt) }} · {{ __t($c->sourceLabel()) }}{{ $c->source_detail ? ' · ' . $c->source_detail : '' }}
                 @if ($ref = $c->referrerLabel())<div class="mt-1"><i class="fa fa-user-friends mr-1"></i>{{ __('Referred by') }} <strong>{{ $ref }}</strong></div>@endif
             </div>
         </div>
@@ -89,7 +89,7 @@
                 <a href="{{ route('job-applications.move-form', [$application->id, 'to' => 'on_hold']) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-pause mr-1"></i>{{ __('On hold') }}</a>
             @endif
             @if ($application->stage !== 'joined')
-                <a href="{{ route('job-applications.move-form', $application->id) }}" class="btn btn-outline-secondary btn-sm openRightModal">{{ $application->position ? 'Move to…' : 'Assign a position' }}</a>
+                <a href="{{ route('job-applications.move-form', $application->id) }}" class="btn btn-outline-secondary btn-sm openRightModal">{{ $application->position ? __('Move to…') : __('Assign a position') }}</a>
             @endif
             @if (in_array($application->stage, ['shortlisted', 'interview', 'on_hold']))
                 <a href="{{ route('recruit-interviews.create', ['application' => $application->id]) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-calendar-plus mr-1"></i>{{ __('Schedule interview') }}</a>
@@ -101,27 +101,27 @@
     <div class="qv-sec">
         <h6>{{ __('Contact') }}</h6>
         <dl class="qv-grid mb-0">
-            <div><dt>Email</dt><dd>{!! $c->email ? '<a href="mailto:' . e($c->email) . '">' . e($c->email) . '</a>' : '--' !!}</dd></div>
+            <div><dt>{{ __('app.email') }}</dt><dd>{!! $c->email ? '<a href="mailto:' . e($c->email) . '">' . e($c->email) . '</a>' : '--' !!}</dd></div>
             <div><dt>{{ __('Mobile') }}</dt><dd>{!! $c->mobile ? '<a href="tel:' . e($c->mobile) . '">' . e($c->mobile) . '</a>' : '--' !!}</dd></div>
             <div><dt>{{ __('Location') }}</dt><dd>{{ $c->current_location ?: '--' }}</dd></div>
         </dl>
     </div>
 
     <div class="qv-sec">
-        <h6>Experience &amp; pay</h6>
+        <h6>{{ __('Experience & pay') }}</h6>
         <dl class="qv-grid mb-0">
-            <div><dt>{{ __('Experience') }}</dt><dd>{{ $c->experienceText() }}</dd></div>
+            <div><dt>{{ __('Experience') }}</dt><dd>{{ $c->experienceText(true) }}</dd></div>
             <div><dt>{{ __('Current company') }}</dt><dd>{{ $c->current_company ?: '--' }}</dd></div>
             <div><dt>{{ __('Designation') }}</dt><dd>{{ $c->current_designation ?: '--' }}</dd></div>
             <div><dt>{{ __('Qualification') }}</dt><dd>{{ $c->qualification ?: '--' }}</dd></div>
             <div><dt>{{ __('Current CTC') }}</dt><dd>{{ $money($c->current_ctc) }}</dd></div>
             <div><dt>{{ __('Expected CTC') }}</dt><dd>{{ $money($c->expected_ctc) }}
                 @if ($application->position && $application->position->salary_max && $c->expected_ctc > $application->position->salary_max)
-                    <span class="text-danger f-12 d-block">above the position's range</span>
+                    <span class="text-danger f-12 d-block">{{ __('above the position\'s range') }}</span>
                 @endif</dd></div>
-            <div><dt>{{ __('Notice period') }}</dt><dd>{{ $c->notice_period_days !== null ? ($c->notice_period_days ? $c->notice_period_days . ' days' : 'Immediate') : '--' }}</dd></div>
+            <div><dt>{{ __('Notice period') }}</dt><dd>{{ $c->notice_period_days !== null ? ($c->notice_period_days ? __(':v1 days', ['v1' => $c->notice_period_days]) : __('Immediate')) : '--' }}</dd></div>
             @if ($application->position)
-                <div><dt>{{ __('Position asks') }}</dt><dd>{{ $application->position->experience_min !== null ? rtrim(rtrim(number_format($application->position->experience_min, 1), '0'), '.') . '–' . rtrim(rtrim(number_format($application->position->experience_max, 1), '0'), '.') . ' yrs' : '--' }}</dd></div>
+                <div><dt>{{ __('Position asks') }}</dt><dd>{{ $application->position->experience_min !== null ? rtrim(rtrim(number_format($application->position->experience_min, 1), '0'), '.') . '–' . rtrim(rtrim(number_format($application->position->experience_max, 1), '0'), '.') . ' ' . __('yrs') : '--' }}</dd></div>
                 <div><dt>{{ __('Position pays') }}</dt><dd>{{ $application->position->salary_min ? $money($application->position->salary_min) . ' – ' . $money($application->position->salary_max) : '--' }}</dd></div>
             @endif
         </dl>
@@ -168,7 +168,7 @@
         <div class="qv-sec">
             <h6>{{ __('Also applied for') }}</h6>
             @foreach ($otherApplications as $other)
-                <div>{{ $other->positionLabel() }} · {!! $other->stageBadge() !!}</div>
+                <div>{{ __t($other->positionLabel()) }} · {!! $other->stageBadge() !!}</div>
             @endforeach
         </div>
     @endif

@@ -24,7 +24,7 @@ class AssetsDataTable extends BaseDataTable
                     . '<a href="' . route('assets.show', $row->id) . '" class="openRightModal text-darkest-grey f-13 font-weight-500">' . e($row->name) . '</a>'
                     . '<br><span class="f-11 text-dark-grey">' . e($row->asset_code) . ($sub ? ' · ' . e($sub) : '') . '</span></div></div>';
             })
-            ->addColumn('type', fn ($row) => e($row->type?->name ?? '--'))
+            ->addColumn('type', fn ($row) => e(__t($row->type?->name ?? '--')))
             ->addColumn('branch', fn ($row) => e($row->branch?->branch_name ?? '--'))
             ->addColumn('status_badge', fn ($row) => $row->statusBadge())
             ->addColumn('held_by', function ($row) use ($format) {
@@ -34,10 +34,10 @@ class AssetsDataTable extends BaseDataTable
                     return '--';
                 }
 
-                $overdue = $current->isOverdue() ? ' <span class="badge badge-danger">Overdue</span>' : '';
+                $overdue = $current->isOverdue() ? ' <span class="badge badge-danger">' . __('Overdue') . '</span>' : '';
 
                 return '<a href="' . route('employees.show', $current->user_id) . '?tab=assets" class="text-darkest-grey">' . e($current->user->name) . '</a>'
-                    . '<br><span class="f-11 text-dark-grey">since ' . $current->assigned_on->format($format) . '</span>' . $overdue;
+                    . '<br><span class="f-11 text-dark-grey">' . __('since') . ' ' . $current->assigned_on->format($format) . '</span>' . $overdue;
             })
             ->addColumn('warranty', function ($row) use ($format) {
                 if (!$row->warranty_until) {
@@ -57,28 +57,28 @@ class AssetsDataTable extends BaseDataTable
             })
             ->addColumn('export_next_due', fn ($row) => $row->next_due_on ? $row->next_due_what . ' ' . $row->next_due_on->format($format) : '')
             ->addColumn('action', function ($row) {
-                $items = '<a class="dropdown-item openRightModal" href="' . route('assets.show', $row->id) . '"><i class="fa fa-eye mr-2"></i>View &amp; History</a>'
-                    . '<a class="dropdown-item openRightModal" href="' . route('assets.edit', $row->id) . '"><i class="fa fa-edit mr-2"></i>Edit</a>';
+                $items = '<a class="dropdown-item openRightModal" href="' . route('assets.show', $row->id) . '"><i class="fa fa-eye mr-2"></i>' . e(__('View & History')) . '</a>'
+                    . '<a class="dropdown-item openRightModal" href="' . route('assets.edit', $row->id) . '"><i class="fa fa-edit mr-2"></i>' . __('Edit') . '</a>';
 
                 if ($row->status === 'available') {
-                    $items .= '<a class="dropdown-item openRightModal" href="' . route('assets.assign-form', ['asset_id' => $row->id]) . '"><i class="fa fa-user-plus mr-2"></i>Assign</a>';
+                    $items .= '<a class="dropdown-item openRightModal" href="' . route('assets.assign-form', ['asset_id' => $row->id]) . '"><i class="fa fa-user-plus mr-2"></i>' . __('Assign') . '</a>';
                 }
 
                 if ($row->status === 'assigned' && $row->currentAssignment) {
-                    $items .= '<a class="dropdown-item openRightModal" href="' . route('assets.return-form', $row->currentAssignment->id) . '"><i class="fa fa-undo mr-2"></i>Take Return</a>'
-                        . '<a class="dropdown-item" target="_blank" href="' . route('assets.handover', ['assignment' => $row->currentAssignment->id]) . '"><i class="fa fa-print mr-2"></i>Print Handover</a>';
+                    $items .= '<a class="dropdown-item openRightModal" href="' . route('assets.return-form', $row->currentAssignment->id) . '"><i class="fa fa-undo mr-2"></i>' . __('Take Return') . '</a>'
+                        . '<a class="dropdown-item" target="_blank" href="' . route('assets.handover', ['assignment' => $row->currentAssignment->id]) . '"><i class="fa fa-print mr-2"></i>' . __('Print Handover') . '</a>';
                 }
 
                 if ($row->status !== 'disposed') {
-                    $items .= '<a class="dropdown-item openRightModal" href="' . route('assets.status-form', $row->id) . '"><i class="fa fa-exchange-alt mr-2"></i>Change Status</a>';
+                    $items .= '<a class="dropdown-item openRightModal" href="' . route('assets.status-form', $row->id) . '"><i class="fa fa-exchange-alt mr-2"></i>' . __('Change Status') . '</a>';
                 }
 
                 if (!in_array($row->status, ['lost', 'disposed'], true)) {
-                    $items .= '<a class="dropdown-item openRightModal" href="' . route('assets.service-form', $row->id) . '"><i class="fa fa-tools mr-2"></i>Log Service / Repair</a>'
-                        . '<a class="dropdown-item openRightModal" href="' . route('assets.renewal-form', $row->id) . '"><i class="fa fa-file-signature mr-2"></i>Add Renewal</a>';
+                    $items .= '<a class="dropdown-item openRightModal" href="' . route('assets.service-form', $row->id) . '"><i class="fa fa-tools mr-2"></i>' . __('Log Service / Repair') . '</a>'
+                        . '<a class="dropdown-item openRightModal" href="' . route('assets.renewal-form', $row->id) . '"><i class="fa fa-file-signature mr-2"></i>' . __('Add Renewal') . '</a>';
                 }
 
-                $items .= '<a class="dropdown-item delete-asset" href="javascript:;" data-asset-id="' . $row->id . '"><i class="fa fa-trash mr-2"></i>Delete</a>';
+                $items .= '<a class="dropdown-item delete-asset" href="javascript:;" data-asset-id="' . $row->id . '"><i class="fa fa-trash mr-2"></i>' . __('Delete') . '</a>';
 
                 return '<div class="task_view"><div class="dropdown dropdown-action">'
                     . '<a href="#" class="task_view_more d-flex align-items-center justify-content-center dropdown-toggle" data-toggle="dropdown"><i class="icon-options-vertical icons"></i></a>'
@@ -136,16 +136,16 @@ class AssetsDataTable extends BaseDataTable
     protected function getColumns()
     {
         return [
-            Column::make('asset')->name('name')->title('Asset'),
-            Column::make('type')->title('Type')->orderable(false),
-            Column::make('branch')->title('Branch')->orderable(false),
-            Column::make('status_badge')->name('status')->title('Status'),
-            Column::make('held_by')->title('Held By')->orderable(false)->exportable(false),
+            Column::make('asset')->name('name')->title(__('Asset')),
+            Column::make('type')->title(__('Type'))->orderable(false),
+            Column::make('branch')->title(__('Branch'))->orderable(false),
+            Column::make('status_badge')->name('status')->title(__('Status')),
+            Column::make('held_by')->title(__('Held By'))->orderable(false)->exportable(false),
             Column::make('export_held_by')->title('Held By')->visible(false)->printable(false)->orderable(false),
-            Column::make('warranty')->name('warranty_until')->title('Warranty Until'),
-            Column::make('next_due')->name('next_due_on')->title('Next Due')->exportable(false),
-            Column::make('export_next_due')->title('Next Due')->visible(false)->printable(false)->orderable(false),
-            Column::make('action')->title('Action')->width(80)->exportable(false)->orderable(false)->addClass('text-right pr-20'),
+            Column::make('warranty')->name('warranty_until')->title(__('Warranty Until')),
+            Column::make('next_due')->name('next_due_on')->title(__('Next Due'))->exportable(false),
+            Column::make('export_next_due')->title(__('Next Due'))->visible(false)->printable(false)->orderable(false),
+            Column::make('action')->title(__('Action'))->width(80)->exportable(false)->orderable(false)->addClass('text-right pr-20'),
         ];
     }
 

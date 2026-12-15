@@ -9,14 +9,14 @@
                 <div class="p-20">
                     <p class="f-14 mb-1">{{ $candidate->name }} · <strong>{{ $interview->round }}</strong> {!! $interview->resultBadge() !!}</p>
                     <p class="f-13 text-dark-grey">
-                        {{ $interview->isTest() ? 'Test / exam' : 'Face-to-face interview' }} · {{ $interview->whenText() }}<br>
-                        {{ __('Score') }}: {{ $scoreText }}
+                        {{ $interview->isTest() ? __('Test / exam') : __('Face-to-face interview') }} · {{ $interview->whenText() }}<br>
+                        {{ __('Score') }}: {{ __m($scoreText) }}
                         @if (!$interview->isTest() && $missing = $interview->missingFeedbackIds())
                             <br><span class="text-warning">{{ __('Scorecards not in from: :v1', ['v1' => \App\Models\User::withoutGlobalScopes()->whereIn('id', $missing)->pluck('name')->implode(', ')]) }}</span>
                         @endif
                     </p>
 
-                    <x-forms.select fieldId="result" fieldLabel="Decision" fieldName="result" :fieldRequired="true">
+                    <x-forms.select fieldId="result" :fieldLabel="__('Decision')" fieldName="result" :fieldRequired="true">
                         <option value="">--</option>
                         @if ($interview->status !== 'proposed')
                             <option value="passed" @selected($interview->result === 'passed')>{{ __('Cleared — take the candidate to the next round') }}</option>
@@ -25,8 +25,8 @@
                         <option value="waived" @selected($interview->result === 'waived')>{{ __('Waive — skip this round (or a scorecard that will not come)') }}</option>
                     </x-forms.select>
 
-                    <x-forms.textarea fieldId="note" fieldLabel="Why" fieldName="note" :fieldRequired="true"
-                        fieldPlaceholder="e.g. Interviewer left the company; strong practical test despite marks; candidate already assessed" />
+                    <x-forms.textarea fieldId="note" :fieldLabel="__('Why')" fieldName="note" :fieldRequired="true"
+                        :fieldPlaceholder="__('e.g. Interviewer left the company; strong practical test despite marks; candidate already assessed')" />
 
                     <p class="f-12 text-dark-grey mt-3 mb-0">
                         This overrides the cut-off. Cleared or waived moves the candidate on (the next round's slot is suggested, or Selected after the last one);

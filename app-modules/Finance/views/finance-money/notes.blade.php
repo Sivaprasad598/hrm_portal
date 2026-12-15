@@ -46,19 +46,19 @@
                     @forelse ($notes as $n)
                         <tr class="{{ $n->status === 'issued' ? '' : 'is-off' }}">
                             <td><a href="{{ route('finance.notes.show', $n->id) }}" class="iv-no">{{ $n->number }}</a>
-                                <small><span class="iv-pill {{ $n->type === 'credit' ? 'iv-pill--violet' : 'iv-pill--amber' }}" style="font-size:10.5px;padding:1px 7px">{{ $n->type === 'credit' ? 'Credit' : 'Debit' }}</span>
-                                    {{ \Carbon\Carbon::parse($n->issue_date)->format('d M Y') }}{{ $n->status === 'issued' ? '' : ' · cancelled' }}</small></td>
+                                <small><span class="iv-pill {{ $n->type === 'credit' ? 'iv-pill--violet' : 'iv-pill--amber' }}" style="font-size:10.5px;padding:1px 7px">{{ $n->type === 'credit' ? __('Credit') : __('Debit') }}</span>
+                                    {{ \Carbon\Carbon::parse($n->issue_date)->translatedFormat('d M Y') }}{{ $n->status === 'issued' ? '' : ' · ' . __('cancelled') }}</small></td>
                             <td><b>{{ $n->client }}</b></td>
                             <td><a href="{{ route('invoices.show', $n->invoice_id) }}">{{ $n->invoice_number }}</a></td>
-                            <td>{{ Receivables::REASONS[$n->type][$n->reason] ?? $n->reason }}</td>
+                            <td>{{ __t(Receivables::REASONS[$n->type][$n->reason] ?? $n->reason) }}</td>
                             <td class="text-right">{{ $money($n->sub_total) }}</td>
-                            <td class="text-right">{{ $money($n->cgst + $n->sgst + $n->igst) }}<small>{{ $n->supply_type === 'inter' ? 'IGST' : 'CGST+SGST' }}</small></td>
+                            <td class="text-right">{{ $money($n->cgst + $n->sgst + $n->igst) }}<small>{{ $n->supply_type === 'inter' ? 'IGST' : __('CGST+SGST') }}</small></td>
                             <td class="text-right"><b>{{ $money($n->total) }}</b></td>
                             <td class="text-right text-nowrap"><a href="{{ route('finance.notes.download', $n->id) }}" class="iv-icon" title="PDF"><i class="fa fa-file-pdf"></i></a>
                                 <a href="{{ route('finance.notes.show', $n->id) }}" class="iv-icon" title="{{ __('Open') }}"><i class="fa fa-chevron-right"></i></a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="p-4"><x-cards.no-record icon="file-invoice" message="{{ $filtering ? 'No notes match.' : 'No credit or debit notes this year.' }}" /></td></tr>
+                        <tr><td colspan="8" class="p-4"><x-cards.no-record icon="file-invoice" message="{{ $filtering ? __('No notes match.') : __('No credit or debit notes this year.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -1,7 +1,6 @@
 <p class="crm-muted mb-3">
-    <code>{YY}</code> = financial year ({{ $fy }} for April {{ 2000 + (int) $fy }} - March {{ 2001 + (int) $fy }}),
-    <code>{####}</code> {{ __('= the number with 4 digits,') }} <code>{LINE}</code> = the service line prefix.
-    "Next" sets where the current financial year carries on; it cannot go below a number already given.
+    <code>{YY}</code> {{ __('= financial year (:v1 for April :v2 - March :v3),', ['v1' => $fy, 'v2' => 2000 + (int) $fy, 'v3' => 2001 + (int) $fy]) }}
+    <code>{####}</code> {{ __('= the number with 4 digits,') }} <code>{LINE}</code> {{ __('= the service line prefix. "Next" sets where the current financial year carries on; it cannot go below a number already given.') }}
 </p>
 <form id="crm-numbering-form" class="crm-form" onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.settings.numbering') }}')">
     @csrf

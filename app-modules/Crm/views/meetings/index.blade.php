@@ -26,8 +26,8 @@
                     @forelse ($meetings as $m)
                         @php $s = \Carbon\Carbon::parse($m->starts_at)->timezone($tz); @endphp
                         <tr>
-                            <td class="text-nowrap">{{ $s->format($fmt) }}<div class="crm-muted">{{ $s->format('H:i') }}–{{ \Carbon\Carbon::parse($m->ends_at)->timezone($tz)->format('H:i') }}{{ $when === 'upcoming' && $s->isPast() ? ' · result due' : '' }}</div></td>
-                            <td class="f-w-500">{{ $m->title }}<div class="crm-muted">{{ \AppModules\Crm\Support\Options::label('meeting_purpose', $m->purpose) }}</div></td>
+                            <td class="text-nowrap">{{ $s->translatedFormat($fmt) }}<div class="crm-muted">{{ $s->format('H:i') }}–{{ \Carbon\Carbon::parse($m->ends_at)->timezone($tz)->format('H:i') }}{{ $when === 'upcoming' && $s->isPast() ? ' · ' . __('result due') : '' }}</div></td>
+                            <td class="f-w-500">{{ $m->title }}<div class="crm-muted">{{ \AppModules\Crm\Support\Options::show('meeting_purpose', $m->purpose) }}</div></td>
                             <td>@if ($m->record_url)<a href="{{ $m->record_url }}" class="openRightModal">{{ $m->record_label }}</a>@else{{ $m->record_label }}@endif</td>
                             <td>@if ($m->mode === 'online'){!! $m->meeting_link ? '<a href="' . e($m->meeting_link) . '" target="_blank" rel="noopener">Join</a>' : 'Online' !!}@else{{ $m->location }}@endif</td>
                             <td>{{ $m->organiser_name }}</td>

@@ -220,7 +220,7 @@
                     if (typeof Swal !== 'undefined') {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Success',
+                            title: {!! json_encode(__('Success')) !!},
                             text: response.message || 'Menu access updated.',
                             timer: 1500,
                             showConfirmButton: false
@@ -237,7 +237,7 @@
                         msg = xhr.responseJSON.message;
                     }
                     if (typeof Swal !== 'undefined') {
-                        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+                        Swal.fire({ icon: 'error', title: {!! json_encode(__('Error')) !!}, text: msg });
                     } else {
                         alert(msg);
                     }

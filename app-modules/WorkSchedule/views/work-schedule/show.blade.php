@@ -35,16 +35,16 @@
             <div class="ws-sub">{{ __(':v1 · :v2 of :v3 :v4 done', ['v1' => $type?->name, 'v2' => $num($f['done']), 'v3' => $num($f['total']), 'v4' => $f['unit']]) }}</div>
             <div class="ws-facts">
                 <div class="{{ $f['finish'] ? ($f['state'] === 'on_track' ? 'is-good' : ($f['state'] === 'tight' ? 'is-warn' : 'is-bad')) : '' }}">
-                    <b>{{ $f['finish'] ? $f['finish']->format($fmt) : ($f['state'] === 'done' ? 'Done' : '—') }}</b><span>{{ __('forecast finish') }}</span></div>
-                <div class="{{ $f['state'] === 'overdue' ? 'is-bad' : '' }}"><b>{{ $f['deadline'] ? $f['deadline']->format($fmt) : '—' }}</b>
-                    <span>{{ __('deadline') }}{{ $f['grace'] ? ' · last grace day ' . $f['final']->format($fmt) : '' }}</span></div>
+                    <b>{{ $f['finish'] ? $f['finish']->translatedFormat($fmt) : ($f['state'] === 'done' ? __('Done') : '—') }}</b><span>{{ __('forecast finish') }}</span></div>
+                <div class="{{ $f['state'] === 'overdue' ? 'is-bad' : '' }}"><b>{{ $f['deadline'] ? $f['deadline']->translatedFormat($fmt) : '—' }}</b>
+                    <span>{{ __('deadline') }}{{ $f['grace'] ? ' · ' . __('last grace day') . ' ' . $f['final']->translatedFormat($fmt) : '' }}</span></div>
                 <div class="{{ $f['needed'] !== null && $f['pace'] < $f['needed'] ? 'is-warn' : '' }}"><b>{{ __(':v1 a day', ['v1' => $num($f['pace'])]) }}</b>
-                    <span>{{ $f['needed'] !== null ? 'needed ' . $num($f['needed']) . ' a day' : 'last ' . $f['days'] . ' days' }}</span></div>
-                <div><b>{{ __(':v1 h left', ['v1' => $num($f['hoursLeft'])]) }}</b><span>{{ $f['hoursPerDay'] > 0 ? 'at ' . $num($f['hoursPerDay']) . ' h a day logged' : 'no hours logged lately' }}</span></div>
+                    <span>{{ $f['needed'] !== null ? __('needed') . ' ' . $num($f['needed']) . ' a day' : __('last') . ' ' . $f['days'] . ' days' }}</span></div>
+                <div><b>{{ __(':v1 h left', ['v1' => $num($f['hoursLeft'])]) }}</b><span>{{ $f['hoursPerDay'] > 0 ? 'at ' . $num($f['hoursPerDay']) . ' h a day logged' : __('no hours logged lately') }}</span></div>
                 <div class="{{ $t['totals']['blocked'] ? 'is-bad' : '' }}"><b>{{ $t['totals']['blocked'] }} {{ __('blocked') }}</b><span>{{ $t['totals']['overdue'] }} {{ __('overdue') }}</span></div>
                 <div class="{{ $slipBase > 0 ? 'is-bad' : ($slipBase < 0 ? 'is-good' : '') }}">
-                    <b>{{ $baseline ? ($slipBase === null ? '—' : ($slipBase > 0 ? '+' . $slipBase . ' days' : ($slipBase < 0 ? $slipBase . ' days' : 'On plan'))) : 'None' }}</b>
-                    <span>{{ $baseline ? 'since baseline "' . \Illuminate\Support\Str::limit($baseline->name, 22) . '"' : 'baseline' }}</span></div>
+                    <b>{{ $baseline ? ($slipBase === null ? '—' : ($slipBase > 0 ? '+' . $slipBase . ' days' : ($slipBase < 0 ? $slipBase . ' days' : __('On plan')))) : __('None') }}</b>
+                    <span>{{ $baseline ? __('since baseline "') . \Illuminate\Support\Str::limit($baseline->name, 22) . '"' : 'baseline' }}</span></div>
             </div>
         </div>
     </div>

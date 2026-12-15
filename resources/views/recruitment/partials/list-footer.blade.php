@@ -26,9 +26,9 @@
                             $label = str_contains($link['label'], 'Previous') ? 'Previous' : (str_contains($link['label'], 'Next') ? 'Next' : $link['label']);
                         @endphp
                         @if ($link['url'] && !$link['active'])
-                            <a href="{{ $link['url'] }}" class="rc-page">{{ $label }}</a>
+                            <a href="{{ $link['url'] }}" class="rc-page">{{ __t($label) }}</a>
                         @else
-                            <span class="rc-page {{ $link['active'] ? 'is-active' : 'is-off' }}">{{ $label }}</span>
+                            <span class="rc-page {{ $link['active'] ? 'is-active' : 'is-off' }}">{{ __t($label) }}</span>
                         @endif
                     @endforeach
                 </nav>

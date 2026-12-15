@@ -33,7 +33,7 @@
                     <div class="wt-chips">
                         @foreach ($row->days->take(12) as $d)
                             <span class="wt-chip {{ $d->status === 'pending' ? 'is-pending' : '' }}" title="{{ $d->type }}{{ $d->status === 'pending' ? ' · ' . __('pending') : '' }}">
-                                {{ $d->date->format('d M') }}{{ $d->half ? ' ½' : '' }}</span>
+                                {{ $d->date->translatedFormat('d M') }}{{ $d->half ? ' ½' : '' }}</span>
                         @endforeach
                         @if ($row->days->count() > 12)<span class="wt-chip">+{{ $row->days->count() - 12 }}</span>@endif
                     </div>
@@ -43,7 +43,7 @@
                                 <div class="wt-item">
                                     <a href="{{ route('tasks.show', $i->task->id) }}" class="openRightModal text-dark">{{ $i->task->heading }}</a>
                                     <small>
-                                        {{ $i->due ? __('due :date', ['date' => $i->due->format($fmt)]) : __('no due date') }}
+                                        {{ $i->due ? __('due :date', ['date' => $i->due->translatedFormat($fmt)]) : __('no due date') }}
                                         · {{ __(':days leave days inside', ['days' => $num($i->leaveDays)]) }}
                                         @if ($i->free !== null) · <span class="{{ $i->risk ? 'ws-later' : '' }}">{{ $i->risk ? __(':hours h short', ['hours' => $num(abs($i->free))]) : __(':hours h to spare', ['hours' => $num($i->free)]) }}</span>@endif
                                     </small>
@@ -67,7 +67,7 @@
             @forelse ($unassigned->take(15) as $x)
                 <div class="wt-item">
                     <a href="{{ route('tasks.show', $x->id) }}" class="openRightModal text-dark">{{ $x->heading }}</a>
-                    <small>{{ $x->due_date ? __('due :date', ['date' => $x->due_date->format($fmt)]) : __('no due date') }}
+                    <small>{{ $x->due_date ? __('due :date', ['date' => $x->due_date->translatedFormat($fmt)]) : __('no due date') }}
                         @if (TeamPlan::hoursLeft($x) > 0) · {{ __(':hours h left', ['hours' => $num(TeamPlan::hoursLeft($x))]) }}@endif</small>
                     <span class="wt-act"><a href="{{ $suggestUrl($x) }}" class="btn btn-secondary btn-sm openRightModal"><i class="fa fa-user-plus mr-1"></i>{{ __('Suggest people') }}</a></span>
                 </div>

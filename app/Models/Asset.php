@@ -101,7 +101,7 @@ class Asset extends BaseModel
         $when = $date->format(company()?->date_format ?? 'd-m-Y');
 
         if ($days < 0) {
-            return '<span class="badge badge-danger px-2 py-1">' . e($when) . ' · ' . abs($days) . ' day' . (abs($days) === 1 ? '' : 's') . ' overdue</span>';
+            return '<span class="badge badge-danger px-2 py-1">' . e($when) . ' · ' . e(abs($days) === 1 ? __('1 day overdue') : __(':v1 days overdue', ['v1' => abs($days)])) . '</span>';
         }
 
         if ($days <= self::DUE_SOON_DAYS) {
@@ -125,7 +125,7 @@ class Asset extends BaseModel
     {
         [$label, $colour] = self::STATUSES[$this->status] ?? [ucfirst((string) $this->status), 'secondary'];
 
-        return '<span class="badge badge-' . $colour . ' px-2 py-1">' . e($label) . '</span>';
+        return '<span class="badge badge-' . $colour . ' px-2 py-1">' . e(__t($label)) . '</span>';
     }
 
     /** The next free code, AST-0001 style. */

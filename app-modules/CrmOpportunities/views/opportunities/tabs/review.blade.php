@@ -8,10 +8,10 @@
     $editable = $canReview && in_array($o->stage, ['discover', 'solve', 'propose', 'negotiate'], true);
 @endphp
 @if (!$r)
-    <p class="crm-muted">{{ __('The review starts when the opportunity moves to Solve: the reviewer gets the task.:v1', ['v1' => $canReview ? ' You can record it now.' : '']) }}</p>
+    <p class="crm-muted">{{ __('The review starts when the opportunity moves to Solve: the reviewer gets the task.:v1', ['v1' => $canReview ? ' ' . __('You can record it now.') : '']) }}</p>
 @elseif ($r->status === 'done')
     <div class="op-banner {{ $r->outcome === 'not_feasible' ? 'is-rejected' : 'is-ok' }}"><i class="fa {{ $r->outcome === 'not_feasible' ? 'fa-times-circle' : 'fa-check-circle' }}"></i>
-        <span><b>{{ Opportunities::OUTCOMES[$r->outcome] ?? $r->outcome }}</b> · {{ $r->reviewer_name }} · {{ \Carbon\Carbon::parse($r->reviewed_at)->timezone($tz)->format('d M Y') }}{{ $r->man_hours ? ' · ' . rtrim(rtrim(number_format((float) $r->man_hours, 1), '0'), '.') . ' man-hours' : '' }}</span></div>
+        <span><b>{{ __t(Opportunities::OUTCOMES[$r->outcome] ?? $r->outcome) }}</b> · {{ $r->reviewer_name }} · {{ \Carbon\Carbon::parse($r->reviewed_at)->timezone($tz)->translatedFormat('d M Y') }}{{ $r->man_hours ? ' · ' . rtrim(rtrim(number_format((float) $r->man_hours, 1), '0'), '.') . ' man-hours' : '' }}</span></div>
 @else
     <div class="op-banner is-pending"><i class="fa fa-hourglass-half"></i><span>{{ __('Waiting for :v1.', ['v1' => $r->reviewer_name ?: 'the reviewer']) }}</span></div>
 @endif
@@ -33,7 +33,7 @@
             <div class="col-md-6 form-group"><label for="rv-ass">{{ __('Assumptions') }}</label><textarea name="assumptions" id="rv-ass" class="form-control" rows="2">{{ $r->assumptions ?? '' }}</textarea></div>
             <div class="col-md-6 form-group"><label for="rv-outcome">{{ __('Outcome') }} <sup>*</sup></label>
                 <select name="outcome" id="rv-outcome" class="form-control"><option value="">{{ __('Choose') }}</option>
-                    @foreach (Opportunities::OUTCOMES as $k => $v)<option value="{{ $k }}" @selected(($r->outcome ?? '') === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Opportunities::OUTCOMES as $k => $v)<option value="{{ $k }}" @selected(($r->outcome ?? '') === $k)>{{ __t($v) }}</option>@endforeach</select></div>
             <div class="col-md-6 form-group" id="rv-cond-row" @if (($r->outcome ?? '') !== 'conditional') style="display: none" @endif><label for="rv-cond">{{ __('Conditions') }} <sup>*</sup></label>
                 <textarea name="conditions" id="rv-cond" class="form-control" rows="2">{{ $r->conditions ?? '' }}</textarea></div>
         </div>

@@ -28,7 +28,7 @@
         @if (user()->permission('manage_app_setting') == 'all')
             <x-setting-menu-item :active="$activeMenu" menu="app_launcher_settings"
                                  :href="\App\Support\ModulePresence::href('app-launcher-settings.index')"
-                                 text="App Launcher Settings"/>
+                                 :text="__('App Launcher Settings')"/>
         @endif
 
         @if (user()->permission('manage_attendance_setting') == 'all' && in_array('attendance', user_modules()))
@@ -53,7 +53,7 @@
 
         @if (array_intersect(['admin', 'manager_admin'], user_roles()))
             <x-setting-menu-item :active="$activeMenu" menu="data_clean"
-                                 :href="\App\Support\ModulePresence::href('data-clean.index')" text="Data Clean"/>
+                                 :href="\App\Support\ModulePresence::href('data-clean.index')" :text="__('Data Clean')"/>
         @endif
 
         @if (user()->permission('manage_company_setting') == 'all')
@@ -63,12 +63,12 @@
 
         @if (user()->permission('manage_company_setting') == 'all' || user()->permission('edit_employees') == 'all')
             <x-setting-menu-item :active="$activeMenu" menu="ai_settings" :href="\App\Support\ModulePresence::href('ai-settings.index')"
-                                 text="AI Settings"/>
+                                 :text="__('AI Settings')"/>
         @endif
 
         @if (\App\Services\Recruit\RecruitAccess::can('settings'))
             <x-setting-menu-item :active="$activeMenu" menu="recruitment_settings" :href="\App\Support\ModulePresence::href('recruitment-settings.index')"
-                                 text="Recruitment Settings"/>
+                                 :text="__('Recruitment Settings')"/>
         @endif
 
         @if (user()->permission('manage_company_setting') == 'all')
@@ -161,7 +161,7 @@
         @if (\App\Http\Controllers\OfferLetterSettingController::canEdit())
             <x-setting-menu-item :active="$activeMenu" menu="offer_letter_settings"
                                  :href="\App\Support\ModulePresence::href('offer-letter-settings.index')"
-                                 text="Letter Settings"/>
+                                 :text="__('Letter Settings')"/>
         @endif
 
         @if (user()->permission('manage_notification_setting') == 'all')
@@ -191,21 +191,21 @@
 
         @if (\App\Services\Tracker\TrackerAccess::settings() && in_array('projects', user_modules()))
             <x-setting-menu-item :active="$activeMenu" menu="project_tracker_settings" :href="route('project-tracker-settings.index')"
-                                 text="Project Tracker"/>
+                                 :text="__('Project Tracker')"/>
         @endif
 
         @if (user()->permission('manage_role_permission_setting') == 'all')
             {{-- Access: pages and actions per role. Roles & Permissions and
                  Assign Menus are linked from it under "Advanced". --}}
             <x-setting-menu-item :active="in_array($activeMenu, ['role_permissions', 'role_management']) ? 'access_settings' : $activeMenu"
-                                 menu="access_settings" :href="\App\Support\ModulePresence::href('access-settings.index')" text="Access"/>
+                                 menu="access_settings" :href="\App\Support\ModulePresence::href('access-settings.index')" :text="__('Access')"/>
 
             <x-setting-menu-item :active="$activeMenu" menu="menu_management"
                                  :href="\App\Support\ModulePresence::href('menu-management.index')"
-                                 text="Add Menu"/>
+                                 :text="__('Add Menu')"/>
         @elseif (\App\Http\Controllers\AssignMenuController::canManage())
             {{-- the Admin: gives other roles the menus their own role has (2026-11-23) --}}
-            <x-setting-menu-item :active="$activeMenu" menu="role_management" :href="route('assign-menus.index')" text="Menu Access"/>
+            <x-setting-menu-item :active="$activeMenu" menu="role_management" :href="route('assign-menus.index')" :text="__('Menu Access')"/>
         @endif
 
         <x-setting-menu-item :active="$activeMenu" menu="security_settings" :href="\App\Support\ModulePresence::href('security-settings.index')"

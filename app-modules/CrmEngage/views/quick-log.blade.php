@@ -21,13 +21,13 @@
             <div class="col-md-6 form-group">
                 <label for="ql-type">{{ __('What was it') }} <sup>*</sup></label>
                 <select name="type" id="ql-type" class="form-control">
-                    @foreach (Options::pairs('activity_type') as $k => $v)<option value="{{ $k }}" @selected($channel === $k)>{{ $v }}</option>@endforeach
+                    @foreach (Options::choices('activity_type') as $k => $v)<option value="{{ $k }}" @selected($channel === $k)>{{ $v }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-6 form-group">
                 <label>{{ __('Outcome') }}</label>
                 <div class="d-flex flex-wrap" style="gap: 6px">
-                    @foreach (Options::pairs('activity_outcome') as $k => $v)
+                    @foreach (Options::choices('activity_outcome') as $k => $v)
                         <label class="btn btn-outline-secondary btn-sm mb-0 ql-outcome"><input type="radio" name="outcome" value="{{ $k }}" class="d-none">{{ $v }}</label>
                     @endforeach
                 </div>

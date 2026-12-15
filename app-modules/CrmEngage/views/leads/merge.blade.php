@@ -34,11 +34,11 @@
 </div>
 <script>
     $(function () {
-        @if (request()->ajax()) $(RIGHT_MODAL_TITLE).text(@json('Merge into ' . $lead->number)); @endif
+        @if (request()->ajax()) $(RIGHT_MODAL_TITLE).text({!! json_encode(__('Merge into :v1', ['v1' => $lead->number])) !!}); @endif
         $('.eg-merge-go').on('click', function () {
             var id = $(this).data('id'), n = $(this).data('n');
-            Swal.fire({ title: 'Merge ' + n + ' into {{ $lead->number }}?', text: n + ' will be closed and everything on it moves here. This cannot be undone.', icon: 'warning',
-                showCancelButton: true, confirmButtonText: 'Merge', customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
+            Swal.fire({ title: {!! json_encode(__('Merge :v1 into :v2?', ['v2' => $lead->number])) !!}.replace(':v1', n), text: {!! json_encode(__(':v1 will be closed and everything on it moves here. This cannot be undone.')) !!}.replace(':v1', n), icon: 'warning',
+                showCancelButton: true, confirmButtonText: {!! json_encode(__('Merge')) !!}, customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
                 .then(function (res) {
                     if (!res.isConfirmed) { return; }
                     $.easyAjax({ url: '{{ route('crm.leads.merge', $lead->id) }}', type: 'POST', blockUI: true, data: { _token: '{{ csrf_token() }}', other_id: id },

@@ -12,11 +12,11 @@
         <div>
             <a href="{{ route('finance.notes.index') }}" class="f-13 text-dark-grey"><i class="fa fa-arrow-left mr-1"></i>{{ __('Credit / Debit Notes') }}</a>
             <h3>{{ $note->number }}
-                <span class="iv-pill {{ $credit ? 'iv-pill--violet' : 'iv-pill--amber' }}">{{ $credit ? 'Credit note' : 'Debit note' }}</span>
+                <span class="iv-pill {{ $credit ? 'iv-pill--violet' : 'iv-pill--amber' }}">{{ $credit ? __('Credit note') : __('Debit note') }}</span>
                 @if ($note->status !== 'issued')<span class="iv-pill iv-pill--red">{{ __('Cancelled') }}</span>@endif</h3>
             <p>{{ $d['bill_to']['name'] ?? '—' }} · <b>{{ Receivables::money($note->total) }}</b> · against
                 @if ($invoice)<a href="{{ route('invoices.show', $invoice->id) }}">{{ $invoice->invoice_number }}</a>@endif
-                · {{ Receivables::REASONS[$note->type][$note->reason] ?? $note->reason }}</p>
+                · {{ __t(Receivables::REASONS[$note->type][$note->reason] ?? $note->reason) }}</p>
             @if ($note->status !== 'issued' && $note->cancel_reason)<p class="text-danger mb-0"><i class="fa fa-ban mr-1"></i>{{ __('Cancelled: :v1', ['v1' => $note->cancel_reason]) }}</p>@endif
         </div>
         <div class="fx-actions">
@@ -38,8 +38,8 @@
     $(function () {
         $('#fm-note-cancel').on('click', function () {
             Swal.fire({
-                title: 'Cancel {{ $note->number }}?', input: 'textarea', inputLabel: 'Why', text: 'The invoice goes back to what it was before this note; the number stays used.',
-                showCancelButton: true, confirmButtonText: 'Cancel note', cancelButtonText: 'Keep it', reverseButtons: true,
+                title: {!! json_encode(__('Cancel :v1?', ['v1' => $note->number])) !!}, input: 'textarea', inputLabel: {!! json_encode(__('Why')) !!}, text: {!! json_encode(__('The invoice goes back to what it was before this note; the number stays used.')) !!},
+                showCancelButton: true, confirmButtonText: {!! json_encode(__('Cancel note')) !!}, cancelButtonText: {!! json_encode(__('Keep it')) !!}, reverseButtons: true,
                 customClass: {confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false,
                 inputValidator: function (v) { if (!$.trim(v)) { return 'Say why it is cancelled.'; } }
             }).then(function (res) { if (res.isConfirmed) { fxPost(@json(route('finance.notes.cancel', $note->id)), { reason: res.value }); } });

@@ -12,9 +12,9 @@
                 <h4 class="f-21 font-weight-normal mb-1 mt-1">{{ $position->title }} {!! $position->statusBadge() !!}</h4>
                 <div class="f-13 text-dark-grey">
                     {{ $position->code }}
-                    · {{ \App\Models\JobPosition::TYPES[$position->employment_type] ?? $position->employment_type }}
-                    · {{ $position->experienceText() }}
-                    @if ($position->salaryText()) · {{ $position->salaryText() }} @endif
+                    · {{ __t(\App\Models\JobPosition::TYPES[$position->employment_type] ?? $position->employment_type) }}
+                    · {{ $position->experienceText(true) }}
+                    @if ($position->salaryText(true)) · {{ $position->salaryText(true) }} @endif
                     @if ($position->closing_date) · {{ __('closes') }} {{ $position->closing_date->format($fmt) }} @endif
                 </div>
             </div>
@@ -30,11 +30,11 @@
             @foreach ([
                 'Division' => $position->department?->team_name, 'Designation' => $position->designation?->name,
                 'Branch' => $position->branch?->branch_name, 'Location' => $position->location,
-                'Openings' => $position->openings . ' (' . ($stageCounts['joined'] ?? 0) . ' filled)',
+                'Openings' => __(':v1 (:v2 filled)', ['v1' => $position->openings, 'v2' => $stageCounts['joined'] ?? 0]),
                 'Added by' => $position->createdBy?->name,
             ] as $label => $value)
                 <div class="col-md-2 col-6 mb-2">
-                    <p class="text-dark-grey mb-0 f-12">{{ $label }}</p>
+                    <p class="text-dark-grey mb-0 f-12">{{ __t($label) }}</p>
                     <p class="mb-0">{{ $value ?: '--' }}</p>
                 </div>
             @endforeach
@@ -50,8 +50,8 @@
 
         {{-- The rounds candidates go through here --}}
         @if ($plan->isNotEmpty())
-            <h6 class="f-13 font-weight-600 text-dark-grey mt-3 mb-2">Hiring rounds
-                <span class="font-weight-normal">({{ $ownPlan ? 'this position\'s own' : 'the default plan' }})</span></h6>
+            <h6 class="f-13 font-weight-600 text-dark-grey mt-3 mb-2">{{ __('Hiring rounds') }}
+                <span class="font-weight-normal">({{ $ownPlan ? __('this position\'s own') : __('the default plan') }})</span></h6>
             <div class="d-flex flex-wrap" style="gap: 8px">
                 @foreach ($plan as $i => $round)
                     @php
@@ -60,8 +60,8 @@
                     @endphp
                     <div class="border rounded px-3 py-2 f-13" style="min-width: 190px">
                         <div><span class="rc-round-no mr-1">{{ $i + 1 }}</span><strong>{{ $round->name }}</strong></div>
-                        <div class="text-dark-grey">{{ $round->isTest() ? 'Test' : 'Interview' }} · {{ $round->passText() }}</div>
-                        <div class="text-dark-grey">{{ $panel ?: 'Panel chosen at confirm' }}</div>
+                        <div class="text-dark-grey">{{ $round->isTest() ? __('Test') : __('Interview') }} · {{ $round->passText() }}</div>
+                        <div class="text-dark-grey">{{ $panel ?: __('Panel chosen at confirm') }}</div>
                         @if ($results->isNotEmpty())
                             <div class="mt-1"><span class="text-success">{{ $results->where('result', 'passed')->count() }} {{ __('cleared') }}</span>
                                 · <span class="text-danger">{{ $results->where('result', 'failed')->count() }} {{ __('not') }}</span></div>
@@ -77,6 +77,7 @@
                 <div class="rc-pre mt-2">{{ $position->description }}</div>
             </details>
         @endif
+        @includeIf('recruitplus::share')
     </div>
 
     <h5 class="f-16 font-weight-600 mb-2">{{ __('Candidates') }}</h5>
@@ -89,7 +90,7 @@
                 @foreach ($inStage as $application)
                     <div class="rc-card">
                         <a href="{{ route('candidates.show', $application->candidate_id) }}" class="rc-name">{{ $application->candidate->name }}</a>
-                        <div class="rc-meta">{{ $application->candidate->experienceText() }}{{ $application->candidate->current_location ? ' · ' . $application->candidate->current_location : '' }}</div>
+                        <div class="rc-meta">{{ $application->candidate->experienceText(true) }}{{ $application->candidate->current_location ? ' · ' . $application->candidate->current_location : '' }}</div>
                         <div class="rc-meta">{{ $application->candidate->sourceText() }} · {{ $application->created_at->format($fmt) }}</div>
                         @if ($application->stage_reason)
                             <div class="rc-meta text-danger">{{ $application->stage_reason }}</div>

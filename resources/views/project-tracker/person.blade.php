@@ -35,7 +35,7 @@
         <h6>{{ __('Week by week') }}</h6>
         <div class="av-chart">
             @foreach ($weeks as $w)
-                <div class="av-col" title="{{ $num($w['booked']) }} of {{ $num($w['capacity']) }} h booked">
+                <div class="av-col" title="{{ __(':v1 of :v2 h booked', ['v1' => $num($w['booked']), 'v2' => $num($w['capacity'])]) }}">
                     <div class="av-stack" style="height: 160px">
                         <div class="av-cap" style="height: {{ round($w['capacity'] / $max * 100) }}%"></div>
                         <div class="av-booked" style="height: {{ round(min($w['booked'], $max) / $max * 100) }}%">
@@ -73,7 +73,7 @@
         @forelse ($tasks as $task)
             <div class="av-task">
                 <span><b>{{ $task->heading }}</b><small>{{ $task->project?->project_name }}</small></span>
-                <span class="{{ $task->due_date && $task->due_date->isPast() ? 'text-danger' : 'text-dark-grey' }}">{{ $task->due_date ? $task->due_date->format(company()->date_format) : 'no due date' }}
+                <span class="{{ $task->due_date && $task->due_date->isPast() ? 'text-danger' : 'text-dark-grey' }}">{{ $task->due_date ? $task->due_date->format(company()->date_format) : __('no due date') }}
                     · {{ $num((int) $task->estimate_hours + $task->estimate_minutes / 60) }} h</span>
             </div>
         @empty
@@ -133,11 +133,11 @@
             var fits = chosen.filter(function (w) { return w.free >= hours; }).length;
             var html = chosen.map(function (w) {
                 var tone = w.free >= hours ? 'pd-cell--low' : (w.free > 0 ? 'pd-cell--full' : 'pd-cell--over');
-                return '<span class="' + tone + '">' + w.label + ': ' + Math.max(0, Math.round(w.free * 10) / 10) + ' h free</span>';
+                return '<span class="' + tone + '">' + w.label + ': ' + {!! json_encode(__(':v1 h free')) !!}.replace(':v1', Math.max(0, Math.round(w.free * 10) / 10)) + '</span>';
             }).join('');
-            var verdict = fits === chosen.length ? ['ok', 'Yes — ' + hours + ' h a week fits in every one of these ' + chosen.length + ' week(s).']
-                : (fits === 0 ? ['no', 'No — none of these weeks has ' + hours + ' h free.']
-                    : ['part', 'Partly — ' + fits + ' of ' + chosen.length + ' weeks have ' + hours + ' h free.']);
+            var verdict = fits === chosen.length ? ['ok', {!! json_encode(__('Yes — :v1 h a week fits in every one of these :v2 week(s).')) !!}.replace(':v1', hours).replace(':v2', chosen.length)]
+                : (fits === 0 ? ['no', {!! json_encode(__('No — none of these weeks has :v1 h free.')) !!}.replace(':v1', hours)]
+                    : ['part', {!! json_encode(__('Partly — :v1 of :v2 weeks have :v3 h free.')) !!}.replace(':v1', fits).replace(':v2', chosen.length).replace(':v3', hours)]);
             document.getElementById('av-answer').innerHTML = '<div class="av-verdict ' + verdict[0] + '">' + verdict[1] + '</div><div class="av-weeks">' + html + '</div>';
         }
         ['av-hours', 'av-from', 'av-len'].forEach(function (id) { var el = document.getElementById(id); el.addEventListener('input', check); el.addEventListener('change', check); });

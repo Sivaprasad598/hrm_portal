@@ -12,7 +12,7 @@
             <div class="trk-sub">
                 {{ $level[0] }}
                 @if ($task->work_type === 'epic') · {{ $kids->count() }} {{ __('item') }}{{ $kids->count() == 1 ? '' : 's' }}@endif
-                @if ($task->due_date) · <span class="{{ $late ? 'trk-late' : '' }}">{{ $late ? 'overdue · ' : 'due ' }}{{ $task->due_date->format($fmt) }}</span>@endif
+                @if ($task->due_date) · <span class="{{ $late ? 'trk-late' : '' }}">{{ $late ? __('overdue ·') . ' ' : __('due') . ' ' }}{{ $task->due_date->translatedFormat($fmt) }}</span>@endif
             </div>
         </div>
     </div>
@@ -20,7 +20,7 @@
     <div class="trk-stage">
         @if ($task->work_type !== 'epic')
             @if ($stage)
-                <span class="trk-pill" style="--sc: {{ $stageColour }}">{{ $stage->name }}</span>
+                <span class="trk-pill" style="--sc: {{ $stageColour }}">{{ __t($stage->name) }}</span>
             @else
                 <span class="trk-pill" style="--sc: #98a2b3">{{ __('no step') }}</span>
             @endif

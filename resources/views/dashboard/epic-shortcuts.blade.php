@@ -52,7 +52,7 @@
         @foreach ($epicTiles as [$label, $url, $icon])
             <a href="{{ $url }}" class="epic-shortcut">
                 <span class="epic-shortcut__icon"><i class="{{ $icon }}"></i></span>
-                <span class="epic-shortcut__label">{{ $label }}</span>
+                <span class="epic-shortcut__label">{{ __($label) }}</span>
             </a>
         @endforeach
     </div>

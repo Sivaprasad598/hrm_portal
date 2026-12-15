@@ -17,7 +17,7 @@
                         <b>{{ $task->heading }}</b> · {{ $task->project?->project_name }}
                         <div class="text-dark-grey f-12 mt-1">
                             {{ $num($spent) }} of {{ $estimate > 0 ? $num($estimate) : '—' }} {{ __('h spent') }}
-                            @if ($task->due_date) · {{ __('due') }} {{ $task->due_date->format($fmt) }} @endif
+                            @if ($task->due_date) · {{ __('due') }} {{ $task->due_date->translatedFormat($fmt) }} @endif
                             · {{ __('you have logged') }} {{ rtrim(rtrim(number_format((float) $loggedToday, 1), "0"), ".") ?: 0 }} {{ __('h today') }}
                         </div>
                     </div>
@@ -31,16 +31,16 @@
                         <div class="wf-head"><b><i class="fa fa-clock mr-1"></i>{{ __('Hours spent') }}</b><span>{{ __('Goes into your timesheet') }}</span></div>
                         <div class="row">
                             <div class="col-md-4 col-12">
-                                <x-forms.datepicker fieldId="wf_date" fieldLabel="Day" fieldName="date" :fieldRequired="true" :fieldValue="now(company()->timezone)->format($fmt)" />
+                                <x-forms.datepicker fieldId="wf_date" :fieldLabel="__('Day')" fieldName="date" :fieldRequired="true" :fieldValue="now(company()->timezone)->format($fmt)" />
                             </div>
                             <div class="col-md-4 col-6">
-                                <x-forms.label fieldId="wf_hours" fieldLabel="Hours" />
+                                <x-forms.label fieldId="wf_hours" :fieldLabel="__('Hours')" />
                                 <div class="wf-quick">
                                     <input type="number" min="0" max="16" class="form-control f-14" id="wf_hours" name="hours" placeholder="0">
                                 </div>
                             </div>
                             <div class="col-md-4 col-6">
-                                <x-forms.label fieldId="wf_minutes" fieldLabel="Minutes" />
+                                <x-forms.label fieldId="wf_minutes" :fieldLabel="__('Minutes')" />
                                 <select class="form-control f-14" id="wf_minutes" name="minutes">
                                     @foreach ([0, 15, 30, 45] as $m)<option value="{{ $m }}">{{ $m }}</option>@endforeach
                                 </select>
@@ -49,7 +49,7 @@
                         <div class="wf-chips" aria-label="{{ __('Quick hours') }}">
                             @foreach ([1, 2, 4, 8] as $h)<button type="button" class="wf-chip" data-hours="{{ $h }}">{{ $h }} h</button>@endforeach
                         </div>
-                        <x-forms.textarea fieldId="wf_memo" fieldLabel="What you did" fieldName="memo" fieldPlaceholder="e.g. Digitised poles 120–180, attributes filled" />
+                        <x-forms.textarea fieldId="wf_memo" :fieldLabel="__('What you did')" fieldName="memo" :fieldPlaceholder="__('e.g. Digitised poles 120–180, attributes filled')" />
                     </div>
 
                     {{-- Units --}}
@@ -70,13 +70,13 @@
                             <div class="wf-steps" role="radiogroup" aria-label="{{ __('Step') }}">
                                 @foreach ($stages as $i => $stage)
                                     <label style="--sc: {{ $stage->colour($i) }}" class="{{ (int) $current === (int) $stage->id ? 'active' : '' }}">
-                                        <input type="radio" name="stage_id" value="{{ $stage->id }}" data-sort="{{ $stage->sort }}" @checked((int) $current === (int) $stage->id)>{{ $stage->name }}
+                                        <input type="radio" name="stage_id" value="{{ $stage->id }}" data-sort="{{ $stage->sort }}" @checked((int) $current === (int) $stage->id)>{{ __t($stage->name) }}
                                     </label>
                                 @endforeach
                             </div>
                             <div class="wf-reason mt-3" style="display: none">
-                                <x-forms.textarea fieldId="wf_reason" fieldLabel="What needs fixing" fieldName="reason" :fieldRequired="true"
-                                    fieldPlaceholder="e.g. 14 poles missing attributes in chainage 200–400" />
+                                <x-forms.textarea fieldId="wf_reason" :fieldLabel="__('What needs fixing')" fieldName="reason" :fieldRequired="true"
+                                    :fieldPlaceholder="__('e.g. 14 poles missing attributes in chainage 200–400')" />
                             </div>
                         </div>
                     @endif
@@ -88,11 +88,11 @@
                             <ul class="wf-history">
                                 @foreach ($history as $h)
                                     <li class="{{ $h->rework ? 'is-back' : '' }}">
-                                        <span class="wf-when">{{ \Carbon\Carbon::parse($h->logged_at)->format('d M') }}</span>
+                                        <span class="wf-when">{{ \Carbon\Carbon::parse($h->logged_at)->translatedFormat('d M') }}</span>
                                         <span>
-                                            <b>{{ $h->by_name ?? 'Someone' }}</b>
+                                            <b>{{ $h->by_name ?? __('Someone') }}</b>
                                             @if ($h->stage_to && $h->stage_to !== $h->stage_from)
-                                                {{ $h->rework ? 'sent it back to' : 'moved it to' }} {{ $h->to_name }}
+                                                {{ $h->rework ? __('sent it back to') : __('moved it to') }} {{ $h->to_name }}
                                             @endif
                                             @if (abs((float) $h->units_delta) > 0.0001)
                                                 {{ $h->stage_to !== $h->stage_from ? '·' : '' }} {{ $h->units_delta > 0 ? '+' : '' }}{{ $num($h->units_delta) }} {{ $unit }}

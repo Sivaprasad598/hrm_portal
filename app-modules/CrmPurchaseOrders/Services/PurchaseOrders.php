@@ -444,7 +444,7 @@ class PurchaseOrders
 
     /**
      * Invoiced amount (INR, before tax) per PO. A project's issued invoices are spread over the POs that fund it, oldest PO
-     * first, each up to its value; what is left stays with the newest PO.
+     * first, each up to its value; what is left stays with the newest PO. An invoice attached to a PO counts on that PO alone.
      *
      * @return array<int, float>
      */
@@ -454,10 +454,18 @@ class PurchaseOrders
         $pos = DB::table('crm_purchase_orders')->where('company_id', $companyId)->whereNull('deleted_at')->where('status', '!=', 'cancelled')
             ->orderBy('po_date')->orderBy('id')->get(['id', 'value', 'currency', 'exchange_rate'])->keyBy('id');
         $links = DB::table('crm_po_projects')->whereIn('po_id', $pos->keys()->all() ?: [0])->get(['po_id', 'project_id'])->groupBy('project_id');
-        $invoices = DB::table('invoices')->where('company_id', $companyId)->whereIn('project_id', $links->keys()->all() ?: [0])
+        $attached = PoItems::ready();
+        $invoices = DB::table('invoices')->where('company_id', $companyId)
+            ->where(fn ($q) => $q->whereIn('project_id', $links->keys()->all() ?: [0])->when($attached, fn ($w) => $w->orWhereIn('crm_po_id', $pos->keys()->all() ?: [0])))
             ->whereNotIn('status', ['draft', 'canceled'])->where(fn ($q) => $q->whereNull('credit_note')->orWhere('credit_note', 0))
-            ->orderBy('issue_date')->orderBy('id')->get(['id', 'project_id', 'sub_total', 'exchange_rate']);
+            ->orderBy('issue_date')->orderBy('id')->get(array_merge(['id', 'project_id', 'sub_total', 'exchange_rate'], $attached ? ['crm_po_id'] : []));
         $out = array_fill_keys($pos->keys()->all(), 0.0);
+
+        [$direct, $invoices] = $invoices->partition(fn ($inv) => !empty($inv->crm_po_id) && isset($pos[$inv->crm_po_id]));
+
+        foreach ($direct as $inv) {
+            $out[$inv->crm_po_id] = round($out[$inv->crm_po_id] + (float) $inv->sub_total * ((float) $inv->exchange_rate ?: 1), 2);
+        }
 
         foreach ($invoices as $inv) {
             $amount = round((float) $inv->sub_total * ((float) $inv->exchange_rate ?: 1), 2);

@@ -34,7 +34,7 @@
                     <option {{ request('status') == 'overdue' ? 'selected' : '' }} value="overdue">@lang('app.overdue')
                     </option>
                     @foreach ($projectStatus as $status)
-                        <option value="{{$status->status_name}}">{{ $status->status_name }}</option>
+                        <option value="{{$status->status_name}}">{{ __t($status->status_name) }}</option>
                     @endforeach
                 </select>
             </div>

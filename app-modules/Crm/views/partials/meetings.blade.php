@@ -18,7 +18,7 @@
                 <div class="col-md-4 form-group">
                     <label>{{ __('Purpose') }}</label>
                     <select name="purpose" class="form-control select-picker" data-dropup-auto="false"><option value="">--</option>
-                        @foreach (Options::pairs('meeting_purpose') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
+                        @foreach (Options::choices('meeting_purpose') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
                 </div>
                 <div class="col-md-4 col-12 form-group"><label>{{ __('Date') }} <sup>*</sup></label><input type="date" name="date" class="form-control" min="{{ now($tz)->toDateString() }}" value="{{ $start->toDateString() }}"></div>
                 <div class="col-md-4 col-6 form-group"><label>{{ __('Start') }} <sup>*</sup></label><input type="time" name="start" class="form-control" value="{{ $start->format('H:i') }}"></div>
@@ -56,7 +56,7 @@
             <div class="d-flex flex-wrap align-items-center" style="gap: 8px">
                 <b class="f-14">{{ $m->title }}</b>
                 <span class="crm-badge {{ $m->status === 'cancelled' ? 'is-off' : '' }}" data-v="{{ $m->status === 'done' ? 'active' : ($m->status === 'planned' ? 'prospect' : '') }}">{{ ['planned' => 'Planned', 'done' => 'Done', 'cancelled' => 'Cancelled'][$m->status] }}</span>
-                @if ($m->purpose)<span class="crm-muted">{{ Options::label('meeting_purpose', $m->purpose) }}</span>@endif
+                @if ($m->purpose)<span class="crm-muted">{{ Options::show('meeting_purpose', $m->purpose) }}</span>@endif
                 @if ($m->subject_type !== $subjectType)<span class="crm-badge">{{ ucfirst($m->subject_type) }}</span>@endif
             </div>
             <div class="crm-muted mt-1">{{ $s->format($fmt . ' · H:i') }}–{{ $e->format('H:i') }} · {{ $m->organiser_name }}
@@ -64,7 +64,7 @@
                 @if ($m->client_attendees) · Client: {{ $m->client_attendees }}@endif</div>
             @if ($m->agenda)<div class="f-13 mt-1" style="white-space: pre-line">{{ $m->agenda }}</div>@endif
             @if ($m->status === 'done')
-                <div class="f-13 mt-2"><b>{{ __('Result:v1:', ['v1' => $m->outcome ? ' (' . Options::label('activity_outcome', $m->outcome) . ')' : '']) }}</b> {{ $m->result_notes }}</div>
+                <div class="f-13 mt-2"><b>{{ __('Result:v1:', ['v1' => $m->outcome ? ' (' . Options::show('activity_outcome', $m->outcome) . ')' : '']) }}</b> {{ $m->result_notes }}</div>
             @elseif ($m->status === 'cancelled')
                 <div class="f-13 mt-2 text-danger">{{ __('Cancelled: :v1', ['v1' => $m->cancel_reason]) }}</div>
             @elseif ($canEdit)
@@ -83,7 +83,7 @@
                             <div class="col-md-4 form-group">
                                 <label>{{ __('Outcome') }}</label>
                                 <select name="outcome" class="form-control"><option value="">--</option>
-                                    @foreach (Options::pairs('activity_outcome') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
+                                    @foreach (Options::choices('activity_outcome') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
                             </div>
                             <div class="col-md-5 form-group"><label>{{ __('Next action') }}</label><input type="text" name="next_action" class="form-control" maxlength="191"></div>
                             <div class="col-md-3 form-group"><label>{{ __('Next date') }}</label><input type="date" name="next_action_date" class="form-control" min="{{ now($tz)->toDateString() }}"></div>
@@ -106,8 +106,8 @@
         $('.crm-meet-result').off('click').on('click', function () { $('#crm-meet-result-' + $(this).data('id')).toggle(); });
         $('.crm-meet-cancel').off('click').on('click', function () {
             var id = $(this).data('id');
-            Swal.fire({ title: 'Cancel this meeting?', input: 'text', inputPlaceholder: 'Why? The invited people are told.', showCancelButton: true,
-                confirmButtonText: 'Cancel meeting', cancelButtonText: 'Keep it', customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false,
+            Swal.fire({ title: {!! json_encode(__('Cancel this meeting?')) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('Why? The invited people are told.')) !!}, showCancelButton: true,
+                confirmButtonText: {!! json_encode(__('Cancel meeting')) !!}, cancelButtonText: {!! json_encode(__('Keep it')) !!}, customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false,
                 preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Give the reason'); return false; } return v; } })
                 .then(function (res) {
                     if (!res.isConfirmed) { return; }

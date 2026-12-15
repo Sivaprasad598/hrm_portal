@@ -11,7 +11,7 @@
     $closed = in_array($stage, ['closed_won', 'closed_lost'], true);
 @endphp
 <div class="crm-panel">
-    <div class="crm-panel-head"><h4>{{ $o->id ? 'Edit ' . $o->number : __('New opportunity') }}</h4>
+    <div class="crm-panel-head"><h4>{{ $o->id ? __('Edit') . ' ' . $o->number : __('New opportunity') }}</h4>
         @if ($o->id)<span class="op-stage" style="--c: {{ Opportunities::STAGES[$stage][1] }}">{{ __t(Opportunities::label($stage)) }}</span>@endif</div>
     @if (Route::has('crm-ai.fill'))@include('crmai::fill', ['kind' => 'opportunity', 'form' => '#op-form'])@endif
     <form id="op-form" class="crm-form" onsubmit="event.preventDefault(); opSubmit(this, '{{ $url }}')">
@@ -22,7 +22,7 @@
             <div class="col-md-8 form-group"><label for="op-name">{{ __('Name') }} <sup>*</sup></label>
                 <input type="text" name="name" id="op-name" class="form-control" maxlength="255" value="{{ $o->name ?? '' }}" placeholder="{{ __('e.g. IRONLINE - Bus Duct Supports BDS-9') }}"></div>
             <div class="col-md-4 form-group"><label for="op-type">{{ __('Type') }} <sup>*</sup></label>
-                <select name="opp_type" id="op-type" class="form-control">@foreach (Options::pairs('opportunity_type') as $k => $v)<option value="{{ $k }}" @selected(($o->opp_type ?? 'new_business') === $k)>{{ $v }}</option>@endforeach</select></div>
+                <select name="opp_type" id="op-type" class="form-control">@foreach (Options::choices('opportunity_type') as $k => $v)<option value="{{ $k }}" @selected(($o->opp_type ?? 'new_business') === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-12 form-group"><label for="op-desc">{{ __('Description of the requirement') }}</label>
                 <textarea name="description" id="op-desc" class="form-control" rows="3" placeholder="{{ __('Problem, scope, deliverables - needed before Solve') }}">{{ $o->description ?? '' }}</textarea></div>
             <div class="col-md-6 form-group" id="op-parent-row" @if (!in_array($o->opp_type ?? '', ['expansion', 'change_order'], true)) style="display: none" @endif>
@@ -58,17 +58,17 @@
         <div class="row">
             <div class="col-md-4 form-group"><label for="op-line">{{ __('Service line') }} <sup>*</sup></label>
                 <select name="service_line" id="op-line" class="form-control"><option value="">{{ __('Choose') }}</option>
-                    @foreach (Options::pairs('service_line') + ['multiple' => 'Multiple'] as $k => $v)<option value="{{ $k }}" @selected(($o->service_line ?? null) === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('service_line') + ['multiple' => __('Multiple')] as $k => $v)<option value="{{ $k }}" @selected(($o->service_line ?? null) === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-4 form-group"><label for="op-proc">{{ __('Procurement type') }}</label>
                 <select name="procurement_type" id="op-proc" class="form-control"><option value="">--</option>
-                    @foreach (Options::pairs('procurement_type') as $k => $v)<option value="{{ $k }}" @selected(($o->procurement_type ?? null) === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('procurement_type') as $k => $v)<option value="{{ $k }}" @selected(($o->procurement_type ?? null) === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-4 form-group"><label for="op-budget">{{ __('Budget status') }}</label>
                 <select name="budget_status" id="op-budget" class="form-control"><option value="">--</option>
-                    @foreach (Options::pairs('budget_status') as $k => $v)<option value="{{ $k }}" @selected(($o->budget_status ?? null) === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('budget_status') as $k => $v)<option value="{{ $k }}" @selected(($o->budget_status ?? null) === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-4 form-group"><label for="op-value">{{ __('Estimated value') }} <sup>*</sup></label>
                 <input type="text" name="estimated_value" id="op-value" class="form-control" value="{{ $o->estimated_value ?? '' }}" placeholder="{{ __('Total contract value') }}"></div>
             <div class="col-md-2 col-6 form-group"><label for="op-cur">{{ __('Currency') }}</label>
-                <select name="currency" id="op-cur" class="form-control">@foreach (Options::pairs('currency') as $k => $v)<option value="{{ $k }}" @selected(($o->currency ?? 'INR') === $k)>{{ $k }}</option>@endforeach</select></div>
+                <select name="currency" id="op-cur" class="form-control">@foreach (Options::choices('currency') as $k => $v)<option value="{{ $k }}" @selected(($o->currency ?? 'INR') === $k)>{{ $k }}</option>@endforeach</select></div>
             <div class="col-md-2 col-6 form-group" id="op-rate-row" @if (($o->currency ?? 'INR') === 'INR') style="display: none" @endif><label for="op-rate">{{ __('Rate to INR') }} <sup>*</sup></label>
                 <input type="text" name="exchange_rate" id="op-rate" class="form-control" value="{{ $o->exchange_rate ?? '' }}"></div>
             <div class="col-md-4 form-group"><label for="op-prob">{{ __('Probability %') }}</label>

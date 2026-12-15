@@ -49,12 +49,12 @@ class AccountInsights
         $overdue = self::overdueInvoices($clientId);
 
         $parts = [
-            'recency' => [$recency, 30, $days === null ? 'No activity logged yet' : 'Last activity ' . ($days === 0 ? 'today' : $days . ' day(s) ago')],
-            'engagement' => [$engagement, 20, $n90 . ' activit' . ($n90 === 1 ? 'y' : 'ies') . ' in 90 days'],
-            'pipeline' => [$pipeline, 15, $openLeads . ' open lead(s)'],
-            'meetings' => [$met ? 10 : 0, 10, $met ? 'A meeting held in the last 6 months' : 'No meeting in 6 months'],
-            'business' => [$business, 15, $recent ? 'A project in the last 12 months' : ($any ? 'Older projects only' : 'No project yet')],
-            'payments' => [$overdue ? 0 : 10, 10, $overdue ? $overdue . ' invoice(s) unpaid 60+ days past due' : 'No long-overdue invoice'],
+            'recency' => [$recency, 30, $days === null ? __('No activity logged yet') : ($days === 0 ? __('Last activity today') : __('Last activity :v1 day(s) ago', ['v1' => $days]))],
+            'engagement' => [$engagement, 20, $n90 === 1 ? __('1 activity in 90 days') : __(':v1 activities in 90 days', ['v1' => $n90])],
+            'pipeline' => [$pipeline, 15, __(':v1 open lead(s)', ['v1' => $openLeads])],
+            'meetings' => [$met ? 10 : 0, 10, $met ? __('A meeting held in the last 6 months') : __('No meeting in 6 months')],
+            'business' => [$business, 15, $recent ? __('A project in the last 12 months') : ($any ? __('Older projects only') : __('No project yet'))],
+            'payments' => [$overdue ? 0 : 10, 10, $overdue ? __(':v1 invoice(s) unpaid 60+ days past due', ['v1' => $overdue]) : __('No long-overdue invoice')],
         ];
         $score = array_sum(array_map(fn ($p) => $p[0], $parts));
         // a prospect has no relationship to lose yet: a low score is "Cold", not "At risk" (that is a customer's lifecycle)

@@ -29,7 +29,7 @@
                     <div class="f-13 text-dark-grey">
                         @if ($candidate->email) <span class="mr-3"><i class="fa fa-envelope mr-1"></i><a href="mailto:{{ $candidate->email }}">{{ $candidate->email }}</a></span> @endif
                         @if ($candidate->mobile) <span class="mr-3"><i class="fa fa-phone mr-1"></i><a href="tel:{{ $candidate->mobile }}">{{ $candidate->mobile }}</a></span> @endif
-                        <span class="mr-3"><i class="fa {{ \App\Models\Candidate::SOURCES[$candidate->source][1] ?? 'fa-circle' }} mr-1"></i>{{ $candidate->sourceLabel() }}{{ $candidate->source_detail ? ' — ' . $candidate->source_detail : '' }}</span>
+                        <span class="mr-3"><i class="fa {{ \App\Models\Candidate::SOURCES[$candidate->source][1] ?? 'fa-circle' }} mr-1"></i>{{ __t($candidate->sourceLabel()) }}{{ $candidate->source_detail ? ' — ' . $candidate->source_detail : '' }}</span>
                         @if ($ref = $candidate->referrerLabel())
                             <span class="mr-3"><i class="fa fa-user-friends mr-1"></i>{{ __('Referred by') }} <a href="{{ route('employees.show', $candidate->referred_by) }}" class="no-swap">{{ $ref }}</a></span>
                         @endif
@@ -67,7 +67,7 @@
             <div class="collapse mt-3" id="upload-box">
                 <x-form id="upload-form" class="border rounded p-3">
                     <div class="row align-items-end">
-                        <div class="col-md-4"><label class="f-13 mb-1">File (PDF, Word, image; 5 MB)</label><input type="file" name="file" class="form-control-file f-13"></div>
+                        <div class="col-md-4"><label class="f-13 mb-1">{{ __('File (PDF, Word, image; 5 MB)') }}</label><input type="file" name="file" class="form-control-file f-13"></div>
                         <div class="col-md-3"><label class="f-13 mb-1">{{ __('Kind') }}</label>
                             <select name="category" class="form-control f-14"><option value="document">{{ __('Document') }}</option><option value="resume">{{ __('Resume') }}</option></select></div>
                         <div class="col-md-3"><label class="f-13 mb-1">{{ __('Name') }}</label><input type="text" name="name" class="form-control f-14" placeholder="{{ __('e.g. Degree certificate') }}"></div>
@@ -98,7 +98,7 @@
                                 @endif
                                 {!! $application->stageBadge() !!}
                             </h5>
-                            <div class="f-12 text-dark-grey">Applied {{ $application->created_at->tz($tz)->format($fmt) }} · in this stage since {{ ($application->stage_changed_at ?? $application->created_at)->tz($tz)->format($fmt) }}
+                            <div class="f-12 text-dark-grey">{{ __('Applied :v1 · in this stage since :v2', ['v1' => $application->created_at->tz($tz)->format($fmt), 'v2' => ($application->stage_changed_at ?? $application->created_at)->tz($tz)->format($fmt)]) }}
                                 @if ($application->stage_reason) · <span class="text-danger">{{ $application->stage_reason }}</span> @endif
                             </div>
                         </div>
@@ -108,19 +108,19 @@
                                     <a href="javascript:;" class="btn btn-sm btn-primary shortlist-app" data-id="{{ $application->id }}"><i class="fa fa-star mr-1"></i>{{ __('Shortlist') }}</a>
                                 @endif
                                 @if (in_array($application->stage, ['new', 'shortlisted', 'interview', 'on_hold']))
-                                    <a href="{{ route('recruit-interviews.create', ['application' => $application->id]) }}" class="btn btn-sm btn-outline-primary openRightModal"><i class="fa fa-calendar-plus mr-1"></i>{{ $application->job_position_id ? 'Extra interview' : 'Schedule interview' }}</a>
+                                    <a href="{{ route('recruit-interviews.create', ['application' => $application->id]) }}" class="btn btn-sm btn-outline-primary openRightModal"><i class="fa fa-calendar-plus mr-1"></i>{{ $application->job_position_id ? __('Extra interview') : __('Schedule interview') }}</a>
                                 @endif
                                 @if ($application->stage === 'selected')
                                     <a href="{{ route('job-offers.create', ['application' => $application->id]) }}" class="btn btn-sm btn-primary openRightModal"><i class="fa fa-file-signature mr-1"></i>{{ __('Make offer') }}</a>
                                 @endif
-                                <a href="{{ route('job-applications.move-form', $application->id) }}" class="btn btn-sm btn-outline-secondary openRightModal"><i class="fa fa-exchange-alt mr-1"></i>{{ $application->position ? 'Move' : 'Set position / move' }}</a>
+                                <a href="{{ route('job-applications.move-form', $application->id) }}" class="btn btn-sm btn-outline-secondary openRightModal"><i class="fa fa-exchange-alt mr-1"></i>{{ $application->position ? __('Move') : __('Set position / move') }}</a>
                             </div>
                         @endif
                     </div>
 
                     <div class="rc-steps my-2">
                         @foreach ($flow as $i => $step)
-                            <span class="{{ $application->stage === $step ? 'now' : ($at !== false && $i < $at ? 'done' : '') }}">{{ \App\Models\JobApplication::STAGES[$step][0] }}</span>
+                            <span class="{{ $application->stage === $step ? 'now' : ($at !== false && $i < $at ? 'done' : '') }}">{{ __t(\App\Models\JobApplication::STAGES[$step][0]) }}</span>
                         @endforeach
                     </div>
 
@@ -136,7 +136,7 @@
                     @if ($planRounds->isNotEmpty())
                         <h6 class="f-13 font-weight-600 text-dark-grey mt-3 mb-2">{{ __('Hiring rounds') }}</h6>
                         @if ($application->stage === 'new')
-                            <p class="f-12 text-dark-grey mb-2">Shortlist the candidate and the system suggests the first round's slot.</p>
+                            <p class="f-12 text-dark-grey mb-2">{{ __('Shortlist the candidate and the system suggests the first round\'s slot.') }}</p>
                         @endif
                         @foreach ($planRounds as $item)
                             @php
@@ -150,36 +150,36 @@
                                         <span class="rc-round-no mr-2">{{ $item->no }}</span>
                                         <div>
                                             <strong>{{ $round->name }}</strong>
-                                            <span class="text-dark-grey">· {{ $round->isTest() ? 'Test' : 'Interview' }} · {{ $round->passText() }}</span>
+                                            <span class="text-dark-grey">· {{ $round->isTest() ? __('Test') : __('Interview') }} · {{ $round->passText() }}</span>
                                             {!! \App\Services\Recruit\RecruitAutomation::stateBadge($state) !!}
                                             @if ($iv)
                                                 <div class="text-dark-grey">
-                                                    <i class="fa {{ \App\Models\RecruitInterview::MODES[$iv->mode][1] ?? 'fa-circle' }} mr-1"></i>{{ $iv->modeLabel() }} · {{ $iv->whenText() }}
+                                                    <i class="fa {{ \App\Models\RecruitInterview::MODES[$iv->mode][1] ?? 'fa-circle' }} mr-1"></i>{{ __t($iv->modeLabel()) }} · {{ $iv->whenText() }}
                                                     @if ($iv->meeting_link) · <a href="{{ $iv->meeting_link }}" target="_blank">{{ __('Meeting link') }}</a> @endif
                                                     @if ($iv->location) · {{ $iv->location }} @endif
                                                 </div>
-                                                <div class="text-dark-grey">{{ $round->isTest() ? 'Conducted by' : 'Panel' }}:
-                                                    {{ $iv->interviewers()->pluck('name')->implode(', ') ?: 'not assigned — choose at Change slot' }}
+                                                <div class="text-dark-grey">{{ $round->isTest() ? __('Conducted by') : __('Panel') }}:
+                                                    {{ $iv->interviewers()->pluck('name')->implode(', ') ?: __('not assigned — choose at Change slot') }}
                                                     @if (!$round->isTest() && in_array($iv->status, ['scheduled', 'completed']))
                                                         · {{ __('scorecards') }} {{ $iv->feedback->count() }}/{{ count($iv->interviewer_ids ?: []) }}
                                                     @endif
                                                 </div>
                                                 @if ($iv->score !== null || $iv->marks !== null)
-                                                    <div><strong>{{ __('Score: :v1', ['v1' => $automation->scoreText($iv)]) }}</strong></div>
+                                                    <div><strong>{{ __('Score: :v1', ['v1' => __m($automation->scoreText($iv))]) }}</strong></div>
                                                 @endif
                                                 @if ($iv->result_note && $iv->result_by)
                                                     <div class="text-dark-grey"><em>HR: {{ $iv->result_note }}</em></div>
                                                 @endif
                                             @elseif ($state === 'not_started')
-                                                <div class="text-lightest">{{ $item->no === 1 ? 'Starts when the candidate is shortlisted.' : 'After the round before it is cleared.' }}</div>
+                                                <div class="text-lightest">{{ $item->no === 1 ? __('Starts when the candidate is shortlisted.') : __('After the round before it is cleared.') }}</div>
                                             @endif
                                         </div>
                                     </div>
                                     @if ($canManage && $iv && !in_array($application->stage, ['offered', 'offer_accepted', 'joined']))
                                         <div class="text-right">
                                             @if ($state === 'proposed' && ($blocker = $iv->confirmBlocker()))
-                                                <span class="badge badge-warning mr-1">{{ $blocker === 'time passed' ? 'suggested time has passed' : 'no panel chosen' }}</span>
-                                                <a href="{{ route('recruit-interviews.edit', $iv->id) }}" class="btn btn-sm btn-primary openRightModal"><i class="fa fa-calendar-alt mr-1"></i>Set &amp; confirm</a>
+                                                <span class="badge badge-warning mr-1">{{ $blocker === 'time passed' ? __('suggested time has passed') : __('no panel chosen') }}</span>
+                                                <a href="{{ route('recruit-interviews.edit', $iv->id) }}" class="btn btn-sm btn-primary openRightModal"><i class="fa fa-calendar-alt mr-1"></i>{{ __('Set & confirm') }}</a>
                                             @elseif ($state === 'proposed')
                                                 <label class="f-12 text-dark-grey mr-1 mb-0"><input type="checkbox" class="mr-1 confirm-email" data-id="{{ $iv->id }}" @checked($candidate->email)>{{ __('email candidate') }}</label>
                                                 <a href="javascript:;" class="btn btn-sm btn-primary confirm-slot" data-id="{{ $iv->id }}"><i class="fa fa-check mr-1"></i>{{ __('Confirm') }}</a>
@@ -189,10 +189,10 @@
                                                 <a href="{{ route('recruit-interviews.close-form', $iv->id) }}" class="btn btn-sm btn-outline-secondary openRightModal">{{ __('No-show / cancel') }}</a>
                                             @endif
                                             @if (in_array($iv->status, ['scheduled', 'completed']))
-                                                <a href="{{ route('recruit-interviews.feedback', $iv->id) }}" class="btn btn-sm btn-link">{{ $round->isTest() ? ($iv->marks === null ? 'Enter marks' : 'Marks') : 'Scorecards' }}</a>
+                                                <a href="{{ route('recruit-interviews.feedback', $iv->id) }}" class="btn btn-sm btn-link">{{ $round->isTest() ? ($iv->marks === null ? __('Enter marks') : __('Marks')) : __('Scorecards') }}</a>
                                             @endif
                                             @if (in_array($state, ['awaiting', 'to_decide', 'passed', 'failed', 'proposed', 'scheduled']))
-                                                <a href="{{ route('recruit-interviews.decide-form', $iv->id) }}" class="btn btn-sm btn-link openRightModal">{{ in_array($state, ['passed', 'failed']) ? 'Change decision' : ($state === 'to_decide' ? 'Decide' : 'Decide / waive') }}</a>
+                                                <a href="{{ route('recruit-interviews.decide-form', $iv->id) }}" class="btn btn-sm btn-link openRightModal">{{ in_array($state, ['passed', 'failed']) ? __('Change decision') : ($state === 'to_decide' ? __('Decide') : __('Decide / waive')) }}</a>
                                             @endif
                                         </div>
                                     @endif
@@ -204,18 +204,18 @@
                     {{-- Interviews outside the plan (scheduled by hand) --}}
                     @php $extraInterviews = $planRounds->isNotEmpty() ? $application->interviews->whereNull('recruit_round_id') : $application->interviews; @endphp
                     @if ($extraInterviews->isNotEmpty())
-                        <h6 class="f-13 font-weight-600 text-dark-grey mt-3 mb-2">{{ $planRounds->isNotEmpty() ? 'Other interviews' : 'Interviews' }}</h6>
+                        <h6 class="f-13 font-weight-600 text-dark-grey mt-3 mb-2">{{ $planRounds->isNotEmpty() ? __('Other interviews') : __('Interviews') }}</h6>
                         @foreach ($extraInterviews as $interview)
                             <div class="border rounded p-2 mb-2 f-13">
                                 <div class="d-flex flex-wrap justify-content-between">
                                     <div>
                                         <strong>{{ $interview->round }}</strong> {!! $interview->statusBadge() !!}
                                         <div class="text-dark-grey">
-                                            <i class="fa {{ \App\Models\RecruitInterview::MODES[$interview->mode][1] ?? 'fa-circle' }} mr-1"></i>{{ $interview->modeLabel() }} · {{ $interview->whenText() }}
+                                            <i class="fa {{ \App\Models\RecruitInterview::MODES[$interview->mode][1] ?? 'fa-circle' }} mr-1"></i>{{ __t($interview->modeLabel()) }} · {{ $interview->whenText() }}
                                             @if ($interview->meeting_link) · <a href="{{ $interview->meeting_link }}" target="_blank">{{ __('Meeting link') }}</a> @endif
                                             @if ($interview->location) · {{ $interview->location }} @endif
                                         </div>
-                                        <div class="text-dark-grey">Panel: {{ $interview->interviewers()->pluck('name')->implode(', ') }}
+                                        <div class="text-dark-grey">{{ __('Panel') }}: {{ $interview->interviewers()->pluck('name')->implode(', ') }}
                                             @if ($interview->candidate_notified) · <i class="fa fa-envelope text-success" title="{{ __('Candidate emailed') }}"></i> @endif
                                         </div>
                                         @if ($interview->status_note)<div class="text-dark-grey"><em>{{ $interview->status_note }}</em></div>@endif
@@ -244,7 +244,7 @@
                             <div class="d-flex flex-wrap justify-content-between">
                                 <div>
                                     <strong>{{ __('Offer :v1', ['v1' => $o->reference_no]) }}</strong> {!! $o->statusBadge() !!}
-                                    <div>{{ $o->designation?->name }} · CTC {{ number_format($o->annual_ctc) }} / year · joining {{ $o->joining_date->format($fmt) }}
+                                    <div>{{ $o->designation?->name }} · CTC {{ number_format($o->annual_ctc) }} / {{ __('year') }} · {{ __('joining') }} {{ $o->joining_date->format($fmt) }}
                                         @if ($o->valid_until) · valid till {{ $o->valid_until->format($fmt) }} @endif</div>
                                     <div class="text-dark-grey">
                                         {{ __('Made') }} {{ $o->offer_date->format($fmt) }}
@@ -301,7 +301,7 @@
                                 <select name="job_application_id" class="form-control f-14 mr-2" style="max-width: 200px">
                                     <option value="">{{ __('General') }}</option>
                                     @foreach ($applications as $application)
-                                        <option value="{{ $application->id }}">{{ $application->positionLabel() }}</option>
+                                        <option value="{{ $application->id }}">{{ __t($application->positionLabel()) }}</option>
                                     @endforeach
                                 </select>
                             @elseif ($applications->count() === 1)
@@ -326,7 +326,7 @@
                         <button type="button" class="rc-tl-chip active" data-kind="">{{ __('All') }} <span>{{ $candidate->logs->count() }}</span></button>
                         @foreach (['note' => 'Notes', 'interview' => 'Interviews', 'email' => 'Emails', 'stage' => 'Stages & offers'] as $kind => $kindLabel)
                             @if ($present->contains($kind))
-                                <button type="button" class="rc-tl-chip" data-kind="{{ $kind }}">{{ $kindLabel }}</button>
+                                <button type="button" class="rc-tl-chip" data-kind="{{ $kind }}">{{ __t($kindLabel) }}</button>
                             @endif
                         @endforeach
                     </div>
@@ -334,7 +334,7 @@
                 <div class="rc-tl">
                     @forelse ($days as $day => $logs)
                         <div class="rc-tl-day" data-day>
-                            <div class="rc-tl-date">{{ $day === $today ? 'Today' : ($day === $yesterday ? 'Yesterday' : \Carbon\Carbon::parse($day)->format($fmt)) }}</div>
+                            <div class="rc-tl-date">{{ $day === $today ? __('Today') : ($day === $yesterday ? __('Yesterday') : \Carbon\Carbon::parse($day)->format($fmt)) }}</div>
                             <ul class="list-unstyled mb-0">
                                 @foreach ($logs as $log)
                                     @php
@@ -348,12 +348,12 @@
                                         <span class="rc-tl-icon rc-tl-icon--{{ $tone }}"><i class="fa {{ $icon }}"></i></span>
                                         <div class="rc-tl-body">
                                             <div class="rc-tl-head">
-                                                <span class="rc-tl-title">{{ $label }}</span>
+                                                <span class="rc-tl-title">{{ __t($label) }}</span>
                                                 @if ($log->action === 'stage')
                                                     {!! \App\Models\JobApplication::badge($log->from_stage) !!} <i class="fa fa-arrow-right f-10 text-lightest mx-1"></i> {!! \App\Models\JobApplication::badge($log->to_stage) !!}
                                                 @endif
                                                 @if ($log->application && $applications->count() > 1)
-                                                    <span class="rc-tl-tag">{{ $log->application->positionLabel() }}</span>
+                                                    <span class="rc-tl-tag">{{ __t($log->application->positionLabel()) }}</span>
                                                 @endif
                                                 <span class="rc-tl-time" title="{{ \Carbon\Carbon::parse($log->created_at)->tz($tz)->format($fmt . ' h:i A') }}">{{ \Carbon\Carbon::parse($log->created_at)->tz($tz)->format('h:i A') }}</span>
                                             </div>
@@ -361,12 +361,12 @@
                                                 @if ($rest !== '')
                                                     <div class="rc-tl-text">{{ $first }}</div>
                                                     <div class="rc-tl-more rc-pre" style="display: none">{{ $rest }}</div>
-                                                    <a href="javascript:;" class="rc-tl-toggle" data-open="{{ $log->action === 'email' ? 'Show email' : 'Show more' }}">{{ $log->action === 'email' ? 'Show email' : 'Show more' }}</a>
+                                                    <a href="javascript:;" class="rc-tl-toggle" data-open="{{ $log->action === 'email' ? __('Show email') : __('Show more') }}">{{ $log->action === 'email' ? __('Show email') : __('Show more') }}</a>
                                                 @else
                                                     <div class="rc-tl-text rc-pre">{{ $notes }}</div>
                                                 @endif
                                             @endif
-                                            <div class="rc-tl-by">{{ $log->doneBy ? $log->doneBy->name : 'System' }}</div>
+                                            <div class="rc-tl-by">{{ $log->doneBy ? $log->doneBy->name : __('System') }}</div>
                                         </div>
                                     </li>
                                 @endforeach
@@ -382,23 +382,23 @@
         {{-- Profile --}}
         <div class="col-lg-4">
             <div class="bg-white rounded b-shadow-4 p-20 mb-3">
-                <h5 class="f-15 font-weight-600 mb-3">Profile
+                <h5 class="f-15 font-weight-600 mb-3">{{ __('Profile') }}
                     @if ($candidate->ai_filled_at)<span class="f-11 text-info font-weight-normal ml-1"><i class="fa fa-magic"></i> {{ __('read with AI') }}</span>@endif
                 </h5>
                 @foreach ([
-                    'Experience' => $candidate->experienceText(),
-                    'Current role' => trim($candidate->current_designation . ($candidate->current_company ? ' at ' . $candidate->current_company : '')),
+                    'Experience' => $candidate->experienceText(true),
+                    'Current role' => trim($candidate->current_designation . ($candidate->current_company ? ', ' . $candidate->current_company : ''), ', '),
                     'Location' => $candidate->current_location,
                     'Qualification' => $candidate->qualification,
-                    'Current CTC' => $candidate->current_ctc ? number_format($candidate->current_ctc) . ' / year' : null,
-                    'Expected CTC' => $candidate->expected_ctc ? number_format($candidate->expected_ctc) . ' / year' : null,
-                    'Notice period' => $candidate->notice_period_days !== null ? $candidate->notice_period_days . ' days' : null,
-                    'Gender' => $candidate->gender ? ucfirst($candidate->gender) : null,
+                    'Current CTC' => $candidate->current_ctc ? number_format($candidate->current_ctc) . ' / ' . __('year') : null,
+                    'Expected CTC' => $candidate->expected_ctc ? number_format($candidate->expected_ctc) . ' / ' . __('year') : null,
+                    'Notice period' => $candidate->notice_period_days !== null ? __(':v1 days', ['v1' => $candidate->notice_period_days]) : null,
+                    'Gender' => $candidate->gender ? __t(ucfirst($candidate->gender)) : null,
                     'Date of birth' => $candidate->date_of_birth?->format($fmt),
                     'Address' => $candidate->address,
                 ] as $label => $value)
                     @continue(!$value || $value === '--')
-                    <div class="d-flex f-13 mb-2"><span class="text-dark-grey" style="min-width: 110px">{{ $label }}</span><span>{{ $value }}</span></div>
+                    <div class="d-flex f-13 mb-2"><span class="text-dark-grey" style="min-width: 110px">{{ __t($label) }}</span><span>{{ $value }}</span></div>
                 @endforeach
 
                 @if ($candidate->skills)
@@ -446,9 +446,9 @@
                         <div class="f-13 mb-2">
                             <i class="fa fa-{{ $item->channel === 'email' ? 'envelope' : 'globe' }} mr-1 text-dark-grey"></i>
                             @if ($canSettings)
-                                <a href="{{ route('recruitment-settings.inbox-show', $item->id) }}" class="openRightModal">{{ $item->subject ?: '(no subject)' }}</a>
+                                <a href="{{ route('recruitment-settings.inbox-show', $item->id) }}" class="openRightModal">{{ $item->subject ?: __('(no subject)') }}</a>
                             @else
-                                {{ $item->subject ?: '(no subject)' }}
+                                {{ $item->subject ?: __('(no subject)') }}
                             @endif
                             <div class="f-11 text-lightest">{{ $item->from_email }} · {{ ($item->received_at ?? $item->created_at)->tz($tz)->format($fmt . ' h:i A') }}</div>
                         </div>
@@ -504,7 +504,7 @@
         $('.rc-tl').on('click', '.rc-tl-toggle', function () {
             var more = $(this).prev('.rc-tl-more'), open = !more.is(':visible');
             more.slideToggle(150);
-            $(this).text(open ? 'Hide' : $(this).data('open'));
+            $(this).text(open ? @js(__('Hide')) : $(this).data('open'));
         });
 
         $('#upload-file').on('click', function () {
@@ -525,7 +525,7 @@
         $('body').on('click', '.delete-file', function () {
             var id = $(this).data('id');
             Swal.fire({
-                title: "@lang('messages.sweetAlertTitle')", text: 'The file is removed from this candidate.', icon: 'warning', showCancelButton: true,
+                title: "@lang('messages.sweetAlertTitle')", text: @js(__('The file is removed from this candidate.')), icon: 'warning', showCancelButton: true,
                 confirmButtonText: "@lang('messages.confirmDelete')", cancelButtonText: "@lang('app.cancel')",
                 customClass: {confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false
             }).then(function (result) {
@@ -542,7 +542,7 @@
         $('#delete-candidate').on('click', function () {
             Swal.fire({
                 title: "@lang('messages.sweetAlertTitle')",
-                text: 'The candidate and their files are deleted. Anyone with interviews or offers is kept on record instead.',
+                text: @js(__('The candidate and their files are deleted. Anyone with interviews or offers is kept on record instead.')),
                 icon: 'warning', showCancelButton: true, confirmButtonText: "@lang('messages.confirmDelete')", cancelButtonText: "@lang('app.cancel')",
                 customClass: {confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary'}, buttonsStyling: false
             }).then(function (result) {

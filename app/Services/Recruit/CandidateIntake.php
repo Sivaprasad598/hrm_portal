@@ -353,7 +353,7 @@ class CandidateIntake
     }
 
     /**
-     * Read with AI the resumes that came in by email or from the website and
+     * Read with AI the resumes that came in by email, from the website or a job board and
      * were not read yet (the 15-minute mailbox run calls this, so neither the
      * website nor "Fetch now" waits on AI). Each candidate is tried once: a
      * failure is on their timeline, and HR can press "Read with AI" again.
@@ -365,7 +365,7 @@ class CandidateIntake
         $tried = \App\Models\RecruitLog::withoutGlobalScopes()->where('action', 'ai')->select('candidate_id');
 
         $candidates = Candidate::withoutGlobalScopes()->whereNull('ai_filled_at')
-            ->whereIn('source', ['email', 'website'])
+            ->whereIn('source', ['email', 'website', 'naukri', 'linkedin', 'indeed', 'job_board'])
             ->where('created_at', '>=', now()->subDays(3))
             ->whereNotIn('id', $tried)
             ->whereHas('files', fn ($q) => $q->withoutGlobalScopes()->where('category', 'resume')->where('mime', 'application/pdf'))

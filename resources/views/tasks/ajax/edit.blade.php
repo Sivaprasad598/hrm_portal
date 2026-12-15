@@ -133,7 +133,7 @@ $editMilestonePermission = user()->permission('edit_project_milestones');
                                                 $icon = "<i class='fa fa-circle mr-2 text-blue'></i>".__('app.' . $item->slug);
                                             }
                                             else {
-                                                $icon = "<i class='fa fa-circle mr-2' style='color: " . ($item->label_color ?? '#000000') . "'></i>". $item->column_name;
+                                                $icon = "<i class='fa fa-circle mr-2' style='color: " . ($item->label_color ?? '#000000') . "'></i>". __t($item->column_name);
                                             }
                                         }
                                     @endphp

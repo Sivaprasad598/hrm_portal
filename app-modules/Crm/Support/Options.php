@@ -76,6 +76,18 @@ class Options
         return self::of($list, false)->firstWhere('value', $value)->label ?? $value;
     }
 
+    /** label() in the user's language, for showing on a page only: exports, quotes, audits and AI prompts use label(). */
+    public static function show(string $list, ?string $value): ?string
+    {
+        return __t(self::label($list, $value));
+    }
+
+    /** pairs() in the user's language, for a select whose value is the key (never where the label itself is saved). */
+    public static function choices(string $list, bool $activeOnly = true): array
+    {
+        return array_map(fn ($label) => __t($label), self::pairs($list, $activeOnly));
+    }
+
     public static function find(string $list, ?string $value): ?object
     {
         return $value === null ? null : self::of($list, false)->firstWhere('value', $value);

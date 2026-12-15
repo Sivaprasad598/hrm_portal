@@ -14,7 +14,7 @@
             <div class="p-20">
                 <div class="wt-need">
                     <b>{{ $task->heading }}</b><br>
-                    {{ __(':from to :to', ['from' => $s['from']->format($fmt), 'to' => $s['to']->format($fmt)]) }}
+                    {{ __(':from to :to', ['from' => $s['from']->translatedFormat($fmt), 'to' => $s['to']->translatedFormat($fmt)]) }}
                     · {{ $s['need'] ? __(':hours h of work left', ['hours' => $num($s['need'])]) : __('no hours estimated') }}
                     @if ($task->users->isNotEmpty())<br><span class="text-dark-grey">{{ __('On it now: :people', ['people' => $task->users->pluck('name')->implode(', ')]) }}</span>@endif
                 </div>

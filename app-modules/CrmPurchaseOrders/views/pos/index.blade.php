@@ -24,7 +24,7 @@
                     @foreach ($staffList as $u)<option value="{{ $u->id }}" @selected((string) request('bd') === (string) $u->id)>{{ $u->name }}</option>@endforeach</select></div>
             <div class="col-md-3 col-12 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Service line') }}</label>
                 <select name="line" class="form-control select-picker"><option value="">{{ __('All') }}</option>
-                    @foreach (Options::pairs('service_line') + ['multiple' => 'Multiple'] as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('service_line') + ['multiple' => __('Multiple')] as $k => $v)<option value="{{ $k }}" @selected(request('line') === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-6 col-12 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Search') }}</label>
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('PO-, client PO no., opportunity, account') }}"></div>
         </div>
@@ -65,8 +65,8 @@
                             <td><span class="op-stage" style="--c: {{ PurchaseOrders::STATUSES[$r->status][1] }}">{{ __t(PurchaseOrders::label($r->status)) }}</span></td>
                             <td class="text-right text-nowrap">{{ $r->currency }} {{ number_format((float) $r->value, 2) }}
                                 <div class="crm-muted">{{ $valueInr > 0 ? round($inv / $valueInr * 100) : 0 }}% · ₹{{ number_format($inv, 0) }}</div></td>
-                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($r->po_date)->format($fmt) }}
-                                @if ($r->expiry_date)<div class="crm-muted {{ $r->expiry_date < $today ? 'text-danger' : ($r->expiry_date <= $soon && !in_array($r->status, ['closed', 'cancelled', 'fully_invoiced'], true) ? 'text-warning' : '') }}">{{ __('expires') }} {{ \Carbon\Carbon::parse($r->expiry_date)->format($fmt) }}</div>@endif</td>
+                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($r->po_date)->translatedFormat($fmt) }}
+                                @if ($r->expiry_date)<div class="crm-muted {{ $r->expiry_date < $today ? 'text-danger' : ($r->expiry_date <= $soon && !in_array($r->status, ['closed', 'cancelled', 'fully_invoiced'], true) ? 'text-warning' : '') }}">{{ __('expires') }} {{ \Carbon\Carbon::parse($r->expiry_date)->translatedFormat($fmt) }}</div>@endif</td>
                             <td>{{ $r->bd_name ?: '--' }}</td>
                         </tr>
                     @empty

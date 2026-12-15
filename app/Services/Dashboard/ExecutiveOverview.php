@@ -69,7 +69,7 @@ class ExecutiveOverview
             $base = DB::table('employee_details')->where('company_id', $this->company)->whereNotIn('user_id', $this->notCounted());
 
             return [
-                'label' => $start->format('M y'),
+                'label' => $start->translatedFormat('M y'),
                 'count' => (clone $base)->where(fn ($q) => $q->whereNull('joining_date')->orWhere('joining_date', '<=', $end->toDateString()))
                     ->where(fn ($q) => $q->whereNull('last_date')->orWhere('last_date', '>', $end->toDateString()))->count(),
                 'joined' => (clone $base)->whereBetween('joining_date', [$start->toDateString(), $end->toDateString()])->count(),
@@ -127,8 +127,8 @@ class ExecutiveOverview
             }
 
             $label = match (true) {
-                $from === null => 'Before ' . Carbon::parse("$day $to", $tz)->format('g'),
-                $to === null => 'After ' . Carbon::parse("$day $from", $tz)->format('g'),
+                $from === null => __('Before :v1', ['v1' => Carbon::parse("$day $to", $tz)->format('g')]),
+                $to === null => __('After :v1', ['v1' => Carbon::parse("$day $from", $tz)->format('g')]),
                 default => $start->format('g') . '–' . $end->format('g A'),
             };
             $slots[$i] = ['label' => $label, 'started' => $started, 'total' => $started ? array_sum($in) : null];
@@ -171,7 +171,7 @@ class ExecutiveOverview
         $trend = collect(range(13, 0))->map(function ($back) use ($byDay, $ids) {
             $d = $this->today->copy()->subDays($back);
 
-            return ['label' => $d->format('d M'), 'pct' => count($ids) ? round(($byDay[$d->toDateString()] ?? 0) / count($ids) * 100, 1) : 0];
+            return ['label' => $d->translatedFormat('d M'), 'pct' => count($ids) ? round(($byDay[$d->toDateString()] ?? 0) / count($ids) * 100, 1) : 0];
         })->all();
 
         return ['present' => $present, 'late' => $late, 'onLeave' => $onLeave, 'pendingLeaves' => $pendingLeaves, 'holiday' => $holiday,
@@ -374,7 +374,7 @@ class ExecutiveOverview
         $last = $rows->last();
 
         return [
-            'periods' => $rows->map(fn ($r) => (object) ['label' => Carbon::parse($r->period_start)->addDays(10)->format('M y'), 'name' => $r->label,
+            'periods' => $rows->map(fn ($r) => (object) ['label' => Carbon::parse($r->period_start)->addDays(10)->translatedFormat('M y'), 'name' => $r->label,
                 'slips' => (int) $r->slips, 'gross' => (float) $r->gross, 'net' => (float) $r->net, 'employer' => (float) $r->employer,
                 'ctc' => (float) $r->gross + (float) $r->employer, 'deductions' => (float) $r->deductions])->all(),
             'last' => $last ? (object) ['name' => $last->label, 'slips' => (int) $last->slips, 'gross' => (float) $last->gross, 'net' => (float) $last->net,
@@ -419,7 +419,7 @@ class ExecutiveOverview
             'overdueCount' => (clone $open)->where('due_date', '<', $this->today->toDateString())->count(),
             'drafts' => DB::table('invoices')->where('company_id', $this->company)->where('status', 'draft')->count(),
             'ageing' => $ageing,
-            'months' => ['labels' => $months->map(fn ($m) => $m->format('M'))->values()->all(), 'values' => $months->map(fn ($m) => (float) ($byMonth[$m->format('Y-m')] ?? 0))->values()->all()],
+            'months' => ['labels' => $months->map(fn ($m) => $m->translatedFormat('M'))->values()->all(), 'values' => $months->map(fn ($m) => (float) ($byMonth[$m->format('Y-m')] ?? 0))->values()->all()],
             'clients' => $clients,
         ];
     }

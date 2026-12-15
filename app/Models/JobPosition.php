@@ -77,25 +77,26 @@ class JobPosition extends BaseModel
     {
         [$label, $class] = self::STATUSES[$this->status] ?? [ucfirst((string) $this->status), 'secondary'];
 
-        return '<span class="badge badge-' . $class . '">' . e($label) . '</span>';
+        return '<span class="badge badge-' . $class . '">' . e(__t($label)) . '</span>';
     }
 
-    public function experienceText(): string
+    /** $local: in the user's language, for the portal's pages; English for the website and mails. */
+    public function experienceText(bool $local = false): string
     {
         if ($this->experience_min === null && $this->experience_max === null) {
-            return 'Any experience';
+            return $local ? __('Any experience') : 'Any experience';
         }
 
         $fmt = fn ($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
 
         if ($this->experience_max === null) {
-            return $fmt($this->experience_min) . '+ yrs';
+            return $fmt($this->experience_min) . '+ ' . ($local ? __('yrs') : 'yrs');
         }
 
-        return $fmt($this->experience_min ?? 0) . '–' . $fmt($this->experience_max) . ' yrs';
+        return $fmt($this->experience_min ?? 0) . '–' . $fmt($this->experience_max) . ' ' . ($local ? __('yrs') : 'yrs');
     }
 
-    public function salaryText(): ?string
+    public function salaryText(bool $local = false): ?string
     {
         if (!$this->salary_min && !$this->salary_max) {
             return null;
@@ -103,7 +104,7 @@ class JobPosition extends BaseModel
 
         $fmt = fn ($v) => $v ? number_format((float) $v / 100000, 1) . ' L' : null;
 
-        return trim(implode(' – ', array_filter([$fmt($this->salary_min), $fmt($this->salary_max)]))) . ' per year';
+        return trim(implode(' – ', array_filter([$fmt($this->salary_min), $fmt($this->salary_max)]))) . ' ' . ($local ? __('per year') : 'per year');
     }
 
     public function label(): string

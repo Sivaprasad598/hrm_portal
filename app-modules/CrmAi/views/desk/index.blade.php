@@ -7,7 +7,7 @@
     use AppModules\CrmOpportunities\Services\Opportunities;
     $tz = company()->timezone;
     $fmt = company()->date_format;
-    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : '';
+    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : '';
     $url = fn ($extra = []) => route('crm-ai.desk', array_filter(['tab' => $tab, 'owner' => $owner ?: null] + $extra));
     $money = fn ($v, $c = 'INR') => trim($c . ' ' . number_format((float) $v));
 @endphp
@@ -91,7 +91,7 @@
                             <tr>
                                 <td><span class="cai-risk-badge is-{{ ['today' => 'high', 'week' => 'medium', 'later' => 'low'][$l->priority['level']] }}">{{ $l->priority['score'] }} · {{ __(\AppModules\CrmAi\Services\LeadPriority::LEVELS[$l->priority['level']]) }}</span></td>
                                 <td><a href="{{ route('crm.leads.show', $l->id) }}" class="openRightModal f-w-500">{{ $l->number }}</a><div class="f-13">{{ $l->company_name ?: trim($l->first_name . ' ' . $l->last_name) }}</div>
-                                    @if ($l->next_action)<div class="crm-muted f-12">{{ __('Next:') }} {{ $l->next_action }}{{ $l->next_action_date ? ' (' . \Carbon\Carbon::parse($l->next_action_date)->format($fmt) . ')' : '' }}</div>@endif</td>
+                                    @if ($l->next_action)<div class="crm-muted f-12">{{ __('Next:') }} {{ $l->next_action }}{{ $l->next_action_date ? ' (' . \Carbon\Carbon::parse($l->next_action_date)->translatedFormat($fmt) . ')' : '' }}</div>@endif</td>
                                 <td class="text-nowrap">{{ __t(\AppModules\CrmLeads\Services\Leads::STATUSES[$l->status][0] ?? ucfirst($l->status)) }}</td>
                                 <td class="text-right text-nowrap">{{ (float) $l->estimated_value > 0 ? $money($l->estimated_value, $l->currency) : '--' }}</td>
                                 <td>{{ $l->owner_name ?: '--' }}</td>

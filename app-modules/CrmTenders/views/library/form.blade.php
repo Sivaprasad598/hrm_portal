@@ -8,7 +8,7 @@
             <div class="col-md-7 form-group"><label for="lb-name">{{ __('Name') }} <sup>*</sup></label><input type="text" name="name" id="lb-name" class="form-control" maxlength="191" value="{{ $d->name }}" placeholder="{{ __('e.g. GST registration certificate') }}"></div>
             <div class="col-md-5 form-group"><label for="lb-cat">{{ __('Checklist item it satisfies') }}</label>
                 <select name="category" id="lb-cat" class="form-control"><option value="">--</option>
-                    @foreach (Options::pairs('tender_document') as $k => $v)<option value="{{ $k }}" @selected($d->category === $k)>{{ $v }}</option>@endforeach</select></div>
+                    @foreach (Options::choices('tender_document') as $k => $v)<option value="{{ $k }}" @selected($d->category === $k)>{{ $v }}</option>@endforeach</select></div>
             <div class="col-md-4 form-group"><label for="lb-no">{{ __('Number') }}</label><input type="text" name="doc_number" id="lb-no" class="form-control" maxlength="120" value="{{ $d->doc_number }}"></div>
             <div class="col-md-4 form-group"><label for="lb-iss">{{ __('Issued on') }}</label><input type="date" name="issued_on" id="lb-iss" class="form-control" value="{{ $d->issued_on }}"></div>
             <div class="col-md-4 form-group"><label for="lb-exp">{{ __('Expires on') }}</label><input type="date" name="expires_on" id="lb-exp" class="form-control" value="{{ $d->expires_on }}"></div>

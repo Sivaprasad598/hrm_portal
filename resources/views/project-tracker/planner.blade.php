@@ -52,7 +52,7 @@
         @if ($dayRange)
             <div class="rp-seg rp-nav">
                 <a href="{{ $dayRange['prev'] ? $plannerUrl(['from' => $dayRange['prev']]) : 'javascript:;' }}" class="{{ $dayRange['prev'] ? '' : 'is-off' }}" title="{{ __('Earlier two weeks') }}"><i class="fa fa-chevron-left"></i></a>
-                <span>{{ $dayRange['from']->format('d M') }} – {{ $dayRange['from']->copy()->addDays(13)->format('d M') }}</span>
+                <span>{{ $dayRange['from']->translatedFormat('d M') }} – {{ $dayRange['from']->copy()->addDays(13)->translatedFormat('d M') }}</span>
                 <a href="{{ $dayRange['next'] ? $plannerUrl(['from' => $dayRange['next']]) : 'javascript:;' }}" class="{{ $dayRange['next'] ? '' : 'is-off' }}" title="{{ __('Next two weeks') }}"><i class="fa fa-chevron-right"></i></a>
             </div>
         @endif
@@ -75,7 +75,7 @@
                         @foreach ($columns as $c)
                             @if ($unit === 'day')
                                 @php $d = \Carbon\Carbon::parse($c['start']); @endphp
-                                <th class="{{ $c['start'] === $thisStart ? 'is-now' : '' }} {{ $d->isMonday() && !$loop->first ? 'rp-wk' : '' }}">{{ $d->format('D') }}<b>{{ $d->format('d M') }}</b></th>
+                                <th class="{{ $c['start'] === $thisStart ? 'is-now' : '' }} {{ $d->isMonday() && !$loop->first ? 'rp-wk' : '' }}">{{ $d->translatedFormat('D') }}<b>{{ $d->translatedFormat('d M') }}</b></th>
                             @elseif ($unit === 'week')
                                 <th class="{{ $c['start'] === $thisStart ? 'is-now' : '' }}"><a href="{{ $plannerUrl(['unit' => 'day', 'from' => $c['start']]) }}" class="rp-drill" title="{{ __('See this week day by day') }}">{{ __('Week of') }}<b>{{ $c['label'] }}</b></a></th>
                             @else
@@ -97,11 +97,11 @@
                             @foreach ($columns as $c)
                                 @php $p = $row[$c['start']] ?? ['capacity' => 0, 'booked' => 0, 'free' => 0, 'load' => 0, 'byProject' => []]; @endphp
                                 <td class="{{ $unit === 'day' && \Carbon\Carbon::parse($c['start'])->isMonday() && !$loop->first ? 'rp-wk' : '' }}">
-                                    <span class="rp-cell pd-cell--{{ $tone($p) }}" data-tip="{{ collect($p['byProject'])->map(fn ($h, $pid) => ($projectNames[$pid] ?? 'Project') . ': ' . $num($h) . ' h')->implode("\n") ?: 'Nothing booked' }}&#10;{{ $num($p['booked']) }} of {{ $num($p['capacity']) }} h booked">
+                                    <span class="rp-cell pd-cell--{{ $tone($p) }}" data-tip="{{ collect($p['byProject'])->map(fn ($h, $pid) => ($projectNames[$pid] ?? __('Project')) . ': ' . $num($h) . ' h')->implode("\n") ?: __('Nothing booked') }}&#10;{{ __(':v1 of :v2 h booked', ['v1' => $num($p['booked']), 'v2' => $num($p['capacity'])]) }}">
                                         @if ($p['capacity'] <= 0 && $p['booked'] <= 0)
                                             {{ __('off') }}
                                         @else
-                                            <b>{{ $num($p['free']) }}</b><small>{{ $unit === 'day' ? 'of ' . $num($p['capacity']) . ' h' : 'h free' }}</small>
+                                            <b>{{ $num($p['free']) }}</b><small>{{ $unit === 'day' ? __('of :v1 h', ['v1' => $num($p['capacity'])]) : __('h free') }}</small>
                                         @endif
                                     </span>
                                 </td>

@@ -19,7 +19,7 @@
                 <select name="type" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
                     @foreach (\App\Models\JobPosition::TYPES as $key => $label)
-                        <option value="{{ $key }}" @selected(request('type') === $key)>{{ $label }}</option>
+                        <option value="{{ $key }}" @selected(request('type') === $key)>{{ __t($label) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -28,7 +28,7 @@
                 <select name="status" class="form-control select-picker">
                     <option value="">{{ __('Not closed') }}</option>
                     @foreach (\App\Models\JobPosition::STATUSES as $key => [$label])
-                        <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }} ({{ $statusCounts[$key] ?? 0 }})</option>
+                        <option value="{{ $key }}" @selected(request('status') === $key)>{{ __t($label) }} ({{ $statusCounts[$key] ?? 0 }})</option>
                     @endforeach
                 </select>
             </div>
@@ -65,13 +65,13 @@
                     </div>
 
                     <div class="rc-pos-meta">
-                        <span><i class="fa fa-clock"></i>{{ \App\Models\JobPosition::TYPES[$position->employment_type] ?? $position->employment_type }}</span>
-                        <span><i class="fa fa-user-tie"></i>{{ $position->experienceText() }}</span>
+                        <span><i class="fa fa-clock"></i>{{ __t(\App\Models\JobPosition::TYPES[$position->employment_type] ?? $position->employment_type) }}</span>
+                        <span><i class="fa fa-user-tie"></i>{{ $position->experienceText(true) }}</span>
                         @if ($position->location || $position->branch)
                             <span><i class="fa fa-map-marker-alt"></i>{{ $position->location ?: $position->branch->branch_name }}</span>
                         @endif
-                        @if ($position->salaryText())
-                            <span><i class="fa fa-rupee-sign"></i>{{ $position->salaryText() }}</span>
+                        @if ($position->salaryText(true))
+                            <span><i class="fa fa-rupee-sign"></i>{{ $position->salaryText(true) }}</span>
                         @endif
                     </div>
 
@@ -88,7 +88,7 @@
                     </div>
 
                     <div class="rc-pos-foot">
-                        <span class="rc-pos-close {{ $late ? 'is-late' : '' }}"><i class="fa fa-calendar-alt mr-1"></i>{{ $position->closing_date ? ($late ? 'Closed for applications ' : 'Closes ') . $position->closing_date->format($fmt) : 'No closing date' }}</span>
+                        <span class="rc-pos-close {{ $late ? 'is-late' : '' }}"><i class="fa fa-calendar-alt mr-1"></i>{{ $position->closing_date ? __($late ? 'Closed for applications :v1' : 'Closes :v1', ['v1' => $position->closing_date->format($fmt)]) : __('No closing date') }}</span>
                         <span class="d-inline-flex" style="gap: 6px">
                             @if ($canManage)
                                 <a href="{{ route('job-positions.edit', $position->id) }}" class="btn btn-outline-secondary openRightModal" title="{{ __('Edit the position') }}"><i class="fa fa-edit"></i></a>

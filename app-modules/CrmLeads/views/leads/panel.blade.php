@@ -10,7 +10,7 @@
     $self = route('crm.leads.show', $l->id);
     $tabUrl = fn ($t) => $self . '?tab=' . $t;
     $today = now(company()->timezone)->toDateString();
-    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->format($fmt) : '--';
+    $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : '--';
     [$done, $total] = Questionnaire::progress($answers, $lines);
     $kv = function (array $pairs) { $out = '<dl class="ld-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '' && $v !== '--') { $out .= '<dt>' . e(__t($k)) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
 @endphp
@@ -19,7 +19,7 @@
         <h4>{{ $l->company_name }}</h4>
         <span class="ld-status" style="--c: {{ Leads::STATUSES[$l->status][1] }}">{{ __t(Leads::STATUSES[$l->status][0]) }}</span>
         <span class="ld-score {{ $l->fit_score >= $threshold ? 'is-ok' : '' }}" title="Fit score (needs {{ $threshold }} to qualify)">{{ $l->fit_score }}</span>
-        @if ($l->rating)<span class="ld-rating" data-v="{{ $l->rating }}">{{ Options::label('lead_rating', $l->rating) }}</span>@endif
+        @if ($l->rating)<span class="ld-rating" data-v="{{ $l->rating }}">{{ Options::show('lead_rating', $l->rating) }}</span>@endif
         @if (Route::has('crm-ai.desk') && in_array($l->status, \AppModules\CrmAi\Services\LeadPriority::OPEN, true))@include('crmai::lead-badge')@endif
         <span class="ml-auto d-inline-flex flex-wrap" style="gap: 6px">
             @if (Route::has('crm-ai.brief'))<a href="{{ route('crm-ai.brief', ['lead', $l->id]) }}" class="btn btn-outline-secondary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)" title="{{ __('Where it stands, risks and what to do next') }}"><i class="fa fa-magic mr-1"></i>{{ __('Brief me') }}</a>@endif
@@ -49,7 +49,7 @@
     </div>
 
     @if ($flags)
-        <div class="ld-flags">@foreach ($flags as [$k, $text])<span>{{ $text }}</span>@endforeach</div>
+        <div class="ld-flags">@foreach ($flags as [$k, $text])<span>{{ __m($text) }}</span>@endforeach</div>
     @endif
 
     {{-- hand-off: the sales person accepts or rejects --}}
@@ -57,7 +57,7 @@
         <div class="ld-banner is-handoff">
             <i class="fa fa-inbox"></i>
             <span>{{ __('Qualified and handed to') }} <b>{{ $l->handoff_name ?: __('the Sales Manager queue') }}</b> to accept or reject
-                @if ($l->handoff_due_at) by {{ \Carbon\Carbon::parse($l->handoff_due_at)->timezone(company()->timezone)->format($fmt) }}@endif.</span>
+                @if ($l->handoff_due_at) by {{ \Carbon\Carbon::parse($l->handoff_due_at)->timezone(company()->timezone)->translatedFormat($fmt) }}@endif.</span>
             @if ($canAnswerHandoff)
                 <span class="ml-auto d-inline-flex" style="gap: 8px">
                     <button type="button" class="btn btn-success btn-sm" id="ld-accept"><i class="fa fa-check mr-1"></i>{{ __('Accept') }}</button>
@@ -70,7 +70,7 @@
     @if (in_array($l->status, Leads::OPEN, true) && $l->next_action)
         @php $late = $l->next_action_date && $l->next_action_date < $today; @endphp
         <div class="ld-banner {{ $late ? 'is-late' : 'is-next' }}">
-            <i class="fa fa-flag"></i><span><b>{{ __('Next:') }}</b> {{ $l->next_action }} · {{ $d($l->next_action_date) }}{{ $late ? ' (overdue)' : '' }}</span>
+            <i class="fa fa-flag"></i><span><b>{{ __('Next:') }}</b> {{ $l->next_action }} · {{ $d($l->next_action_date) }}{{ $late ? ' (' . __('overdue') . ')' : '' }}</span>
         </div>
     @endif
 
@@ -81,7 +81,7 @@
             @if ($lTenders->isNotEmpty())
                 <span>Tender:
                     @foreach ($lTenders as $lt)<a href="{{ route('crm.tenders.show', $lt->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)" class="f-w-500">{{ $lt->number }}</a>
-                        ({{ __t(\AppModules\CrmTenders\Services\Tenders::STATUSES[$lt->status][0] ?? $lt->status) }}, due {{ \Carbon\Carbon::parse($lt->deadline_at)->timezone(company()->timezone)->format('d M') }}){{ !$loop->last ? ',' : '' }} @endforeach</span>
+                        ({{ __t(\AppModules\CrmTenders\Services\Tenders::STATUSES[$lt->status][0] ?? $lt->status) }}, due {{ \Carbon\Carbon::parse($lt->deadline_at)->timezone(company()->timezone)->translatedFormat('d M') }}){{ !$loop->last ? ',' : '' }} @endforeach</span>
             @else
                 <span>{{ __('This lead is a tender: register it to track the deadline, EMD, documents and the Go/No-Go.') }}</span>
                 @if (\AppModules\CrmTenders\Services\TenderAccess::canAdd())
@@ -96,7 +96,7 @@
             <span>Converted {{ $d($l->converted_at) }}. The lead is read-only.
                 @if (View::exists('crmopportunities::opportunities.link') && Route::has('crm.opportunities.make'))
                     @include('crmopportunities::opportunities.link', ['kind' => 'lead', 'id' => $l->id, 'pending' => $l->pending_opportunity])
-                @else{{ $l->pending_opportunity ? ' Its opportunity is made when Opportunities is switched on.' : '' }}@endif</span></div>
+                @else{{ $l->pending_opportunity ? ' ' . __('Its opportunity is made when Opportunities is switched on.') : '' }}@endif</span></div>
     @endif
 
     @if ($next)
@@ -128,23 +128,23 @@
         <div class="row">
             <div class="col-lg-7">
                 <div class="crm-section">{{ __('Contact') }}</div>
-                {!! $kv(['Name' => trim(Options::label('salutation', $l->salutation) . ' ' . Leads::name($l)), 'Designation' => $l->title,
-                    'Role' => Options::label('contact_role', $l->contact_role), 'Email' => trim($l->email . ($l->email2 ? ', ' . $l->email2 : ''), ', '),
-                    'Mobile / phone' => trim($l->mobile . ($l->phone ? ' / ' . $l->phone : ''), ' /'), 'Prefers' => Options::label('preferred_contact', $l->preferred_contact)]) !!}
+                {!! $kv(['Name' => trim(Options::show('salutation', $l->salutation) . ' ' . Leads::name($l)), 'Designation' => $l->title,
+                    'Role' => Options::show('contact_role', $l->contact_role), 'Email' => trim($l->email . ($l->email2 ? ', ' . $l->email2 : ''), ', '),
+                    'Mobile / phone' => trim($l->mobile . ($l->phone ? ' / ' . $l->phone : ''), ' /'), 'Prefers' => Options::show('preferred_contact', $l->preferred_contact)]) !!}
                 <div class="crm-section mt-3">{{ __('Company') }}</div>
-                {!! $kv(['Website' => $l->website, 'Industry' => Options::label('industry', $l->industry), 'Client type' => Options::label('client_type', $l->client_type),
-                    'Address' => implode(', ', array_filter([$l->street, $l->city, $l->state, $l->postcode])), 'Source' => Options::label('lead_source', $l->source),
+                {!! $kv(['Website' => $l->website, 'Industry' => Options::show('industry', $l->industry), 'Client type' => Options::show('client_type', $l->client_type),
+                    'Address' => implode(', ', array_filter([$l->street, $l->city, $l->state, $l->postcode])), 'Source' => Options::show('lead_source', $l->source),
                     'Campaign' => $l->campaign]) !!}
                 <div class="crm-section mt-3">{{ __('Decision') }}</div>
                 {!! $kv(['Trigger' => $l->trigger, 'Decision maker' => trim($l->decision_maker_name . ($l->decision_maker_title ? ' (' . $l->decision_maker_title . ')' : '')),
-                    'Budget' => Options::label('budget_status', $l->budget_status), 'Procurement' => Options::label('procurement_type', $l->procurement_type),
+                    'Budget' => Options::show('budget_status', $l->budget_status), 'Procurement' => Options::show('procurement_type', $l->procurement_type),
                     'Competitor' => $l->competitor, 'Expected decision' => $l->expected_decision_date ? $d($l->expected_decision_date) : null,
                     'Estimated value' => $l->estimated_value !== null ? $l->currency . ' ' . number_format((float) $l->estimated_value, 2) : null,
-                    'Timeline' => Options::label('expected_timeline', $l->expected_timeline)]) !!}
+                    'Timeline' => Options::show('expected_timeline', $l->expected_timeline)]) !!}
                 @if ($l->status === 'disqualified' || $l->status === 'nurture' || $l->return_reason || $l->qualified_override)
                     <div class="crm-section mt-3">{{ __('Status notes') }}</div>
-                    {!! $kv(['Disqualified for' => $l->status === 'disqualified' ? trim(Options::label('disqualify_reason', $l->disqualify_reason) . ' ' . $l->disqualify_note) : null,
-                        'Nurture' => $l->status === 'nurture' ? trim(Options::label('nurture_reason', $l->nurture_reason) . ' ' . $l->nurture_note) . ' · re-check ' . $d($l->recheck_date) . ' · cycle ' . $l->nurture_cycles : null,
+                    {!! $kv(['Disqualified for' => $l->status === 'disqualified' ? trim(Options::show('disqualify_reason', $l->disqualify_reason) . ' ' . $l->disqualify_note) : null,
+                        'Nurture' => $l->status === 'nurture' ? trim(Options::show('nurture_reason', $l->nurture_reason) . ' ' . $l->nurture_note) . ' · re-check ' . $d($l->recheck_date) . ' · cycle ' . $l->nurture_cycles : null,
                         'Returned because' => $l->return_reason, 'Qualified below threshold' => $l->qualified_override]) !!}
                 @endif
                 @if ($l->description)
@@ -183,9 +183,9 @@
 
     @if ($tab === 'requirements')
         @forelse ($lines as $line)
-            <div class="crm-section">{{ Options::label('service_line', $line) }} {{ __('requirements') }}</div>
+            <div class="crm-section">{{ Options::show('service_line', $line) }} {{ __('requirements') }}</div>
             @php $pairs = []; foreach (Questionnaire::for($line) as $k => [$label, $type]) { if (isset($answers[$line][$k])) { $pairs[$label] = Questionnaire::show($answers[$line][$k], $type); } } @endphp
-            {!! $pairs ? $kv($pairs) : '<p class="crm-muted">Nothing answered yet.</p>' !!}
+            {!! $pairs ? $kv($pairs) : '<p class="crm-muted">' . e(__('Nothing answered yet.')) . '</p>' !!}
         @empty
             <p class="crm-muted">{{ __('No service line chosen.') }}</p>
         @endforelse
@@ -216,7 +216,7 @@
                 success: function (r) { if (r.status === 'success') { crmReloadPanel('{{ $self }}'); } } });
         });
         $('#ld-reject').on('click', function () {
-            Swal.fire({ title: 'Reject this lead?', input: 'text', inputPlaceholder: 'Why? It goes back to the SDR.', showCancelButton: true, confirmButtonText: 'Reject',
+            Swal.fire({ title: {!! json_encode(__('Reject this lead?')) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('Why? It goes back to the SDR.')) !!}, showCancelButton: true, confirmButtonText: {!! json_encode(__('Reject')) !!},
                 customClass: { confirmButton: 'btn btn-danger mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false,
                 preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Give the reason'); return false; } return v; } })
                 .then(function (res) {

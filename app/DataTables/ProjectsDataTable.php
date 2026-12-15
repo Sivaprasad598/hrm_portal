@@ -286,7 +286,7 @@ class ProjectsDataTable extends BaseDataTable
                         $status .= 'selected';
                     }
 
-                    $statusName = $item->status_name == 'finished' ? $item->alias : $item->status_name;
+                    $statusName = __t($item->status_name == 'finished' ? $item->alias : $item->status_name);
 
                     $status .= '  data-content="<i class=\'fa fa-circle mr-2\' style=\'color: ' . $item->color . '\'></i> ' . $statusName . '" value="' . $item->status_name . '" >' . $statusName . '</option>';
                 }
@@ -300,7 +300,7 @@ class ProjectsDataTable extends BaseDataTable
                         // return '<i class="mr-1 fa fa-circle text-yellow"
                         //     style="color: ' . $item->color . '"></i>' . $item->status_name;
 
-                        $statusName = $item->status_name == 'finished' ? $item->alias : $item->status_name;
+                        $statusName = __t($item->status_name == 'finished' ? $item->alias : $item->status_name);
 
                         $status .= '<i class="mr-1 fa fa-circle text-yellow" style="color: ' . $item->color . '"></i>' . $statusName;
                         return $status;

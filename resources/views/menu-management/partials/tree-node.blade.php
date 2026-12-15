@@ -28,7 +28,7 @@
                     @if ($menu->children->count() > 0)
                         <span class="ml-2">
                             <i class="fa fa-sitemap"></i>
-                            {{ $menu->children->count() }} {{ Str::plural('sub menu', $menu->children->count()) }}
+                            {{ $menu->children->count() }} {{ __t(Str::plural('sub menu', $menu->children->count())) }}
                         </span>
                     @endif
                 </div>
@@ -78,7 +78,7 @@
                                     @if ($subMenu->children->count() > 0)
                                         <span class="ml-2">
                                             <i class="fa fa-list"></i>
-                                            {{ $subMenu->children->count() }} {{ Str::plural('child', $subMenu->children->count()) }}
+                                            {{ $subMenu->children->count() }} {{ __t(Str::plural('child', $subMenu->children->count())) }}
                                         </span>
                                     @endif
                                 </div>

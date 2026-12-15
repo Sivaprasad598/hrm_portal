@@ -91,7 +91,7 @@ class LeadToolsController extends CrmBaseController
                 ->orderByDesc('l.id')->limit(20)->get();
         }
 
-        return $this->panel('crmengage::leads.merge', 'Merge into ' . $row->number);
+        return $this->panel('crmengage::leads.merge', __('Merge into :v1', ['v1' => $row->number]));
     }
 
     public function merge(Request $request, int $lead)

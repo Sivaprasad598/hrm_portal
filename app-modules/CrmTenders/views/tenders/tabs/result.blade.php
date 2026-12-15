@@ -16,7 +16,7 @@
                     <td>{{ $b->rank ? 'L' . $b->rank : '--' }}</td><td>{{ $b->bidder }}{{ $b->is_us ? ' (us)' : '' }}</td>
                     <td>{{ $b->technical ? ucfirst($b->technical) : '--' }}</td>
                     <td class="text-right">{{ $b->quoted_amount !== null ? number_format((float) $b->quoted_amount, 2) : '--' }}</td><td class="crm-muted">{{ $b->remarks }}</td>
-                    <td class="text-right">@if ($canEdit)<a href="#" class="crm-muted" onclick="event.preventDefault(); crmDelete('{{ route('crm.tenders.bidders.destroy', [$t->id, $b->id]) }}', 'Remove this bidder.', '{{ $tabUrl('result') }}')"><i class="fa fa-times"></i></a>@endif</td>
+                    <td class="text-right">@if ($canEdit)<a href="#" class="crm-muted" onclick="event.preventDefault(); crmDelete('{{ route('crm.tenders.bidders.destroy', [$t->id, $b->id]) }}', '{{ __('Remove this bidder.') }}', '{{ $tabUrl('result') }}')"><i class="fa fa-times"></i></a>@endif</td>
                 </tr>
             @empty
                 <tr><td colspan="6" class="text-center crm-muted py-3">{{ __('After the bids are opened, list every bidder and their price: it builds the price history for the next bids.') }}</td></tr>

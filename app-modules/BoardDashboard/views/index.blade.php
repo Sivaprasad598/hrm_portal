@@ -78,12 +78,12 @@
                         @if ($investor)<span class="bdx-badge"><i class="bi bi-eye-slash"></i>{{ $t('Investor view') }}</span>@endif
                         @if (!empty($sample))<span class="bdx-badge is-sample"><i class="bi bi-magic"></i>{{ $t('Sample data') }}</span>@endif
                     </h2>
-                    <p>{{ company()->company_name }} · <b>{{ $periodLabel }}</b> · {{ $range[0]->format('d M Y') }} – {{ $range[1]->format('d M Y') }}</p>
+                    <p>{{ company()->company_name }} · <b>{{ $periodLabel }}</b> · {{ $range[0]->translatedFormat('d M Y') }} – {{ $range[1]->translatedFormat('d M Y') }}</p>
                 </div>
                 <div class="bdx-actions">
                     <a href="{{ $link(['sample' => !empty($sample) ? null : 1]) }}" class="bdx-btn" title="{{ !empty($sample) ? $t('Show real figures') : $t('See the board with sample data') }}"><i class="bi {{ !empty($sample) ? 'bi-bar-chart-line' : 'bi-magic' }}"></i><span>{{ !empty($sample) ? $t('Real figures') : $t('Sample data') }}</span></a>
                     <a href="{{ $link(['view' => $investor ? null : 'investor']) }}" class="bdx-btn"><i class="bi {{ $investor ? 'bi-eye' : 'bi-eye-slash' }}"></i><span>{{ $investor ? $t('Full view') : $t('Investor view') }}</span></a>
-                    <a href="{{ $link(['refresh' => 1]) }}" class="bdx-btn is-icon" title="{{ $t('Refresh') }} · {{ $t('Figures as of') }} {{ $asOf->format('d M Y, h:i a') }}"><i class="bi bi-arrow-clockwise"></i></a>
+                    <a href="{{ $link(['refresh' => 1]) }}" class="bdx-btn is-icon" title="{{ $t('Refresh') }} · {{ $t('Figures as of') }} {{ $asOf->translatedFormat('d M Y, h:i a') }}"><i class="bi bi-arrow-clockwise"></i></a>
                     <button type="button" class="bdx-btn is-icon" data-bd-print title="{{ $t('Print / PDF') }}"><i class="bi bi-printer"></i></button>
                     @includeIf('arowanaassist::launcher')
                 </div>

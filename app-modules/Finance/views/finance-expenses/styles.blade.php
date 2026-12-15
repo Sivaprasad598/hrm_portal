@@ -46,7 +46,7 @@
             buttonSelector: button || null, success: function (r) { if (r.status === 'success') { PageSwap.reload(); } } });
     };
     window.fxDelete = function (url, question) {
-        Swal.fire({ title: question || 'Delete this?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Delete', cancelButtonText: 'Cancel',
+        Swal.fire({ title: question || {!! json_encode(__('Delete this?')) !!}, icon: 'warning', showCancelButton: true, confirmButtonText: {!! json_encode(__('Delete')) !!}, cancelButtonText: {!! json_encode(__('Cancel')) !!},
             customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false })
             .then(function (res) { if (res.isConfirmed) { fxPost(url, { _method: 'DELETE' }); } });
     };

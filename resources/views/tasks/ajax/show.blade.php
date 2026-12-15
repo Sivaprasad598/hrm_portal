@@ -514,7 +514,7 @@
             <x-cards.data>
                 @if (($taskSettings->status == 'yes' && in_array('client', user_roles())) || in_array('admin', user_roles()) || in_array('employee', user_roles()))
                     <p class="f-w-500"><i class="fa fa-circle mr-1 text-yellow"
-                                          style="color: {{ $task->boardColumn->label_color }}"></i>{{ $task->boardColumn->column_name }}
+                                          style="color: {{ $task->boardColumn->label_color }}"></i>{{ __t($task->boardColumn->column_name) }}
                     </p>
                 @endif
 

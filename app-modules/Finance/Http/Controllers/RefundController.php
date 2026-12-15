@@ -102,7 +102,7 @@ class RefundController extends MoneyController
         $this->billTo = $this->invoice ? Receivables::billTo($this->invoice) : [];
         $this->canUndo = Receivables::canUndo() && $this->refund->status === 'issued';
 
-        return $this->panel('finance-money.refund-show', 'Refund ' . $this->refund->number);
+        return $this->panel('finance-money.refund-show', __('Refund :v1', ['v1' => $this->refund->number]));
     }
 
     public function download($id)

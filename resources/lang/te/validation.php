@@ -1,6 +1,6 @@
 <?php
 
-// Telugu (te). Missing texts fall back to English (resources/lang/eng). Built for the EN | తెలుగు switch.
+// Telugu (te). Missing texts fall back to English (resources/lang/eng).
 return array (
   'email_domain' => ':attribute సరైన డొమైన్ అయి ఉండాలి ఉదా. gmail.com',
   'givenDataInvalid' => 'ఇచ్చిన డేటా సరైనది కాదు.',
@@ -69,4 +69,32 @@ return array (
   'required_if' => ':other :value అయినప్పుడు :attribute ఫీల్డ్ తప్పనిసరి.',
   'required_with' => ':values ఉన్నప్పుడు :attribute ఫీల్డ్ తప్పనిసరి.',
   'same' => ':attribute మరియు :other సరిపోలాలి.',
+  'attributes' => 
+  array (
+    'name' => 'పేరు',
+    'asset_code' => 'ఆస్తి కోడ్',
+    'condition' => 'స్థితి',
+    'asset_type_id' => 'ఆస్తి రకం',
+    'branch_id' => 'బ్రాంచ్',
+    'purchase_date' => 'కొనుగోలు తేదీ',
+    'purchase_cost' => 'కొనుగోలు ధర',
+    'warranty_until' => 'వారంటీ తేదీ',
+    'serial_number' => 'సీరియల్ నంబర్',
+    'email' => 'ఇమెయిల్',
+    'mobile' => 'మొబైల్',
+    'date' => 'తేదీ',
+    'start_date' => 'ప్రారంభ తేదీ',
+    'end_date' => 'ముగింపు తేదీ',
+    'due_date' => 'గడువు తేదీ',
+    'amount' => 'మొత్తం',
+    'description' => 'వివరణ',
+    'status' => 'స్థితి',
+    'title' => 'శీర్షిక',
+    'reason' => 'కారణం',
+    'file' => 'ఫైల్',
+    'notes' => 'గమనికలు',
+    'project_name' => 'ప్రాజెక్ట్ పేరు',
+    'heading' => 'శీర్షిక',
+    'company_name' => 'కంపెనీ పేరు',
+  ),
 );

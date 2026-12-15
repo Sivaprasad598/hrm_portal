@@ -29,7 +29,7 @@
             <input type="hidden" name="ai_filled" id="ai_filled" value="0">
 
             <div class="add-client bg-white rounded rc-form cand-form">
-                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $editing ? 'Edit Candidate' : 'Add Candidate' }}</h4>
+                <h4 class="mb-0 p-20 f-21 font-weight-normal border-bottom-grey">{{ $editing ? __('Edit Candidate') : __('Add Candidate') }}</h4>
 
                 {{-- 1. Resume: upload it first, and AI can fill the rest --}}
                 <div class="cand-section cand-section--resume">
@@ -70,17 +70,17 @@
                     </div>
                     <div class="row">
                         <div class="col-md-6">
-                            <x-forms.text fieldId="name" fieldLabel="Full Name" fieldName="name" :fieldRequired="true" :fieldValue="$candidate->name" />
+                            <x-forms.text fieldId="name" :fieldLabel="__('Full Name')" fieldName="name" :fieldRequired="true" :fieldValue="$candidate->name" />
                         </div>
                         <div class="col-md-6">
-                            <x-forms.email fieldId="email" fieldLabel="Email" fieldName="email" :fieldRequired="true" :fieldValue="$candidate->email"
-                                fieldPlaceholder="name@example.com" />
+                            <x-forms.email fieldId="email" :fieldLabel="__('app.email')" fieldName="email" :fieldRequired="true" :fieldValue="$candidate->email"
+                                :fieldPlaceholder="__('name@example.com')" />
                         </div>
                         {{-- Mobile with its country code, India unless the number on file says otherwise
                              (an Indian number is kept as its 10 digits, any other with + and its code) --}}
                         <div class="col-md-4">
                             <div class="form-group my-3">
-                                <x-forms.label fieldId="mobile" fieldLabel="Mobile" :fieldRequired="true" />
+                                <x-forms.label fieldId="mobile" :fieldLabel="__('Mobile')" :fieldRequired="true" />
                                 <div class="input-group rc-phone">
                                     <select class="form-control select-picker" name="mobile_code" id="mobile_code" data-live-search="true" data-size="8">
                                         @foreach ($phoneCodes as $code)
@@ -95,19 +95,19 @@
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <x-forms.select fieldId="gender" fieldLabel="Gender" fieldName="gender">
+                            <x-forms.select fieldId="gender" :fieldLabel="__('Gender')" fieldName="gender">
                                 <option value="">--</option>
                                 @foreach (['male' => 'Male', 'female' => 'Female', 'others' => 'Others'] as $key => $label)
-                                    <option value="{{ $key }}" @selected($candidate->gender === $key)>{{ $label }}</option>
+                                    <option value="{{ $key }}" @selected($candidate->gender === $key)>{{ __t($label) }}</option>
                                 @endforeach
                             </x-forms.select>
                         </div>
                         <div class="col-md-4">
-                            <x-forms.datepicker fieldId="date_of_birth" fieldLabel="Date of Birth" fieldName="date_of_birth"
+                            <x-forms.datepicker fieldId="date_of_birth" :fieldLabel="__('Date of Birth')" fieldName="date_of_birth"
                                 :fieldValue="$candidate->date_of_birth?->format($fmt)" :fieldPlaceholder="__('placeholders.date')" />
                         </div>
                         <div class="col-12">
-                            <x-forms.textarea fieldId="address" fieldLabel="Address" fieldName="address" :fieldValue="$candidate->address" />
+                            <x-forms.textarea fieldId="address" :fieldLabel="__('Address')" fieldName="address" :fieldValue="$candidate->address" />
                         </div>
                     </div>
                 </div>
@@ -117,14 +117,14 @@
                     <div class="cand-section__head">
                         <span class="cand-section__no">3</span>
                         <div>
-                            <h5 class="cand-section__title">{{ $editing ? 'Source' : 'Application' }}</h5>
-                            <p class="cand-section__hint">{{ $editing ? 'Where the candidate came from.' : 'The position they are applying for (or keep them in the talent pool), and where they came from.' }}</p>
+                            <h5 class="cand-section__title">{{ $editing ? __('Source') : __('Application') }}</h5>
+                            <p class="cand-section__hint">{{ $editing ? __('Where the candidate came from.') : __('The position they are applying for (or keep them in the talent pool), and where they came from.') }}</p>
                         </div>
                     </div>
                     <div class="row">
                         @if (!$editing)
                             <div class="col-md-6">
-                                <x-forms.select fieldId="job_position_id" fieldLabel="Applying For" fieldName="job_position_id" search="true">
+                                <x-forms.select fieldId="job_position_id" :fieldLabel="__('Applying For')" fieldName="job_position_id" search="true">
                                     <option value="">{{ __('Not for a position yet (talent pool)') }}</option>
                                     @foreach ($positions as $position)
                                         <option value="{{ $position->id }}" @selected($positionId === $position->id)>{{ $position->title }} ({{ $position->code }})</option>
@@ -133,30 +133,30 @@
                             </div>
                         @endif
                         <div class="col-md-{{ $editing ? '4' : '3' }}">
-                            <x-forms.select fieldId="source" fieldLabel="Source" fieldName="source">
+                            <x-forms.select fieldId="source" :fieldLabel="__('Source')" fieldName="source">
                                 @foreach (\App\Models\Candidate::SOURCES as $key => [$label])
-                                    <option value="{{ $key }}" @selected($candidate->source === $key)>{{ $label }}</option>
+                                    <option value="{{ $key }}" @selected($candidate->source === $key)>{{ __t($label) }}</option>
                                 @endforeach
                             </x-forms.select>
                         </div>
                         <div class="col-md-{{ $editing ? '8' : '3' }}">
-                            <x-forms.text fieldId="source_detail" fieldLabel="Source Detail" fieldName="source_detail" :fieldValue="$candidate->source_detail"
-                                fieldPlaceholder="e.g. Naukri, LinkedIn, walk-in, campus drive" />
+                            <x-forms.text fieldId="source_detail" :fieldLabel="__('Source Detail')" fieldName="source_detail" :fieldValue="$candidate->source_detail"
+                                :fieldPlaceholder="__('e.g. Naukri, LinkedIn, walk-in, campus drive')" />
                         </div>
                         {{-- Referral: the employee who referred them, from the employee list --}}
                         <div class="col-md-6 rc-referrer" @if ($candidate->source !== 'referral') style="display: none" @endif>
-                            <x-forms.select fieldId="referred_by" fieldLabel="Referred By" fieldName="referred_by" search="true" fieldRequired="true">
+                            <x-forms.select fieldId="referred_by" :fieldLabel="__('Referred By')" fieldName="referred_by" search="true" fieldRequired="true">
                                 <option value="">{{ __('Choose the employee') }}</option>
                                 @foreach ($referrers as $emp)
                                     <option value="{{ $emp->id }}" @selected((int) $candidate->referred_by === (int) $emp->id)>
-                                        {{ $emp->name }}{{ $emp->employee_id ? ' (' . $emp->employee_id . ')' : '' }}{{ $emp->status !== 'active' ? ' (left)' : '' }}{{ $emp->division ? ' · ' . $emp->division : '' }}
+                                        {{ $emp->name }}{{ $emp->employee_id ? ' (' . $emp->employee_id . ')' : '' }}{{ $emp->status !== 'active' ? ' (' . __('left the company') . ')' : '' }}{{ $emp->division ? ' · ' . $emp->division : '' }}
                                     </option>
                                 @endforeach
                             </x-forms.select>
                         </div>
                         @if (!$editing)
                             <div class="col-12">
-                                <x-forms.textarea fieldId="cover_note" fieldLabel="Cover Note" fieldName="cover_note" fieldPlaceholder="What the candidate wrote, or how they came to us" />
+                                <x-forms.textarea fieldId="cover_note" :fieldLabel="__('Cover Note')" fieldName="cover_note" :fieldPlaceholder="__('What the candidate wrote, or how they came to us')" />
                             </div>
                         @endif
                     </div>
@@ -167,39 +167,39 @@
                     <div class="cand-section__head">
                         <span class="cand-section__no">4</span>
                         <div>
-                            <h5 class="cand-section__title">Qualification &amp; current job</h5>
+                            <h5 class="cand-section__title">{{ __('Qualification & current job') }}</h5>
                             <p class="cand-section__hint">{{ __('Their education and skills, where they work now, and what they earn and expect.') }}</p>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-6">
-                            <x-forms.text fieldId="qualification" fieldLabel="Highest Qualification" fieldName="qualification" :fieldValue="$candidate->qualification" />
+                            <x-forms.text fieldId="qualification" :fieldLabel="__('Highest Qualification')" fieldName="qualification" :fieldValue="$candidate->qualification" />
                         </div>
                         <div class="col-md-6">
-                            <x-forms.text fieldId="skills" fieldLabel="Skills" fieldName="skills" :fieldValue="implode(', ', $candidate->skills ?? [])"
-                                fieldPlaceholder="Comma separated: AutoCAD, Excel, site supervision" />
+                            <x-forms.text fieldId="skills" :fieldLabel="__('Skills')" fieldName="skills" :fieldValue="implode(', ', $candidate->skills ?? [])"
+                                :fieldPlaceholder="__('Comma separated: AutoCAD, Excel, site supervision')" />
                         </div>
                         <div class="col-md-4">
-                            <x-forms.text fieldId="current_company" fieldLabel="Current Company" fieldName="current_company" :fieldValue="$candidate->current_company" />
+                            <x-forms.text fieldId="current_company" :fieldLabel="__('Current Company')" fieldName="current_company" :fieldValue="$candidate->current_company" />
                         </div>
                         <div class="col-md-4">
-                            <x-forms.text fieldId="current_designation" fieldLabel="Current Designation" fieldName="current_designation" :fieldValue="$candidate->current_designation" />
+                            <x-forms.text fieldId="current_designation" :fieldLabel="__('Current Designation')" fieldName="current_designation" :fieldValue="$candidate->current_designation" />
                         </div>
                         <div class="col-md-4">
-                            <x-forms.text fieldId="current_location" fieldLabel="Current Location" fieldName="current_location" :fieldValue="$candidate->current_location" />
+                            <x-forms.text fieldId="current_location" :fieldLabel="__('Current Location')" fieldName="current_location" :fieldValue="$candidate->current_location" />
                         </div>
                         <div class="col-md-3 col-6">
-                            <x-forms.text fieldId="total_experience" fieldLabel="Experience (years)" fieldName="total_experience" :fieldValue="$candidate->total_experience"
-                                fieldPlaceholder="0 for a fresher" />
+                            <x-forms.text fieldId="total_experience" :fieldLabel="__('Experience (years)')" fieldName="total_experience" :fieldValue="$candidate->total_experience"
+                                :fieldPlaceholder="__('0 for a fresher')" />
                         </div>
                         <div class="col-md-3 col-6">
-                            <x-forms.number fieldId="notice_period_days" fieldLabel="Notice Period (days)" fieldName="notice_period_days" :fieldValue="$candidate->notice_period_days" />
+                            <x-forms.number fieldId="notice_period_days" :fieldLabel="__('Notice Period (days)')" fieldName="notice_period_days" :fieldValue="$candidate->notice_period_days" />
                         </div>
                         <div class="col-md-3 col-6">
-                            <x-forms.number fieldId="current_ctc" fieldLabel="Current CTC (per year)" fieldName="current_ctc" :fieldValue="$candidate->current_ctc" />
+                            <x-forms.number fieldId="current_ctc" :fieldLabel="__('Current CTC (per year)')" fieldName="current_ctc" :fieldValue="$candidate->current_ctc" />
                         </div>
                         <div class="col-md-3 col-6">
-                            <x-forms.number fieldId="expected_ctc" fieldLabel="Expected CTC (per year)" fieldName="expected_ctc" :fieldValue="$candidate->expected_ctc" />
+                            <x-forms.number fieldId="expected_ctc" :fieldLabel="__('Expected CTC (per year)')" fieldName="expected_ctc" :fieldValue="$candidate->expected_ctc" />
                         </div>
                     </div>
                 </div>
@@ -340,15 +340,15 @@
                 filled.push(label);
             }
 
-            put('name', [data.first_name, data.middle_name, data.last_name].filter(Boolean).join(' '), 'name');
-            put('email', data.email, 'email');
-            put('mobile', data.mobile ? String(data.mobile).replace(/[^0-9+]/g, '').replace(/^(\+91|0091|0(?=\d{10}$))/, '').replace(/\D/g, '') : null, 'mobile');
-            put('gender', data.gender, 'gender');
-            put('date_of_birth', data.date_of_birth, 'date of birth');
-            put('address', data.address, 'address');
-            put('qualification', data.qualification, 'qualification');
-            put('total_experience', data.total_experience_years, 'experience');
-            put('skills', (data.skills || []).join(', '), 'skills');
+            put('name', [data.first_name, data.middle_name, data.last_name].filter(Boolean).join(' '), @js(__t('Name')));
+            put('email', data.email, @js(__('app.email')));
+            put('mobile', data.mobile ? String(data.mobile).replace(/[^0-9+]/g, '').replace(/^(\+91|0091|0(?=\d{10}$))/, '').replace(/\D/g, '') : null, @js(__t('Mobile')));
+            put('gender', data.gender, @js(__t('Gender')));
+            put('date_of_birth', data.date_of_birth, @js(__t('Date of birth')));
+            put('address', data.address, @js(__t('Address')));
+            put('qualification', data.qualification, @js(__t('Qualification')));
+            put('total_experience', data.total_experience_years, @js(__t('Experience')));
+            put('skills', (data.skills || []).join(', '), @js(__t('Skills')));
 
             var jobs = data.work_experience || [];
             var empty = $('#exp-rows input[name="exp_company[]"]').filter(function () { return this.value; }).length === 0;
@@ -364,18 +364,18 @@
                     row.find('[name="exp_leaving[]"]').val(job.leaving_date || '');
                     $('#exp-rows').append(row);
                 });
-                filled.push(jobs.length + ' job(s)');
+                filled.push(@js(__(':v1 job(s)')).replace(':v1', jobs.length));
 
                 if (!jobs[0].leaving_date) {
-                    put('current_company', jobs[0].company_name, 'current company');
-                    put('current_designation', jobs[0].designation, 'current designation');
+                    put('current_company', jobs[0].company_name, @js(__t('Current company')));
+                    put('current_designation', jobs[0].designation, @js(__t('Current designation')));
                 }
             }
 
             $('#ai_filled').val('1');
             $('#resume-ai-result').html(filled.length
-                ? '<span class="text-success"><i class="fa fa-check-circle mr-1"></i>Read with ' + escapeHtml(provider) + '. Filled: ' + escapeHtml(filled.join(', ')) + '. Please check them.</span>'
-                : '<span class="text-dark-grey">Nothing new to fill from the resume.</span>');
+                ? '<span class="text-success"><i class="fa fa-check-circle mr-1"></i>' + escapeHtml(@js(__('Read with :v1. Filled: :v2. Please check them.')).replace(':v1', provider).replace(':v2', filled.join(', '))) + '</span>'
+                : '<span class="text-dark-grey">' + escapeHtml(@js(__('Nothing new to fill from the resume.'))) + '</span>');
         }
 
         $('#resume-ai').on('click', function () {
@@ -383,7 +383,7 @@
             var button = $(this);
 
             if (!input.files.length) {
-                $('#resume-ai-result').html('<span class="text-danger">Choose the resume PDF first.</span>');
+                $('#resume-ai-result').html('<span class="text-danger">' + escapeHtml(@js(__('Choose the resume PDF first.'))) + '</span>');
                 return;
             }
 
@@ -391,7 +391,7 @@
             data.append('resume_file', input.files[0]);
             data.append('_token', '{{ csrf_token() }}');
             button.prop('disabled', true).find('i').attr('class', 'fa fa-spinner fa-spin mr-1');
-            $('#resume-ai-result').html('<span class="text-lightest">Reading the resume — this can take up to a minute…</span>');
+            $('#resume-ai-result').html('<span class="text-lightest">' + escapeHtml(@js(__('Reading the resume — this can take up to a minute…'))) + '</span>');
 
             $.ajax({
                 url: '{{ route('candidates.ai-preview') }}', type: 'POST', data: data, processData: false, contentType: false,
@@ -401,7 +401,7 @@
                 },
                 error: function (xhr) {
                     var body = xhr.responseJSON || {};
-                    var message = body.message || 'The resume could not be read.';
+                    var message = body.message || @js(__('The resume could not be read.'));
                     if (body.errors) { message = [].concat(body.errors[Object.keys(body.errors)[0]])[0]; }
                     $('#resume-ai-result').html('<span class="text-danger">' + escapeHtml(message) + '</span>');
                 },

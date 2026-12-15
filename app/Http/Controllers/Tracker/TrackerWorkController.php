@@ -98,7 +98,7 @@ class TrackerWorkController extends TrackerBaseController
         $this->blocker = DB::table('task_blockers as b')->leftJoin('users as u', 'u.id', '=', 'b.blocking_user_id')
             ->where('b.task_id', $this->task->id)->where('b.status', 'open')->get(['b.need', 'u.name']);
 
-        return $this->panel('project-tracker.work.form', 'Update — ' . $this->task->heading);
+        return $this->panel('project-tracker.work.form', __('Update') . ' — ' . $this->task->heading);
     }
 
     /** One save: hours on a day, units done so far, the step. */

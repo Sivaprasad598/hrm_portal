@@ -24,7 +24,7 @@
                 <select name="status" class="form-control select-picker">
                     <option value="">{{ __('All') }}</option>
                     @foreach (['draft' => 'Draft', 'issued' => 'Issued', 'overdue' => 'Overdue', 'cancelled' => 'Cancelled'] as $k => $l)
-                        <option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>
+                        <option value="{{ $k }}" @selected(request('status') === $k)>{{ __t($l) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -51,12 +51,13 @@
 
     <div class="d-inline-flex" data-rc-bar>
         <a href="{{ route('invoices.create') }}" class="btn btn-primary"><i class="fa fa-plus mr-1"></i>{{ __('New Invoice') }}</a>
+        <a href="{{ route('finance.items.index') }}" class="btn btn-secondary openRightModal ml-2" title="{{ __('Saved items and services to pick on invoice lines') }}"><i class="fa fa-list-ul mr-1"></i>{{ __('Items') }}</a>
         <a href="{{ route('invoices.settings') }}" class="btn btn-secondary openRightModal ml-2" title="{{ __('GSTIN, numbering, bank details') }}"><i class="fa fa-cog"></i></a>
     </div>
 
     {{-- The year --}}
     <div class="iv-tiles">
-        <div class="iv-tile"><span>{{ __('Invoiced · :v1', ['v1' => $fy === 'all' ? 'all years' : 'FY 20' . $fy]) }}</span><b>{{ $money($summary['invoiced']) }}</b><small>{{ $summary['count'] }} {{ \Illuminate\Support\Str::plural('invoice', $summary['count']) }} {{ __('issued') }}</small></div>
+        <div class="iv-tile"><span>{{ __('Invoiced · :v1', ['v1' => $fy === 'all' ? __('all years') : 'FY 20' . $fy]) }}</span><b>{{ $money($summary['invoiced']) }}</b><small>{{ $summary['count'] }} {{ __t(\Illuminate\Support\Str::plural('invoice', $summary['count'])) }} {{ __('issued') }}</small></div>
         <div class="iv-tile"><span>{{ __('GST on them') }}</span><b>{{ $money($summary['tax']) }}</b><small>{{ __('CGST + SGST + IGST') }}</small></div>
         <div class="iv-tile {{ $summary['overdue'] > 0 ? 'is-bad' : '' }}"><span>{{ __('Overdue') }}</span><b>{{ $money($summary['overdue']) }}</b><small>{{ __(':v1 past the due date', ['v1' => $summary['overdue_count']]) }}</small></div>
         <div class="iv-tile"><span>{{ __('Drafts') }}</span><b>{{ $summary['drafts'] }}</b><small>{{ __('not issued yet') }}</small></div>
@@ -83,17 +84,17 @@
                         @endphp
                         <tr class="{{ $inv->status === 'canceled' ? 'is-off' : '' }}">
                             <td>
-                                <a href="{{ route('invoices.show', $inv->id) }}" class="iv-no">{{ $inv->status === 'draft' ? 'Draft' : $inv->invoice_number }}</a>
-                                <small>{{ $inv->d['title'] ?? 'Tax Invoice' }}{{ $inv->project_name ? ' · ' . $inv->project_name : '' }}</small>
+                                <a href="{{ route('invoices.show', $inv->id) }}" class="iv-no">{{ $inv->status === 'draft' ? __('Draft') : $inv->invoice_number }}</a>
+                                <small>{{ __t($inv->d['title'] ?? 'Tax Invoice') }}{{ $inv->project_name ? ' · ' . $inv->project_name : '' }}</small>
                             </td>
                             <td>
                                 <b class="iv-client">{{ $inv->d['bill_to']['name'] ?? '—' }}</b>
-                                <small>{{ ($inv->d['bill_to']['gstin'] ?? '') ?: 'Unregistered' }} · {{ $states[$inv->place_of_supply] ?? '' }}</small>
+                                <small>{{ ($inv->d['bill_to']['gstin'] ?? '') ?: __('Unregistered') }} · {{ $states[$inv->place_of_supply] ?? '' }}</small>
                             </td>
-                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($inv->issue_date)->format('d M Y') }}</td>
-                            <td class="text-nowrap {{ $overdue ? 'text-danger' : '' }}">{{ \Carbon\Carbon::parse($inv->due_date)->format('d M Y') }}</td>
+                            <td class="text-nowrap">{{ \Carbon\Carbon::parse($inv->issue_date)->translatedFormat('d M Y') }}</td>
+                            <td class="text-nowrap {{ $overdue ? 'text-danger' : '' }}">{{ \Carbon\Carbon::parse($inv->due_date)->translatedFormat('d M Y') }}</td>
                             <td class="text-right">{{ $money($inv->sub_total) }}</td>
-                            <td class="text-right">{{ $money($inv->cgst + $inv->sgst + $inv->igst) }}<small>{{ $inv->supply_type === 'inter' ? 'IGST' : 'CGST+SGST' }}</small></td>
+                            <td class="text-right">{{ $money($inv->cgst + $inv->sgst + $inv->igst) }}<small>{{ $inv->supply_type === 'inter' ? 'IGST' : __('CGST+SGST') }}</small></td>
                             <td class="text-right"><b>{{ $money($inv->total) }}</b>@if ($inv->status === 'partial')<small>{{ $money($inv->due_amount) }} {{ __('owed') }}</small>@endif</td>
                             <td><span class="iv-pill iv-pill--{{ $tone }}">{{ $label }}</span></td>
                             <td class="text-right text-nowrap">
@@ -106,7 +107,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="p-4"><x-cards.no-record icon="file-invoice" message="{{ request()->anyFilled(['status', 'client', 'project', 'search']) ? 'No invoices match.' : 'No invoices yet. Make the first one with New Invoice.' }}" /></td></tr>
+                        <tr><td colspan="9" class="p-4"><x-cards.no-record icon="file-invoice" message="{{ request()->anyFilled(['status', 'client', 'project', 'search']) ? __('No invoices match.') : __('No invoices yet. Make the first one with New Invoice.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

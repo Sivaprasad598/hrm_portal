@@ -29,7 +29,7 @@
     {{-- approval (AC-5.12) --}}
     @if ($q->status === 'pending_approval')
         <div class="op-banner is-pending"><i class="fa fa-hourglass-half"></i>
-            <span><b>{{ __('Waiting for :v1', ['v1' => $approvalRows->where('status', 'pending')->map($roleName)->implode(', ')]) }}</b>{{ $approvalRows->count() > 1 ? ' (level ' . ($approvalRows->firstWhere('status', 'pending')->level ?? '') . ' of ' . $approvalRows->count() . ')' : '' }}: {{ $q->approval_reasons }}</span>
+            <span><b>{{ __('Waiting for :v1', ['v1' => $approvalRows->where('status', 'pending')->map($roleName)->implode(', ')]) }}</b>{{ $approvalRows->count() > 1 ? ' (' . __('level') . ' ' . ($approvalRows->firstWhere('status', 'pending')->level ?? '') . ' of ' . $approvalRows->count() . ')' : '' }}: {{ $q->approval_reasons }}</span>
             @if ($myApproval)
                 <span class="ml-auto d-inline-flex" style="gap: 8px">
                     <button type="button" class="btn btn-success btn-sm" id="qt-approve"><i class="fa fa-check mr-1"></i>{{ __('Approve') }}</button>
@@ -40,8 +40,8 @@
     @elseif ($q->status === 'rejected')
         <div class="op-banner is-rejected"><i class="fa fa-times-circle"></i><span>{{ __('Rejected: :v1', ['v1' => $q->approval_comments]) }}</span></div>
     @elseif ($q->approved_at && in_array($q->status, ['approved', 'sent', 'accepted'], true))
-        <div class="op-banner is-approved"><i class="fa fa-check-circle"></i><span>Approved {{ \Carbon\Carbon::parse($q->approved_at)->timezone($tz)->format('d M Y') }}
-            by {{ DB::table('users')->where('id', $q->approved_by)->value('name') }}{{ $q->approval_comments ? ' · ' . $q->approval_comments : '' }}{{ $q->sent_at ? ' · sent ' . \Carbon\Carbon::parse($q->sent_at)->format($fmt) : '' }}</span></div>
+        <div class="op-banner is-approved"><i class="fa fa-check-circle"></i><span>Approved {{ \Carbon\Carbon::parse($q->approved_at)->timezone($tz)->translatedFormat('d M Y') }}
+            by {{ DB::table('users')->where('id', $q->approved_by)->value('name') }}{{ $q->approval_comments ? ' · ' . $q->approval_comments : '' }}{{ $q->sent_at ? ' · ' . __('sent') . ' ' . \Carbon\Carbon::parse($q->sent_at)->translatedFormat($fmt) : '' }}</span></div>
     @endif
     @if ($q->status === 'draft' && $submitProblems)
         <div class="op-banner is-warn"><i class="fa fa-lock"></i><span>{{ __('Before it can be submitted: :v1', ['v1' => implode(' ', $submitProblems)]) }}</span></div>
@@ -50,7 +50,7 @@
     @if ($canAct && $q->is_latest)
         <div class="d-flex flex-wrap mb-3" style="gap: 8px">
             @if ($q->status === 'draft')
-                <button type="button" class="btn btn-primary btn-sm" onclick="opPost('{{ route('crm.quotes.submit', $q->id) }}')" @disabled($submitProblems)><i class="fa fa-paper-plane mr-1"></i>{{ __('Submit:v1', ['v1' => $reasons ? ' for approval' : '']) }}</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="opPost('{{ route('crm.quotes.submit', $q->id) }}')" @disabled($submitProblems)><i class="fa fa-paper-plane mr-1"></i>{{ __('Submit:v1', ['v1' => $reasons ? ' ' . __('for approval') : '']) }}</button>
                 <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.quotes.destroy', $q->id) }}', 'Remove the draft {{ $q->number }}?', '{{ route('crm.opportunities.show', $o->id) }}?tab=quotes')">{{ __('Remove draft') }}</button>
             @endif
             @if ($q->status === 'approved')
@@ -72,7 +72,7 @@
             <tbody>
                 @foreach ($lines as $l)
                     <tr><td class="f-w-500">{{ $l->service }}@if ($l->description)<div class="crm-muted" style="white-space: pre-line">{{ $l->description }}</div>@endif</td>
-                        <td>{{ $l->sac }}</td><td class="text-right">{{ rtrim(rtrim(number_format((float) $l->qty, 3), '0'), '.') }}</td><td>{{ Options::label('unit', $l->unit) }}</td>
+                        <td>{{ $l->sac }}</td><td class="text-right">{{ rtrim(rtrim(number_format((float) $l->qty, 3), '0'), '.') }}</td><td>{{ Options::show('unit', $l->unit) }}</td>
                         <td class="text-right text-nowrap">{{ number_format((float) $l->rate, 2) }}</td><td class="text-right text-nowrap">{{ number_format((float) $l->amount, 2) }}</td></tr>
                 @endforeach
             </tbody>
@@ -80,13 +80,13 @@
     </div>
     <div class="row mt-3">
         <div class="col-md-6">
-            {!! $kv(['Valid until' => $q->validity_date ? \Carbon\Carbon::parse($q->validity_date)->format($fmt) : null, 'Payment terms' => Options::label('payment_terms', $q->payment_terms),
-                'Delivery terms' => $q->delivery_terms, 'Place of supply' => $q->supply_type === 'export' ? 'Export (LUT ' . $q->lut_reference . ')' : $q->place_of_supply,
-                'Decision' => $q->decision_date ? Quotes::label($q->status) . ' on ' . \Carbon\Carbon::parse($q->decision_date)->format($fmt) : null]) !!}
+            {!! $kv(['Valid until' => $q->validity_date ? \Carbon\Carbon::parse($q->validity_date)->translatedFormat($fmt) : null, 'Payment terms' => Options::show('payment_terms', $q->payment_terms),
+                'Delivery terms' => $q->delivery_terms, 'Place of supply' => $q->supply_type === 'export' ? __('Export (LUT :v1)', ['v1' => $q->lut_reference]) : $q->place_of_supply,
+                'Decision' => $q->decision_date ? __t(Quotes::label($q->status)) . ' · ' . \Carbon\Carbon::parse($q->decision_date)->translatedFormat($fmt) : null]) !!}
             @if ($margins)
                 <div class="qt-margin mt-3">
                     {!! $kv(['Internal cost' => $q->cost_internal !== null ? $m($q->cost_internal) : '--', 'Outsourcing cost' => $q->cost_outsource !== null ? $m($q->cost_outsource) : null,
-                        'Margin (before tax)' => $q->margin_pct !== null ? $pct($q->margin_pct) : '--', 'Approval needed for' => $reasons ? implode('; ', $reasons) : 'Nothing - within the limits']) !!}
+                        'Margin (before tax)' => $q->margin_pct !== null ? $pct($q->margin_pct) : '--', 'Approval needed for' => $reasons ? implode('; ', array_map('__m', $reasons)) : __('Nothing - within the limits')]) !!}
                 </div>
             @endif
         </div>
@@ -113,7 +113,7 @@
         <ul class="crm-timeline">
             @foreach ($versions as $v)
                 <li><span class="crm-dot"></span>
-                    <div class="crm-when">{{ \Carbon\Carbon::parse($v->created_at)->timezone($tz)->format('d M Y') }} · {{ __t(Quotes::label($v->status)) }} · {{ $v->currency }} {{ number_format((float) $v->total, 2) }}</div>
+                    <div class="crm-when">{{ \Carbon\Carbon::parse($v->created_at)->timezone($tz)->translatedFormat('d M Y') }} · {{ __t(Quotes::label($v->status)) }} · {{ $v->currency }} {{ number_format((float) $v->total, 2) }}</div>
                     <div class="crm-what">@if ((int) $v->id === (int) $q->id)<b>{{ $v->number }}</b>@else<a href="{{ route('crm.quotes.show', $v->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $v->number }}</a>@endif
                         {{ $v->revision_reason ? ' · ' . $v->revision_reason : '' }}</div></li>
             @endforeach
@@ -132,18 +132,18 @@
             Swal.fire($.extend({ showCancelButton: true, customClass: { confirmButton: 'btn btn-primary mr-3', cancelButton: 'btn btn-secondary' }, buttonsStyling: false }, opts))
                 .then(function (res) { if (res.isConfirmed) { then(res.value); } });
         };
-        $('#qt-approve').on('click', function () { ask({ title: 'Approve {{ $q->number }}?', input: 'text', inputPlaceholder: 'Comment (optional)', confirmButtonText: 'Approve' },
+        $('#qt-approve').on('click', function () { ask({ title: {!! json_encode(__('Approve :v1?', ['v1' => $q->number])) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('Comment (optional)')) !!}, confirmButtonText: {!! json_encode(__('Approve')) !!} },
             function (v) { opPost('{{ route('crm.quotes.decide', $q->id) }}', { decision: 'approve', comment: v || '' }); }); });
-        $('#qt-reject').on('click', function () { ask({ title: 'Reject {{ $q->number }}', input: 'text', inputPlaceholder: 'Why? The preparer sees this.', confirmButtonText: 'Reject',
+        $('#qt-reject').on('click', function () { ask({ title: {!! json_encode(__('Reject :v1', ['v1' => $q->number])) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('Why? The preparer sees this.')) !!}, confirmButtonText: {!! json_encode(__('Reject')) !!},
             preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Give the reason'); return false; } return v; } },
             function (v) { opPost('{{ route('crm.quotes.decide', $q->id) }}', { decision: 'reject', comment: v }); }); });
-        $('#qt-sent').on('click', function () { ask({ title: 'Sent to the client on', input: 'date', inputValue: '{{ now($tz)->toDateString() }}', confirmButtonText: 'Mark as sent' },
+        $('#qt-sent').on('click', function () { ask({ title: {!! json_encode(__('Sent to the client on')) !!}, input: 'date', inputValue: '{{ now($tz)->toDateString() }}', confirmButtonText: {!! json_encode(__('Mark as sent')) !!} },
             function (v) { opPost('{{ route('crm.quotes.sent', $q->id) }}', { date: v }); }); });
         $('.qt-outcome').on('click', function () { var o = $(this).data('v');
-            ask({ title: o === 'accepted' ? 'The client accepted' : 'The client declined', input: 'text', inputPlaceholder: 'Note (optional)', confirmButtonText: 'Save' },
+            ask({ title: o === 'accepted' ? {!! json_encode(__('The client accepted')) !!} : {!! json_encode(__('The client declined')) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('Note (optional)')) !!}, confirmButtonText: {!! json_encode(__('Save')) !!} },
                 function (v) { opPost('{{ route('crm.quotes.outcome', $q->id) }}', { outcome: o, note: v || '' }); }); });
-        $('#qt-revise').on('click', function () { ask({ title: 'Revise {{ $q->number }}', text: 'A new version is made from it; this one becomes read-only.', input: 'textarea',
-            inputPlaceholder: 'Reason for the revision (e.g. client asked for a 5% lower price)', confirmButtonText: 'Make the new version',
+        $('#qt-revise').on('click', function () { ask({ title: {!! json_encode(__('Revise :v1', ['v1' => $q->number])) !!}, text: {!! json_encode(__('A new version is made from it; this one becomes read-only.')) !!}, input: 'textarea',
+            inputPlaceholder: {!! json_encode(__('Reason for the revision (e.g. client asked for a 5% lower price)')) !!}, confirmButtonText: {!! json_encode(__('Make the new version')) !!},
             preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Give the reason'); return false; } return v; } },
             function (v) { opPost('{{ route('crm.quotes.revise', $q->id) }}', { reason: v }); }); });
     });

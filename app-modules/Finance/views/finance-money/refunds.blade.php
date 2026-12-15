@@ -28,8 +28,8 @@
     </div>
 
     <div class="iv-tiles" style="grid-template-columns:repeat(3,1fr)">
-        <div class="iv-tile"><span>{{ __('Refunded · :v1', ['v1' => $years[$fyKey] ?? 'FY']) }}</span><b>{{ $money($summary['refunded']) }}</b><small>{{ $summary['count'] }} {{ \Illuminate\Support\Str::plural('voucher', $summary['count']) }}</small></div>
-        <div class="iv-tile {{ $summary['owed'] > 0 ? 'is-warn' : '' }}"><span>{{ __('Owed back to clients') }}</span><b>{{ $money($summary['owed']) }}</b><small>on {{ $owed->count() }} {{ \Illuminate\Support\Str::plural('invoice', $owed->count()) }}</small></div>
+        <div class="iv-tile"><span>{{ __('Refunded · :v1', ['v1' => $years[$fyKey] ?? 'FY']) }}</span><b>{{ $money($summary['refunded']) }}</b><small>{{ $summary['count'] }} {{ __t(\Illuminate\Support\Str::plural('voucher', $summary['count'])) }}</small></div>
+        <div class="iv-tile {{ $summary['owed'] > 0 ? 'is-warn' : '' }}"><span>{{ __('Owed back to clients') }}</span><b>{{ $money($summary['owed']) }}</b><small>{{ __('on :v1', ['v1' => $owed->count() . ' ' . __t(\Illuminate\Support\Str::plural('invoice', $owed->count()))]) }}</small></div>
         <div class="iv-tile"><span>{{ __('How it works') }}</span><b style="font-size:14px;white-space:normal;font-weight:500">{{ __('Credit note on a paid invoice → refund the difference') }}</b></div>
     </div>
 
@@ -56,16 +56,16 @@
                     @forelse ($refunds as $r)
                         <tr class="{{ $r->status === 'issued' ? '' : 'is-off' }}">
                             <td><a href="{{ route('finance.refunds.show', $r->id) }}" class="iv-no openRightModal">{{ $r->number }}</a>
-                                <small>{{ \Carbon\Carbon::parse($r->refund_date)->format('d M Y') }}{{ $r->status === 'issued' ? '' : ' · cancelled' }}</small></td>
+                                <small>{{ \Carbon\Carbon::parse($r->refund_date)->translatedFormat('d M Y') }}{{ $r->status === 'issued' ? '' : ' · ' . __('cancelled') }}</small></td>
                             <td><b>{{ $r->client }}</b>@if ($r->reason)<small>{{ \Illuminate\Support\Str::limit($r->reason, 60) }}</small>@endif</td>
                             <td><a href="{{ route('invoices.show', $r->invoice_id) }}">{{ $r->invoice_number }}</a></td>
-                            <td>{{ Receivables::MODES[$r->mode] ?? $r->mode }}@if ($r->reference)<small>{{ $r->reference }}</small>@endif</td>
+                            <td>{{ __t(Receivables::MODES[$r->mode] ?? $r->mode) }}@if ($r->reference)<small>{{ $r->reference }}</small>@endif</td>
                             <td class="text-right"><b>{{ $money($r->amount) }}</b></td>
                             <td class="text-right text-nowrap"><a href="{{ route('finance.refunds.download', $r->id) }}" class="iv-icon" title="PDF"><i class="fa fa-file-pdf"></i></a>
                                 <a href="{{ route('finance.refunds.show', $r->id) }}" class="iv-icon openRightModal" title="{{ __('Open') }}"><i class="fa fa-chevron-right"></i></a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="p-4"><x-cards.no-record icon="undo" message="{{ $filtering ? 'No refunds match.' : 'No refunds this year.' }}" /></td></tr>
+                        <tr><td colspan="6" class="p-4"><x-cards.no-record icon="undo" message="{{ $filtering ? __('No refunds match.') : __('No refunds this year.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>

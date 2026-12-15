@@ -27,7 +27,7 @@
         <div>
             <label class="f-13 text-dark-grey mb-1 d-block">{{ __('Period') }}</label>
             <select name="period" class="form-control" style="min-width: 180px" onchange="this.value === 'custom' ? $('#eg-custom').css('display', 'flex') : PageSwap.submit(this.form)">
-                @foreach ($periods as $k => $v)<option value="{{ $k }}" @selected($period === $k)>{{ $v }}</option>@endforeach
+                @foreach ($periods as $k => $v)<option value="{{ $k }}" @selected($period === $k)>{{ __t($v) }}</option>@endforeach
             </select>
         </div>
         <div id="eg-custom" class="align-items-end" style="gap: 8px; display: {{ $period === 'custom' ? 'flex' : 'none' }}">
@@ -44,7 +44,7 @@
                 </select>
             </div>
         @endif
-        <div class="crm-muted ml-auto pb-2">{{ $from->format('d M Y') }} - {{ $to->format('d M Y') }}{{ $scope === 'owned' ? ' · your own figures' : '' }}</div>
+        <div class="crm-muted ml-auto pb-2">{{ $from->translatedFormat('d M Y') }} - {{ $to->translatedFormat('d M Y') }}{{ $scope === 'owned' ? ' · ' . __('your own figures') : '' }}</div>
     </form>
 
     @if ($tab === 'tenders')
@@ -75,7 +75,7 @@
                     @php $tmax = max(1, collect($trend)->max('leads')); @endphp
                     <div class="eg-cols">
                         @foreach ($trend as $t)
-                            <div title="{{ $t['leads'] }} added, {{ $t['qualified'] }} qualified">
+                            <div title="{{ __(':v1 added, :v2 qualified', ['v1' => $t['leads'], 'v2' => $t['qualified']]) }}">
                                 <b class="text-dark">{{ $t['leads'] }}</b>
                                 <div class="c"><i style="height: {{ round(($t['leads'] - $t['qualified']) / $tmax * 100) }}%"></i><i class="q" style="height: {{ round($t['qualified'] / $tmax * 100) }}%"></i></div>
                                 <span>{{ __t($t['label']) }}</span>
@@ -119,13 +119,13 @@
     @if ($tab === 'sources')
         <div class="crm-chips">
             @foreach (['source' => 'Source', 'procurement_type' => 'Procurement type', 'service_line' => 'Service line', 'campaign' => 'Campaign', 'utm_source' => 'Website ad source'] as $k => $v)
-                <a href="{{ $url(['by' => $k]) }}" class="crm-chip {{ $by === $k ? 'is-active' : '' }}">{{ $v }}</a>
+                <a href="{{ $url(['by' => $k]) }}" class="crm-chip {{ $by === $k ? 'is-active' : '' }}">{{ __t($v) }}</a>
             @endforeach
         </div>
         <div class="crm-card rc-list-card">
             <div class="table-responsive">
                 <table class="crm-table">
-                    <thead><tr><th>{{ ['source' => 'Source', 'procurement_type' => 'Procurement type', 'service_line' => 'Service line', 'campaign' => 'Campaign', 'utm_source' => 'Ad source'][$by] }}</th>
+                    <thead><tr><th>{{ __t(['source' => 'Source', 'procurement_type' => 'Procurement type', 'service_line' => 'Service line', 'campaign' => 'Campaign', 'utm_source' => 'Ad source'][$by]) }}</th>
                         <th class="text-right">{{ __('Leads') }}</th><th class="text-right">{{ __('Qualified') }}</th><th>{{ __('Qualified rate') }}</th><th class="text-right">{{ __('Converted') }}</th><th class="text-right">{{ __('Converted value') }}</th>
                         <th class="text-right">{{ __('Disqualified') }}</th><th class="text-right">{{ __('Avg fit') }}</th></tr></thead>
                     <tbody>

@@ -14,7 +14,7 @@
                         It is only drawn here (no editing), and nothing is sent outside.</div>
                     <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Files') }}<sup>*</sup></label>
                         <input type="file" name="files[]" id="ws-layer-files" class="form-control" multiple accept=".geojson,.json,.kml,.kmz,.zip,.shp,.dbf,.prj,.cpg,.shx"></div>
-                    <x-forms.text fieldId="ws_layer_name" fieldLabel="Name" fieldName="name" fieldPlaceholder="Taken from the file when left empty" />
+                    <x-forms.text fieldId="ws_layer_name" :fieldLabel="__('Name')" fieldName="name" :fieldPlaceholder="__('Taken from the file when left empty')" />
                 </div>
                 <x-form-actions>
                     <x-forms.button-primary id="ws-layer-save" class="mr-3" icon="check">{{ __('Add') }}</x-forms.button-primary>

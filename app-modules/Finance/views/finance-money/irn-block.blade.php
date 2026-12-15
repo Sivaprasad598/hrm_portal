@@ -9,7 +9,7 @@
                 <table class="kv">
                     <tr><td class="k" style="width:22%">IRN</td><td style="word-break:break-all;font-family:'DejaVu Sans Mono',monospace;font-size:9px">{{ $irn['irn'] }}</td></tr>
                     <tr><td class="k">Ack. no.</td><td><b>{{ $irn['ack_no'] }}</b></td></tr>
-                    <tr><td class="k">Ack. date</td><td>{{ $irn['ack_date']?->format('d M Y, H:i') }}</td></tr>
+                    <tr><td class="k">Ack. date</td><td>{{ $irn['ack_date']?->translatedFormat('d M Y, H:i') }}</td></tr>
                 </table>
             </td>
             @if ($qrImg)
