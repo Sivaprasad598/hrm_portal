@@ -8,7 +8,6 @@ use App\Notifications\RecruitOfferMail;
 use App\Notifications\RecruitOfferReplyNotice;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use RuntimeException;
 
@@ -69,7 +68,7 @@ class OfferReply
         }
 
         $mail = new RecruitOfferMail($offer, self::link($offer));
-        Notification::route('mail', [$candidate->email => $candidate->name])->notify($mail);
+        CandidateMailer::send($offer->company_id, $candidate->email, $candidate->name, $mail);
 
         $offer->emailed_at = now();
         $offer->save();

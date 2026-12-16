@@ -236,6 +236,9 @@ $answer = json_decode(curl_exec($ch), true);   // ['status' => 'success', 'refer
         </x-form>
     </div>
 
+    {{-- Form links: the mailbox they are emailed from (app-modules/RecruitPlus) --}}
+    @includeIf('recruitplus::form-links.settings')
+
     {{-- Careers page (app-modules/RecruitPlus) --}}
     @includeIf('recruitplus::careers-settings')
 

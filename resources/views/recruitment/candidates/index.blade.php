@@ -55,6 +55,7 @@
 
     @if ($canManage)
         <a href="{{ route('candidates.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-user-plus mr-1"></i>{{ __('Add Candidate') }}</a>
+        @includeIf('recruitplus::form-links.button')
         @includeIf('recruitplus::import-button')
     @endif
 

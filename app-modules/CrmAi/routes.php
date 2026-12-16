@@ -24,6 +24,7 @@ Route::middleware(['web', 'auth'])->prefix('account/crm/ai')->name('crm-ai.')->g
     Route::post('inbox/{id}/ignore', [DeskController::class, 'ignore'])->whereNumber('id')->name('inbox.ignore');
     Route::post('inbox/{id}/restore', [DeskController::class, 'restore'])->whereNumber('id')->name('inbox.restore');
     Route::post('inbox/fetch', [DeskController::class, 'fetch'])->middleware('throttle:6,1')->name('inbox.fetch');
+    Route::post('mail-log/run', [CrmAiController::class, 'runMailLog'])->middleware('throttle:6,1')->name('mail-log.run');
     Route::post('inbox/test', [DeskController::class, 'testMail'])->middleware('throttle:6,1')->name('inbox.test');
     Route::post('review', [DeskController::class, 'review'])->middleware('throttle:10,1')->name('review');
     Route::get('quote/{opportunity}/rates', [DeskController::class, 'rates'])->whereNumber('opportunity')->name('quote.rates');

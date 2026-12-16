@@ -15,6 +15,7 @@
 
     <a href="{{ route('whatsapp-leads.sample') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-flask mr-1"></i>{{ __t('Try a sample') }}</a>
     <a href="{{ route('whatsapp-leads.settings') }}" class="btn btn-secondary rounded f-14 openRightModal"><i class="fa fa-cog mr-1"></i>{{ __t('WhatsApp connection') }}</a>
+    <a href="{{ route('whatsapp-chat.settings') }}" class="btn btn-secondary rounded f-14 openRightModal"><i class="fa fa-comments mr-1"></i>{{ __('Client messages') }}</a>
 
     <form method="GET" action="{{ route('whatsapp-leads.index') }}" id="wa-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
         @if ($status)<input type="hidden" name="status" value="{{ $status }}">@endif

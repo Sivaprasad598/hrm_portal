@@ -138,6 +138,8 @@ class CrmAiController extends CrmBaseController
         $this->staleDays = (int) CrmSettings::get('ai.stale_days', 14);
         $this->profile = (string) CrmSettings::get('ai.company_profile', '');
         $this->mail = \AppModules\CrmAi\Services\Inbox::settings();
+        $this->mailMs = \AppModules\CrmAi\Services\InboxMicrosoft::settings() + ['on' => \AppModules\CrmAi\Services\InboxMicrosoft::on()];
+        $this->mailLog = \AppModules\CrmAi\Services\MailLog::settings();
         $since = now()->subDays(30);
         $calls = DB::table('crm_ai_calls')->where('crm_ai_calls.company_id', company()->id)->where('crm_ai_calls.created_at', '>=', $since);
         $this->byHelper = (clone $calls)->selectRaw('helper, count(*) as n, sum(ok = 0) as failed, sum(input_tokens) as tin, sum(output_tokens) as tout')->groupBy('helper')->get()->keyBy('helper');
@@ -146,6 +148,22 @@ class CrmAiController extends CrmBaseController
         $this->aiErrors = (clone $calls)->where('ok', 0)->orderByDesc('crm_ai_calls.id')->limit(5)->get(['helper', 'error', 'created_at']);
 
         return view('crmai::settings', $this->data);
+    }
+
+    /** Save the client e-mails now, instead of waiting for the next 15 minutes. */
+    public function runMailLog()
+    {
+        abort_403(!CrmAccess::canManageSettings());
+        if (!\AppModules\CrmAi\Services\MailLog::ready()) {
+            return Reply::error(__('Switch it on and save the mailbox first.'));
+        }
+        try {
+            \AppModules\CrmAi\Services\MailLog::run();
+        } catch (\Throwable $e) {
+            return Reply::error($e->getMessage());
+        }
+
+        return Reply::success(\AppModules\CrmAi\Services\MailLog::settings()['last_result']);
     }
 
     public function saveSettings(Request $request)
@@ -169,7 +187,19 @@ class CrmAiController extends CrmBaseController
         if ($host !== '' && !preg_match('/^[a-z0-9.-]+$/i', $host)) {
             $errors['mail_host'] = __('Give the server name, e.g. imap.gmail.com.');
         }
-        if ($mailOn && ($host === '' || trim((string) $request->mail_username) === '' || ($request->mail_password === null && (string) CrmSettings::get('ai.mail.password', '') === ''))) {
+        $microsoft = $request->mail_provider === 'microsoft';
+        [$msValues, $msErrors] = \AppModules\CrmAi\Services\InboxMicrosoft::input($request, ($mailOn || $request->boolean('mail_log_on')) && $microsoft);
+        if ($microsoft) {
+            $errors += $msErrors;
+            if ($mailOn && !filter_var(trim((string) $request->mail_username), FILTER_VALIDATE_EMAIL)) {
+                $errors['mail_username'] = __('Enter the mailbox address.');
+            }
+        }
+        // saving client e-mails uses the same mailbox, also when enquiries are not read from it
+        [$logValues, $logErrors] = \AppModules\CrmAi\Services\MailLog::input($request, $microsoft);
+        $errors += $logErrors;
+        $mailOn = $mailOn || $request->boolean('mail_log_on');
+        if ($mailOn && !$microsoft && ($host === '' || trim((string) $request->mail_username) === '' || ($request->mail_password === null && (string) CrmSettings::get('ai.mail.password', '') === ''))) {
             $errors['mail_host'] = __('To read the mailbox, give the server, the mailbox and its password.');
         }
         if ($errors) {
@@ -177,17 +207,21 @@ class CrmAiController extends CrmBaseController
         }
         $values = ['ai.daily_limit' => (string) $limit, 'ai.nightly_max' => (string) $nightly, 'ai.stale_days' => (string) $stale,
             'ai.company_profile' => mb_substr(trim((string) $request->company_profile), 0, 4000),
-            'ai.mail.on' => $mailOn ? '1' : '0', 'ai.mail.host' => $host, 'ai.mail.port' => (string) max(1, min(65535, (int) $request->mail_port ?: 993)),
+            'ai.mail.on' => $request->boolean('mail_on') ? '1' : '0', 'ai.mail.host' => $host, 'ai.mail.port' => (string) max(1, min(65535, (int) $request->mail_port ?: 993)),
             'ai.mail.encryption' => in_array($request->mail_encryption, ['ssl', 'tls', 'starttls', 'notls'], true) ? $request->mail_encryption : 'ssl',
             'ai.mail.folder' => mb_substr(trim((string) $request->mail_folder) ?: 'INBOX', 0, 120), 'ai.mail.username' => mb_substr(trim((string) $request->mail_username), 0, 191),
             'ai.mail.lookback' => (string) max(1, min(30, (int) $request->mail_lookback ?: 3)), 'ai.mail.ignore' => mb_substr(trim((string) $request->mail_ignore), 0, 1000)];
         if (trim((string) $request->mail_password) !== '') {
             $values['ai.mail.password'] = \Illuminate\Support\Facades\Crypt::encryptString((string) $request->mail_password);
         }
+        $values['ai.mail.provider'] = $microsoft ? 'microsoft' : 'imap';
+        if ($microsoft) {
+            $values += $msValues;
+        }
         foreach (array_keys(Ai::HELPERS) as $k) {
             $values['ai.' . $k] = $request->boolean('on_' . $k) ? '1' : '0';
         }
-        CrmSettings::put($values);
+        CrmSettings::put($values + $logValues);
 
         return Reply::success(__('Saved.'));
     }

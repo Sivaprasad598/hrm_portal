@@ -30,6 +30,7 @@ class RecruitSetting extends Model
         'mail_require_attachment' => 'boolean',
         'api_enabled' => 'boolean',
         'ai_autofill' => 'boolean',
+        'ms_send_enabled' => 'boolean',
         'careers_enabled' => 'boolean',
         'careers_show_salary' => 'boolean',
         'mail_last_fetched_at' => 'datetime',

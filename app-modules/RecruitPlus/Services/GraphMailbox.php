@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Http;
 /**
  * Reads one Microsoft 365 mailbox through Microsoft Graph. Microsoft 365 takes no passwords for reading mail, so the
  * portal signs in as an app the company's admin registered (tenant ID, client ID, client secret; permission Mail.Read).
- * Only reads (GET): nothing is marked read, moved or deleted. Errors come in plain words and never hold the secret.
+ * Reading only looks (GET): nothing is marked read, moved or deleted. send() emails from the mailbox (permission
+ * Mail.Send; the form links). Errors come in plain words and never hold the secret.
  */
 class GraphMailbox
 {
@@ -36,6 +37,10 @@ class GraphMailbox
             array_shift($parts);
             $inbox = $this->get($this->box('mailFolders/inbox'), ['$select' => 'id,displayName']);
             $folder = ['id' => $inbox['id'], 'name' => $inbox['displayName'] ?? 'Inbox'];
+        } elseif (strcasecmp($parts[0], 'sent items') === 0) {
+            array_shift($parts);   // called differently in other languages
+            $sent = $this->get($this->box('mailFolders/sentitems'), ['$select' => 'id,displayName']);
+            $folder = ['id' => $sent['id'], 'name' => $sent['displayName'] ?? 'Sent Items'];
         } else {
             $name = array_shift($parts);
             // Beside the inbox, or inside it (where people usually make their folders)
@@ -60,13 +65,13 @@ class GraphMailbox
     /**
      * The emails since then, oldest first, page by page as they are asked for; text and files come with read().
      *
-     * @return \Generator<array{id: string, external_id: string, from_email: string, from_name: string, subject: string, received_at: Carbon}>
+     * @return \Generator<array{id: string, external_id: string, from_email: string, from_name: string, to: string[], subject: string, received_at: Carbon}>
      */
     public function messages(string $folderId, \DateTimeInterface $since): \Generator
     {
         $url = $this->box('mailFolders/' . rawurlencode($folderId) . '/messages');
         $query = ['$filter' => $this->since($since), '$orderby' => 'receivedDateTime asc', '$top' => self::PAGE,
-            '$select' => 'id,internetMessageId,subject,from,receivedDateTime'];
+            '$select' => 'id,internetMessageId,subject,from,toRecipients,ccRecipients,receivedDateTime'];
 
         while ($url) {
             $page = $this->get($url, $query);
@@ -77,6 +82,7 @@ class GraphMailbox
                     'external_id' => mb_substr(trim((string) ($m['internetMessageId'] ?? ''), " <>\t\n") ?: 'graph-' . sha1($m['id']), 0, 191),
                     'from_email' => strtolower(trim((string) ($m['from']['emailAddress']['address'] ?? ''))),
                     'from_name' => trim((string) ($m['from']['emailAddress']['name'] ?? '')),
+                    'to' => array_map(fn ($r) => strtolower(trim((string) ($r['emailAddress']['address'] ?? ''))), array_merge($m['toRecipients'] ?? [], $m['ccRecipients'] ?? [])),
                     'subject' => trim((string) ($m['subject'] ?? '')),
                     'received_at' => Carbon::parse($m['receivedDateTime'] ?? 'now')->setTimezone(config('app.timezone')),
                 ];
@@ -94,7 +100,7 @@ class GraphMailbox
     }
 
     /** The text and the files of one email; null when it is gone (moved or deleted meanwhile). @return array{body: string, attachments: array}|null */
-    public function read(string $id): ?array
+    public function read(string $id, bool $withFiles = true): ?array
     {
         $at = $this->box('messages/' . rawurlencode($id));
         $message = $this->get($at, ['$select' => 'body'], true);
@@ -105,7 +111,7 @@ class GraphMailbox
 
         $files = [];
 
-        foreach ($this->get($at . '/attachments', ['$select' => 'id,name,size,isInline'])['value'] ?? [] as $file) {
+        foreach ($withFiles ? $this->get($at . '/attachments', ['$select' => 'id,name,size,isInline'])['value'] ?? [] : [] as $file) {
             $name = (string) ($file['name'] ?? '') ?: 'attachment';
             $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
             $size = (int) ($file['size'] ?? 0);
@@ -122,6 +128,45 @@ class GraphMailbox
         }
 
         return ['body' => $this->text((string) ($message['body']['content'] ?? ''), (string) ($message['body']['contentType'] ?? 'text')), 'attachments' => $files];
+    }
+
+    /**
+     * Sends one email from this mailbox; it stays in its Sent Items, and answers come to it.
+     *
+     * @param array<int, array{id: string, name: string, type: string, content: string}> $inside pictures shown in the text (cid:id)
+     */
+    public function send(string $to, ?string $name, string $subject, string $html, array $inside = []): void
+    {
+        $token = $this->token ??= $this->signIn();
+        $body = ['message' => ['subject' => $subject, 'body' => ['contentType' => 'HTML', 'content' => $html],
+            'toRecipients' => [['emailAddress' => array_filter(['address' => $to, 'name' => $name])]]], 'saveToSentItems' => true];
+
+        foreach ($inside as $picture) {
+            $body['message']['attachments'][] = ['@odata.type' => '#microsoft.graph.fileAttachment', 'name' => $picture['name'], 'contentType' => $picture['type'],
+                'contentBytes' => base64_encode($picture['content']), 'contentId' => $picture['id'], 'isInline' => true];
+        }
+
+        for ($try = 1; ; $try++) {
+            try {
+                $response = Http::withToken($token)->connectTimeout(15)->timeout(30)->post($this->box('sendMail'), $body);
+            } catch (ConnectionException) {
+                // It may have gone out all the same: never sent twice on its own
+                throw new \RuntimeException('Microsoft 365 did not answer. Check the Sent Items of the mailbox before sending again.');
+            }
+
+            if ($try < 3 && $response->status() === 429) {
+                sleep(min(10, max(1, (int) $response->header('Retry-After'))));
+                continue;
+            }
+
+            if ($response->successful()) {
+                return;
+            }
+
+            throw new \RuntimeException($response->status() === 403
+                ? 'Microsoft 365 does not allow the portal to send from this mailbox. Ask the admin to allow Mail.Send for it; a new permission can take up to 2 hours to work.'
+                : $this->graphError($response));
+        }
     }
 
     private function text(string $body, string $type): string

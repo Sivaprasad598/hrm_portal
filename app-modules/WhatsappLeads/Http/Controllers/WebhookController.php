@@ -3,6 +3,7 @@
 namespace AppModules\WhatsappLeads\Http\Controllers;
 
 use AppModules\WhatsappLeads\Services\CardLeads;
+use AppModules\WhatsappLeads\Services\Chat;
 use AppModules\WhatsappLeads\Services\TwilioApi;
 use AppModules\WhatsappLeads\Services\WaConfig;
 use Illuminate\Http\Request;
@@ -50,12 +51,15 @@ class WebhookController extends Controller
             return response('Bad signature', 403);
         }
 
+        // clients' messages and delivery reports (when client messages are on); the rest may be a business card
+        $payload = json_decode($request->getContent(), true);
+        $payload = is_array($payload) ? Chat::meta($config, $payload) : null;
+
         // switched off: say OK so Meta does not keep sending it again, keep nothing
         if (!$config->enabled()) {
             return response('OK', 200);
         }
 
-        $payload = json_decode($request->getContent(), true);
         $ids = is_array($payload) ? CardLeads::receive($config, $payload) : [];
 
         if ($ids) {
@@ -85,7 +89,7 @@ class WebhookController extends Controller
 
         $empty = response('<?xml version="1.0" encoding="UTF-8"?><Response></Response>', 200)->header('Content-Type', 'text/xml');
 
-        if (!$config->enabled()) {
+        if (Chat::twilio($config, $params) || !$config->enabled()) {
             return $empty;
         }
 

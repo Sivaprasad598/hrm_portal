@@ -5,6 +5,7 @@
     use AppModules\CrmAi\Services\Messages;
     use AppModules\CrmEngage\Services\Engage;
     $caiWhy = \AppModules\CrmAi\Services\Ai::make()->why('draft');
+    $caiChat = Route::has('whatsapp-chat.show') && \AppModules\WhatsappLeads\Services\Chat::ready((int) company()->id);   // sent from the CRM
     $caiRid = $type === 'lead' ? $record->id : $record->user_id;
     $caiPeople = collect($people)->map(fn ($p) => ['name' => $p['name'], 'wa' => Engage::phoneDigits($p['mobile'] ?: $p['phone']), 'email' => $p['email']])
         ->filter(fn ($p) => $p['name'] || $p['wa'] || $p['email'])->values();
@@ -54,7 +55,7 @@
             <textarea class="form-control cai-text" rows="7"></textarea>
             <div class="crm-muted f-12 mt-1 cai-note"></div>
             <div class="cai-row">
-                <a href="#" target="_blank" rel="noopener" class="btn btn-sm eg-wa cai-send-wa"><i class="fab fa-whatsapp mr-1"></i>{{ __('Open in WhatsApp') }}</a>
+                <a href="#" target="_blank" rel="noopener" class="btn btn-sm eg-wa cai-send-wa"><i class="fab fa-whatsapp mr-1"></i>{{ $caiChat ? __('Send on WhatsApp') : __('Open in WhatsApp') }}</a>
                 <a href="#" class="btn btn-sm btn-outline-secondary cai-send-mail"><i class="fa fa-envelope mr-1"></i>{{ __('Open in e-mail') }}</a>
                 <button type="button" class="btn btn-sm btn-outline-secondary cai-copy"><i class="fa fa-copy mr-1"></i>{{ __('Copy') }}</button>
             </div>
@@ -84,7 +85,14 @@
             }, $(this));
         });
         // links are built when clicked, so the edited text goes
-        $box.find('.cai-send-wa').on('click', function () { this.href = 'https://wa.me/' + who().wa + '?text=' + encodeURIComponent($box.find('.cai-text').val()); caiLogged('whatsapp'); });
+        $box.find('.cai-send-wa').on('click', function (e) {
+            @if ($caiChat)
+                e.preventDefault();
+                try { sessionStorage.setItem('waChatText', $box.find('.cai-text').val()); } catch (x) {}
+                return crmReloadPanel(@json(route('whatsapp-chat.show', [$type, $caiRid])) + '?to=' + who().wa);
+            @endif
+            this.href = 'https://wa.me/' + who().wa + '?text=' + encodeURIComponent($box.find('.cai-text').val()); caiLogged('whatsapp');
+        });
         $box.find('.cai-send-mail').on('click', function () { this.href = 'mailto:' + who().email + '?subject=' + encodeURIComponent($box.find('.cai-subject').val()) + '&body=' + encodeURIComponent($box.find('.cai-text').val()); caiLogged('email'); });
         $box.find('.cai-copy').on('click', function () {
             var t = $box.find('.cai-text').val();

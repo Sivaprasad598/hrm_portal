@@ -133,13 +133,13 @@
                     <a href="{{ route('crm-ai.desk', ['tab' => 'inbox', 'view' => 'done']) }}" class="{{ $view === 'done' ? 'is-active' : '' }}">{{ __('Handled') }}</a>
                 </div>
                 <span class="crm-muted f-12">
-                    @if ($mail['on'] && $mail['host'])
+                    @if (\AppModules\CrmAi\Services\Inbox::ready())
                         {{ $mail['username'] }} · {{ $mail['last_fetched'] ? __('read :when', ['when' => \Carbon\Carbon::parse($mail['last_fetched'])->timezone($tz)->format($fmt . ' H:i')]) : __('not read yet') }}
                     @else
                         {{ __('The enquiry mailbox is not set up (CRM Settings → AI helpers).') }}
                     @endif
                 </span>
-                @if (\AppModules\Crm\Services\CrmAccess::canManageSettings() && $mail['on'] && $mail['host'])
+                @if (\AppModules\Crm\Services\CrmAccess::canManageSettings() && \AppModules\CrmAi\Services\Inbox::ready())
                     <button type="button" class="btn btn-sm btn-outline-secondary" id="cai-fetch"><i class="fa fa-inbox mr-1"></i>{{ __('Read the mailbox now') }}</button>
                 @endif
             </div>

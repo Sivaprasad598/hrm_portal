@@ -1,5 +1,6 @@
 <?php
 
+use AppModules\WhatsappLeads\Http\Controllers\ChatController;
 use AppModules\WhatsappLeads\Http\Controllers\WebhookController;
 use AppModules\WhatsappLeads\Http\Controllers\WhatsappController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,17 @@ Route::middleware(['web', 'auth'])->prefix('account/whatsapp-leads')->name('what
     Route::get('messages/{id}', [WhatsappController::class, 'show'])->whereNumber('id')->name('show');
     Route::post('messages/{id}/retry', [WhatsappController::class, 'retry'])->whereNumber('id')->name('retry');
     Route::get('messages/{id}/download-card', [WhatsappController::class, 'file'])->whereNumber('id')->name('file');
+});
+
+// WhatsApp messages with clients (2026-12-16): from the Contact panel of a lead / account; the settings for Sales Managers
+Route::middleware(['web', 'auth'])->prefix('account/whatsapp-chat')->name('whatsapp-chat.')->group(function () {
+    Route::get('settings', [ChatController::class, 'settings'])->name('settings');
+    Route::post('settings', [ChatController::class, 'saveSettings'])->name('settings.save');
+    Route::get('template/{id?}', [ChatController::class, 'template'])->whereNumber('id')->name('template');
+    Route::post('template/{id?}', [ChatController::class, 'saveTemplate'])->whereNumber('id')->name('template.save');
+    Route::delete('template/{id}', [ChatController::class, 'deleteTemplate'])->whereNumber('id')->name('template.delete');
+    Route::get('{type}/{id}', [ChatController::class, 'show'])->where('type', 'lead|account')->whereNumber('id')->name('show');
+    Route::post('{type}/{id}', [ChatController::class, 'send'])->where('type', 'lead|account')->whereNumber('id')->middleware('throttle:30,1')->name('send');
 });
 
 // The address Meta calls (WhatsApp Cloud API webhook): no login, no session, no CSRF; behind its secret key,

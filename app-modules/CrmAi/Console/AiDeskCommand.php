@@ -62,6 +62,9 @@ class AiDeskCommand extends Command
 
     private function mailbox($company): void
     {
+        if (\AppModules\CrmAi\Services\MailLog::ready((int) $company->id)) {
+            $this->info($company->id . ': ' . json_encode(\AppModules\CrmAi\Services\MailLog::run()));
+        }
         if (Inbox::ready((int) $company->id)) {
             $this->info($company->id . ': ' . json_encode(Inbox::fetch()));
         }

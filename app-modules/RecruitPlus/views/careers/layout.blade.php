@@ -43,7 +43,7 @@
 </head>
 <body>
 <div class="wrap">
-    <a class="brand" href="{{ route('careers.index') }}">
+    <a class="brand" href="{{ $brandLink ?? route('careers.index') }}">
         @if ($company->logo_url)<img src="{{ $company->logo_url }}" alt="">@endif
         <span>{{ $company->company_name }}</span>
     </a>

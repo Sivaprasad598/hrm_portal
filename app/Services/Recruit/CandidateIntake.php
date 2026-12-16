@@ -365,7 +365,7 @@ class CandidateIntake
         $tried = \App\Models\RecruitLog::withoutGlobalScopes()->where('action', 'ai')->select('candidate_id');
 
         $candidates = Candidate::withoutGlobalScopes()->whereNull('ai_filled_at')
-            ->whereIn('source', ['email', 'website', 'naukri', 'linkedin', 'indeed', 'job_board'])
+            ->whereIn('source', ['email', 'website', 'form_link', 'naukri', 'linkedin', 'indeed', 'job_board'])
             ->where('created_at', '>=', now()->subDays(3))
             ->whereNotIn('id', $tried)
             ->whereHas('files', fn ($q) => $q->withoutGlobalScopes()->where('category', 'resume')->where('mime', 'application/pdf'))

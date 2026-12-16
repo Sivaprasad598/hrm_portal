@@ -254,7 +254,7 @@ class InterviewScheduler
         }
 
         try {
-            Notification::route('mail', [$candidate->email => $candidate->name])->notify(new RecruitCandidateMail($interview, $type));
+            CandidateMailer::send($interview->company_id, $candidate->email, $candidate->name, new RecruitCandidateMail($interview, $type));
         } catch (\Throwable $e) {
             logger()->warning('Candidate interview email not sent', ['interview' => $interview->id, 'error' => $e->getMessage()]);
             $this->pipeline->log($candidate->id, $interview->job_application_id, 'email', 'Could not email the candidate: ' . mb_substr($e->getMessage(), 0, 200));

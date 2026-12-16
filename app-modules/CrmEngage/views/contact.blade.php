@@ -6,6 +6,7 @@
         <h4>{{ __('Contact :v1', ['v1' => $type === 'lead' ? $record->company_name : ($record->company_name ?: $record->name)]) }}</h4>
         <a href="{{ $backUrl }}" class="btn btn-outline-secondary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-arrow-left mr-1"></i>{{ __('Back') }}</a>
     </div>
+    @php $waChat = Route::has('whatsapp-chat.show') && \AppModules\WhatsappLeads\Services\Chat::ready((int) company()->id); /* sent from the CRM */ @endphp
     @if (Route::has('crm-ai.draft'))@include('crmai::draft')@endif
     <p class="crm-muted mb-3">{{ __('Choose how to reach them. WhatsApp and email open with the message ready to send; after the call or message, log how it went.') }}</p>
 
@@ -17,7 +18,9 @@
                 @if ($p['tel'])
                     <a href="{{ $p['tel'] }}" class="btn btn-outline-secondary eg-go" data-channel="call" data-summary="Call with {{ $p['name'] }}"><i class="fa fa-phone-alt mr-1"></i>{{ __('Call') }}</a>
                 @endif
-                @if (!empty($p['wa_plain']))
+                @if ($waChat && !empty($p['wa_plain']))
+                    <a href="{{ route('whatsapp-chat.show', [$type, $type === 'lead' ? $record->id : $record->user_id]) }}?to={{ \AppModules\Crm\Services\ContactMatch::digits($p['mobile'] ?: $p['phone']) }}" class="btn eg-wa" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fab fa-whatsapp mr-1"></i>{{ __('WhatsApp') }}</a>
+                @elseif (!empty($p['wa_plain']))
                     <div class="btn-group">
                         <a href="{{ $p['wa_plain'] }}" target="_blank" rel="noopener" class="btn eg-wa eg-go" data-channel="whatsapp" data-summary="WhatsApp to {{ $p['name'] }}"><i class="fab fa-whatsapp mr-1"></i>{{ __('WhatsApp') }}</a>
                         @if ($p['wa'])

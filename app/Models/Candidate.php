@@ -34,6 +34,7 @@ class Candidate extends BaseModel
     public const SOURCES = [
         'email' => ['Careers mailbox', 'fa-envelope'],
         'website' => ['Website', 'fa-globe'],
+        'form_link' => ['Form link', 'fa-link'],
         'manual' => ['Added by HR', 'fa-user-edit'],
         'referral' => ['Referral', 'fa-user-friends'],
         'naukri' => ['Naukri', 'fa-briefcase'],

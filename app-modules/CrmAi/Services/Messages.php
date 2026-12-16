@@ -8,7 +8,8 @@ use AppModules\CrmEngage\Services\Engage;
 
 /**
  * "Write a message" on the Contact panel: a WhatsApp or e-mail draft for a lead or account contact, for a purpose
- * (follow up, after a meeting, proposal...), from the record and its last activities. The person reads and edits it,
+ * (follow up, after a meeting, proposal...). The AI gets the client's need, when they were last in touch and how, and the
+ * points the person types - never the internal notes (activity summaries, next steps). The person reads and edits it,
  * then it opens in WhatsApp / their mail app - nothing is sent from here. Without AI: a ready text per purpose with the
  * record's fields filled in (English).
  */
@@ -54,20 +55,20 @@ class Messages
     private static function draftAi(Ai $ai, string $type, object $record, array $ctx, string $to, string $channel, string $purpose, string $points, string $lang): array
     {
         $history = Activities::for($type, (int) ($type === 'lead' ? $record->id : $record->user_id), 5)
-            ->map(fn ($a) => '- ' . substr((string) $a->happened_at, 0, 10) . ' ' . (Options::label('activity_type', $a->type) ?? $a->type) . ': ' . mb_substr((string) $a->summary, 0, 300)
-                . ($a->next_action ? ' (next: ' . $a->next_action . ')' : ''))->implode("\n");
+            ->filter(fn ($a) => $a->type !== 'note')
+            ->map(fn ($a) => substr((string) $a->happened_at, 0, 10) . ' ' . (Options::label('activity_type', $a->type) ?? $a->type))->implode(', ');
         $facts = array_filter([
             'Client company' => $ctx['company'] ?? null, 'Writing to' => $to ?: ($ctx['name'] ?? null), 'Service' => $ctx['service_line'] ?? null,
             'What they need' => $type === 'lead' ? mb_substr((string) ($record->description ?? ''), 0, 600) : null,
-            'Our next step on record' => $record->next_action ?? null,
-            'Last activities' => $history ?: null,
+            'Last contacts (date and kind)' => $history ?: null,
             'Points to include' => trim($points) ?: null,
         ]);
 
         $instructions = 'You write a short business ' . ($channel === 'whatsapp' ? 'WhatsApp message' : 'e-mail') . ' for a salesperson of '
             . ($ctx['my_company'] ?? 'our company') . ' (GIS, survey, CAD / BIM, engineering and software services) to a client. '
             . 'Purpose: ' . self::PURPOSES[$purpose] . '. Language: ' . self::LANGUAGES[$lang] . ' (keep company names, product names and numbers as they are). '
-            . 'Polite, warm, specific to the facts given, no hype, no made-up facts, prices or dates. '
+            . 'Polite, warm, specific to the facts given, no hype, no made-up facts, prices or dates. The client reads this: leave out anything that reads as our own remark about them '
+            . '(their budget, chances, competitors, people). '
             . ($channel === 'whatsapp' ? 'At most 70 words, no subject line, one greeting line, no signature block beyond the name. ' : 'At most 150 words, a clear subject line, greeting "Dear <first name>,", short paragraphs. ')
             . 'End with the sender: ' . ($ctx['my_name'] ?? '') . ', ' . ($ctx['my_company'] ?? '') . ($channel === 'email' && !empty($ctx['my_phone']) ? ', ' . $ctx['my_phone'] : '') . '. '
             . 'Return subject (empty for WhatsApp) and body.';

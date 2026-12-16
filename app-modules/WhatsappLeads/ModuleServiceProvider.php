@@ -21,5 +21,13 @@ class ModuleServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__ . '/routes.php');
         View::addNamespace('whatsappleads', __DIR__ . '/views');
+
+        // the automatic client messages (2026-12-16); does nothing until they are switched on
+        if ($this->app->runningInConsole()) {
+            $this->commands([Console\SendAutoMessages::class]);
+        }
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule) {
+            $schedule->command('whatsapp:auto-messages')->everyFifteenMinutes()->withoutOverlapping();
+        });
     }
 }

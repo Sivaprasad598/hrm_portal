@@ -70,11 +70,11 @@ class RoleAccess
     public const MENU_ONLY_FOR = [
         'hr' => [
             'recruitment.dashboard', 'job-positions.index', 'job-applications.index', 'candidates.index',
-            'recruit-interviews.index', 'recruitment.reports', 'recruitment-settings.index',
+            'recruit-interviews.index', 'recruitment.reports', 'recruitment.form-links', 'recruitment-settings.index',
         ],
         'cfo' => [
             'recruitment.dashboard', 'job-positions.index', 'job-applications.index', 'candidates.index',
-            'recruit-interviews.index', 'recruitment.reports', 'recruitment-settings.index',
+            'recruit-interviews.index', 'recruitment.reports', 'recruitment.form-links', 'recruitment-settings.index',
         ],
     ];
 

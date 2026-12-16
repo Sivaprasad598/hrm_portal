@@ -35,10 +35,14 @@ class Inbox
     {
         $s = self::settings($cid);
 
+        if (InboxMicrosoft::on($cid)) {
+            return $s['on'] && $s['username'] !== '' && InboxMicrosoft::ready($cid);
+        }
+
         return $s['on'] && $s['host'] !== '' && $s['username'] !== '' && $s['has_password'];
     }
 
-    protected static function client(): Client
+    public static function client(): Client
     {
         $s = self::settings();
         $ssl = [];
@@ -58,6 +62,11 @@ class Inbox
     /** Connect and count, to prove the settings. */
     public static function test(): string
     {
+        if (InboxMicrosoft::on()) {
+            $s = self::settings();
+
+            return __('Connected. :n e-mails in the last :days days.', ['n' => InboxMicrosoft::count($s, now()->subDays($s['lookback'])->startOfDay()), 'days' => $s['lookback']]);
+        }
         $client = self::client();
         $client->connect();
         try {
@@ -80,6 +89,19 @@ class Inbox
         $since = $s['last_fetched'] ? now()->parse($s['last_fetched'])->subDay() : now()->subDays($s['lookback']);
         $out = ['read' => 0, 'added' => 0, 'skipped' => 0, 'duplicate' => 0];
         $full = false;
+        if (InboxMicrosoft::on()) {
+            $known = fn ($id) => DB::table('crm_ai_inbox')->where('company_id', company()->id)->where('message_id', $id)->exists();
+            foreach (InboxMicrosoft::mails($s, $since->startOfDay(), $known) as $mail) {
+                $out['read']++;
+                $out[self::take($mail)]++;
+                if ($out['read'] >= self::BATCH) {
+                    $full = true;
+                    break;
+                }
+            }
+
+            return self::fetched($out, $full);
+        }
         $client = self::client();
         $client->connect();
         try {
@@ -102,6 +124,12 @@ class Inbox
         } finally {
             $client->disconnect();
         }
+
+        return self::fetched($out, $full);
+    }
+
+    private static function fetched(array $out, bool $full): array
+    {
         $put = ['ai.mail.last_result' => __(':read read, :added new enquiries, :duplicate from known leads, :skipped skipped.', $out)];
         if (!$full) {
             $put['ai.mail.last_fetched'] = now()->toDateTimeString();
@@ -112,7 +140,7 @@ class Inbox
     }
 
     /** @return array{message_id: string, from_email: string, from_name: ?string, subject: string, body: string, received_at: mixed} */
-    protected static function mail(Message $m): array
+    public static function mail(Message $m): array
     {
         $from = $m->getFrom()->first();
         $id = trim((string) $m->getMessageId()->toString(), " <>\t\n") ?: 'nomid-' . sha1(($from->mail ?? '') . '|' . $m->getSubject()->toString() . '|' . $m->getDate()->toString());
@@ -150,7 +178,13 @@ class Inbox
             return 'skipped';
         }
         $lead = DB::table('crm_leads')->where('company_id', company()->id)->whereNull('deleted_at')
-            ->where(fn ($q) => $q->where('email', $from)->orWhere('email2', $from))->orderByDesc('id')->first(['id']);
+            ->where(fn ($q) => $q->where('email', $from)->orWhere('email2', $from))->orderByDesc('id')->first(['id', 'status']);
+        // saved on the open lead with a notice to its owner (MailLog): nothing to decide here, and no AI needed
+        if ($lead && MailLog::ready() && in_array($lead->status, \AppModules\CrmLeads\Services\Leads::OPEN, true)) {
+            DB::table('crm_ai_inbox')->insert($row + ['mode' => 'basic', 'status' => 'lead', 'lead_id' => $lead->id]);
+
+            return 'duplicate';
+        }
         $text = 'From: ' . trim(($mail['from_name'] ?? '') . ' <' . $from . '>') . "\nSubject: " . $mail['subject'] . "\n\n" . mb_substr((string) $mail['body'], 0, 20000);
         try {
             $r = Fill::lead($text, null, 'inbox');

@@ -82,7 +82,7 @@ class QuoteHelper
                     'descriptions' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['line', 'text'],
                         'properties' => ['line' => ['type' => 'integer'], 'text' => ['type' => 'string']]]]]];
                 $d = $ai->json('quote', 'You help a salesperson of ' . (company()->company_name ?? 'our company') . ' (GIS, survey, CAD / BIM and engineering services) word a quotation. '
-                    . 'Use only the facts given; never invent prices, dates, quantities or promises. English, plain and professional. '
+                    . 'Use only the facts given; never invent prices, dates, quantities or promises. The client reads this: leave out our own remarks about them (budget, chances, competitors). English, plain and professional. '
                     . 'intro: 2-3 sentences addressed to the client about this work. descriptions: for each line number, 1-2 sentences on what is delivered '
                     . '(scope, deliverable format) - only for lines without a good description. notes: 4-6 short standard terms as "- " lines '
                     . '(scope assumptions, client inputs needed, what is not included, validity, revisions) - no payment percentages or prices.', $text, $schema, null, 1500);
