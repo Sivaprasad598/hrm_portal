@@ -19,10 +19,10 @@ class AiSetting extends Model
         'gemini' => 'Google (Gemini)',
     ];
 
-    /** The model each provider uses when none is chosen: the low-cost one, ample for reading a resume. */
+    /** The model each provider uses when none is chosen: a strong one, as a cheap one misreads amounts (lakh / crore). */
     public const DEFAULT_MODELS = [
-        'openai' => 'gpt-4o-mini',
-        'anthropic' => 'claude-haiku-5-5',
+        'openai' => 'gpt-6.2-sol',
+        'anthropic' => 'claude-opus-5-5',
         'gemini' => 'gemini-2.5-flash',
     ];
 
@@ -66,6 +66,21 @@ class AiSetting extends Model
     public function modelFor(string $provider): string
     {
         return $this->{$provider . '_model'} ?: self::DEFAULT_MODELS[$provider];
+    }
+
+    /** The provider Arowana Assist talks to: the chosen one; with Gemini it stays on Claude. */
+    public function assistProvider(): string
+    {
+        return $this->provider === 'openai' ? 'openai' : 'anthropic';
+    }
+
+    /** Arowana Assist's model: its own choice, else the helpers' model on OpenAI, AROWANA_ASSIST_MODEL or Claude Opus 5.5 on Claude. */
+    public function assistModel(?string $provider = null): string
+    {
+        $provider ??= $this->assistProvider();
+
+        return $this->{$provider . '_assist_model'}
+            ?: ($provider === 'openai' ? $this->modelFor('openai') : (string) (env('AROWANA_ASSIST_MODEL') ?: 'claude-opus-5-5'));
     }
 
     /** On, with a key for the chosen provider: the features that use AI can run. */

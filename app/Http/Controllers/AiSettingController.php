@@ -49,6 +49,8 @@ class AiSettingController extends AccountBaseController
             'openai_model' => 'nullable|string|max:100',
             'anthropic_model' => 'nullable|string|max:100',
             'gemini_model' => 'nullable|string|max:100',
+            'openai_assist_model' => 'nullable|string|max:100',
+            'anthropic_assist_model' => 'nullable|string|max:100',
         ]);
 
         $setting = AiSetting::forCompany(company()->id);
@@ -67,15 +69,18 @@ class AiSettingController extends AccountBaseController
                 ? trim($request->input($provider . '_model')) : null;
         }
 
+        foreach (['openai_assist_model', 'anthropic_assist_model'] as $field) {
+            $setting->{$field} = $request->filled($field) ? trim($request->input($field)) : null;
+        }
+
         if ($setting->enabled && !$setting->keyFor($setting->provider)) {
-            return Reply::error('Add an API key for ' . AiSetting::PROVIDERS[$setting->provider]
-                . ' before turning AI features on.');
+            return Reply::error(__('Add an API key for :name before turning AI features on.', ['name' => AiSetting::PROVIDERS[$setting->provider]]));
         }
 
         $setting->updated_by = user()->id;
         $setting->save();
 
-        return Reply::success('AI settings saved.');
+        return Reply::success(__('AI settings saved.'));
     }
 
     /** The on/off switch at the top of the page: takes effect at once. */
@@ -85,8 +90,7 @@ class AiSettingController extends AccountBaseController
         $on = $request->boolean('enabled');
 
         if ($on && !$setting->keyFor($setting->provider ?: 'openai')) {
-            return Reply::error('Save an API key for ' . (AiSetting::PROVIDERS[$setting->provider] ?? 'the provider')
-                . ' before turning AI features on.');
+            return Reply::error(__('Add an API key for :name before turning AI features on.', ['name' => AiSetting::PROVIDERS[$setting->provider] ?? 'AI']));
         }
 
         $setting->enabled = $on;
@@ -94,8 +98,8 @@ class AiSettingController extends AccountBaseController
         $setting->save();
 
         return Reply::success($on
-            ? 'AI features are on: resume auto-fill is available on Add / Edit Employee.'
-            : 'AI features are off: nothing is sent to an AI provider.');
+            ? __('AI features are on.')
+            : __('AI features are off: nothing is sent to an AI provider.'));
     }
 
     /** Send a one-word request with the key on the form (or the saved one). */
@@ -109,11 +113,19 @@ class AiSettingController extends AccountBaseController
         $model = $request->filled($provider . '_model') ? trim($request->input($provider . '_model')) : $setting->modelFor($provider);
 
         if (!$key) {
-            return Reply::error('Enter an API key for ' . AiSetting::PROVIDERS[$provider] . ' first.');
+            return Reply::error(__('Enter an API key for :name first.', ['name' => AiSetting::PROVIDERS[$provider]]));
         }
+
+        // Arowana Assist's own model, when another one is chosen for it, is tried too
+        $assist = trim((string) $request->input($provider . '_assist_model'));
 
         try {
             $answer = (new AiClient($setting))->test($provider, $key, $model);
+
+            if ($assist !== '' && $assist !== $model) {
+                (new AiClient($setting))->test($provider, $key, $assist);
+                $model .= ' + ' . $assist;
+            }
         } catch (\Throwable $e) {
             $this->record($setting, 'Failed: ' . mb_strimwidth($e->getMessage(), 0, 200, '…'));
 
@@ -122,8 +134,8 @@ class AiSettingController extends AccountBaseController
 
         $this->record($setting, 'OK - ' . AiSetting::PROVIDERS[$provider] . ', ' . $model);
 
-        return Reply::success('Connected to ' . AiSetting::PROVIDERS[$provider] . ' (' . $model . '). Reply: "'
-            . mb_strimwidth($answer, 0, 60, '…') . '"');
+        return Reply::success(__('Connected to :name (:model). Reply: ":reply"', ['name' => AiSetting::PROVIDERS[$provider], 'model' => $model,
+            'reply' => mb_strimwidth($answer, 0, 60, '…')]));
     }
 
     protected function record(AiSetting $setting, string $result): void

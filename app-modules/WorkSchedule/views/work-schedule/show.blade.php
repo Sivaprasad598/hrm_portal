@@ -37,7 +37,7 @@
                 <div class="{{ $f['finish'] ? ($f['state'] === 'on_track' ? 'is-good' : ($f['state'] === 'tight' ? 'is-warn' : 'is-bad')) : '' }}">
                     <b>{{ $f['finish'] ? $f['finish']->translatedFormat($fmt) : ($f['state'] === 'done' ? __('Done') : '—') }}</b><span>{{ __('forecast finish') }}</span></div>
                 <div class="{{ $f['state'] === 'overdue' ? 'is-bad' : '' }}"><b>{{ $f['deadline'] ? $f['deadline']->translatedFormat($fmt) : '—' }}</b>
-                    <span>{{ __('deadline') }}{{ $f['grace'] ? ' · ' . __('last grace day') . ' ' . $f['final']->translatedFormat($fmt) : '' }}</span></div>
+                    <span>{{ __('deadline') }}{{ $f['grace'] && $f['final'] ? ' · ' . __('last grace day') . ' ' . $f['final']->translatedFormat($fmt) : '' }}</span></div>
                 <div class="{{ $f['needed'] !== null && $f['pace'] < $f['needed'] ? 'is-warn' : '' }}"><b>{{ __(':v1 a day', ['v1' => $num($f['pace'])]) }}</b>
                     <span>{{ $f['needed'] !== null ? __('needed') . ' ' . $num($f['needed']) . ' a day' : __('last') . ' ' . $f['days'] . ' days' }}</span></div>
                 <div><b>{{ __(':v1 h left', ['v1' => $num($f['hoursLeft'])]) }}</b><span>{{ $f['hoursPerDay'] > 0 ? 'at ' . $num($f['hoursPerDay']) . ' h a day logged' : __('no hours logged lately') }}</span></div>

@@ -58,7 +58,7 @@
         <textarea rows="1" maxlength="2000" data-aa-q placeholder="{{ __('Ask a question…') }}" @disabled($aaNotReady)></textarea>
         <button type="submit" class="aa-send" title="{{ __('Send') }}" @disabled($aaNotReady)><i class="bi bi-send-fill"></i></button>
     </form>
-    <div class="aa-foot">{{ __('Answers come from Claude (Anthropic) reading the portal\'s figures. Check important numbers on the page itself.') }}</div>
+    <div class="aa-foot">{{ \AppModules\ArowanaAssist\Services\Assistant::usesOpenAi() ? __('Answers come from OpenAI reading the portal\'s figures. Check important numbers on the page itself.') : __('Answers come from Claude (Anthropic) reading the portal\'s figures. Check important numbers on the page itself.') }}</div>
 </div>
 
 <style>

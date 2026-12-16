@@ -67,6 +67,7 @@ class CardReader extends AiClient
         }
 
         $model = $this->setting->modelFor($provider);
+        [$bytes, $mime] = \App\Services\Ai\Saver::photo($bytes, $mime);
         $json = match ($provider) {
             'anthropic' => $this->cardClaude($key, $model, $bytes, $mime),
             'openai' => $this->cardOpenAi($key, $model, $bytes, $mime),
@@ -136,7 +137,7 @@ class CardReader extends AiClient
             'model' => $model,
             'messages' => [['role' => 'system', 'content' => self::INSTRUCTIONS], ['role' => 'user', 'content' => [$file, ['type' => 'text', 'text' => 'Read this business card.']]]],
             'response_format' => ['type' => 'json_schema', 'json_schema' => ['name' => 'business_card', 'strict' => true, 'schema' => self::schema()]],
-        ]);
+        ] + \App\Services\Ai\Saver::openAi($model));
         $this->failUnlessOk($r, 'OpenAI');
 
         if ($r->json('choices.0.message.refusal')) {

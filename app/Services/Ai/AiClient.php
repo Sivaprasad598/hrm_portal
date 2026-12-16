@@ -107,7 +107,7 @@ class AiClient
                     'type' => 'json_schema',
                     'json_schema' => ['name' => 'resume', 'strict' => true, 'schema' => $schema],
                 ],
-            ]);
+            ] + Saver::openAi($model));
 
         $this->failUnlessOk($response, 'OpenAI');
 
@@ -126,7 +126,7 @@ class AiClient
             ->post('https://api.openai.com/v1/chat/completions', [
                 'model' => $model,
                 'messages' => [['role' => 'user', 'content' => $prompt]],
-            ]);
+            ] + Saver::openAi($model));
 
         $this->failUnlessOk($response, 'OpenAI');
 

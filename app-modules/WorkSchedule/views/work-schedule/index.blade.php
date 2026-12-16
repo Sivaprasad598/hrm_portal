@@ -70,7 +70,7 @@
                 </span>
                 <span class="ws-col-date"><span class="ws-k">{{ __('Deadline') }}</span>
                     <span class="ws-v">{{ $f['deadline'] ? $f['deadline']->translatedFormat($fmt) : '—' }}</span>
-                    @if ($f['grace'])<span class="ws-sub d-block">+{{ $f['grace'] }} {{ __('grace') }} · {{ $f['final']->translatedFormat($fmt) }}</span>@endif</span>
+                    @if ($f['grace'] && $f['final'])<span class="ws-sub d-block">+{{ $f['grace'] }} {{ __('grace') }} · {{ $f['final']->translatedFormat($fmt) }}</span>@endif</span>
                 <span class="ws-col-date"><span class="ws-k">{{ __('Forecast finish') }}</span>
                     <span class="ws-v {{ $finishTone }}">{{ $f['finish'] ? $f['finish']->translatedFormat($fmt) : ($f['state'] === 'done' ? __('Done') : '—') }}</span>
                     @if ($f['slip'] !== null && $f['slip'] !== 0)<span class="ws-sub d-block">{{ $f['slip'] > 0 ? abs($f['slip']) . ' days after the deadline' : abs($f['slip']) . ' days to spare' }}</span>@endif</span>

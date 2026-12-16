@@ -26,6 +26,9 @@
 
     @if ($role->id != 1)
         <div class="alert alert-light border f-12 mb-3 flex-shrink-0">
+            @if ($comingSoonReady)
+                <div class="mb-1"><i class="fa fa-rocket mr-1 text-primary"></i>{{ __('Tick Coming soon after a menu and this role sees it with a Soon tag, and a Coming soon page when they open it. Untick it to open the menu. Press Save Access to apply.') }}</div>
+            @endif
             Each menu shows the permission it needs. <span class="badge badge-danger f-10">{{ __('needs …') }}</span> means this role cannot open it yet;
             save with it ticked and the permission is given. Changing a permission in Roles &amp; Permissions updates these menus too.
         </div>
@@ -67,6 +70,7 @@
                         <i class="fa fa-folder{{ $mainMenu->children->count() > 0 ? '-open' : '' }} text-warning mr-1"></i>
                         {{ $mainMenu->name }}{!! $needBadge($mainMenu->id) !!}@if (in_array($mainMenu->id, $lockedMenus ?? []))<span class="badge badge-light border ml-2 f-10 font-weight-normal" title="{{ __('Your role does not have this menu: only the Super Admin can give it') }}"><i class="fa fa-lock mr-1"></i>{{ __('Super Admin') }}</span>@endif
                     </label>
+                    @include('assign-menu.ajax.soon-box', ['menu' => $mainMenu])
                 </div>
 
                 {{-- SUBMENUS (Level 1) --}}
@@ -84,6 +88,7 @@
                                         <i class="fa fa-level-up-alt fa-rotate-90 text-info mr-1"></i>
                                         {{ $subMenu->name }}{!! $needBadge($subMenu->id) !!}@if (in_array($subMenu->id, $lockedMenus ?? []))<span class="badge badge-light border ml-2 f-10 font-weight-normal" title="{{ __('Your role does not have this menu: only the Super Admin can give it') }}"><i class="fa fa-lock mr-1"></i>{{ __('Super Admin') }}</span>@endif
                                     </label>
+                                    @include('assign-menu.ajax.soon-box', ['menu' => $subMenu])
                                 </div>
 
                                 {{-- CHILD MENUS (Level 2) --}}
@@ -101,6 +106,7 @@
                                                         <i class="fa fa-circle-notch text-muted mr-1" style="font-size: 10px;"></i>
                                                         {{ $childMenu->name }}{!! $needBadge($childMenu->id) !!}@if (in_array($childMenu->id, $lockedMenus ?? []))<span class="badge badge-light border ml-2 f-10 font-weight-normal" title="{{ __('Your role does not have this menu: only the Super Admin can give it') }}"><i class="fa fa-lock mr-1"></i>{{ __('Super Admin') }}</span>@endif
                                                     </label>
+                                                    @include('assign-menu.ajax.soon-box', ['menu' => $childMenu])
                                                 </div>
                                             </div>
                                         @endforeach
@@ -145,6 +151,36 @@
     $(document).ready(function () {
 
         // --------------------------------------------------
+        // Coming soon: a marked menu marks the ticked ones under it; a menu the role does not have has no mark
+        // --------------------------------------------------
+        function accessBox(soon) { return $(document.getElementById('menu_' + soon.value)); }
+        function groupOf(box) { return $(box).closest('.child-menu-item, .sub-menu-item, .main-menu-item'); }
+        function soonBoxOf(item) { return item.find('.soon-check').first(); }
+        function aboveOf(item) { return item.parent().closest('.sub-menu-item, .main-menu-item'); }
+
+        function syncSoon() {
+            // in page order, so a group is settled before what is under it
+            $('#assignMenusForm .soon-check:not(:disabled)').each(function () {
+                var has = accessBox(this).prop('checked'), above = aboveOf(groupOf(this));
+                if (!has) { this.checked = false; }
+                else if (above.length && soonBoxOf(above).prop('checked')) { this.checked = true; }
+            });
+        }
+
+        $(document).off('change', '.soon-check').on('change', '.soon-check', function () {
+            var item = groupOf(this), on = this.checked;
+            if (on && !accessBox(this).prop('checked')) {
+                accessBox(this).prop('checked', true);      // a tag needs the menu to be there (only this one, not those under it)
+                for (var up = aboveOf(item); up.length; up = aboveOf(up)) { up.find('.main-checkbox, .sub-checkbox').first().prop('checked', true); }
+            }
+            item.find('.soon-check:not(:disabled)').prop('checked', on);
+            if (!on) {
+                for (var p = aboveOf(item); p.length; p = aboveOf(p)) { soonBoxOf(p).not(':disabled').prop('checked', false); }
+            }
+            updateSelectedCountBadge();
+        });
+
+        // --------------------------------------------------
         // 1) Parent → children cascade
         // --------------------------------------------------
         $(document).off('change', '.main-checkbox').on('change', '.main-checkbox', function () {
@@ -174,12 +210,12 @@
         // 2) Select All / Deselect All
         // --------------------------------------------------
         $(document).off('click', '#selectAllBtn').on('click', '#selectAllBtn', function () {
-            $('#assignMenusForm input[type="checkbox"]:not(:disabled)').prop('checked', true);
+            $('#assignMenusForm input[name="menu_ids[]"]:not(:disabled)').prop('checked', true);
             updateSelectedCountBadge();
         });
 
         $(document).off('click', '#deselectAllBtn').on('click', '#deselectAllBtn', function () {
-            $('#assignMenusForm input[type="checkbox"]:not(:disabled)').prop('checked', false);
+            $('#assignMenusForm input[name="menu_ids[]"]:not(:disabled)').prop('checked', false);
             updateSelectedCountBadge();
         });
 
@@ -192,6 +228,7 @@
         // 3) Live count
         // --------------------------------------------------
         function updateSelectedCountBadge() {
+            syncSoon();
             var count = $('#assignMenusForm input[name="menu_ids[]"]:checked').length;
             $('#selectedCountBadge').text(count);
         }

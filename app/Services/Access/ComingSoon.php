@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\Schema;
  * A marked module keeps its menu (tagged "Soon"), but its pages answer with a Coming soon page
  * for everybody except the Super Admin, who goes on seeing the real pages to build them.
  *
+ * One menu can also be marked for one role only (Menu Access -> Give Access, role_menus.coming_soon):
+ * the same tag and page, for the people of that role. As with the menus themselves, a person's own
+ * roles decide and Employee counts only when it is their only role; a menu one of their roles has
+ * open stays open.
+ *
  * Which pages belong to a module is read from its menu entries (the module's own entry and
  * everything under it):
  *  - the entry's route itself, e.g. invoices.index;
@@ -27,6 +32,40 @@ class ComingSoon
 
     /** @var array<int, array>|null per company, for this request */
     private static array $rules = [];
+
+    /** @var array<int, array<int, int>> per person, for this request */
+    private static array $marks = [];
+
+    /** The menus marked Coming soon for the signed-in person through their roles. @return array<int, int> */
+    public static function roleMarks(): array
+    {
+        $roles = user() ? (array) user_roles() : [];
+
+        if (!$roles || in_array('admin', $roles, true)) {
+            return [];
+        }
+
+        return self::$marks[user()->id] ??= (function () use ($roles) {
+            if (!\App\Support\SchemaCache::hasColumn('role_menus', 'coming_soon')) {
+                return [];
+            }
+
+            $own = array_diff($roles, ['employee']);
+
+            return DB::table('role_menus as rm')->join('role_user as ru', 'ru.role_id', '=', 'rm.role_id')->join('roles as r', 'r.id', '=', 'rm.role_id')
+                ->where('ru.user_id', user()->id)
+                ->when($own, fn ($q) => $q->where('r.name', '<>', 'employee'))
+                ->whereIn('rm.menu_id', fn ($q) => $q->select('menu_id')->from('role_menus')->where('coming_soon', 1))
+                ->groupBy('rm.menu_id')->havingRaw('min(rm.coming_soon) = 1')
+                ->pluck('rm.menu_id')->map(fn ($id) => (int) $id)->all();
+        })();
+    }
+
+    /** Whether this menu carries the Soon tag for the signed-in person. */
+    public static function tagged(\App\Models\SidebarMenu $menu): bool
+    {
+        return $menu->coming_soon || in_array((int) $menu->id, self::roleMarks(), true);
+    }
 
     /** The module a route belongs to when that module is marked Coming soon, else null. */
     public static function moduleFor(?string $routeName): ?string
@@ -75,6 +114,7 @@ class ComingSoon
     public static function forget(): void
     {
         self::$rules = [];
+        self::$marks = [];
 
         foreach (DB::table('companies')->pluck('id') as $companyId) {
             cache()->forget(self::CACHE . $companyId);
@@ -86,77 +126,90 @@ class ComingSoon
     {
         $companyId = (int) company()?->id;
 
-        return self::$rules[$companyId] ??= cache()->remember(self::CACHE . $companyId, now()->addDay(), function () use ($companyId) {
-            $none = ['routes' => [], 'families' => []];
+        // marked for their role: worked out for this person (few have any, so not cached)
+        if ($marks = self::roleMarks()) {
+            return self::$rules['u' . user()->id] ??= self::build($companyId, $marks);
+        }
 
-            if (!Schema::hasColumn('sidebar_menus', 'coming_soon')) {
-                return $none;
+        return self::$rules[$companyId] ??= cache()->remember(self::CACHE . $companyId, now()->addDay(), fn () => self::build($companyId));
+    }
+
+    /** @param array<int, int> $marks menus marked on top of the ones marked for everyone */
+    private static function build(int $companyId, array $marks = []): array
+    {
+        $none = ['routes' => [], 'families' => []];
+
+        if (!Schema::hasColumn('sidebar_menus', 'coming_soon')) {
+            return $none;
+        }
+
+        $menus = \App\Models\SidebarMenu::forCompany($companyId ?: null)->where('is_active', 1)
+            ->get(['id', 'parent_id', 'name', 'route', 'coming_soon'])->keyBy('id');
+
+        foreach ($marks as $id) {
+            $menus->get($id)?->setAttribute('coming_soon', true);
+        }
+
+        if (!$menus->contains('coming_soon', true)) {
+            return $none;
+        }
+
+        // the highest marked entry an entry sits in (itself, its group or its module); else null
+        $markedModule = function ($menu) use ($menus) {
+            $marked = null;
+            $m = $menu;
+
+            for ($guard = 0; $m && $guard < 10; $guard++) {
+                $marked = $m->coming_soon ? $m->name : $marked;
+                if (!$m->parent_id || !$menus->has($m->parent_id)) {
+                    break;
+                }
+                $m = $menus->get($m->parent_id);
             }
 
-            $menus = \App\Models\SidebarMenu::forCompany($companyId ?: null)->where('is_active', 1)
-                ->get(['id', 'parent_id', 'name', 'route', 'coming_soon'])->keyBy('id');
+            return $marked;
+        };
 
-            if (!$menus->contains('coming_soon', true)) {
-                return $none;
-            }
+        $split = function (?string $route): array {
+            $route = trim((string) $route);
+            $base = strtok($route, '|?') ?: '';
 
-            // the module (top-level entry) an entry sits in, when it or an entry above it is marked; else null
-            $markedModule = function ($menu) use ($menus) {
-                $marked = false;
-                $m = $menu;
+            return [$base, $base !== $route];
+        };
+        $family = fn (string $base) => str_contains($base, '.') ? substr($base, 0, strrpos($base, '.') + 1) : null;
 
-                for ($guard = 0; $m && $guard < 10; $guard++) {
-                    $marked = $marked || $m->coming_soon;
-                    if (!$m->parent_id || !$menus->has($m->parent_id)) {
-                        break;
-                    }
-                    $m = $menus->get($m->parent_id);
-                }
+        $openRoutes = [];
+        $openFamilies = [];
 
-                return $marked && $m ? $m->name : null;
-            };
+        foreach ($menus as $menu) {
+            [$base] = $split($menu->route);
 
-            $split = function (?string $route): array {
-                $route = trim((string) $route);
-                $base = strtok($route, '|?') ?: '';
-
-                return [$base, $base !== $route];
-            };
-            $family = fn (string $base) => str_contains($base, '.') ? substr($base, 0, strrpos($base, '.') + 1) : null;
-
-            $openRoutes = [];
-            $openFamilies = [];
-
-            foreach ($menus as $menu) {
-                [$base] = $split($menu->route);
-
-                if ($base !== '' && $markedModule($menu) === null) {
-                    $openRoutes[$base] = true;
-                    if ($f = $family($base)) {
-                        $openFamilies[$f] = true;
-                    }
+            if ($base !== '' && $markedModule($menu) === null) {
+                $openRoutes[$base] = true;
+                if ($f = $family($base)) {
+                    $openFamilies[$f] = true;
                 }
             }
+        }
 
-            $rules = $none;
+        $rules = $none;
 
-            foreach ($menus as $menu) {
-                [$base, $shared] = $split($menu->route);
-                $module = $base !== '' ? $markedModule($menu) : null;
+        foreach ($menus as $menu) {
+            [$base, $shared] = $split($menu->route);
+            $module = $base !== '' ? $markedModule($menu) : null;
 
-                if ($module === null || $shared || isset($openRoutes[$base])) {
-                    continue;
-                }
-
-                $rules['routes'][$base] = $module;
-
-                if (($f = $family($base)) && !isset($openFamilies[$f])) {
-                    $rules['families'][$f] = $module;
-                }
+            if ($module === null || $shared || isset($openRoutes[$base])) {
+                continue;
             }
 
-            return $rules;
-        });
+            $rules['routes'][$base] = $module;
+
+            if (($f = $family($base)) && !isset($openFamilies[$f])) {
+                $rules['families'][$f] = $module;
+            }
+        }
+
+        return $rules;
     }
 
 }

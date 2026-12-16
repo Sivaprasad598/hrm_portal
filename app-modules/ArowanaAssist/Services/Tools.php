@@ -62,7 +62,7 @@ class Tools
             ['name' => 'assets', 'input_schema' => $none,
                 'description' => 'Company assets: in use or ready, assigned, available, under repair, purchase value, service due and warranty ending in 30 days.'],
             ['name' => 'invoices', 'input_schema' => $none,
-                'description' => 'GST invoices this financial year: invoiced, GST, collected, outstanding, overdue (count and amount), drafts, ageing buckets, invoiced per month, top 5 clients.'],
+                'description' => 'GST invoices this financial year: invoiced, GST, collected, outstanding, overdue (count and amount), drafts, ageing buckets, invoiced per month, top 5 clients, and the overdue invoices by client, oldest first.'],
             ['name' => 'sales_overview', 'input_schema' => ['type' => 'object', 'properties' => $period + [
                 'person' => ['type' => 'string', 'description' => 'Optional: one sales person\'s name, to see only their figures.'],
             ]], 'description' => 'Sales (CRM leads) for a period: leads added, qualified and rate, converted and value, open leads and value, overdue and stale follow-ups, the open funnel by status, leads per month (6 months), and each sales person this quarter: open, overdue, activities and meetings (30 days), converted, achieved vs target.'],
@@ -390,6 +390,12 @@ class Tools
         $i = $this->o()->invoices();
         $i['top_clients'] = collect($i['clients'])->map(fn ($c) => ['client' => $c->client_name, 'invoiced' => (float) $c->total, 'invoices' => (int) $c->n])->all();
         unset($i['clients']);
+        $i['overdue_invoices_oldest_first'] = DB::table('invoices as i')->leftJoin('client_details as cd', 'cd.user_id', '=', 'i.client_id')->leftJoin('users as cu', 'cu.id', '=', 'i.client_id')
+            ->where('i.company_id', $this->companyId())->whereIn('i.status', ['unpaid', 'partial'])->where('i.due_date', '<', $this->today->toDateString())
+            ->orderBy('i.due_date')->limit(10)
+            ->get(['i.invoice_number', 'i.due_date', 'i.status', 'i.total', 'i.due_amount', DB::raw($this->clientName() . ' as client')])
+            ->map(fn ($r) => ['number' => $r->invoice_number, 'client' => $r->client, 'due' => Carbon::parse($r->due_date)->format('d M Y'),
+                'owed' => $this->money($r->due_amount > 0 ? $r->due_amount : $r->total), 'part_paid' => $r->status === 'partial'])->all();
 
         return $i;
     }
@@ -504,6 +510,8 @@ class Tools
         $todayStr = $this->today->toDateString();
         $brief = fn ($r) => ['number' => $r->number, 'name' => $r->name, 'client' => $r->client, 'stage' => $stages[$r->stage][0] ?? $r->stage, 'value' => $r->value,
             'probability' => $r->prob, 'expected_close' => $r->expected_close_date ? Carbon::parse($r->expected_close_date)->format('d M Y') : null, 'owner' => $r->owner];
+        // named here, so one look-up answers "which ones" (each further look-up is another paid call)
+        $late = $open->filter(fn ($r) => $r->next_step_date && $r->next_step_date < $todayStr)->sortBy('next_step_date');
         $inPeriod = fn ($r) => $r->closed_at && Carbon::parse($r->closed_at)->between($from->copy()->utc(), $to->copy()->utc());
         $won = $rows->where('stage', 'closed_won')->filter($inPeriod);
         $lost = $rows->where('stage', 'closed_lost')->filter($inPeriod);
@@ -518,9 +526,12 @@ class Tools
             'closing_next_30_days' => $open->filter(fn ($r) => $r->expected_close_date && $r->expected_close_date >= $todayStr && $r->expected_close_date <= $this->today->copy()->addDays(30)->toDateString())
                 ->sortBy('expected_close_date')->take(20)->map($brief)->values()->all(),
             'close_date_passed' => $open->filter(fn ($r) => $r->expected_close_date && $r->expected_close_date < $todayStr)->count(),
-            'next_step_overdue' => $open->filter(fn ($r) => $r->next_step_date && $r->next_step_date < $todayStr)->count(),
+            'next_step_overdue' => $late->count(),
+            'next_step_overdue_list' => $late->take(10)->map(fn ($r) => ['number' => $r->number, 'name' => $r->name, 'owner' => $r->owner, 'next_step' => $r->next_step,
+                'due' => Carbon::parse($r->next_step_date)->format('d M Y')])->values()->all(),
             'won_in_period' => ['count' => $won->count(), 'value' => round($won->sum('value'), 2), 'list' => $won->sortByDesc('value')->take(10)->map($brief)->values()->all()],
             'lost_in_period' => ['count' => $lost->count(), 'value' => round($lost->sum('value'), 2),
+                'list' => $lost->sortByDesc('value')->take(10)->map(fn ($r) => ['number' => $r->number, 'name' => $r->name, 'value' => $r->value, 'reason' => $lossLabel($r->loss_reason), 'competitor' => $r->competitor])->values()->all(),
                 'reasons' => $lost->groupBy('loss_reason')->map(fn ($g, $k) => ['reason' => $lossLabel($k), 'count' => $g->count()])->sortByDesc('count')->values()->all(),
                 'competitors' => $lost->pluck('competitor')->filter()->countBy()->sortDesc()->all()],
             'win_rate_percent' => ($won->count() + $lost->count()) ? (int) round($won->count() / ($won->count() + $lost->count()) * 100) : null,

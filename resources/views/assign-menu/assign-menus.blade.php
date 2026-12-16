@@ -294,6 +294,18 @@
             overflow-y: auto;
         }
 
+        /* Coming soon after each menu in a role's list */
+        .soon-box { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 10px; padding: 1px 9px 1px 7px; border: 1px dashed #d0d5dd; border-radius: 999px;
+            font-size: 11px; line-height: 1.6; color: #667085; cursor: pointer; vertical-align: top; white-space: nowrap; }
+        .soon-box, .soon-box span, .soon-box i { font-size: 11px !important; font-weight: 500 !important; color: #667085 !important; }
+        .soon-box:hover span, .soon-box:hover i, .soon-box:has(input:checked) span, .soon-box:has(input:checked) i { color: var(--epic-blue, #cb6b4f) !important; }
+        .soon-box:has(input:checked) span { font-weight: 600 !important; }
+        .soon-box input { width: 13px; height: 13px; margin: 0; cursor: pointer; accent-color: var(--epic-blue, #cb6b4f); }
+        .soon-box:hover { border-color: var(--epic-blue, #cb6b4f); color: var(--epic-blue, #cb6b4f); }
+        .soon-box:has(input:checked) { border-style: solid; border-color: var(--epic-blue, #cb6b4f); color: var(--epic-blue, #cb6b4f); font-weight: 600;
+            background: color-mix(in srgb, var(--epic-blue, #cb6b4f) 9%, #fff); }
+        .soon-box:has(input:disabled), .soon-box input:disabled { cursor: not-allowed; opacity: .75; }
+
         .cs-soon-demo { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 7px; border-radius: 10px;
             color: var(--epic-blue, #cb6b4f); background: color-mix(in srgb, var(--epic-blue, #cb6b4f) 12%, #fff); }
         .cs-modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }

@@ -36,7 +36,7 @@ class Fill
         $why = $ai->why($helper);
         if ($why === null) {
             try {
-                $data = $ai->json($helper, self::leadInstructions(), $text, self::leadSchema(), $file);
+                $data = $ai->json($helper, self::leadInstructions(!$file || $file[1] === 'application/pdf' || trim($text) !== ''), $text, self::leadSchema(), $file);
 
                 return ['fields' => self::cleanLead($data), 'mode' => 'ai', 'note' => null];
             } catch (\RuntimeException $e) {
@@ -74,7 +74,8 @@ class Fill
         return ['type' => 'object', 'additionalProperties' => false, 'required' => array_keys($props), 'properties' => $props];
     }
 
-    private static function leadInstructions(): string
+    /** @param  bool  $work  with the service-line questions (most of the request); a photo alone is a visiting card, which has no answers to them */
+    private static function leadInstructions(bool $work = true): string
     {
         $tz = company()->timezone;
         $lists = collect(self::LEAD_LISTS)->map(fn ($list, $field) => $field . ': ' . collect(Options::pairs($list))->map(fn ($l, $k) => $k . ' = ' . $l)->implode('; '))->implode("\n");
@@ -93,8 +94,8 @@ class Fill
             . 'next_action: the obvious next step if the input implies one (e.g. "Send proposal"), with next_action_date if a date is implied. '
             . 'For fields with a list, answer with the key (left of "=") or null:' . "\n" . $lists . "\nservice_line: " . $lines
             . "\nservice_lines: two or more keys when service_line = multiple, else empty.\n"
-            . 'requirements: answers to these service-line questions, only when the input answers them; key as "line.key"; for a select the answer is '
-            . 'exactly one of its options; for a multi, the options joined with ", "; bool as yes / no; date as YYYY-MM-DD:' . "\n" . $questions;
+            . (!$work ? 'requirements: an empty list.' : 'requirements: answers to these service-line questions, only when the input answers them; key as "line.key"; for a select the answer is '
+            . 'exactly one of its options; for a multi, the options joined with ", "; bool as yes / no; date as YYYY-MM-DD:' . "\n" . $questions);
     }
 
     /** The AI's answer checked against the form: unknown list values, bad e-mails, past dates and unknown questions dropped. */

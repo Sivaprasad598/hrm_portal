@@ -359,6 +359,7 @@ Route::group(['middleware' => 'auth', 'prefix' => 'account'], function () {
     Route::post('assign-menus/{roleId}/assign-all', [App\Http\Controllers\AssignMenuController::class, 'assignAllMenus'])->name('assign-menus.assign-all');
     Route::post('assign-menus/{roleId}/revoke-all', [App\Http\Controllers\AssignMenuController::class, 'revokeAllMenus'])->name('assign-menus.revoke-all');
     // a module still being built: its pages show Coming soon (App\Services\Access\ComingSoon)
+    Route::get('coming-soon/{menu}', [App\Http\Controllers\ComingSoonController::class, 'show'])->whereNumber('menu')->name('coming-soon.show');
     Route::post('assign-menus/modules/{menuId}/coming-soon', [App\Http\Controllers\AssignMenuController::class, 'toggleComingSoon'])->name('assign-menus.coming-soon');
 
     // =========================================================

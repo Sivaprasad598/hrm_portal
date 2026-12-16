@@ -198,6 +198,27 @@
         $isActive = $isOpen;
         $children = collect();
     }
+
+    // Coming soon, for everyone or for this person's role (App\Services\Access\ComingSoon)
+    $soon = \App\Services\Access\ComingSoon::tagged($menu);
+    $routeBlocked = fn ($route) => \App\Services\Access\ComingSoon::blocks(strtok((string) $route, '|?') ?: null) !== null;
+
+    if ($menu->group_routes) {
+        // several pages as one entry: tagged when all are; otherwise it opens the first page that is open
+        $openRoutes = array_values(array_filter($menu->group_routes, fn ($r) => !$routeBlocked($r)));
+        $soon = $soon && !$openRoutes;
+        if ($openRoutes && $routeBlocked($menu->group_routes[0])) {
+            $menuUrl = route($openRoutes[0]);
+        }
+    } elseif ($level === 0 && $menu->slug === 'dashboard' && $children->isEmpty()) {
+        $soon = $soon || $routeBlocked(array_intersect(['ceo', 'vice_president', 'cfo'], user_roles()) ? 'executive-dashboard.index' : 'dashboard');
+    } elseif ($children->isEmpty() && ($soon || ($parentSoon ?? false)) && !in_array('admin', user_roles(), true) && !$routeBlocked($menu->route)) {
+        // it opens a page open menus use too: its own Coming soon page instead
+        $menuUrl = route('coming-soon.show', $menu->id);
+        $isActive = $isActive || request()->fullUrlIs($menuUrl);
+    }
+
+    $underSoon = $soon || ($parentSoon ?? false);
 @endphp
 
 @if ($level === 0)
@@ -207,12 +228,12 @@
             <a class="nav-item text-lightest f-15 sidebar-text-color accordionItemHeading {{ $isOpen ? 'active' : '' }}"
                title="{{ $menuLabel }}">
                 <i class="side-icon {{ $menuIcon }}" aria-hidden="true"></i>
-                <span class="pl-3">{{ $menuLabel }}@if ($menu->coming_soon ?? false)<span class="cs-soon" title="{{ __('Coming soon: still being built') }}"><i class="fa fa-rocket"></i>{{ __('Soon') }}</span>@endif</span>
+                <span class="pl-3">{{ $menuLabel }}@if ($soon && !($parentSoon ?? false))<span class="cs-soon" title="{{ __('Coming soon: still being built') }}"><i class="fa fa-rocket"></i>{{ __('Soon') }}</span>@endif</span>
             </a>
 
             <div class="accordionItemContent pb-2">
                 @foreach ($children as $childMenu)
-                    @include('sections.database-menu-item', ['menu' => $childMenu, 'level' => 1])
+                    @include('sections.database-menu-item', ['menu' => $childMenu, 'level' => 1, 'parentSoon' => $underSoon])
                 @endforeach
             </div>
         @else
@@ -220,7 +241,7 @@
                @if ($menuUrl) href="{{ $menuUrl }}" @endif
                title="{{ $menuLabel }}">
                 <i class="side-icon {{ $menuIcon }}" aria-hidden="true"></i>
-                <span class="pl-3">{{ $menuLabel }}@if ($menu->coming_soon ?? false)<span class="cs-soon" title="{{ __('Coming soon: still being built') }}"><i class="fa fa-rocket"></i>{{ __('Soon') }}</span>@endif</span>
+                <span class="pl-3">{{ $menuLabel }}@if ($soon && !($parentSoon ?? false))<span class="cs-soon" title="{{ __('Coming soon: still being built') }}"><i class="fa fa-rocket"></i>{{ __('Soon') }}</span>@endif</span>
             </a>
         @endif
     </li>
@@ -242,14 +263,14 @@
            style="{{ $subLinkStyle }}"
            href="javascript:;" title="{{ $menuLabel }}" aria-expanded="{{ $isOpen ? 'true' : 'false' }}">
             <span>
-                @if ($subIcon)<i class="{{ $subIcon }} sidebar-sub-icon" aria-hidden="true"></i>@endif{{ $menuLabel }}
+                @if ($subIcon)<i class="{{ $subIcon }} sidebar-sub-icon" aria-hidden="true"></i>@endif{{ $menuLabel }}@if ($soon && !($parentSoon ?? false))<span class="cs-soon" title="{{ __('Coming soon: still being built') }}"><i class="fa fa-rocket"></i>{{ __('Soon') }}</span>@endif
             </span>
             <i class="bi bi-chevron-right sidebar-submenu-arrow" aria-hidden="true"></i>
         </a>
 
         <div class="sidebar-submenu-children" @unless ($isOpen) style="display: none;" @endunless>
             @foreach ($children as $childMenu)
-                @include('sections.database-menu-item', ['menu' => $childMenu, 'level' => $level + 1])
+                @include('sections.database-menu-item', ['menu' => $childMenu, 'level' => $level + 1, 'parentSoon' => $underSoon])
             @endforeach
         </div>
     @else
@@ -265,7 +286,7 @@
            @if ($isActive) data-server-active="1" @endif
            @if ($subLinkStyle) style="{{ $subLinkStyle }}" @endif
            href="{{ $menuUrl ?: 'javascript:;' }}" title="{{ $menuLabel }}">
-            @if ($subIcon)<i class="{{ $subIcon }} sidebar-sub-icon" aria-hidden="true"></i>@endif{{ $menuLabel }}
+            @if ($subIcon)<i class="{{ $subIcon }} sidebar-sub-icon" aria-hidden="true"></i>@endif{{ $menuLabel }}@if ($soon && !($parentSoon ?? false))<span class="cs-soon" title="{{ __('Coming soon: still being built') }}"><i class="fa fa-rocket"></i>{{ __('Soon') }}</span>@endif
             @if ($waiting)<span class="epic-menu-count" title="{{ __('Waiting for you') }}">{{ $waiting }}</span>@endif
         </a>
     @endif

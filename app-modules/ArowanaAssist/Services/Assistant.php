@@ -13,14 +13,21 @@ use RuntimeException;
  * added to, so a follow-up ("and last quarter?") has the earlier answers.
  *
  * Speaks the Messages API over HTTP (the official PHP SDK cannot be installed here: composer cannot
- * reach the project's private repositories). The key is the Anthropic key on Settings -> AI Settings.
+ * reach the project's private repositories). The key is the Anthropic key on Settings -> AI Settings;
+ * when OpenAI is the chosen provider there, OpenAiBridge asks OpenAI instead.
  */
 class Assistant
 {
-    /** The model: AROWANA_ASSIST_MODEL in .env, else Claude Opus 5.5. */
+    /** OpenAI when that is the provider chosen on Settings -> AI Settings (OpenAiBridge); otherwise Claude. */
+    public static function usesOpenAi(?AiSetting $setting = null): bool
+    {
+        return ($setting ?? AiSetting::forCompany(company()?->id))->assistProvider() === 'openai';
+    }
+
+    /** The model chosen for Arowana Assist on Settings -> AI Settings (AiSetting::assistModel has the defaults). */
     public static function model(): string
     {
-        return (string) (env('AROWANA_ASSIST_MODEL') ?: 'claude-opus-5-5');
+        return AiSetting::forCompany(company()?->id)->assistModel();
     }
 
     /** Questions per person per day: AROWANA_ASSIST_DAILY_LIMIT in .env, else 100. */
@@ -39,7 +46,7 @@ class Assistant
 You are Arowana Assist, the assistant inside the company's HR and sales portal, used by its leadership (CEO, Vice President, CFO, managers) to check how the company is doing.
 
 How you work:
-- Answer only from the tools. Call the tools you need (several at once when a question spans areas), then answer. Never guess, estimate or invent a figure; if no tool has it, say so plainly and name the page in the portal where it can be found.
+- Answer only from the tools. Call the tools you need (every one the question needs in the same turn, each only once), then answer. Never guess, estimate or invent a figure; if no tool has it, say so plainly and name the page in the portal where it can be found.
 - Everything is read-only, except the prepare_ tools: they only PREPARE a change to a CRM lead or deal (next step, a logged call or note, a new owner), which the person makes by pressing Confirm on the card under your answer. Use crm_find for the id first; when several records match, ask which one. Say plainly that it is ready to confirm, not done. You cannot approve or send anything else; if asked to, say which page to use.
 - Lead with the answer in one or two sentences, then the supporting figures. Use a short table when comparing several items (periods, people, stages, clients). Keep it brief: leaders read this between meetings.
 - Point out what needs attention (overdue, below target, past deadline, waiting) when it is in the data, without overstating it.
@@ -52,6 +59,8 @@ TXT;
 
     private ?Tools $toolbox = null;
 
+    private ?OpenAiBridge $openAi = null;
+
     public function __construct(private AiSetting $setting)
     {
     }
@@ -63,6 +72,10 @@ TXT;
 
         if (!$setting->exists || !$setting->enabled) {
             return __('AI features are switched off. Switch them on in Settings → AI Settings.');
+        }
+
+        if (self::usesOpenAi($setting)) {
+            return $setting->keyFor('openai') ? null : __('No OpenAI key is saved. Add one in Settings → AI Settings.');
         }
 
         if (!$setting->keyFor('anthropic')) {
@@ -217,6 +230,12 @@ TXT;
     private function send(array $messages): array
     {
         $model = self::model();
+
+        if (self::usesOpenAi($this->setting)) {
+            return ($this->openAi ??= new OpenAiBridge())->send((string) $this->setting->keyFor('openai'), $model,
+                self::STABLE_PROMPT . "\n\n" . $this->context(), Tools::definitions(), $messages);
+        }
+
         $key = $this->setting->keyFor('anthropic');
 
         if (!$key) {
@@ -240,9 +259,9 @@ TXT;
 
         $headers = ['x-api-key' => $key, 'anthropic-version' => '2023-06-01'];
 
-        // current models: say how hard to think (medium suits look-up-and-explain)
+        // current models: say how hard to think (low: it looks figures up and explains them, and thinking is billed)
         if (preg_match('/^claude-(opus|sonnet|haiku|fable|mythos)-5/', $model)) {
-            $body['output_config'] = ['effort' => 'medium'];
+            $body['output_config'] = ['effort' => 'low'];
         }
 
         // if the model declines, the API retries on a fallback model within the same call
@@ -282,7 +301,7 @@ TXT;
             'hi' => 'Hindi (Devanagari script). Keep names, numbers, amounts, dates and codes as they are.',
         ][app()->getLocale()] ?? 'English.';
 
-        return 'Today is ' . now($tz)->format('l, d F Y, h:i a') . ' (' . $tz . '). Company: ' . (company()->company_name ?? '') . '.'
+        return 'Today is ' . now($tz)->format('l, d F Y') . ' (' . $tz . '). Company: ' . (company()->company_name ?? '') . '.'
             . "\nThe person asking: " . user()->name . ' (roles: ' . $roles . ').'
             . "\nReply in " . $language;
     }

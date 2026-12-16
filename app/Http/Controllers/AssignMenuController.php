@@ -108,6 +108,12 @@ class AssignMenuController extends AccountBaseController
         $this->menuStatus = \App\Services\Access\MenuPermissions::statusFor($this->role,
             SidebarMenu::forCompany(company()?->id)->where('is_active', 1)->get(['id', 'permission_key', 'permission_rule']));
 
+        // Coming soon for this role (the box after each menu), or for everyone (the Modules tab)
+        $this->comingSoonReady = \App\Support\SchemaCache::hasColumn('role_menus', 'coming_soon');
+        $this->soonMenus = $this->soonIds($this->role);
+        $this->soonForAll = $this->withChildren($this->menus, fn ($m) => (bool) $m->coming_soon);
+        $this->noSoon = $this->withChildren($this->menus, fn ($m) => $m->slug === 'settings');
+
         $html = view('assign-menu.ajax.assign-menus-modal', $this->data)->render();
 
         return Reply::dataOnly(['status' => 'success', 'html' => $html]);
@@ -127,7 +133,7 @@ class AssignMenuController extends AccountBaseController
             $role->menus()->sync($this->activeMenuIds());
         } else {
             $ids = $this->limitToGivable($role, $this->sanitiseMenuIds($request->menu_ids));
-            $role->menus()->sync($ids);
+            $role->menus()->sync($this->withSoon($role, $ids, $this->sanitiseMenuIds($request->soon_ids)));
             // A ticked entry the role could not open gets the permission it needs (for the Admin,
             // only on the menus they may give: the others are kept as the Super Admin left them).
             $givable = $this->givable();
@@ -135,6 +141,7 @@ class AssignMenuController extends AccountBaseController
         }
 
         $this->forgetRoleCaches($role);
+        \App\Services\Access\ComingSoon::forget();
 
         if (!empty($granted)) {
             $names = \Illuminate\Support\Facades\DB::table('permissions')->whereIn('name', array_keys($granted))->pluck('display_name')->implode(', ');
@@ -143,6 +150,53 @@ class AssignMenuController extends AccountBaseController
         }
 
         return Reply::success(__('messages.updateSuccess'));
+    }
+
+    /** The menus marked Coming soon for this role. @return array<int, int> */
+    private function soonIds(Role $role): array
+    {
+        return \App\Support\SchemaCache::hasColumn('role_menus', 'coming_soon')
+            ? \Illuminate\Support\Facades\DB::table('role_menus')->where('role_id', $role->id)->where('coming_soon', 1)
+                ->pluck('menu_id')->map(fn ($id) => (int) $id)->all()
+            : [];
+    }
+
+    /** The ids of the entries that fit, and of everything under them. */
+    private function withChildren($menus, callable $fits, bool $all = false): array
+    {
+        $ids = [];
+
+        foreach ($menus as $menu) {
+            $in = $all || $fits($menu);
+            $ids = array_merge($ids, $in ? [(int) $menu->id] : [], $this->withChildren($menu->children, $fits, $in));
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The menus to store with their Coming soon mark. A mark that could not be changed on the screen
+     * (a menu the Admin may not give, a module marked for everyone) stays as it was; Settings takes none.
+     */
+    private function withSoon(Role $role, array $ids, array $soon): array
+    {
+        if (!\App\Support\SchemaCache::hasColumn('role_menus', 'coming_soon')) {
+            return $ids;
+        }
+
+        $tree = $this->menuTree();
+        $fixed = $this->withChildren($tree, fn ($m) => (bool) $m->coming_soon);
+        $givable = $this->givable();
+        $was = $this->soonIds($role);
+        $never = $this->withChildren($tree, fn ($m) => $m->slug === 'settings');
+        $rows = [];
+
+        foreach ($ids as $id) {
+            $kept = in_array($id, $fixed) || ($givable !== null && !in_array($id, $givable));
+            $rows[$id] = ['coming_soon' => !in_array($id, $never) && in_array($id, $kept ? $was : $soon)];
+        }
+
+        return $rows;
     }
 
     /**

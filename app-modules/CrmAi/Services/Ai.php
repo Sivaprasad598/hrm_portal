@@ -4,6 +4,8 @@ namespace AppModules\CrmAi\Services;
 
 use App\Models\AiSetting;
 use App\Services\Ai\AiClient;
+use App\Services\Ai\Saver;
+use Illuminate\Support\Facades\Cache;
 use AppModules\Crm\Support\CrmSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -36,6 +38,9 @@ class Ai extends AiClient
 
     /** The note when an AI call failed and the plain way was used instead. */
     public const FAILED = 'AI did not answer just now, so this was done the plain way.';
+
+    /** Helpers that only read what is given: the same input gives the same answer, so it is kept for a while. */
+    private const READS = ['fill', 'bill', 'bid'];
 
     public const IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
@@ -135,6 +140,16 @@ class Ai extends AiClient
         $key = $this->setting->keyFor($provider);
         $model = $this->model();
 
+        // the same paper or text read again (a second click, a form opened twice) costs nothing for 12 hours
+        $seen = in_array($helper, self::READS, true)
+            ? 'crmai:read:' . company()?->id . ':' . md5(json_encode([$provider, $model, $instructions, $text, $schema]) . ($file ? md5($file[0]) : '')) : null;
+        if ($seen && is_string($hit = Cache::get($seen))) {
+            return $hit;
+        }
+        if ($file) {
+            $file = Saver::photo(...$file);
+        }
+
         try {
             [$out, $in, $outTokens] = match ($provider) {
                 'anthropic' => $this->viaClaude($key, $model, $instructions, $text, $schema, $file, $maxTokens),
@@ -148,6 +163,9 @@ class Ai extends AiClient
         }
 
         $this->log($helper, $in, $outTokens, true, null);
+        if ($seen && is_array(json_decode($out, true))) {
+            Cache::put($seen, $out, now()->addHours(12));
+        }
 
         return $out;
     }
@@ -206,7 +224,7 @@ class Ai extends AiClient
         if ($schema) {
             $body['response_format'] = ['type' => 'json_schema', 'json_schema' => ['name' => 'answer', 'strict' => true, 'schema' => $schema]];
         }
-        $r = Http::withToken($key)->timeout(120)->acceptJson()->post('https://api.openai.com/v1/chat/completions', $body);
+        $r = Http::withToken($key)->timeout(120)->acceptJson()->post('https://api.openai.com/v1/chat/completions', $body + Saver::openAi($model));
         $this->failUnlessOk($r, 'OpenAI');
 
         if ($r->json('choices.0.message.refusal')) {

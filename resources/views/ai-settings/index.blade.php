@@ -1,6 +1,15 @@
 @extends('layouts.app')
 
 @section('content')
+    @php
+        $chosen = $setting->provider ?? 'openai';
+        $models = ['openai' => \App\Services\Ai\ModelList::options('openai'), 'anthropic' => \App\Services\Ai\ModelList::options('anthropic')];
+        $assistOn = class_exists(\AppModules\ArowanaAssist\Services\Assistant::class);
+    @endphp
+    <style>
+        .ai-pick { cursor: pointer; }
+        .ai-pick.is-on { border-color: var(--header_color, #1d82f5) !important; box-shadow: 0 0 0 1px var(--header_color, #1d82f5); }
+    </style>
 
     <!-- SETTINGS START -->
     <div class="w-100 d-flex">
@@ -22,14 +31,16 @@
                      id="ai-switch-card" style="background: {{ $setting->enabled ? '#f0fdf4' : '#f8fafc' }}">
                     <div class="mr-3">
                         <h5 class="f-16 f-w-500 mb-1">
-                            {{ __('AI features are') }} <span id="ai-state">{{ $setting->enabled ? 'ON' : 'OFF' }}</span>
+                            {{ __('AI features are') }} <span id="ai-state">{{ $setting->enabled ? __('ON') : __('OFF') }}</span>
                         </h5>
                         <p class="f-13 text-dark-grey mb-0" id="ai-state-note">
                             @if ($setting->enabled)
-                                {{ __('Resume auto-fill is available on Add / Edit Employee, using') }}
-                                {{ $providers[$setting->provider] }} ({{ $setting->modelFor($setting->provider) }}).
+                                {{ __('AI helpers') }}: <b>{{ $providers[$setting->provider] }}</b> · {{ $setting->modelFor($setting->provider) }}
+                                @if ($assistOn)
+                                    <br>{{ __('Arowana Assist') }}: <b>{{ $providers[$setting->assistProvider()] }}</b> · {{ $setting->assistModel() }}
+                                @endif
                             @else
-                                Nothing is sent to an AI provider. Resume upload still works; auto-fill is disabled.
+                                {{ __('Nothing is sent to an AI provider. The helpers work the plain way, without AI.') }}
                             @endif
                         </p>
                         @if ($setting->last_tested_at)
@@ -43,24 +54,28 @@
                 </div>
 
                 <p class="f-13 text-dark-grey mb-4">
-                    {{ __('Used by') }} <strong>{{ __('Add / Edit Employee → Upload resume → Extract with AI') }}</strong>:
-                    {{ __('the resume PDF is sent to the provider chosen here, which reads the name, contact details, qualification and work experience into the form for HR to check before saving. The resume leaves this server for that request, under the provider\'s own data terms. Keys are stored encrypted and are never shown again after saving.') }}
+                    {{ __('Choose who answers and which model. The text, photo or PDF given to an AI helper leaves this server for that request, under the provider\'s own data terms. Keys are stored encrypted and are never shown again after saving.') }}
                 </p>
 
-                <x-form id="ai-settings-form">
+                {{-- not a <form>: the settings card is one already, and a browser drops a form inside a form --}}
+                <div id="ai-settings-form">
+                    <label class="f-14 text-dark-grey mb-2">{{ __('Provider') }}</label>
                     <div class="row">
-                        <div class="col-lg-4 col-md-6">
-                            <x-forms.select fieldId="provider" fieldName="provider" :fieldLabel="__('Provider')" search="false">
-                                @foreach ($providers as $value => $label)
-                                    <option value="{{ $value }}" @selected(($setting->provider ?? 'openai') === $value)>{{ $label }}</option>
-                                @endforeach
-                            </x-forms.select>
-                        </div>
+                        @foreach ($providers as $value => $label)
+                            <div class="col-md-4 mb-3">
+                                <label class="ai-pick border rounded p-3 mb-0 w-100 h-100 {{ $chosen === $value ? 'is-on' : '' }}">
+                                    <input type="radio" name="provider" value="{{ $value }}" class="mr-2" @checked($chosen === $value)>
+                                    <span class="f-15 f-w-500">{{ $label }}</span>
+                                    <span class="d-block f-12 mt-1 {{ $setting->maskedKey($value) ? 'text-success' : 'text-lightest' }}">
+                                        {{ $setting->maskedKey($value) ? __('Key saved') : __('No key yet') }}
+                                    </span>
+                                </label>
+                            </div>
+                        @endforeach
                     </div>
 
                     @foreach ($providers as $value => $label)
-                        <div class="ai-provider-block border rounded p-3 mb-3 {{ ($setting->provider ?? 'openai') === $value ? 'border-primary' : '' }}"
-                             data-provider="{{ $value }}">
+                        <div class="ai-provider-block border rounded p-3 mb-3 {{ $chosen === $value ? '' : 'd-none' }}" data-provider="{{ $value }}">
                             <h5 class="f-15 f-w-500 mb-1">{{ $label }}</h5>
                             <p class="f-12 text-lightest mb-2">
                                 @switch($value)
@@ -70,8 +85,8 @@
                                 @endswitch
                             </p>
                             <div class="row">
-                                <div class="col-lg-6 col-md-12">
-                                    <x-forms.label :fieldId="$value . '_key'" :fieldLabel="__('API key')"></x-forms.label>
+                                <div class="col-lg-12 mb-3">
+                                    <label class="f-14 text-dark-grey mb-1" for="{{ $value }}_key">{{ __('API key') }}</label>
                                     <input type="password" class="form-control height-35 f-14" autocomplete="new-password"
                                            id="{{ $value }}_key" name="{{ $value }}_key"
                                            placeholder="{{ $setting->maskedKey($value) ? __('Saved: :v1 — leave empty to keep', ['v1' => $setting->maskedKey($value)]) : __('Paste the API key') }}">
@@ -83,17 +98,24 @@
                                         </div>
                                     @endif
                                 </div>
-                                <div class="col-lg-4 col-md-8">
-                                    <x-forms.text :fieldId="$value . '_model'" :fieldName="$value . '_model'" :fieldLabel="__('Model')"
-                                                  :fieldValue="$setting->{$value . '_model'}"
-                                                  :fieldPlaceholder="$defaultModels[$value] . ' (' . __('default') . ')'" />
-                                </div>
-                                <div class="col-lg-2 col-md-4 d-flex align-items-end">
-                                    <button type="button" class="btn btn-outline-secondary btn-block mb-3 ai-test" data-provider="{{ $value }}">
-                                        <i class="fa fa-plug mr-1"></i> {{ __('Test') }}
-                                    </button>
-                                </div>
+                                @include('ai-settings.model-pick', ['name' => $value . '_model', 'title' => __('Model for the AI helpers'),
+                                    'hint' => __('Fill from document, bills, resumes, notes, messages, briefs.'),
+                                    'current' => $setting->modelFor($value), 'options' => $models[$value] ?? []])
+                                @if ($assistOn && isset($models[$value]))
+                                    @include('ai-settings.model-pick', ['name' => $value . '_assist_model', 'title' => __('Model for Arowana Assist'),
+                                        'hint' => __('Questions about the whole company. A stronger model answers these better.'),
+                                        'current' => $setting->assistModel($value), 'options' => $models[$value]])
+                                @endif
                             </div>
+                            @if ($value === 'gemini' && $assistOn)
+                                <p class="f-12 text-lightest mb-2">{{ __('Arowana Assist does not run on Gemini: it keeps using Claude and its key.') }}</p>
+                            @endif
+                            @isset($models[$value])
+                                <p class="f-12 text-lightest mb-2">{{ __('Prices are US dollars per million tokens (in = what is sent, out = the answer), December 2026. A cheap model can misread amounts: check the figures before saving.') }}</p>
+                            @endisset
+                            <button type="button" class="btn btn-outline-secondary ai-test" data-provider="{{ $value }}">
+                                <i class="fa fa-plug mr-1"></i> {{ __('Test') }}
+                            </button>
                         </div>
                     @endforeach
 
@@ -104,7 +126,7 @@
                             </x-forms.button-primary>
                         </x-setting-form-actions>
                     </div>
-                </x-form>
+                </div>
 
                 <div id="ai-test-result" class="mt-3"></div>
 
@@ -118,11 +140,20 @@
 
 @push('scripts')
 <script>
-    $('#provider').on('change', function () {
+    function aiReload() { window.PageSwap ? PageSwap.reload() : window.location.reload(); }
+
+    $('#ai-settings-form input[name=provider]').on('change', function () {
         var chosen = $(this).val();
-        $('.ai-provider-block').each(function () {
-            $(this).toggleClass('border-primary', $(this).data('provider') === chosen);
-        });
+        $('.ai-pick').each(function () { $(this).toggleClass('is-on', $(this).find('input').val() === chosen); });
+        $('.ai-provider-block').each(function () { $(this).toggleClass('d-none', $(this).data('provider') !== chosen); });
+    });
+
+    // the list fills the model name; "Other" opens the box to type one
+    $('.ai-model-list').on('change', function () {
+        var box = $('#' + $(this).data('for'));
+        var other = $(this).val() === 'other';
+        box.toggleClass('d-none', !other);
+        if (other) { box.val('').trigger('focus'); } else { box.val($(this).val()); }
     });
 
     $('#ai-enabled-switch').on('change', function () {
@@ -135,7 +166,7 @@
             data: { _token: '{{ csrf_token() }}', enabled: on ? 1 : 0 },
             success: function (response) {
                 if (response.status === 'success') {
-                    window.location.reload();
+                    aiReload();
                 } else {
                     input.prop('checked', !on);   // refused: no key for the provider
                 }
@@ -149,10 +180,10 @@
             url: "{{ route('ai-settings.update') }}",
             container: '#ai-settings-form',
             type: 'POST',
-            data: $('#ai-settings-form').serialize(),
+            data: $('#ai-settings-form :input').serialize() + '&_token={{ csrf_token() }}',
             success: function (response) {
                 if (response.status === 'success') {
-                    window.location.reload();
+                    aiReload();
                 }
             }
         });
@@ -164,9 +195,10 @@
         var data = { _token: '{{ csrf_token() }}', provider: provider };
         data[provider + '_key'] = $('#' + provider + '_key').val();
         data[provider + '_model'] = $('#' + provider + '_model').val();
+        data[provider + '_assist_model'] = $('#' + provider + '_assist_model').val() || '';
 
         button.prop('disabled', true);
-        $('#ai-test-result').html('<p class="f-13 text-lightest">Testing ' + provider + '…</p>');
+        $('#ai-test-result').html('<p class="f-13 text-lightest">' + @json(__('Testing…')) + '</p>');
 
         $.easyAjax({
             url: "{{ route('ai-settings.test') }}",
