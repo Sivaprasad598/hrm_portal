@@ -10,7 +10,7 @@
     $self = route('crm.opportunities.show', $o->id);
     $tabUrl = fn ($x) => $self . '?tab=' . $x;
     $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : null;
-    $money = fn ($v) => $v !== null ? $o->currency . ' ' . number_format((float) $v, 2) : null;
+    $money = fn ($v) => $v !== null ? $o->currency . ' ' . \AppModules\Crm\Support\Money::num((float) $v, 2, $o->currency) : null;
     $kv = function (array $pairs) { $out = '<dl class="op-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '') { $out .= '<dt>' . e(__t($k)) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
     $open = in_array($o->stage, Opportunities::OPEN, true);
     $late = $open && $o->next_step_date && $o->next_step_date < now($tz)->toDateString();

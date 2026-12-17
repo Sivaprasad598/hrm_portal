@@ -118,7 +118,7 @@ class Billing
 
         $taken = DB::table('tracker_bill_milestones')->where('project_id', $project->id)->whereNotNull('invoice_id')->pluck('invoice_id')->all();
         $lines = DB::table('invoices as i')->join('invoice_items as it', 'it.invoice_id', '=', 'i.id')
-            ->where('i.project_id', $project->id)->where('i.status', '!=', 'canceled')->whereNotIn('i.id', $taken ?: [0])
+            ->whereRaw('COALESCE(it.project_id, i.project_id) = ?', [$project->id])->where('i.status', '!=', 'canceled')->whereNotIn('i.id', $taken ?: [0])
             ->orderBy('i.id')->get(['i.id', 'i.created_at', 'it.item_name']);
 
         foreach ($open as $m) {
@@ -159,7 +159,7 @@ class Billing
         }
         $project = DB::table('projects')->where('id', $projectId)->value('project_name');
 
-        return ['name' => $m->name, 'description' => (string) $project, 'hsn' => '998313', 'unit' => 'Job', 'qty' => 1, 'rate' => (float) $m->amount, 'gst' => 18];
+        return ['name' => $m->name, 'description' => (string) $project, 'hsn' => class_exists(\AppModules\Crm\Support\TaxCodes::class) ? \AppModules\Crm\Support\TaxCodes::sacOfProject($projectId) : '998313', 'unit' => 'Job', 'qty' => 1, 'rate' => (float) $m->amount, 'gst' => 18];
     }
 
     /** Invoices of the project that can be linked to a milestone by hand. */
@@ -167,7 +167,7 @@ class Billing
     {
         $taken = DB::table('tracker_bill_milestones')->where('project_id', $project->id)->whereNotNull('invoice_id')->pluck('invoice_id')->all();
 
-        return DB::table('invoices')->where('project_id', $project->id)->where('status', '!=', 'canceled')->whereNotIn('id', $taken ?: [0])
+        return DB::table('invoices')->where(fn ($q) => \AppModules\Finance\Services\ProjectShares::on($q, [(int) $project->id]))->where('status', '!=', 'canceled')->whereNotIn('id', $taken ?: [0])
             ->orderByDesc('id')->limit(50)->get(['id', 'invoice_number', 'status', 'sub_total', 'total', 'issue_date']);
     }
 }

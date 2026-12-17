@@ -4,7 +4,9 @@ namespace AppModules\Finance\Http\Controllers;
 
 use App\Helper\Reply;
 use App\Http\Controllers\AccountBaseController;
+use AppModules\Crm\Services\Sheet;
 use AppModules\Finance\Services\GstInvoice;
+use AppModules\Finance\Services\InvoiceKinds;
 use AppModules\Finance\Services\InvoicePo;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -16,7 +18,8 @@ use Illuminate\Support\Str;
  * Finance -> Invoices (India, GST). The list; a form with the invoice drawn live beside it (like the
  * Letter Generator) whose wording can be changed per invoice; save as a draft or issue (the number
  * is given then); an issued invoice is not edited - it is cancelled, or duplicated into a new one.
- * Super Admin, Admin, CEO, CFO, HR (or view_invoices = all); settings: Super Admin, Admin, CFO. Payments are not part of this yet.
+ * Super Admin, Admin, CEO, CFO, HR (or view_invoices = all); settings: Super Admin, Admin, CFO.
+ * Domestic, export and SEZ invoices, in rupees or the client's currency: see InvoiceKinds; several projects on one: ProjectShares.
  */
 class InvoiceController extends AccountBaseController
 {
@@ -47,10 +50,15 @@ class InvoiceController extends AccountBaseController
             ->when($request->status === 'paid', fn ($q) => $q->where('i.status', 'paid'))
             ->when($request->status === 'cancelled', fn ($q) => $q->where('i.status', 'canceled'))
             ->when($request->client, fn ($q, $c) => $q->where('i.client_id', $c))
-            ->when($request->project, fn ($q, $p) => $q->where('i.project_id', $p))
+            ->when($request->project, fn ($q, $p) => $q->where(fn ($w) => \AppModules\Finance\Services\ProjectShares::on($w, [(int) $p], 'i')))
+            ->when(isset(InvoiceKinds::KINDS[$request->kind]), fn ($q) => $q->where('i.invoice_kind', $request->kind))
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('i.invoice_number', 'like', "%$s%")->orWhere('i.details', 'like', '%' . trim(json_encode($s), '"') . '%')))
             ->orderByRaw("i.status = 'draft' desc")->orderByDesc('i.financial_year')->orderByRaw('CAST(i.original_invoice_number AS UNSIGNED) desc')->orderByDesc('i.id')
             ->select('i.*', 'p.project_name');
+
+        if (Sheet::asked($request)) {
+            return $this->listFile($query->get(), $request->format);
+        }
 
         $perPage = in_array((int) $request->per_page, [25, 50, 100], true) ? (int) $request->per_page : 25;
         $this->invoices = $query->paginate($perPage)->withQueryString();
@@ -63,10 +71,10 @@ class InvoiceController extends AccountBaseController
         $year = (clone $base)->when($fy !== 'all', fn ($q) => $q->where('i.financial_year', $fy));
         $issued = (clone $year)->whereIn('i.status', ['unpaid', 'partial', 'paid']);
         $this->summary = [
-            'invoiced' => (float) (clone $issued)->sum('i.total'),
+            'invoiced' => (float) (clone $issued)->sum(DB::raw('i.total * ' . InvoiceKinds::rate('i'))),
             'count' => (clone $issued)->count(),
-            'tax' => (float) (clone $issued)->sum(DB::raw('i.cgst + i.sgst + i.igst')),
-            'overdue' => (float) (clone $year)->whereIn('i.status', ['unpaid', 'partial'])->where('i.due_date', '<', $today)->sum('i.due_amount'),
+            'tax' => (float) (clone $issued)->sum(DB::raw('(i.cgst + i.sgst + i.igst) * ' . InvoiceKinds::rate('i'))),
+            'overdue' => (float) (clone $year)->whereIn('i.status', ['unpaid', 'partial'])->where('i.due_date', '<', $today)->sum(DB::raw('i.due_amount * ' . InvoiceKinds::rate('i'))),
             'overdue_count' => (clone $year)->whereIn('i.status', ['unpaid', 'partial'])->where('i.due_date', '<', $today)->count(),
             'drafts' => (clone $base)->where('i.status', 'draft')->count(),
         ];
@@ -79,6 +87,20 @@ class InvoiceController extends AccountBaseController
         return view('invoices.list', $this->data);
     }
 
+    /** The invoices as filtered: amounts in the invoice's currency, and the total in INR. */
+    protected function listFile($rows, string $format)
+    {
+        return Sheet::download('invoices', ['Invoice no.', 'Status', 'Type', 'Client', 'GSTIN', 'Project', 'Issued', 'Due', 'Currency', 'Before tax', 'CGST', 'SGST', 'IGST', 'Total', 'Still due', 'Exchange rate', 'Total (INR)', 'IRN'],
+            $rows->map(function ($i) {
+                $to = (json_decode((string) $i->details, true) ?: [])['bill_to'] ?? [];
+                $rate = (float) $i->exchange_rate ?: 1.0;
+
+                return [$i->invoice_number, ['unpaid' => 'Issued', 'partial' => 'Partly paid', 'canceled' => 'Cancelled'][$i->status] ?? ucfirst($i->status), InvoiceKinds::KINDS[$i->invoice_kind] ?? $i->invoice_kind, $to['name'] ?? null, $to['gstin'] ?? null,
+                    $i->project_name, substr((string) $i->issue_date, 0, 10), substr((string) $i->due_date, 0, 10), $i->currency_code ?: 'INR', round((float) $i->total - (float) $i->cgst - (float) $i->sgst - (float) $i->igst, 2), (float) $i->cgst, (float) $i->sgst,
+                    (float) $i->igst, (float) $i->total, in_array($i->status, ['unpaid', 'partial'], true) ? (float) $i->due_amount : 0.0, $rate, round((float) $i->total * $rate, 2), $i->irn];
+            })->all(), $format);
+    }
+
     public function create(Request $request)
     {
         $s = GstInvoice::settings();
@@ -87,11 +109,14 @@ class InvoiceController extends AccountBaseController
             'client_name' => '', 'client_address' => '', 'client_gstin' => '', 'client_email' => '', 'po' => '', 'reverse_charge' => false,
             'intro' => '', 'notes' => '', 'terms' => $s->terms, 'bank' => $s->bank, 'signatory' => $s->signatory, 'show_stamp' => false,
             'issue_date' => now()->toDateString(), 'due_date' => now()->addDays($s->due_after)->toDateString(),
+            'invoice_kind' => 'domestic', 'currency' => 'INR', 'exchange_rate' => 1, 'lut' => $s->lut, 'country' => '', 'other_label' => '', 'other_amount' => 0, 'other_gst' => 0,
+            'crm_milestone_id' => null, 'payment_terms' => null,
         ];
 
         // Duplicate: start from an invoice already made (new dates, no number)
         if ($request->from && ($from = $this->invoice($request->from))) {
-            $form = array_merge(GstInvoice::toForm($from), ['issue_date' => $form['issue_date'], 'due_date' => $form['due_date']]);
+            $form = array_merge(GstInvoice::toForm($from), ['issue_date' => $form['issue_date'], 'due_date' => $form['due_date'], 'crm_milestone_id' => null]);
+            $form['lines'] = array_map(fn ($l) => ['cor_id' => null] + $l, $form['lines']);   // a change order or milestone is billed once
             $this->duplicateOf = $from->invoice_number;
         }
 
@@ -107,7 +132,7 @@ class InvoiceController extends AccountBaseController
                 $form['lines'] = [$line];
             }
             if (!$form['lines']) {
-                $form['lines'][] = ['name' => $project->project_name, 'description' => '', 'hsn' => '998313', 'unit' => 'Job', 'qty' => 1,
+                $form['lines'][] = ['name' => $project->project_name, 'description' => '', 'hsn' => \AppModules\Finance\Services\GstRates::sacOfProject((int) $project->id), 'unit' => 'Job', 'qty' => 1,
                     'rate' => (float) ($project->project_budget ?? 0), 'gst' => 18];
             }
         }
@@ -119,6 +144,24 @@ class InvoiceController extends AccountBaseController
         // From a purchase order: its client, reference, project and the lines still to bill
         if ($request->po && ($po = InvoicePo::prefill((int) $request->po))) {
             $form = array_merge($form, $this->clientFields((int) $po['client_id']), $po);
+            if ($form['currency'] !== 'INR') {
+                $form = array_merge($form, ['place_of_supply' => '96', 'bank' => $s->bank_foreign ?: $form['bank']]);
+            }
+            // one payment milestone of the PO (Project delivery asks for it when its trigger is reached)
+            if ($request->stone && ($stone = InvoicePo::milestoneLine((int) $request->po, (int) $request->stone))) {
+                $form['crm_milestone_id'] = (int) $request->stone;
+                $form['lines'] = [$stone];
+            }
+            if (isset(InvoiceKinds::TERMS[$form['payment_terms'] ?? ''])) {
+                $form['due_date'] = now()->addDays(InvoiceKinds::TERMS[$form['payment_terms']])->toDateString();
+            }
+        }
+
+        // An approved change order of a project (Project delivery): its line
+        if ($request->cor && class_exists(\AppModules\CrmDelivery\Services\ChangeOrders::class)
+            && ($line = \AppModules\CrmDelivery\Services\ChangeOrders::invoiceLine((int) $request->cor, (int) ($form['project_id'] ?? 0)))) {
+            $form = array_merge($form, $line['form']);
+            $form['lines'] = [$line['line']];
         }
 
         return $this->form($form, null);
@@ -205,6 +248,7 @@ class InvoiceController extends AccountBaseController
 
         DB::table('invoices')->where('id', $invoice->id)->update(['status' => 'canceled', 'cancel_reason' => mb_substr($reason, 0, 500),
             'last_updated_by' => user()->id, 'updated_at' => now()]);
+        \AppModules\Finance\Services\InvoiceTrail::changed((int) $invoice->id, $invoice, 'invoice_cancelled', $reason);
 
         return Reply::success('Invoice ' . $invoice->invoice_number . ' cancelled. Its number stays used.');
     }
@@ -268,6 +312,8 @@ class InvoiceController extends AccountBaseController
             'gst_number' => $gstin ?: null, 'state_code' => $state, 'invoice_prefix' => $prefix, 'invoice_digit' => $digits,
             'due_after' => max(0, min(365, (int) $request->due_after)), 'invoice_terms' => trim((string) $request->terms),
             'bank_details' => trim((string) $request->bank), 'signatory_name' => trim((string) $request->signatory), 'updated_at' => now(),
+            'lut_number' => mb_substr(trim((string) $request->lut), 0, 60) ?: null, 'lut_valid_until' => \AppModules\Finance\Services\Receivables::date($request->lut_until),
+            'bank_details_foreign' => trim((string) $request->bank_foreign) ?: null,
         ]);
 
         return Reply::success('Invoice settings saved.');
@@ -296,14 +342,23 @@ class InvoiceController extends AccountBaseController
         $issuing = $request->input('action') === 'issue';
         $c = GstInvoice::compute($in);
         InvoicePo::tidy($c);
+        InvoiceKinds::tidy($c, (int) company()->id, (int) ($in['project_id'] ?? 0) ?: null);
         $problems = GstInvoice::problems($c, $in, $issuing);
+        $c['signatory'] = $c['signatory'] !== '' || !$issuing ? $c['signatory'] : trim((string) GstInvoice::settings()->signatory);
+        if ($issuing && $c['signatory'] === '') {
+            $problems[] = 'Give the authorised signatory (under Wording, or once for all in Invoice settings).';
+        }
+        $onProjects = array_values(array_unique(array_filter(array_merge([(int) ($in['project_id'] ?? 0)], array_map('intval', array_column($c['lines'], 'project_id'))))));
         if (!$problems && $in['due_date'] < $in['issue_date']) {
             $problems[] = 'The due date cannot be before the invoice date.';
         }
         // CRM projects take invoices only against a PO Finance has verified (SRS AC-5.14)
-        if (!$problems && $issuing && class_exists(\AppModules\CrmPurchaseOrders\Services\PurchaseOrders::class) && \Illuminate\Support\Facades\Schema::hasTable('crm_po_projects')
-            && ($poProblem = \AppModules\CrmPurchaseOrders\Services\PurchaseOrders::invoiceProblem((int) ($in['project_id'] ?? 0) ?: null))) {
-            $problems[] = $poProblem;
+        if (!$problems && $issuing && class_exists(\AppModules\CrmPurchaseOrders\Services\PurchaseOrders::class) && \Illuminate\Support\Facades\Schema::hasTable('crm_po_projects')) {
+            foreach ($onProjects as $onProject) {
+                if ($poProblem = \AppModules\CrmPurchaseOrders\Services\PurchaseOrders::invoiceProblem($onProject)) {
+                    $problems[] = (count($onProjects) > 1 ? '"' . $this->projectName($onProject) . '": ' : '') . $poProblem;
+                }
+            }
         }
         // the PO attached to it: the client's own, verified, and no line above what is left
         if (!$problems) {
@@ -316,18 +371,18 @@ class InvoiceController extends AccountBaseController
         $issueDate = Carbon::parse($in['issue_date']);
         $clientId = ($in['client_id'] ?? null) && DB::table('users')->where('company_id', company()->id)->where('id', $in['client_id'])->exists() ? (int) $in['client_id'] : null;
         $projectId = ($in['project_id'] ?? null) && DB::table('projects')->where('company_id', company()->id)->where('id', $in['project_id'])->exists() ? (int) $in['project_id'] : null;
-        $currency = DB::table('currencies')->where('company_id', company()->id)->where('currency_code', 'INR')->value('id') ?? company()->currency_id;
 
         $row = [
             'company_id' => company()->id, 'project_id' => $projectId, 'client_id' => $clientId,
             'issue_date' => $issueDate->toDateString(), 'due_date' => $in['due_date'],
-            'sub_total' => $c['sub_total'], 'discount' => 0, 'discount_type' => 'fixed', 'total' => $c['total'], 'due_amount' => $c['total'],
-            'currency_id' => $currency, 'default_currency_id' => $currency, 'exchange_rate' => 1, 'calculate_tax' => 'after_discount',
+            'sub_total' => $c['sub_total'], 'total' => $c['total'], 'due_amount' => $c['total'], 'calculate_tax' => 'after_discount',
             'note' => $c['notes'] ?: null, 'send_status' => 0,
-            'place_of_supply' => $c['place_of_supply'], 'supply_type' => $c['supply_type'], 'cgst' => $c['cgst'], 'sgst' => $c['sgst'], 'igst' => $c['igst'],
+            'place_of_supply' => $c['place_of_supply'], 'supply_type' => $c['supply_type'],
+            // the GST charged on it: none on a reverse-charge invoice (what the client pays the government still prints)
+            'cgst' => $c['tax_due'] > 0 ? $c['cgst'] : 0, 'sgst' => $c['tax_due'] > 0 ? $c['sgst'] : 0, 'igst' => $c['tax_due'] > 0 ? $c['igst'] : 0,
             'details' => json_encode(array_diff_key($c, array_flip(['lines', 'summary'])), JSON_UNESCAPED_UNICODE),
             'last_updated_by' => user()->id, 'updated_at' => now(),
-        ] + InvoicePo::column($c);
+        ] + InvoiceKinds::columns($c, (int) company()->id) + InvoicePo::column($c);
 
         $id = DB::transaction(function () use ($row, $invoice, $c, $issuing, $issueDate, $clientId, $projectId) {
             if ($issuing) {
@@ -359,15 +414,17 @@ class InvoiceController extends AccountBaseController
                     'quantity' => $l['qty'], 'unit_price' => $l['rate'], 'amount' => $l['taxable'], 'hsn_sac_code' => $l['hsn'] ?: null,
                     'gst_rate' => $l['gst'], 'tax_amount' => $c['title'] === 'Bill of Supply' ? 0 : $l['tax'], 'unit_label' => $l['unit'] ?: null,
                     'field_order' => $i + 1, 'created_at' => now(), 'updated_at' => now(),
-                ] + InvoicePo::lineColumns($l));
+                ] + InvoiceKinds::lineColumns($l) + InvoicePo::lineColumns($l));
             }
 
             return $id;
         });
 
+        \AppModules\Finance\Services\InvoiceTrail::changed((int) $id, $invoice, $issuing ? 'invoice_issued' : ($invoice ? null : 'invoice_created'));
+
         // remember the client's state, for their next invoice
         if ($clientId && \Illuminate\Support\Facades\Schema::hasColumn('client_details', 'state_code')) {
-            DB::table('client_details')->where('user_id', $clientId)->update(['state_code' => $c['place_of_supply'],
+            DB::table('client_details')->where('user_id', $clientId)->update(['state_code' => $c['place_of_supply'],   // 96 = abroad
                 'gst_number' => DB::raw('COALESCE(NULLIF(gst_number, \'\'), ' . DB::getPdo()->quote($c['bill_to']['gstin'] ?: '') . ')')]);
         }
 
@@ -381,7 +438,9 @@ class InvoiceController extends AccountBaseController
     private function input(Request $request): array
     {
         $in = $request->only(['title', 'lines', 'place_of_supply', 'client_id', 'project_id', 'client_name', 'client_address', 'client_gstin', 'client_email',
-            'po', 'crm_po_id', 'reverse_charge', 'intro', 'notes', 'terms', 'bank', 'signatory', 'show_stamp']);
+            'po', 'crm_po_id', 'reverse_charge', 'intro', 'notes', 'terms', 'bank', 'signatory', 'show_stamp',
+            'invoice_kind', 'currency', 'exchange_rate', 'lut', 'country', 'other_label', 'other_amount', 'other_gst', 'crm_milestone_id', 'payment_terms']);
+        $in['v'] = 2;
         $fmt = company()->date_format;
         foreach (['issue_date', 'due_date'] as $f) {
             $in[$f] = rescue(fn () => $request->filled($f) ? Carbon::createFromFormat($fmt, $request->input($f))->toDateString() : null, null, false);

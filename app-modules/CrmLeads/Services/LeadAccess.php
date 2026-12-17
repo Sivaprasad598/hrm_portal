@@ -6,7 +6,7 @@ use AppModules\Crm\Services\CrmAccess;
 
 /**
  * Who may see / change a lead: view_crm_leads and edit_crm_leads are "all" or "owned"; owned = the lead owner,
- * the SDR who found it, or the sales person it is handed to. add_crm_leads (all / none).
+ * the SDR who found it, or the sales person it is handed to - me or somebody in my team (SRS 2.3). add_crm_leads (all / none).
  * Sales Manager and admins (edit = all) may also qualify below the fit-score threshold and reopen disqualified leads.
  */
 class LeadAccess
@@ -49,9 +49,7 @@ class LeadAccess
 
     public static function isMine(object $lead): bool
     {
-        $me = (int) user()->id;
-
-        return in_array($me, [(int) $lead->owner_id, (int) $lead->sdr_id, (int) $lead->handoff_to_id], true);
+        return CrmAccess::inTeam($lead->owner_id, $lead->sdr_id, $lead->handoff_to_id);
     }
 
     /** Restrict a query (alias l) to what this user may see. */
@@ -61,9 +59,9 @@ class LeadAccess
             return $query;
         }
 
-        $me = (int) user()->id;
+        $team = CrmAccess::team();
 
-        return $query->where(fn ($q) => $q->where('l.owner_id', $me)->orWhere('l.sdr_id', $me)->orWhere('l.handoff_to_id', $me));
+        return $query->where(fn ($q) => $q->whereIn('l.owner_id', $team)->orWhereIn('l.sdr_id', $team)->orWhereIn('l.handoff_to_id', $team));
     }
 
     protected static function norm(string $level): string

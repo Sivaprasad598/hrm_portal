@@ -2,7 +2,7 @@
 @include('finance-expenses.styles')
 @php
     use AppModules\Finance\Services\Receivables;
-    $money = fn ($v) => Receivables::money($v);
+    $money = fn ($v) => Receivables::money($v, $invoice ?? null);
 @endphp
 <div class="row">
     <div class="col-sm-12">
@@ -15,7 +15,7 @@
                             <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Invoice') }}<sup>*</sup></label>
                                 <select id="fm-pick" class="form-control select-picker" data-live-search="true" data-size="10">
                                     <option value="">{{ __('Choose the invoice') }}</option>
-                                    @foreach ($owed as $i)<option value="{{ $i->id }}">{{ __(':v1 · :v2 · :v3 owed back', ['v1' => $i->invoice_number, 'v2' => $i->client, 'v3' => $money($i->credit)]) }}</option>@endforeach
+                                    @foreach ($owed as $i)<option value="{{ $i->id }}">{{ __(':v1 · :v2 · :v3 owed back', ['v1' => $i->invoice_number, 'v2' => $i->client, 'v3' => Receivables::money($i->credit, $i)]) }}</option>@endforeach
                                 </select></div>
                         @else
                             <div class="rc-form-intro mb-0">{{ __('No client is owed money back. A refund follows a credit note on an invoice that was already paid - issue the credit note first.') }}</div>
@@ -31,7 +31,7 @@
                             <div class="rc-form-intro mb-0">{{ __('Nothing is owed back on this invoice.') }}</div>
                         @else
                             <div class="row">
-                                <div class="col-md-6"><div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Amount paid back (₹)') }}<sup>*</sup></label>
+                                <div class="col-md-6"><div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Amount paid back (:v1)', ['v1' => \AppModules\Finance\Services\InvoiceKinds::symbol($invoice)]) }}<sup>*</sup></label>
                                     <input type="number" step="0.01" min="0" max="{{ $credit }}" name="amount" class="form-control" value="{{ number_format($credit, 2, '.', '') }}"></div></div>
                                 <div class="col-md-6"><div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Paid on') }}<sup>*</sup></label>
                                     <input type="date" name="refund_date" class="form-control" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}"></div></div>

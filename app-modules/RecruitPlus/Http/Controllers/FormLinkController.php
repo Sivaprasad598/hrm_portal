@@ -48,10 +48,11 @@ class FormLinkController extends RecruitBaseController
         $request->validate([
             'emails' => 'required|string|max:5000',
             'name' => 'nullable|string|max:150',
+            'mobile' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{10,30}$/'],
             'job_position_id' => ['nullable', Rule::exists('job_positions', 'id')->where('company_id', company()->id)->whereIn('status', ['open', 'on_hold'])],
             'message' => 'nullable|string|max:1000',
             'days' => ['required', Rule::in(FormLinks::DAYS)],
-        ], ['emails.required' => 'Enter at least one email.']);
+        ], ['emails.required' => 'Enter at least one email.', 'mobile.regex' => 'Enter the full mobile number.']);
 
         $emails = array_values(array_unique(array_map('strtolower', preg_split('/[\s,;]+/', $request->emails, -1, PREG_SPLIT_NO_EMPTY))));
         $wrong = array_filter($emails, fn ($e) => !filter_var($e, FILTER_VALIDATE_EMAIL) || strlen($e) > 191);
@@ -69,7 +70,8 @@ class FormLinkController extends RecruitBaseController
 
         foreach ($emails as $email) {
             $link = $links->create(company()->id, $email, count($emails) === 1 ? trim((string) $request->name) : null,
-                $request->job_position_id ? (int) $request->job_position_id : null, trim((string) $request->message), (int) $request->days, user()->id);
+                $request->job_position_id ? (int) $request->job_position_id : null, trim((string) $request->message), (int) $request->days, user()->id,
+                count($emails) === 1 ? trim((string) $request->mobile) : null);
             $links->send($link);
             $made[] = $link;
         }

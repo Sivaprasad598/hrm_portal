@@ -15,7 +15,12 @@
                     <label>{{ __('Prefix') }} <sup>*</sup></label>
                     <input type="text" name="lines[{{ $line->id }}][prefix]" value="{{ $m['prefix'] ?? '' }}" class="form-control text-uppercase" maxlength="3">
                 </div>
-                <div class="col-md-7 form-group">
+                <div class="col-md-2 form-group">
+                    <label>{{ __('SAC code') }}</label>
+                    <input type="text" name="lines[{{ $line->id }}][sac]" value="{{ $m['sac'] ?? '' }}" class="form-control" maxlength="8" inputmode="numeric" placeholder="{{ \AppModules\Crm\Support\TaxCodes::sac() }}">
+                    <span class="crm-help">{{ __('On its quotes and invoices') }}</span>
+                </div>
+                <div class="col-md-5 form-group">
                     <label>{{ __('Divisions (project types)') }}</label>
                     <select name="lines[{{ $line->id }}][project_types][]" class="form-control select-picker" multiple data-actions-box="false" title="--" data-dropup-auto="false">
                         @foreach ($projectTypes as $id => $name)<option value="{{ $id }}" @selected(in_array((int) $id, $m['project_types'] ?? [], true))>{{ $name }}</option>@endforeach
@@ -51,7 +56,8 @@
     <div class="row">
         <div class="col-md-3 col-8 form-group"><label>{{ __('Name') }}</label><input type="text" name="new[label]" class="form-control" maxlength="60" placeholder="{{ __('e.g. Scan to BIM') }}"></div>
         <div class="col-md-2 col-4 form-group"><label>{{ __('Prefix') }}</label><input type="text" name="new[prefix]" class="form-control text-uppercase" maxlength="3" placeholder="SB"></div>
-        <div class="col-md-7 form-group">
+        <div class="col-md-2 form-group"><label>{{ __('SAC code') }}</label><input type="text" name="new[sac]" class="form-control" maxlength="8" inputmode="numeric" placeholder="{{ \AppModules\Crm\Support\TaxCodes::sac() }}"></div>
+        <div class="col-md-5 form-group">
             <label>{{ __('Divisions (project types)') }}</label>
             <select name="new[project_types][]" class="form-control select-picker" multiple title="--" data-dropup-auto="false">
                 @foreach ($projectTypes as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach

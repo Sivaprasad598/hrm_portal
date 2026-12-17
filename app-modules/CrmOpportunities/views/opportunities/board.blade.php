@@ -7,7 +7,7 @@
     use AppModules\CrmOpportunities\Services\Opportunities;
     use AppModules\Crm\Support\Options;
     $fmt = company()->date_format;
-    $money = fn ($v) => class_exists(\AppModules\CrmEngage\Services\Dashboards::class) ? \AppModules\CrmEngage\Services\Dashboards::money((float) $v) : '₹' . number_format((float) $v);
+    $money = fn ($v) => class_exists(\AppModules\CrmEngage\Services\Dashboards::class) ? \AppModules\CrmEngage\Services\Dashboards::money((float) $v) : '₹' . \AppModules\Crm\Support\Money::num((float) $v);
 @endphp
 <div class="content-wrapper" data-swap-links>
     <form method="GET" action="{{ route('crm.opportunities.board') }}" id="op-board-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
@@ -46,7 +46,7 @@
                         <div class="rc-card" draggable="{{ isset($allowed[$o->stage]) ? 'true' : 'false' }}" data-id="{{ $o->id }}" data-status="{{ $o->stage }}" data-url="{{ route('crm.opportunities.show', $o->id) }}">
                             <div class="f-13 f-w-500">{{ $o->name }}</div>
                             <div class="crm-muted">{{ $o->number }} · {{ $o->client_name ?: '--' }}</div>
-                            <div class="crm-muted">{{ $o->currency }} {{ number_format((float) $o->estimated_value) }} · {{ $o->probability }}%{{ $o->service_line ? ' · ' . Opportunities::lineLabel($o->service_line) : '' }}</div>
+                            <div class="crm-muted">{{ $o->currency }} {{ \AppModules\Crm\Support\Money::num((float) $o->estimated_value, 0, $o->currency) }} · {{ $o->probability }}%{{ $o->service_line ? ' · ' . Opportunities::lineLabel($o->service_line) : '' }}</div>
                             <div class="crm-muted">{{ $o->owner_name }}{{ $o->expected_close_date ? ' · ' . __('close') . ' ' . \Carbon\Carbon::parse($o->expected_close_date)->translatedFormat('d M') : '' }}</div>
                             @foreach ($flags[$o->id] ?? [] as $f)<span class="op-flag" data-f="{{ $f }}">{{ $f === 'overdue' ? __('Next step overdue') : __('No activity') }}</span>@endforeach
                         </div>

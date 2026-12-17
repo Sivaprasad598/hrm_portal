@@ -33,9 +33,9 @@ class ContactController extends CrmBaseController
         } else {
             $people[] = ['name' => $record->name, 'role' => 'Main contact', 'mobile' => $record->mobile, 'phone' => null, 'email' => $record->email];
 
-            foreach (DB::table('client_contacts')->where('user_id', $record->user_id)->where(fn ($q) => $q->whereNull('contact_status')->orWhere('contact_status', '!=', 'left'))
+            foreach (DB::table('client_contacts')->where('user_id', $record->user_id)->where(fn ($q) => $q->whereNull('contact_status')->orWhereNotIn('contact_status', ['left', 'do_not_contact']))
                 ->orderBy('contact_name')->get() as $c) {
-                $people[] = ['name' => $c->contact_name, 'role' => $c->title, 'mobile' => $c->phone, 'phone' => null, 'email' => $c->email];
+                $people[] = ['name' => $c->contact_name, 'role' => $c->title, 'mobile' => $c->mobile ?: $c->phone, 'phone' => null, 'email' => $c->email_opt_out ? null : $c->email];
             }
         }
 

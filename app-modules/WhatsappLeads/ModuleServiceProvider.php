@@ -24,10 +24,11 @@ class ModuleServiceProvider extends ServiceProvider
 
         // the automatic client messages (2026-12-16); does nothing until they are switched on
         if ($this->app->runningInConsole()) {
-            $this->commands([Console\SendAutoMessages::class]);
+            $this->commands([Console\SendAutoMessages::class, Console\SendPortalMessages::class]);
         }
         $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule) {
             $schedule->command('whatsapp:auto-messages')->everyFifteenMinutes()->withoutOverlapping();
+            $schedule->command('whatsapp:portal-messages')->everyFiveMinutes()->withoutOverlapping(30);
         });
     }
 }

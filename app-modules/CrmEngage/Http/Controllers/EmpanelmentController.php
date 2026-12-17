@@ -8,6 +8,7 @@ use AppModules\Crm\Services\Accounts;
 use AppModules\Crm\Services\Audit;
 use AppModules\Crm\Services\CrmAccess;
 use AppModules\Crm\Services\Files;
+use AppModules\Crm\Services\Sheet;
 use AppModules\Crm\Support\CrmSettings;
 use AppModules\CrmEngage\Services\Empanelments;
 use AppModules\CrmEngage\Services\EmpanelmentSubject;
@@ -35,7 +36,7 @@ class EmpanelmentController extends CrmBaseController
         $q = Empanelments::query();
 
         return CrmAccess::accounts('view') === 'all' ? $q
-            : $q->where(fn ($w) => $w->where('cd.account_owner_id', user()->id)->orWhere('e.bd_owner_id', user()->id));
+            : $q->where(fn ($w) => $w->whereIn('cd.account_owner_id', CrmAccess::team())->orWhereIn('e.bd_owner_id', CrmAccess::team()));
     }
 
     public function index(Request $request)
@@ -56,6 +57,10 @@ class EmpanelmentController extends CrmBaseController
                 ->orWhere('e.vendor_code', 'like', "%$s%")->orWhere('e.reference_no', 'like', "%$s%")))
             ->orderByRaw('e.next_action_date IS NULL')->orderBy('e.next_action_date')->orderByDesc('e.id');
 
+        if (Sheet::asked($request)) {
+            return $this->listFile($query->get(), $request->format);
+        }
+
         $perPage = in_array((int) $request->per_page, [10, 25, 50, 100], true) ? (int) $request->per_page : 25;
         $this->rows = $query->paginate($perPage)->withQueryString();
         $this->counts = (clone $base)->groupBy('e.status')->selectRaw('e.status, count(*) as n')->pluck('n', 'status')->all();
@@ -69,6 +74,15 @@ class EmpanelmentController extends CrmBaseController
         $this->reminderDays = $days;
 
         return view('crmengage::empanelment.index', $this->data);
+    }
+
+    /** The register as filtered. */
+    protected function listFile($rows, string $format)
+    {
+        return Sheet::download('vendor-registrations', ['Account', 'Client code', 'Registration', 'Categories', 'Status', 'Vendor ID', 'Reference no.', 'Portal', 'Target date', 'Approved on', 'Rejection reason', 'Compliance', 'Certificate expiry',
+            'Renewal due', 'Renewal status', 'BD owner', 'Contact e-mail', 'Contact phone', 'Next action', 'Next date', 'Remarks'], $rows->map(fn ($r) => [$r->company_name, $r->client_code, Empanelments::TYPES[$r->registration_type] ?? $r->registration_type,
+                $r->vendor_categories, Empanelments::STATUSES[$r->status][0] ?? $r->status, $r->vendor_code, $r->reference_no, $r->portal_url, $r->target_date, $r->approved_on, $r->rejection_reason, Empanelments::COMPLIANCE[$r->compliance_status] ?? $r->compliance_status,
+                $r->certificate_expiry, $r->renewal_due, Empanelments::RENEWAL[$r->renewal_status] ?? $r->renewal_status, $r->owner_name, $r->contact_email, $r->contact_phone, $r->next_action, $r->next_action_date, $r->remarks])->all(), $format);
     }
 
     public function create(Request $request)

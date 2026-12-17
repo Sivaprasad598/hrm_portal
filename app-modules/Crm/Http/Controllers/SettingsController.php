@@ -6,6 +6,7 @@ use App\Helper\Reply;
 use AppModules\Crm\Services\CrmAccess;
 use AppModules\Crm\Services\Numbering;
 use AppModules\Crm\Support\CrmSettings;
+use AppModules\Crm\Support\Limits;
 use AppModules\Crm\Support\Options;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -85,6 +86,7 @@ class SettingsController extends CrmBaseController
             'followup_stale_days' => (int) $request->followup_stale_days,
             'deal_stale_days' => (int) $request->deal_stale_days,
             'file_max_mb' => (int) $request->file_max_mb,
+            'reminders.email' => $request->input('reminders_email') ? '1' : '0',
         ];
 
         if (!Options::valid('currency', $in['default_currency'])) {
@@ -97,11 +99,16 @@ class SettingsController extends CrmBaseController
             }
         }
 
+        [$limits, $problems] = Limits::read($request);
+        $errors += $problems;
+
         if ($errors) {
             return $this->fieldErrors($errors);
         }
 
-        CrmSettings::put($in);
+        // the key the alerts, the pipeline and the dashboards read
+        $in['opportunity.stale_days'] = $in['deal_stale_days'];
+        CrmSettings::put($in + $limits);
 
         return Reply::success('Settings saved.');
     }
@@ -342,10 +349,15 @@ class SettingsController extends CrmBaseController
         $types = array_values(array_map('intval', array_filter((array) ($row['project_types'] ?? []))));
         $owner = (int) ($row['owner_id'] ?? 0) ?: null;
         $reviewer = (int) ($row['reviewer_id'] ?? 0) ?: null;
+        $sac = trim((string) ($row['sac'] ?? ''));
+
+        if ($sac !== '' && !preg_match('/^\d{4,8}$/', $sac)) {
+            $errors["$field.sac"] = 'The SAC code is 4 to 8 digits.';
+        }
 
         return [[
             'label' => mb_substr($label, 0, 191),
-            'meta' => json_encode(['prefix' => $prefix, 'project_types' => $types, 'owner_id' => $owner, 'reviewer_id' => $reviewer]),
+            'meta' => json_encode(['prefix' => $prefix, 'project_types' => $types, 'owner_id' => $owner, 'reviewer_id' => $reviewer, 'sac' => $sac ?: null]),
             'is_active' => !empty($row['active']) ? 1 : 0,
             'sort_order' => (int) ($row['sort'] ?? 0),
         ], $errors];

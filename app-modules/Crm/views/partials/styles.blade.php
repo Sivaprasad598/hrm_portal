@@ -52,9 +52,18 @@
     .crm-form sup { color: #d64545; font-size: 13px; top: 0; }
     .crm-form .crm-section { margin: 6px 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #98a2b3; }
     .crm-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
-    @media (max-width: 767.98px) { .crm-card-body { padding: 14px; } .crm-panel { padding: 0 14px 14px; } }
+    /* a select list opened in a short pop-up: the pop-up grows instead of cutting the list off */
+    body .task-detail-panel.crm-list-open .t-d-inner-panel { min-height: min(740px, calc(100vh - 64px)); }
+    .crm-panel .bootstrap-select .dropdown-menu .inner { max-height: 280px !important; }
+    @media (max-width: 767.98px) { .crm-card-body { padding: 14px; } .crm-panel { padding: 0 14px 14px; }
+        .crm-panel .bootstrap-select > .dropdown-menu { max-width: 100%; }
+        .crm-panel .bootstrap-select .dropdown-menu li a, .crm-panel .bootstrap-select .dropdown-menu li a span.text { white-space: normal; overflow-wrap: anywhere; } }
 </style>
 <script>
+    // Before a select list opens its place is worked out: make room first (styles: .crm-list-open).
+    $(document).off('.crmList').on('show.bs.select.crmList hidden.bs.select.crmList', '.crm-panel select', function (e) {
+        $(this).closest('.task-detail-panel').toggleClass('crm-list-open', e.type === 'show');
+    });
     // Post a CRM form; on success reload the side panel in place (a panel link) or the page behind it.
     window.crmSubmit = function (form, url, options) {
         options = options || {};

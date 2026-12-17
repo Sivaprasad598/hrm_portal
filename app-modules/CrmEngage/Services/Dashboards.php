@@ -44,6 +44,7 @@ class Dashboards
         $list = $column === 'source' ? 'lead_source' : ($column === 'service_line' ? 'service_line' : ($column === 'procurement_type' ? 'procurement_type' : null));
 
         return $rows->map(fn ($r) => [
+            'key' => (string) $r->k,
             'label' => $list ? (Options::label($list, $r->k) ?: ($r->k ?: 'Not set')) : ($r->k ?: 'Not set'),
             'leads' => (int) $r->leads, 'qualified' => (int) $r->qualified, 'converted' => (int) $r->converted, 'disqualified' => (int) $r->disqualified,
             'rate' => $r->leads ? round($r->qualified / $r->leads * 100) : 0, 'fit' => (int) round((float) $r->fit),
@@ -153,6 +154,6 @@ class Dashboards
             return '₹' . rtrim(rtrim(number_format($v / 100000, 2), '0'), '.') . ' L';
         }
 
-        return '₹' . number_format($v);
+        return '₹' . \AppModules\Crm\Support\Money::num($v);
     }
 }

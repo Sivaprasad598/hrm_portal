@@ -33,6 +33,17 @@
                                 :fieldPlaceholder="__('Account name, account number, bank and branch, IFSC')" />
                         </div>
                         <div class="col-12">
+                            <x-forms.textarea fieldId="ivs_bankf" :fieldLabel="__('Bank details for foreign currency (exports)')" fieldName="bank_foreign" :fieldValue="$s->bank_foreign"
+                                :fieldPlaceholder="__('Account name, account number, bank and branch, SWIFT code, correspondent bank')" />
+                        </div>
+                        <div class="col-md-6">
+                            <x-forms.text fieldId="ivs_lut" :fieldLabel="__('LUT reference (exports without GST)')" fieldName="lut" :fieldValue="$s->lut" fieldPlaceholder="AD3704260012345" />
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group my-3"><label class="f-14 text-dark-grey mb-12">{{ __('LUT valid until') }}</label>
+                                <input type="date" name="lut_until" class="form-control height-35 f-14" value="{{ $s->lut_until ? substr((string) $s->lut_until, 0, 10) : '' }}"></div>
+                        </div>
+                        <div class="col-12">
                             <x-forms.textarea fieldId="ivs_terms" :fieldLabel="__('Terms (new invoices start with these)')" fieldName="terms" :fieldValue="$s->terms"
                                 :fieldPlaceholder="__('e.g. Payment within 15 days. Interest at 18% a year on late payments.')" />
                         </div>

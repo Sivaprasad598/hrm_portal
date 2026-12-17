@@ -10,7 +10,7 @@
     $tabUrl = fn ($x) => $self . '?tab=' . $x;
     $dt = fn ($v) => $v ? \Carbon\Carbon::parse($v)->timezone($tz)->translatedFormat('d M Y, H:i') : null;
     $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : null;
-    $money = fn ($v) => $v !== null ? $t->currency . ' ' . number_format((float) $v, 2) : null;
+    $money = fn ($v) => $v !== null ? $t->currency . ' ' . \AppModules\Crm\Support\Money::num((float) $v, 2, $t->currency) : null;
     [$band, $days] = Tenders::band($t);
     $ticked = array_filter(explode(',', (string) $t->checklist));
     $docs = Options::choices('tender_document');

@@ -9,6 +9,7 @@ use AppModules\Crm\Services\Notices;
 use AppModules\Crm\Services\Numbering;
 use AppModules\Crm\Support\CrmSettings;
 use AppModules\Crm\Support\Options;
+use AppModules\Crm\Support\TaxCodes;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * Quotes (ARO-CRM-SRS-001 5.4, AC-5.11 / AC-5.12): versions QT-26-0042-v1, -v2 ... (a revision is a new version with its
  * reason; earlier versions are read-only), the money (lines, discount, value, GST split as the invoice does it, LUT exports
  * at 0%), cost and margin before tax, and the approval matrix (CRM Settings -> Approvals): a discount above the limit,
- * a margin below the floor or a value above the limit needs level 1; above the level-2 value level 2 as well.
+ * a margin below the floor, a value above the limit or contract terms other than our standard needs level 1; above the level-2 value level 2 as well.
  * Within all limits the quote is approved on submit. Approved quotes are locked; only approved quotes can be sent.
  */
 class Quotes
@@ -38,7 +39,7 @@ class Quotes
 
     public const REVISABLE = ['approved', 'sent', 'rejected', 'declined', 'expired'];
 
-    public const TAX_RATES = [0, 5, 12, 18, 28];
+
 
     public static function label(?string $status): string
     {
@@ -106,7 +107,7 @@ class Quotes
     public static function compute(array $in, object $o): array
     {
         $lines = [];
-        $sac = (string) CrmSettings::get('quote.sac', '998313');
+        $sac = TaxCodes::sac($o->service_line ?? null);
 
         foreach (array_values((array) ($in['lines'] ?? [])) as $i => $row) {
             $service = mb_substr(trim((string) ($row['service'] ?? '')), 0, 191);
@@ -135,7 +136,7 @@ class Quotes
 
         $value = round($sub - $discountAmount, 2);
         $lut = !empty($in['export_lut']);
-        $taxPct = $lut ? 0.0 : (in_array((int) ($in['tax_pct'] ?? 18), self::TAX_RATES, true) ? (float) (int) ($in['tax_pct'] ?? 18) : 18.0);
+        $taxPct = $lut ? 0.0 : TaxCodes::rate($in['tax_pct'] ?? 18);
         $tax = round($value * $taxPct / 100, 2);
 
         // place of supply: the account's billing state; same as ours -> CGST + SGST, else IGST (as the invoice does it)
@@ -160,6 +161,7 @@ class Quotes
             'place_of_supply' => $lut ? null : $pos, 'supply_type' => $type,
             'cgst' => $cgst, 'sgst' => $sgst, 'igst' => $igst, 'tax_amount' => $tax, 'total' => round($value + $tax, 2),
             'cost_internal' => $costIn, 'cost_outsource' => $costOut, 'margin_pct' => $margin,
+            'contract_deviation' => mb_substr(trim((string) ($in['contract_deviation'] ?? '')), 0, 1000) ?: null,
         ];
     }
 
@@ -238,7 +240,11 @@ class Quotes
         }
 
         if ($maxValue !== '' && $maxValue !== null && $inr > (float) $maxValue) {
-            $reasons[] = 'Value ₹' . number_format($inr) . ' is above ₹' . number_format((float) $maxValue);
+            $reasons[] = 'Value ₹' . \AppModules\Crm\Support\Money::num($inr) . ' is above ₹' . \AppModules\Crm\Support\Money::num((float) $maxValue);
+        }
+
+        if (!empty($q->contract_deviation)) {
+            $reasons[] = 'The contract terms differ from our standard';
         }
 
         return $reasons;
@@ -282,7 +288,7 @@ class Quotes
                 }
 
                 DB::table('crm_quotes')->where('id', $current->id)->update($set);
-                Audit::changes('quote', (int) $current->id, $current, $set, ['value', 'discount_pct', 'tax_pct', 'total', 'margin_pct', 'validity_date', 'payment_terms', 'status']);
+                Audit::changes('quote', (int) $current->id, $current, $set, ['value', 'discount_pct', 'tax_pct', 'total', 'margin_pct', 'validity_date', 'payment_terms', 'contract_deviation', 'status']);
                 $id = (int) $current->id;
             } else {
                 $base = Numbering::next('quote');
@@ -295,7 +301,7 @@ class Quotes
                 // an earlier quote series on the same opportunity stops being the latest
                 DB::table('crm_quotes')->where('opportunity_id', $o->id)->where('id', '!=', $id)->where('is_latest', 1)->update(['is_latest' => 0]);
                 Audit::event('quote', $id, 'created', $base . '-v1');
-                Audit::event('opportunity', (int) $o->id, 'quote_created', $base . '-v1 · ' . number_format((float) $v['total'], 2));
+                Audit::event('opportunity', (int) $o->id, 'quote_created', $base . '-v1 · ' . \AppModules\Crm\Support\Money::num((float) $v['total'], 2, $v['currency'] ?? null));
             }
 
             DB::table('crm_quote_lines')->where('quote_id', $id)->delete();
@@ -400,12 +406,17 @@ class Quotes
             }
 
             $levels = self::levels($q);
+
+            if (!$levels) {
+                throw new \InvalidArgumentException('Nobody is set to approve quotes yet: CRM Settings, Approvals.');
+            }
+
             Approvals::request('quote', 'quote', (int) $q->id, $levels, implode('; ', $reasons));
             DB::table('crm_quotes')->where('id', $q->id)->update(['status' => 'pending_approval', 'approval_reasons' => implode('; ', $reasons), 'updated_at' => now()]);
 
             $first = $levels[0];
             Notices::send(Notices::roleHolders($first, company()->id), 'quote_approval', 'Quote approval: ' . $q->number,
-                implode('; ', $reasons) . ' · ' . number_format((float) $q->total, 2) . ' ' . $q->currency, $url);
+                implode('; ', $reasons) . ' · ' . \AppModules\Crm\Support\Money::num((float) $q->total, 2, $q->currency) . ' ' . $q->currency, $url);
 
             return 'Sent for approval (' . implode(' then ', array_map(fn ($r) => self::roleName($r), $levels)) . '): ' . implode('; ', $reasons) . '.';
         });

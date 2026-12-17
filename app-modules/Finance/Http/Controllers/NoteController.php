@@ -4,6 +4,7 @@ namespace AppModules\Finance\Http\Controllers;
 
 use App\Helper\Reply;
 use AppModules\Finance\Services\GstInvoice;
+use AppModules\Finance\Services\InvoiceKinds;
 use AppModules\Finance\Services\Receivables;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -46,12 +47,12 @@ class NoteController extends MoneyController
 
         $year = (clone $base)->where('n.status', 'issued')->when($fy !== 'all', fn ($q) => $q->where('n.financial_year', $fy));
         $this->summary = [
-            'credit' => (float) (clone $year)->where('n.type', 'credit')->sum('n.total'),
+            'credit' => (float) (clone $year)->where('n.type', 'credit')->sum(DB::raw('n.total * ' . InvoiceKinds::rate('n'))),
             'creditCount' => (clone $year)->where('n.type', 'credit')->count(),
-            'creditTax' => (float) (clone $year)->where('n.type', 'credit')->sum(DB::raw('n.cgst + n.sgst + n.igst')),
-            'debit' => (float) (clone $year)->where('n.type', 'debit')->sum('n.total'),
+            'creditTax' => (float) (clone $year)->where('n.type', 'credit')->sum(DB::raw('(n.cgst + n.sgst + n.igst) * ' . InvoiceKinds::rate('n'))),
+            'debit' => (float) (clone $year)->where('n.type', 'debit')->sum(DB::raw('n.total * ' . InvoiceKinds::rate('n'))),
             'debitCount' => (clone $year)->where('n.type', 'debit')->count(),
-            'debitTax' => (float) (clone $year)->where('n.type', 'debit')->sum(DB::raw('n.cgst + n.sgst + n.igst')),
+            'debitTax' => (float) (clone $year)->where('n.type', 'debit')->sum(DB::raw('(n.cgst + n.sgst + n.igst) * ' . InvoiceKinds::rate('n'))),
         ];
         $this->fyKey = $fy;
         $this->years = Receivables::years();
@@ -65,7 +66,7 @@ class NoteController extends MoneyController
         $this->invoice = $request->invoice ? $this->invoiceOr404($request->invoice) : null;
         abort_if($this->invoice && !in_array($this->invoice->status, ['unpaid', 'partial', 'paid'], true), 404);
         $this->invoices = DB::table('invoices')->where('company_id', company()->id)->whereIn('status', ['unpaid', 'partial', 'paid'])
-            ->orderByDesc('issue_date')->orderByDesc('id')->limit(300)->get(['id', 'invoice_number', 'issue_date', 'total', 'details'])
+            ->orderByDesc('issue_date')->orderByDesc('id')->limit(300)->get(['id', 'invoice_number', 'issue_date', 'total', 'details', 'currency_code'])
             ->map(function ($i) {
                 $i->client = (json_decode((string) $i->details, true) ?: [])['bill_to']['name'] ?? '—';
                 unset($i->details);
@@ -73,7 +74,7 @@ class NoteController extends MoneyController
                 return $i;
             });
         $this->lines = $this->invoice ? DB::table('invoice_items')->where('invoice_id', $this->invoice->id)->where('type', 'item')->orderBy('field_order')
-            ->get(['item_name', 'hsn_sac_code', 'unit_label', 'quantity', 'unit_price', 'gst_rate']) : collect();
+            ->get(['item_name', 'hsn_sac_code', 'unit_label', 'quantity', 'unit_price', 'gst_rate', 'discount_amount']) : collect();
         $this->balance = $this->invoice ? Receivables::balance($this->invoice) : null;
         $this->title = json_decode((string) ($this->invoice->details ?? ''), true)['title'] ?? 'Tax Invoice';
 
@@ -91,7 +92,9 @@ class NoteController extends MoneyController
         $d = json_decode((string) $invoice->details, true) ?: [];
         $date = Receivables::date($request->issue_date);
         $lines = array_map(fn ($l) => is_array($l) ? $l + ['gst' => 18, 'qty' => 0, 'rate' => 0] : [], array_values((array) $request->lines));
-        $c = GstInvoice::compute(['lines' => $lines, 'place_of_supply' => $invoice->place_of_supply, 'title' => $d['title'] ?? 'Tax Invoice']);
+        $c = GstInvoice::compute(['lines' => $lines, 'place_of_supply' => $invoice->place_of_supply, 'title' => $d['title'] ?? 'Tax Invoice',
+            'invoice_kind' => $invoice->invoice_kind, 'currency' => $invoice->currency_code, 'exchange_rate' => $invoice->exchange_rate,
+            'reverse_charge' => !empty($d['reverse_charge']), 'v' => $d['v'] ?? 1]);
         $balance = Receivables::balance($invoice);
         $room = round($balance['billed'], 2);
         $problems = [];
@@ -117,7 +120,7 @@ class NoteController extends MoneyController
             $problems[] = 'Choose the reason.';
         }
         if (!$problems && $type === 'credit' && $c['total'] > $room + 0.009) {
-            $problems[] = 'A credit note cannot be more than what is billed on the invoice after earlier notes (' . Receivables::money($room) . ').';
+            $problems[] = 'A credit note cannot be more than what is billed on the invoice after earlier notes (' . Receivables::money($room, $invoice) . ').';
         }
         if ($problems) {
             $this->fail(implode(' ', array_unique($problems)));
@@ -129,7 +132,8 @@ class NoteController extends MoneyController
                 'company_id' => company()->id, 'type' => $type, 'number' => $number, 'seq' => $seq, 'financial_year' => $fy,
                 'invoice_id' => $invoice->id, 'client_id' => $invoice->client_id, 'project_id' => $invoice->project_id, 'issue_date' => $date,
                 'reason' => $request->reason, 'place_of_supply' => $c['place_of_supply'], 'supply_type' => $c['supply_type'],
-                'sub_total' => $c['sub_total'], 'cgst' => $c['cgst'], 'sgst' => $c['sgst'], 'igst' => $c['igst'], 'total' => $c['total'], 'status' => 'issued',
+                'currency_code' => $c['currency'], 'exchange_rate' => $c['exchange_rate'],
+                'sub_total' => $c['sub_total'], 'cgst' => $c['tax_due'] > 0 ? $c['cgst'] : 0, 'sgst' => $c['tax_due'] > 0 ? $c['sgst'] : 0, 'igst' => $c['tax_due'] > 0 ? $c['igst'] : 0, 'total' => $c['total'], 'status' => 'issued',
                 'details' => json_encode([
                     'bill_to' => $d['bill_to'] ?? Receivables::billTo($invoice), 'title' => $d['title'] ?? 'Tax Invoice', 'round_off' => $c['round_off'],
                     'notes' => trim((string) $request->notes), 'reason_text' => trim((string) $request->reason_text), 'signatory' => $d['signatory'] ?? '',
@@ -140,7 +144,7 @@ class NoteController extends MoneyController
             foreach ($c['lines'] as $i => $l) {
                 DB::table('finance_note_items')->insert([
                     'note_id' => $id, 'item_name' => $l['name'], 'description' => $l['description'] ?: null, 'hsn' => $l['hsn'] ?: null, 'unit' => $l['unit'] ?: null,
-                    'quantity' => $l['qty'], 'rate' => $l['rate'], 'gst_rate' => $l['gst'], 'taxable' => $l['taxable'],
+                    'quantity' => $l['qty'], 'rate' => $l['discount'] > 0 && $l['qty'] > 0 ? round($l['taxable'] / $l['qty'], 2) : $l['rate'], 'gst_rate' => $l['gst'], 'taxable' => $l['taxable'],
                     'tax' => ($d['title'] ?? '') === 'Bill of Supply' ? 0 : $l['tax'], 'field_order' => $i + 1, 'created_at' => now(), 'updated_at' => now(),
                 ]);
             }
@@ -151,7 +155,7 @@ class NoteController extends MoneyController
         $note = DB::table('finance_notes')->find($id);
 
         return Reply::successWithData(($type === 'credit' ? 'Credit' : 'Debit') . ' note ' . $note->number . ' issued. '
-            . ($after['due'] < -0.004 ? 'The client is now owed ' . Receivables::money(-$after['due']) . ' - pay it back with a refund.' : Receivables::money(max(0, $after['due'])) . ' owed on the invoice.'),
+            . ($after['due'] < -0.004 ? 'The client is now owed ' . Receivables::money(-$after['due'], $invoice) . ' - pay it back with a refund.' : Receivables::money(max(0, $after['due']), $invoice) . ' owed on the invoice.'),
             ['redirectUrl' => route('finance.notes.show', $id)]);
     }
 

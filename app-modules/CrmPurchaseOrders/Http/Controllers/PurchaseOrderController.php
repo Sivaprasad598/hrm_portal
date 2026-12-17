@@ -7,6 +7,7 @@ use AppModules\Crm\Http\Controllers\CrmBaseController;
 use AppModules\Crm\Services\Activities;
 use AppModules\Crm\Services\Audit;
 use AppModules\Crm\Services\Files;
+use AppModules\Crm\Services\Sheet;
 use AppModules\CrmOpportunities\Services\OppAccess;
 use AppModules\CrmOpportunities\Services\Opportunities;
 use AppModules\CrmPurchaseOrders\Services\Handoff;
@@ -53,6 +54,11 @@ class PurchaseOrderController extends CrmBaseController
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('p.number', 'like', "%$s%")->orWhere('p.client_po_number', 'like', "%$s%")
                 ->orWhere('o.name', 'like', "%$s%")->orWhere('o.number', 'like', "%$s%")->orWhere('cd.company_name', 'like', "%$s%")))
             ->orderByDesc('p.received_date')->orderByDesc('p.id');
+
+        if (Sheet::asked($request)) {
+            return $this->listFile($query->get(), $request->format);
+        }
+
         $perPage = in_array((int) $request->per_page, [10, 25, 50, 100], true) ? (int) $request->per_page : 25;
         $this->pos = $query->paginate($perPage)->withQueryString();
         $this->invoiced = PurchaseOrders::invoicedAll();
@@ -67,6 +73,22 @@ class PurchaseOrderController extends CrmBaseController
         $this->canVerify = PurchaseOrders::canVerify();
 
         return view('crmpurchaseorders::pos.index', $this->data);
+    }
+
+    /** The register as filtered, with what is invoiced so far (INR). */
+    protected function listFile($rows, string $format)
+    {
+        $invoiced = PurchaseOrders::invoicedAll();
+        $option = fn ($list, $v) => \AppModules\Crm\Support\Options::label($list, $v) ?: $v;
+
+        return Sheet::download('purchase-orders', ['PO ID', 'Client PO no.', 'Account', 'Opportunity', 'Opportunity name', 'Service line', 'Verification', 'Status', 'PO date', 'Received', 'Expiry', 'Currency', 'Value', 'Exchange rate',
+            'Value (INR)', 'Invoiced (INR)', 'Payment terms', 'Lead source', 'BD member', 'Notes'], $rows->map(function ($p) use ($invoiced, $option) {
+                $rate = ($p->currency ?: 'INR') === 'INR' ? 1.0 : (float) $p->exchange_rate;
+
+                return [$p->number, $p->client_po_number, $p->client_name, $p->opp_number, $p->opp_name, $option('service_line', $p->service_line), PurchaseOrders::VERIFICATION[$p->verification][0] ?? $p->verification,
+                    PurchaseOrders::STATUSES[$p->status][0] ?? $p->status, $p->po_date, $p->received_date, $p->expiry_date, $p->currency, (float) $p->value, $rate ?: null, $rate ? round((float) $p->value * $rate, 2) : null,
+                    (float) ($invoiced[$p->id] ?? 0), $option('payment_terms', $p->payment_terms), $option('lead_source', $p->source), $p->bd_name, $p->notes];
+            })->all(), $format);
     }
 
     public function create(Request $request)

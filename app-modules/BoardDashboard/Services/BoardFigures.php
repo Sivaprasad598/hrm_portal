@@ -184,7 +184,7 @@ class BoardFigures
 
     private function invoicedBetween(Carbon $from, Carbon $to): float
     {
-        return (float) $this->issued()->whereBetween('i.issue_date', [$this->d($from), $this->d($to)])->sum('i.total');
+        return (float) $this->issued()->whereBetween('i.issue_date', [$this->d($from), $this->d($to)])->sum(DB::raw('i.total * COALESCE(NULLIF(i.exchange_rate, 0), 1)'));
     }
 
     public function revenue(): array
@@ -199,30 +199,30 @@ class BoardFigures
         $end = $this->to->copy()->startOfMonth();
         $start = $end->copy()->subMonths(11);
         $byMonth = $this->issued()->whereBetween('i.issue_date', [$this->d($start->copy()->subYear()), $this->d($end->copy()->endOfMonth())])
-            ->selectRaw("DATE_FORMAT(i.issue_date, '%Y-%m') as ym, sum(i.total) as t")->groupBy('ym')->pluck('t', 'ym');
+            ->selectRaw("DATE_FORMAT(i.issue_date, '%Y-%m') as ym, sum(i.total * COALESCE(NULLIF(i.exchange_rate, 0), 1)) as t")->groupBy('ym')->pluck('t', 'ym');
         $months = [];
         for ($m = $start->copy(); $m->lte($end); $m->addMonth()) {
             $months[] = ['label' => $m->translatedFormat('M y'), 'now' => (float) ($byMonth[$m->format('Y-m')] ?? 0), 'ly' => (float) ($byMonth[$m->copy()->subYear()->format('Y-m')] ?? 0)];
         }
 
         $clients = (clone $inPeriod)->leftJoin('client_details as c', 'c.user_id', '=', 'i.client_id')->leftJoin('users as u', 'u.id', '=', 'i.client_id')
-            ->selectRaw("i.client_id, COALESCE(NULLIF(c.company_name, ''), u.name, 'Not set') as client, sum(i.total) as total, count(*) as n")
+            ->selectRaw("i.client_id, COALESCE(NULLIF(c.company_name, ''), u.name, 'Not set') as client, sum(i.total * COALESCE(NULLIF(i.exchange_rate, 0), 1)) as total, count(*) as n")
             ->groupBy('i.client_id', 'client')->orderByDesc('total')->limit(10)->get()
             ->map(fn ($r) => ['name' => $this->name('client', $r->client), 'total' => (float) $r->total, 'n' => (int) $r->n, 'share' => $now > 0 ? round($r->total / $now * 100, 1) : 0])->all();
 
         $divisions = (clone $inPeriod)->leftJoin('projects as p', 'p.id', '=', 'i.project_id')->leftJoin('teams as t', 't.id', '=', 'p.team_id')
-            ->selectRaw("COALESCE(t.team_name, CASE WHEN i.project_id IS NULL THEN 'No project' ELSE 'No Division' END) as name, sum(i.total) as total")
+            ->selectRaw("COALESCE(t.team_name, CASE WHEN i.project_id IS NULL THEN 'No project' ELSE 'No Division' END) as name, sum(i.total * COALESCE(NULLIF(i.exchange_rate, 0), 1)) as total")
             ->groupBy('name')->orderByDesc('total')->get()->map(fn ($r) => ['name' => $r->name, 'total' => (float) $r->total])->all();
 
         // what is owed now (not tied to the period)
         $open = DB::table('invoices as i')->where('i.company_id', $this->company)->whereIn('i.status', ['unpaid', 'partial']);
-        $owed = 'coalesce(nullif(i.due_amount, 0), i.total)';
+        $owed = 'coalesce(nullif(i.due_amount, 0), i.total) * COALESCE(NULLIF(i.exchange_rate, 0), 1)';
         $todayStr = $this->d($this->today);
         $ageing = ['Not due' => 0.0, '1–30 days' => 0.0, '31–60 days' => 0.0, '61–90 days' => 0.0, '90+ days' => 0.0];
-        foreach ((clone $open)->get(['i.due_date', 'i.total', 'i.due_amount']) as $inv) {
+        foreach ((clone $open)->get(['i.due_date', 'i.total', 'i.due_amount', 'i.exchange_rate']) as $inv) {
             $late = $inv->due_date ? (int) Carbon::parse($inv->due_date)->diffInDays($this->today, false) : 0;
             $key = $late <= 0 ? 'Not due' : ($late <= 30 ? '1–30 days' : ($late <= 60 ? '31–60 days' : ($late <= 90 ? '61–90 days' : '90+ days')));
-            $ageing[$key] += (float) ($inv->due_amount > 0 ? $inv->due_amount : $inv->total);
+            $ageing[$key] += (float) ($inv->due_amount > 0 ? $inv->due_amount : $inv->total) * ((float) $inv->exchange_rate ?: 1);
         }
         $overdueClients = (clone $open)->where('i.due_date', '<', $todayStr)->leftJoin('client_details as c', 'c.user_id', '=', 'i.client_id')->leftJoin('users as u', 'u.id', '=', 'i.client_id')
             ->selectRaw("COALESCE(NULLIF(c.company_name, ''), u.name, 'Not set') as client, sum($owed) as owed, count(*) as n, min(i.due_date) as oldest")
@@ -233,7 +233,7 @@ class BoardFigures
         return [
             'invoiced' => $now, 'prev' => $prev, 'ly' => $ly,
             'count' => (clone $inPeriod)->count(),
-            'gst' => (float) (clone $inPeriod)->sum(DB::raw('coalesce(i.cgst, 0) + coalesce(i.sgst, 0) + coalesce(i.igst, 0)')),
+            'gst' => (float) (clone $inPeriod)->sum(DB::raw('(coalesce(i.cgst, 0) + coalesce(i.sgst, 0) + coalesce(i.igst, 0)) * COALESCE(NULLIF(i.exchange_rate, 0), 1)')),
             'months' => $months, 'clients' => $clients, 'divisions' => $divisions,
             'topShare' => $clients[0]['share'] ?? null,
             'top5Share' => $now > 0 ? round(array_sum(array_column(array_slice($clients, 0, 5), 'total')) / $now * 100, 1) : null,
@@ -447,9 +447,9 @@ class BoardFigures
     {
         $f = $this->d($from);
         $t = $this->d($to);
-        $sales = (float) $this->issued()->whereBetween('i.issue_date', [$f, $t])->sum('i.sub_total');
+        $sales = (float) $this->issued()->whereBetween('i.issue_date', [$f, $t])->sum(DB::raw('i.sub_total * COALESCE(NULLIF(i.exchange_rate, 0), 1)'));
         $notes = fn ($type) => (float) DB::table('finance_notes')->where('company_id', $this->company)->where('type', $type)->where('status', 'issued')
-            ->whereBetween('issue_date', [$f, $t])->sum('sub_total');
+            ->whereBetween('issue_date', [$f, $t])->sum(DB::raw('sub_total * COALESCE(NULLIF(exchange_rate, 0), 1)'));
         $exp = DB::table('expenses as e')->leftJoin('expenses_category as c', 'c.id', '=', 'e.category_id')->where('e.company_id', $this->company)
             ->where('e.status', 'approved')->whereBetween('e.purchase_date', [$f, $t]);
         $net = 'e.price - coalesce(e.gst_amount, 0)';
@@ -476,9 +476,9 @@ class BoardFigures
         $f = $this->d($this->from);
         $t = $this->d($this->to);
         $pay = DB::table('payments')->where('company_id', $this->company)->where('status', 'complete')->whereNotNull('receipt_number');
-        $collected = fn (Carbon $a, Carbon $b) => (float) (clone $pay)->whereBetween('paid_on', [$this->d($a) . ' 00:00:00', $this->d($b) . ' 23:59:59'])->sum('amount');
-        $refunds = (float) DB::table('finance_refunds')->where('company_id', $this->company)->where('status', 'issued')->whereBetween('refund_date', [$f, $t])->sum('amount');
-        $notesIn = fn ($type, $col) => (float) DB::table('finance_notes')->where('company_id', $this->company)->where('type', $type)->where('status', 'issued')->whereBetween('issue_date', [$f, $t])->sum(DB::raw($col));
+        $collected = fn (Carbon $a, Carbon $b) => (float) (clone $pay)->whereBetween('paid_on', [$this->d($a) . ' 00:00:00', $this->d($b) . ' 23:59:59'])->sum(DB::raw('amount * COALESCE(NULLIF(exchange_rate, 0), 1)'));
+        $refunds = (float) DB::table('finance_refunds')->where('company_id', $this->company)->where('status', 'issued')->whereBetween('refund_date', [$f, $t])->sum(DB::raw('amount * COALESCE(NULLIF(exchange_rate, 0), 1)'));
+        $notesIn = fn ($type, $col) => (float) DB::table('finance_notes')->where('company_id', $this->company)->where('type', $type)->where('status', 'issued')->whereBetween('issue_date', [$f, $t])->sum(DB::raw('(' . $col . ') * COALESCE(NULLIF(exchange_rate, 0), 1)'));
 
         // twelve months of P&L to the period's last month
         $end = $this->to->copy()->startOfMonth();
@@ -486,14 +486,14 @@ class BoardFigures
         $a = $this->d($start);
         $b = $this->d($end->copy()->endOfMonth());
         $ym = fn ($col) => "DATE_FORMAT($col, '%Y-%m')";
-        $sales = $this->issued()->whereBetween('i.issue_date', [$a, $b])->selectRaw($ym('i.issue_date') . ' as ym, sum(i.sub_total) as v')->groupBy('ym')->pluck('v', 'ym');
+        $sales = $this->issued()->whereBetween('i.issue_date', [$a, $b])->selectRaw($ym('i.issue_date') . ' as ym, sum(i.sub_total * COALESCE(NULLIF(i.exchange_rate, 0), 1)) as v')->groupBy('ym')->pluck('v', 'ym');
         $noteRows = DB::table('finance_notes')->where('company_id', $this->company)->where('status', 'issued')->whereBetween('issue_date', [$a, $b])
-            ->selectRaw($ym('issue_date') . " as ym, sum(CASE WHEN type = 'credit' THEN -sub_total ELSE sub_total END) as v")->groupBy('ym')->pluck('v', 'ym');
+            ->selectRaw($ym('issue_date') . " as ym, sum(CASE WHEN type = 'credit' THEN -sub_total ELSE sub_total END * COALESCE(NULLIF(exchange_rate, 0), 1)) as v")->groupBy('ym')->pluck('v', 'ym');
         $exp = DB::table('expenses')->where('company_id', $this->company)->where('status', 'approved')->whereBetween('purchase_date', [$a, $b])
             ->selectRaw($ym('purchase_date') . ' as ym, sum(price - coalesce(gst_amount, 0)) as v')->groupBy('ym')->pluck('v', 'ym');
         $wages = $this->has('payslips') ? $this->payslips()->whereBetween('period_start', [$a, $b])
             ->selectRaw($ym('period_start') . ' as ym, sum(gross + coalesce(employer_pf, 0) + coalesce(employer_esi, 0)) as v')->groupBy('ym')->pluck('v', 'ym') : collect();
-        $cash = (clone $pay)->whereBetween('paid_on', [$a . ' 00:00:00', $b . ' 23:59:59'])->selectRaw($ym('paid_on') . ' as ym, sum(amount) as v')->groupBy('ym')->pluck('v', 'ym');
+        $cash = (clone $pay)->whereBetween('paid_on', [$a . ' 00:00:00', $b . ' 23:59:59'])->selectRaw($ym('paid_on') . ' as ym, sum(amount * COALESCE(NULLIF(exchange_rate, 0), 1)) as v')->groupBy('ym')->pluck('v', 'ym');
         $months = [];
         for ($m = $start->copy(); $m->lte($end); $m->addMonth()) {
             $k = $m->format('Y-m');
@@ -507,10 +507,10 @@ class BoardFigures
         $byCategory = (clone $inPeriod)->selectRaw("COALESCE(c.category_name, 'No category') as name, sum(e.price - coalesce(e.gst_amount, 0)) as total")
             ->groupBy('name')->orderByDesc('total')->limit(8)->get()->map(fn ($r) => ['name' => $r->name, 'total' => (float) $r->total])->all();
 
-        $outputGst = (float) $this->issued()->whereBetween('i.issue_date', [$f, $t])->sum(DB::raw('coalesce(i.cgst, 0) + coalesce(i.sgst, 0) + coalesce(i.igst, 0)'))
+        $outputGst = (float) $this->issued()->whereBetween('i.issue_date', [$f, $t])->sum(DB::raw('(coalesce(i.cgst, 0) + coalesce(i.sgst, 0) + coalesce(i.igst, 0)) * COALESCE(NULLIF(i.exchange_rate, 0), 1)'))
             + $notesIn('debit', 'cgst + sgst + igst') - $notesIn('credit', 'cgst + sgst + igst');
         $inputGst = (float) (clone $inPeriod)->whereNotNull('e.vendor_gstin')->sum('e.gst_amount');
-        $invoiced = (float) $this->issued()->whereBetween('i.issue_date', [$f, $t])->sum('i.total');
+        $invoiced = (float) $this->issued()->whereBetween('i.issue_date', [$f, $t])->sum(DB::raw('i.total * COALESCE(NULLIF(i.exchange_rate, 0), 1)'));
         $collectedNow = $collected($this->from, $this->to);
         $recurring = DB::table('expenses_recurring')->where('company_id', $this->company)->where('status', 'active')->get(['price', 'rotation'])
             ->sum(fn ($r) => (float) $r->price * (['monthly' => 1, 'quarterly' => 1 / 3, 'half-yearly' => 1 / 6, 'annually' => 1 / 12, 'weekly' => 52 / 12, 'bi-weekly' => 26 / 12, 'daily' => 365 / 12][$r->rotation] ?? 1));

@@ -77,10 +77,10 @@ class ProjectFinance
         $direct = DB::table('expenses as e')->leftJoin('expenses_category as c', 'c.id', '=', 'e.category_id')
             ->where('e.project_id', $project->id)->where('e.status', 'approved')->where(fn ($q) => $q->whereNull('c.cost_type')->orWhere('c.cost_type', 'direct'))
             ->selectRaw("DATE_FORMAT(e.purchase_date, '%Y-%m') as ym, sum(e.price) as amount")->groupBy('ym')->pluck('amount', 'ym');
-        $billed = DB::table('invoices')->where('project_id', $project->id)->whereNotIn('status', ['canceled', 'draft'])
-            ->selectRaw("DATE_FORMAT(issue_date, '%Y-%m') as ym, sum(total) as amount")->groupBy('ym')->pluck('amount', 'ym');
-        $received = DB::table('payments')->where('project_id', $project->id)->where('status', 'complete')
-            ->selectRaw("DATE_FORMAT(paid_on, '%Y-%m') as ym, sum(amount) as amount")->groupBy('ym')->pluck('amount', 'ym');
+        // the project's part of each invoice, in rupees (an invoice can bill several projects, or be in another currency)
+        $shares = class_exists(\AppModules\Finance\Services\ProjectShares::class) ? \AppModules\Finance\Services\ProjectShares::class : null;
+        $billed = $shares ? $shares::billedByMonth((int) $project->id) : collect();
+        $received = $shares ? $shares::receivedByMonth((int) $project->id) : collect();
 
         $rows = [];
         $cumulativeUnits = 0;

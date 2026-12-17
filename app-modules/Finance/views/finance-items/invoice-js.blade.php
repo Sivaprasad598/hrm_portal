@@ -21,7 +21,8 @@
             'wait' => __('Finance has not verified this PO yet: you can save a draft, not issue.'), 'item' => __('Item'), 'ordered' => __('Ordered'), 'billed' => __('Billed'), 'rest' => __('Left to bill'),
             'bring' => __('Add all lines left'), 'nolines' => __('This PO has no lines yet, so only its value is followed. Add them on the PO to follow quantities.'),
             'chip' => __('PO line: :v1 of :v2 left before this invoice'), 'over' => __('More than is left on the PO: :v1 of :v2 left'), 'unlink' => __('Unlink'), 'draft' => __(':v1 in drafts'),
-            'none' => __('No PO'), 'noneClient' => __('No open PO for this client'), 'keep' => __('Save this line to the item list'), 'kept' => __('On the item list')]) !!};
+            'none' => __('No PO'), 'noneClient' => __('No open PO for this client'), 'keep' => __('Save this line to the item list'), 'kept' => __('On the item list'),
+            'stones' => __('Payment milestones'), 'stoneDone' => __('Invoiced'), 'stoneBill' => __('Bill this milestone'), 'stoneOn' => __('Billed here')]) !!};
         function fill(text, a) { return text.replace(':v1', a[0]).replace(':v2', a[1]).replace(':v3', a[2]); }
         function esc(v) { return $('<i>').text(v === null || v === undefined ? '' : v).html(); }
         function qty(v) { return String(Math.round(Number(v || 0) * 1000) / 1000); }
@@ -34,7 +35,7 @@
 
         function put($row, i, quantity) {
             field($row, 'name').val(i.name); field($row, 'description').val(i.description || ''); field($row, 'hsn').val(i.hsn || ''); field($row, 'unit').val(i.unit || '');
-            field($row, 'rate').val(i.rate || ''); field($row, 'gst').val(String(i.gst));
+            field($row, 'rate').val((i.fromPo || i.own_rate !== undefined) && po && window.ivCurrency && ivCurrency() === po.currency_code ? i.own_rate : (i.rate || '')); field($row, 'gst').val(String(i.gst));
             if (quantity !== undefined) { field($row, 'qty').val(qty(quantity)); }
         }
         ItemPicker.attach({
@@ -89,7 +90,7 @@
             list.forEach(function (o) { $('<option></option>').val(o.id).text(o.label).attr('data-subtext', o.sub).prop('selected', String(o.id) === String(keep)).appendTo($po); });
             $po.selectpicker('refresh');
         }
-        function drop() { po = null; box.hide().empty(); $('#iv-lines [data-f=po_item_id]').val(''); }
+        function drop() { po = null; $('#iv_milestone').val(''); box.hide().empty(); $('#iv-lines [data-f=po_item_id]').val(''); }
         function show() {
             var html = '<div>' + esc(fill(t.worth, [money(po.value), money(po.billed), money(po.left)])) + (po.currency ? ' · ' + esc(po.currency) : '') + '</div>';
             if (!po.verified) { html += '<div class="text-danger mt-1"><i class="fa fa-hourglass-half mr-1"></i>' + esc(t.wait) + '</div>'; }
@@ -98,6 +99,12 @@
                     + po.items.map(function (i) { return '<tr><td>' + esc(i.name) + (i.in_draft ? '<div class="lg-hint">' + esc(fill(t.draft, [qty(i.in_draft)])) + '</div>' : '') + '</td><td class="text-right">' + qty(i.qty) + ' ' + esc(i.unit) + '</td><td class="text-right">' + qty(i.billed) + '</td><td class="text-right"><b>' + qty(i.left) + '</b></td></tr>'; }).join('') + '</tbody></table>'
                     + (po.items.some(function (i) { return i.left > 0; }) ? '<a href="javascript:;" class="f-13 d-inline-block mt-2" id="iv-po-bring"><i class="fa fa-plus mr-1"></i>' + esc(t.bring) + '</a>' : '');
             } else { html += '<div class="lg-hint mt-1">' + esc(t.nolines) + '</div>'; }
+            if (po.milestones.length) {
+                html += '<div class="mt-2"><b>' + esc(t.stones) + '</b></div>' + po.milestones.map(function (m) {
+                    var on = String($('#iv_milestone').val()) === String(m.id);
+                    return '<div class="d-flex justify-content-between align-items-center mt-1" style="gap:8px"><span>' + esc(m.name) + ' · ' + m.percent + '%</span>'
+                        + (m.state === 'invoiced' ? '<span class="lg-hint">' + esc(t.stoneDone) + '</span>' : '<a href="javascript:;" class="f-13 text-nowrap iv-stone" data-id="' + m.id + '">' + (on ? '<i class="fa fa-check mr-1"></i>' + esc(t.stoneOn) : esc(t.stoneBill)) + '</a>') + '</div>'; }).join('');
+            }
             box.toggleClass('is-wait', !po.verified).html(html).show();
         }
         // lines not on the invoice yet, with what is left; empty lines are used first
@@ -111,6 +118,17 @@
             redraw();
         }
         box.on('click', '#iv-po-bring', bring);
+        // a payment milestone: one line with its amount, and the invoice marks it as billed
+        box.on('click', '.iv-stone', function () {
+            var id = String($(this).data('id')), m = po.milestones.filter(function (x) { return String(x.id) === id; })[0];
+            if (String($('#iv_milestone').val()) === id) { $('#iv_milestone').val(''); show(); return; }
+            $('#iv_milestone').val(id);
+            var $row = $('#iv-lines .iv-line').filter(function () { return !$.trim(field($(this), 'name').val()); }).first();
+            if (!$row.length) { $('#iv-add').trigger('click'); $row = $('#iv-lines .iv-line').last(); }
+            var same = window.ivCurrency && ivCurrency() === po.currency_code;
+            put($row, { name: m.name, description: po.reference, hsn: po.items.length ? po.items[0].hsn : po.sac, unit: 'Job', rate: same ? m.amount : Math.round(m.amount * po.factor * 100) / 100, gst: po.items.length ? po.items[0].gst : 18 }, 1);
+            show(); redraw();
+        });
 
         function load(id, first) {
             $.get(@json(route('finance.invoice-po', '__id__')).replace('__id__', id), { invoice: @json($invoice->id ?? null) }, function (r) {
@@ -120,7 +138,8 @@
                 if (first) { chips(); return; }
                 var ids = po.items.map(function (i) { return String(i.id); });
                 $('#iv-lines [data-f=po_item_id]').each(function () { if (ids.indexOf(String(this.value)) === -1) { this.value = ''; } });
-                $('#iv_po').val(po.reference.substr(0, 80));
+                $('#iv_po').val(po.reference.substr(0, 80)); $('#iv_milestone').val('');
+                $(document).trigger('iv:po', [po]);   // its currency and payment terms (finance-items/invoice-kind)
                 if (String($('#iv_client').val()) !== String(po.client_id)) { $('#iv_client').selectpicker('val', String(po.client_id)).trigger('change'); }
                 if (po.project_id && $('#iv_project option[value="' + po.project_id + '"]').length) { $('#iv_project').selectpicker('val', String(po.project_id)); }
                 var blank = !$('#iv-lines [data-f=name]').filter(function () { return $.trim(this.value); }).length;

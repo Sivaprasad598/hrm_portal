@@ -5,10 +5,17 @@
 @php
     use AppModules\Finance\Services\GstInvoice;
     use AppModules\Finance\Services\Receivables;
-    $money = fn ($v) => Receivables::money($v);
+    $money = fn ($v) => Receivables::money($v, $invoice ?? null);
     $credit = $type === 'credit';
     $first = $lines->first();
-    $copy = $lines->map(fn ($l) => ['name' => $l->item_name, 'hsn' => $l->hsn_sac_code, 'unit' => $l->unit_label, 'qty' => (float) $l->quantity, 'rate' => (float) $l->unit_price, 'gst' => (float) $l->gst_rate])->values();
+    $copy = $lines->map(fn ($l) => ['name' => $l->item_name, 'hsn' => $l->hsn_sac_code, 'unit' => $l->unit_label, 'qty' => (float) $l->quantity, 'rate' => (float) $l->unit_price, 'gst' => (float) $l->gst_rate,
+        'discount' => (float) $l->discount_amount ?: ''])->values();
+    $inv = json_decode((string) ($invoice->details ?? ''), true) ?: [];
+    if ((float) ($inv['other']['amount'] ?? 0) > 0) {   // the whole invoice includes its other charges
+        $copy->push(['name' => $inv['other']['label'], 'hsn' => $lines->first()->hsn_sac_code ?? '', 'unit' => '', 'qty' => 1, 'rate' => (float) $inv['other']['amount'], 'gst' => (float) $inv['other']['gst']]);
+    }
+    $cur = \AppModules\Finance\Services\InvoiceKinds::symbol($invoice);
+    $taxAdded = empty($inv['reverse_charge']) || (int) ($inv['v'] ?? 1) < 2;
     $intra = $invoice && $invoice->supply_type !== 'inter';
 @endphp
 <div class="row">
@@ -23,7 +30,7 @@
                         <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Against invoice') }}<sup>*</sup></label>
                             <select id="fm-pick" class="form-control select-picker" data-live-search="true" data-size="10">
                                 <option value="">{{ __('Choose the invoice') }}</option>
-                                @foreach ($invoices as $i)<option value="{{ $i->id }}">{{ $i->invoice_number }} · {{ $i->client }} · {{ $money($i->total) }}</option>@endforeach
+                                @foreach ($invoices as $i)<option value="{{ $i->id }}">{{ $i->invoice_number }} · {{ $i->client }} · {{ Receivables::money($i->total, $i) }}</option>@endforeach
                             </select></div>
                     @else
                         @php $bt = Receivables::billTo($invoice); @endphp
@@ -53,7 +60,7 @@
                         </div>
                         <div class="table-responsive">
                             <table class="table table-sm mb-2" id="fm-lines">
-                                <thead><tr class="f-12 text-dark-grey"><th>{{ __('Item / description') }}</th><th style="width:90px">{{ __('HSN/SAC') }}</th><th style="width:80px">{{ __('Qty') }}</th><th style="width:110px">{{ __('Rate (₹)') }}</th><th style="width:80px">{{ __('GST %') }}</th><th style="width:30px"></th></tr></thead>
+                                <thead><tr class="f-12 text-dark-grey"><th>{{ __('Item / description') }}</th><th style="width:90px">{{ __('HSN/SAC') }}</th><th style="width:80px">{{ __('Qty') }}</th><th style="width:110px">{{ __('Rate (:v1)', ['v1' => $cur]) }}</th><th style="width:80px">{{ __('GST %') }}</th><th style="width:30px"></th></tr></thead>
                                 <tbody></tbody>
                             </table>
                         </div>
@@ -78,27 +85,28 @@
 @include('recruitment.partials.submit-js')
 <script>
     $(function () {
-        var n = 0, rates = @json(GstInvoice::RATES), intra = @json($intra), billOfSupply = @json($title === 'Bill of Supply'), copy = @json($copy);
+        var cur = @json($cur), taxAdded = @json($taxAdded);
+        var n = 0, rates = @json(\AppModules\Finance\Services\GstRates::all(0, ...collect($copy)->pluck('gst')->all())), intra = @json($intra), billOfSupply = @json($title === 'Bill of Supply'), copy = @json($copy);
         function esc(v) { return $('<div>').text(v == null ? '' : v).html(); }
         function line(l) {
             l = l || {}; var i = n++;
             var opts = rates.map(function (r) { return '<option value="' + r + '"' + (parseFloat(l.gst) === r ? ' selected' : '') + '>' + r + '%</option>'; }).join('');
             $('#fm-lines tbody').append('<tr>'
-                + '<td><input class="form-control f-14" name="lines[' + i + '][name]" value="' + esc(l.name) + '" placeholder="What is credited / charged"><input type="hidden" name="lines[' + i + '][unit]" value="' + esc(l.unit) + '"></td>'
+                + '<td><input class="form-control f-14" name="lines[' + i + '][name]" value="' + esc(l.name) + '" placeholder="What is credited / charged"><input type="hidden" name="lines[' + i + '][unit]" value="' + esc(l.unit) + '"><input type="hidden" name="lines[' + i + '][discount_text]" value="' + esc(l.discount || '') + '"></td>'
                 + '<td><input class="form-control f-14" name="lines[' + i + '][hsn]" value="' + esc(l.hsn) + '"></td>'
                 + '<td><input type="number" step="0.001" min="0" class="form-control f-14" name="lines[' + i + '][qty]" value="' + (l.qty != null ? l.qty : 1) + '"></td>'
                 + '<td><input type="number" step="0.01" min="0" class="form-control f-14" name="lines[' + i + '][rate]" value="' + (l.rate != null ? l.rate : '') + '"></td>'
                 + '<td><select class="form-control f-14" name="lines[' + i + '][gst]">' + opts + '</select></td>'
                 + '<td><a href="javascript:;" class="iv-icon" data-fm-del title="Remove"><i class="fa fa-times"></i></a></td></tr>');
         }
-        function inr(v) { return '₹' + (Math.round(v * 100) / 100).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+        function inr(v) { return cur + (Math.round(v * 100) / 100).toLocaleString(cur === '₹' ? 'en-IN' : 'en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
         function totals() {
             var taxable = 0, tax = 0;
             $('#fm-lines tbody tr').each(function () {
                 var q = parseFloat($(this).find('[name$="[qty]"]').val()) || 0, r = parseFloat($(this).find('[name$="[rate]"]').val()) || 0, g = parseFloat($(this).find('[name$="[gst]"]').val()) || 0;
-                var t = Math.round(q * r * 100) / 100; taxable += t; tax += billOfSupply ? 0 : Math.round(t * g) / 100;
+                var t = Math.round(q * r * 100) / 100 - (parseFloat($(this).find('[name$="[discount_text]"]').val()) || 0); taxable += t; tax += billOfSupply ? 0 : Math.round(t * g) / 100;
             });
-            var total = Math.round(taxable + tax);
+            var total = taxable + (taxAdded ? tax : 0); total = cur === '₹' ? Math.round(total) : Math.round(total * 100) / 100;
             $('#fm-totals').html('<div class="d-flex justify-content-between flex-wrap" style="gap:8px"><span>Taxable ' + inr(taxable) + ' + ' + (intra ? 'CGST ' + inr(tax / 2) + ' + SGST ' + inr(tax / 2) : 'IGST ' + inr(tax))
                 + '</span><b style="font-size:16px">Note total ' + inr(total) + '</b></div>');
         }

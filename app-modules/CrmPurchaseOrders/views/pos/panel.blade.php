@@ -11,7 +11,7 @@
     $self = route('crm.pos.show', $p->id);
     $tabUrl = fn ($x) => $self . '?tab=' . $x;
     $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : null;
-    $money = fn ($v) => $v !== null ? $p->currency . ' ' . number_format((float) $v, 2) : null;
+    $money = fn ($v) => $v !== null ? $p->currency . ' ' . \AppModules\Crm\Support\Money::num((float) $v, 2, $p->currency) : null;
     $kv = function (array $pairs) { $out = '<dl class="op-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '') { $out .= '<dt>' . e(__t($k)) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
     $valueInr = PurchaseOrders::inr($p);
     $pct = $valueInr > 0 ? min(100, round($invoicedInr / $valueInr * 100)) : 0;
@@ -56,9 +56,9 @@
     @endif
 
     <div class="op-kpis">
-        <div class="op-kpi"><b>{{ $money($p->value) }}</b><span>{{ __('PO value (before tax):v1', ['v1' => $p->currency !== 'INR' ? ' · ₹' . number_format($valueInr, 0) : '']) }}</span></div>
-        <div class="op-kpi"><b>{{ $pct }}%</b><span>{{ __('Invoiced · ₹:v1', ['v1' => number_format($invoicedInr, 0)]) }}</span><div class="po-bar"><span style="width: {{ $pct }}%"></span></div></div>
-        <div class="op-kpi"><b>₹{{ number_format(max(0, $valueInr - $invoicedInr), 0) }}</b><span>{{ __('Left to invoice') }}</span></div>
+        <div class="op-kpi"><b>{{ $money($p->value) }}</b><span>{{ __('PO value (before tax):v1', ['v1' => $p->currency !== 'INR' ? ' · ₹' . \AppModules\Crm\Support\Money::num($valueInr, 0) : '']) }}</span></div>
+        <div class="op-kpi"><b>{{ $pct }}%</b><span>{{ __('Invoiced · ₹:v1', ['v1' => \AppModules\Crm\Support\Money::num($invoicedInr, 0)]) }}</span><div class="po-bar"><span style="width: {{ $pct }}%"></span></div></div>
+        <div class="op-kpi"><b>₹{{ \AppModules\Crm\Support\Money::num(max(0, $valueInr - $invoicedInr), 0) }}</b><span>{{ __('Left to invoice') }}</span></div>
         <div class="op-kpi"><b>{{ $projects->count() }}</b><span>{{ $projects->count() === 1 ? __('Project') : __('Projects') }}</span></div>
     </div>
 
@@ -134,6 +134,7 @@
                     <div class="crm-muted">{{ ucfirst($pr->status) }} · PE {{ $pr->pe_name ?: '--' }}{{ (int) $pr->made_from === (int) $p->id ? ' · ' . __('made from this PO') : '' }}</div>
                 </div>
                 @if ($pr->handoff_status)<span class="op-stage" style="--c: {{ Handoff::STATUSES[$pr->handoff_status][1] }}">{{ __t(Handoff::STATUSES[$pr->handoff_status][0]) }}</span>@endif
+                @if (Route::has('crm.delivery.show'))<a href="{{ route('crm.delivery.show', $pr->id) }}" class="btn btn-outline-primary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ __('Delivery') }}</a>@endif
                 <a href="{{ route('crm.pos.handoff', $pr->id) }}" class="btn btn-outline-primary btn-sm" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ __('Handoff') }}</a>
                 @if ($canEdit && (int) $pr->made_from !== (int) $p->id)
                     <button type="button" class="btn btn-link btn-sm text-danger" onclick="opPost('{{ route('crm.pos.link', $p->id) }}', { project: {{ $pr->id }}, remove: 1 })">{{ __('Take off') }}</button>

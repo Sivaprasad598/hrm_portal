@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
  * An invoice against the client's purchase order (Sales -> Purchase Orders): the PO it bills (invoices.crm_po_id) and, per
  * line, the PO line it bills (invoice_items.po_item_id), so ordered / billed / left can be followed on both sides.
  * To issue: the PO is the same client's, verified by Finance, open, and no line bills more than is left. A draft only needs
- * the right client. Invoices are in rupees: a PO in another currency is shown at its rate to INR.
+ * the right client. A PO in another currency: an invoice in that currency takes its rates as they are, one in rupees at the PO's rate.
  * Everything here is quiet when the Purchase Orders module is not there.
  */
 class InvoicePo
@@ -61,9 +61,12 @@ class InvoicePo
             'verified' => $p->verification === 'verified', 'reference' => $p->client_po_number . ($p->po_date ? ' dated ' . Carbon::parse($p->po_date)->format('d-m-Y') : ''),
             'value' => $value, 'billed' => $billed, 'left' => round(max(0, $value - $billed), 2),
             'currency' => $factor === 1.0 ? null : $p->currency . ' 1 = ₹' . PoItems::qty($factor),
+            'currency_code' => InvoiceKinds::code((string) $p->currency), 'factor' => $factor, 'payment_terms' => (string) $p->payment_terms, 'sac' => GstRates::sacOfPo((int) $p->id),
+            'milestones' => PurchaseOrders::milestonesWithInvoiced($p)->map(fn ($m) => ['id' => (int) $m->id, 'name' => $m->name, 'percent' => (float) $m->percent,
+                'amount' => (float) $m->amount, 'state' => $m->state])->values()->all(),
             'project_id' => $projects->count() === 1 ? (int) $projects->first()->id : null,
             'items' => PoItems::of($poId, $except)->map(fn ($i) => ['id' => (int) $i->id, 'item_id' => $i->item_id ? (int) $i->item_id : null, 'name' => $i->name,
-                'description' => (string) $i->description, 'hsn' => (string) $i->sac, 'unit' => (string) $i->unit, 'rate' => round((float) $i->rate * $factor, 2),
+                'description' => (string) $i->description, 'hsn' => (string) $i->sac, 'unit' => (string) $i->unit, 'rate' => round((float) $i->rate * $factor, 2), 'own_rate' => (float) $i->rate,
                 'gst' => (float) $i->gst, 'qty' => (float) $i->qty, 'billed' => $i->billed, 'in_draft' => $i->in_draft, 'left' => $i->left])->values()->all(),
         ];
     }
@@ -76,9 +79,26 @@ class InvoicePo
             return [];
         }
 
-        return ['crm_po_id' => $d['id'], 'po' => mb_substr($d['reference'], 0, 80), 'client_id' => $d['client_id'], 'project_id' => $d['project_id'],
+        $foreign = $d['currency_code'] !== 'INR';
+
+        return ($foreign ? ['invoice_kind' => 'export_lut', 'currency' => $d['currency_code'], 'exchange_rate' => $d['factor']] : [])
+            + ['payment_terms' => isset(InvoiceKinds::TERMS[$d['payment_terms']]) ? $d['payment_terms'] : null]
+            + ['crm_po_id' => $d['id'], 'po' => mb_substr($d['reference'], 0, 80), 'client_id' => $d['client_id'], 'project_id' => $d['project_id'],
             'lines' => collect($d['items'])->where('left', '>', 0)->map(fn ($i) => ['name' => $i['name'], 'description' => $i['description'], 'hsn' => $i['hsn'],
-                'unit' => $i['unit'], 'qty' => $i['left'], 'rate' => $i['rate'], 'gst' => $i['gst'], 'item_id' => $i['item_id'], 'po_item_id' => $i['id']])->values()->all()];
+                'unit' => $i['unit'], 'qty' => $i['left'], 'rate' => $foreign ? $i['own_rate'] : $i['rate'], 'gst' => $foreign ? 0 : $i['gst'], 'item_id' => $i['item_id'], 'po_item_id' => $i['id']])->values()->all()];
+    }
+
+    /** The line for a payment milestone not billed yet, in the invoice's currency; null when it is billed. */
+    public static function milestoneLine(int $poId, int $milestoneId): ?array
+    {
+        $d = self::details($poId);
+        $m = collect($d['milestones'] ?? [])->firstWhere('id', $milestoneId);
+        if (!$m || $m['state'] === 'invoiced') {
+            return null;
+        }
+
+        return ['name' => $m['name'], 'description' => 'Milestone ' . rtrim(rtrim(number_format($m['percent'], 2), '0'), '.') . '% of PO ' . $d['client_po_number'], 'hsn' => $d['sac'], 'unit' => 'Job', 'qty' => 1,
+            'rate' => $m['amount'], 'gst' => $d['currency_code'] === 'INR' ? 18 : 0];
     }
 
     /** Put the links right on a computed invoice: no PO = no PO lines; a line of another PO loses its link. */
@@ -117,8 +137,15 @@ class InvoicePo
             $p[] = 'PO ' . $po->client_po_number . ' is not verified by Finance yet. Verify it first, or save this as a draft.';
         }
         $funds = DB::table('crm_po_projects')->where('po_id', $po->id)->pluck('project_id')->map(fn ($v) => (int) $v)->all();
-        if ($projectId && $funds && !in_array($projectId, $funds, true)) {
-            $p[] = 'The project chosen is not one this PO pays for.';
+        foreach (array_unique(array_filter(array_merge([(int) $projectId], array_map('intval', array_column($c['lines'], 'project_id'))))) as $onProject) {
+            if ($funds && !in_array($onProject, $funds, true)) {
+                $p[] = 'The project chosen is not one this PO pays for.';
+                break;
+            }
+        }
+        if (!empty($c['crm_milestone_id']) && $c['title'] !== 'Proforma Invoice' && ($other = DB::table('invoices')->where('crm_milestone_id', $c['crm_milestone_id'])
+            ->whereNotIn('status', ['draft', 'canceled'])->where('id', '!=', (int) $invoiceId)->where('details', 'not like', '%"title":"Proforma Invoice"%')->value('invoice_number'))) {
+            $p[] = 'That milestone of the PO is billed already on ' . $other . '.';
         }
 
         $asked = [];

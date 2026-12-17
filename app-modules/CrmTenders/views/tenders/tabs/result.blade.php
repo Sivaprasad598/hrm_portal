@@ -2,7 +2,7 @@
 @if ($l1['l1'])
     <div class="tn-banner {{ $l1['us'] && $l1['us']->rank === 1 ? 'is-approved' : 'is-pending' }}">
         <i class="fa fa-trophy"></i>
-        <span>L1: <b>{{ $l1['l1']->bidder }}</b> at {{ number_format((float) $l1['l1']->quoted_amount, 2) }}
+        <span>L1: <b>{{ $l1['l1']->bidder }}</b> at {{ \AppModules\Crm\Support\Money::num((float) $l1['l1']->quoted_amount, 2, $t->currency) }}
             @if ($l1['us']) · we are <b>{{ $l1['us']->rank ? 'L' . $l1['us']->rank : __('not ranked') }}</b>
                 @if ($l1['gap_pct'] !== null && $l1['gap_pct'] > 0) · <b>{{ $l1['gap_pct'] }}%</b> {{ __('above L1') }} @endif @endif</span>
     </div>
@@ -15,7 +15,7 @@
                 <tr class="{{ $b->is_us ? 'f-w-500' : '' }}" style="{{ $b->is_us ? 'background: #fff7f4' : '' }}">
                     <td>{{ $b->rank ? 'L' . $b->rank : '--' }}</td><td>{{ $b->bidder }}{{ $b->is_us ? ' (us)' : '' }}</td>
                     <td>{{ $b->technical ? ucfirst($b->technical) : '--' }}</td>
-                    <td class="text-right">{{ $b->quoted_amount !== null ? number_format((float) $b->quoted_amount, 2) : '--' }}</td><td class="crm-muted">{{ $b->remarks }}</td>
+                    <td class="text-right">{{ $b->quoted_amount !== null ? \AppModules\Crm\Support\Money::num((float) $b->quoted_amount, 2, $t->currency) : '--' }}</td><td class="crm-muted">{{ $b->remarks }}</td>
                     <td class="text-right">@if ($canEdit)<a href="#" class="crm-muted" onclick="event.preventDefault(); crmDelete('{{ route('crm.tenders.bidders.destroy', [$t->id, $b->id]) }}', '{{ __('Remove this bidder.') }}', '{{ $tabUrl('result') }}')"><i class="fa fa-times"></i></a>@endif</td>
                 </tr>
             @empty

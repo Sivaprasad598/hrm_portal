@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Quarterly sales targets (SRS 5.14): one amount per sales person per financial-year quarter (April-March;
- * Q1 = Apr-Jun ... Q4 = Jan-Mar). Achieved = the value credited to the person in the quarter. Until Purchase Orders
- * are built, that is the estimated value of the leads they converted in the quarter; POs take over in phase 5.
- * Foreign-currency values count at the rate set on the Targets page (crm setting fx.<CODE> = INR for 1 unit).
+ * Q1 = Apr-Jun ... Q4 = Jan-Mar). Achieved = the purchase orders (before tax) dated in the quarter and credited to the person;
+ * a foreign PO counts at its own rate, the one of the PO date. Without the Purchase Orders module: the leads they converted.
+ * Targets, leads and other foreign values count at the rate set on the Targets page (crm setting fx.<CODE> = INR for 1 unit).
  */
 class Targets
 {
@@ -69,7 +69,7 @@ class Targets
     }
 
     /**
-     * Achieved per person in a date range: converted lead value in INR.
+     * Achieved per person in a date range, in INR: their POs by PO date (cancelled ones and ones Finance rejected left out).
      *
      * @return array<int, array{value: float, count: int, unpriced: int}>
      */
@@ -78,6 +78,24 @@ class Targets
         $out = [];
 
         if (!$userIds) {
+            return $out;
+        }
+
+        if (self::fromPos()) {
+            $pos = DB::table('crm_purchase_orders')->where('company_id', company()->id)->whereNull('deleted_at')->where('status', '!=', 'cancelled')
+                ->where('verification', '!=', 'rejected')->whereIn('bd_member_id', $userIds)
+                ->whereBetween('po_date', [$from->toDateString(), $to->toDateString()])->get(['bd_member_id', 'value', 'currency', 'exchange_rate']);
+
+            foreach ($pos as $p) {
+                $o = &$out[(int) $p->bd_member_id];
+                $o ??= ['value' => 0.0, 'count' => 0, 'unpriced' => 0];
+                $o['count']++;
+                $inr = ($p->currency ?: 'INR') === 'INR' ? (float) $p->value : ((float) $p->exchange_rate > 0 ? round((float) $p->value * (float) $p->exchange_rate, 2)
+                    : self::inr((float) $p->value, $p->currency));
+                $inr === null ? $o['unpriced']++ : $o['value'] += $inr;
+                unset($o);
+            }
+
             return $out;
         }
 
@@ -96,6 +114,12 @@ class Targets
         }
 
         return $out;
+    }
+
+    /** Are purchase orders what counts (the module is there)? */
+    public static function fromPos(): bool
+    {
+        return class_exists(\AppModules\CrmPurchaseOrders\Services\PurchaseOrders::class) && \Illuminate\Support\Facades\Schema::hasTable('crm_purchase_orders');
     }
 
     /** The targets of a quarter, user id => row. */

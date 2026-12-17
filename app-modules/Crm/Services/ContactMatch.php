@@ -25,7 +25,7 @@ class ContactMatch
 
         return self::pick($companyId,
             self::leads($companyId)->where(fn ($q) => $q->where('email', $email)->orWhere('email2', $email))->get(),
-            DB::table('client_contacts')->where('company_id', $companyId)->where('email', $email)->orderBy('id')->get(['user_id', 'contact_name']),
+            DB::table('client_contacts')->where('company_id', $companyId)->where(fn ($q) => $q->where('email', $email)->orWhere('email2', $email))->orderBy('id')->get(['user_id', 'contact_name']),
             DB::table('users')->where('company_id', $companyId)->where('email', $email)->get(['id', 'name']));
     }
 
@@ -38,7 +38,7 @@ class ContactMatch
         return self::pick($companyId,
             self::leads($companyId)->where(fn ($q) => $q->where('mobile', 'like', $end)->orWhere('phone', 'like', $end))->get()
                 ->filter(fn ($l) => $same($l->mobile) || $same($l->phone)),
-            DB::table('client_contacts')->where('company_id', $companyId)->where('phone', 'like', $end)->orderBy('id')->get(['user_id', 'contact_name', 'phone'])->filter(fn ($c) => $same($c->phone)),
+            DB::table('client_contacts')->where('company_id', $companyId)->where(fn ($q) => $q->where('phone', 'like', $end)->orWhere('mobile', 'like', $end))->orderBy('id')->get(['user_id', 'contact_name', 'phone', 'mobile'])->filter(fn ($c) => $same($c->phone) || $same($c->mobile)),
             DB::table('users')->where('company_id', $companyId)->where('mobile', 'like', $end)->get(['id', 'name', 'mobile'])->filter(fn ($u) => $same($u->mobile)));
     }
 

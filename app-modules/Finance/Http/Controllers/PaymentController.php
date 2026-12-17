@@ -3,7 +3,10 @@
 namespace AppModules\Finance\Http\Controllers;
 
 use App\Helper\Reply;
+use AppModules\Crm\Services\Sheet;
 use AppModules\Finance\Services\GstInvoice;
+use AppModules\Finance\Services\InvoiceKinds;
+use AppModules\Finance\Services\ProjectShares;
 use AppModules\Finance\Services\Receivables;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -12,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Finance -> Payments: money received against invoices. A receipt records what came in, the TDS the client kept
  * (it counts as settled - the certificate is claimed later), how and when; it gets a receipt number and a PDF.
+ * The reference (UTR / transaction id) is needed and used once. A foreign payment also takes the rupees that reached the bank (the
+ * rate follows) and bank charges. More than is owed needs a tick. An invoice of several projects is split by their lines, or by hand.
  * The invoice then shows Partly paid / Paid. A wrong receipt is cancelled (Admin, Manager Admin, CFO), not deleted.
  */
 class PaymentController extends MoneyController
@@ -34,7 +39,14 @@ class PaymentController extends MoneyController
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('p.receipt_number', 'like', "%$s%")->orWhere('i.invoice_number', 'like', "%$s%")
                 ->orWhere('p.reference', 'like', "%$s%")->orWhere('i.details', 'like', '%' . trim(json_encode($s), '"') . '%')))
             ->orderByDesc('p.paid_on')->orderByDesc('p.id')
-            ->select('p.*', 'i.invoice_number', 'i.details', 'pr.project_name');
+            ->select('p.*', 'i.invoice_number', 'i.details', 'i.currency_code', 'pr.project_name');
+
+        if (Sheet::asked($request)) {
+            return Sheet::download('receipts', ['Receipt no.', 'Received on', 'Client', 'Invoice no.', 'Project', 'Mode', 'Reference', 'Currency', 'Amount', 'TDS', 'Bank charges', 'Exchange rate', 'Received (INR)', 'Status'],
+                $query->get()->map(fn ($p) => [$p->receipt_number, substr((string) $p->paid_on, 0, 10), (json_decode((string) $p->details, true) ?: [])['bill_to']['name'] ?? null, $p->invoice_number, $p->project_name,
+                    Receivables::MODES[$p->mode] ?? $p->mode, $p->reference, $p->currency_code ?: 'INR', (float) $p->amount, (float) $p->tds_amount, (float) $p->bank_charges, (float) $p->exchange_rate ?: 1.0,
+                    (float) $p->inr_received ?: round((float) $p->amount * ((float) $p->exchange_rate ?: 1), 2), $p->status === 'complete' ? 'Received' : 'Cancelled'])->all(), $request->format);
+        }
 
         $perPage = in_array((int) $request->per_page, [25, 50, 100], true) ? (int) $request->per_page : 25;
         $this->payments = $query->paginate($perPage)->withQueryString();
@@ -48,12 +60,12 @@ class PaymentController extends MoneyController
         $open = DB::table('invoices')->where('company_id', company()->id)->whereIn('status', ['unpaid', 'partial']);
         $today = now()->toDateString();
         $this->summary = [
-            'received' => (float) (clone $year)->sum('p.amount'),
-            'tds' => (float) (clone $year)->sum('p.tds_amount'),
+            'received' => (float) (clone $year)->sum(DB::raw('p.amount * ' . InvoiceKinds::rate('p'))),
+            'tds' => (float) (clone $year)->sum(DB::raw('p.tds_amount * ' . InvoiceKinds::rate('p'))),
             'count' => (clone $year)->count(),
-            'owed' => (float) (clone $open)->sum('due_amount'),
+            'owed' => (float) (clone $open)->sum(DB::raw('due_amount * ' . InvoiceKinds::RATE)),
             'owedCount' => (clone $open)->count(),
-            'overdue' => (float) (clone $open)->where('due_date', '<', $today)->sum('due_amount'),
+            'overdue' => (float) (clone $open)->where('due_date', '<', $today)->sum(DB::raw('due_amount * ' . InvoiceKinds::RATE)),
             'overdueCount' => (clone $open)->where('due_date', '<', $today)->count(),
         ];
         $this->fyKey = $fy;
@@ -69,6 +81,7 @@ class PaymentController extends MoneyController
         $this->invoices = Receivables::openInvoices();
         $this->invoice = $request->invoice ? $this->invoiceOr404($request->invoice) : null;
         $this->balance = $this->invoice ? Receivables::balance($this->invoice) : null;
+        $this->split = $this->invoice ? $this->projectParts($this->invoice) : [];
 
         return $this->panel('finance-money.payment-form', 'Record payment');
     }
@@ -85,6 +98,10 @@ class PaymentController extends MoneyController
 
         $amount = round((float) $request->amount, 2);
         $tds = round(max(0, (float) $request->tds_amount), 2);
+        $charges = round(max(0, (float) $request->bank_charges), 2);
+        $foreign = InvoiceKinds::code($invoice) !== 'INR';
+        $inr = $foreign ? round((float) $request->inr_received, 2) : null;
+        $reference = mb_substr(trim((string) $request->reference), 0, 100);
         $date = Receivables::date($request->paid_on);
         $due = Receivables::balance($invoice)['due'];
         $problems = array_filter([
@@ -94,21 +111,30 @@ class PaymentController extends MoneyController
             $date && $date > now()->toDateString() ? 'The date cannot be in the future.' : null,
             $date && $date < $invoice->issue_date ? 'The date is before the invoice date (' . Carbon::parse($invoice->issue_date)->format('d M Y') . ').' : null,
             !isset(Receivables::MODES[$request->mode]) ? 'Say how it was paid.' : null,
-            $amount + $tds > $due + 0.009 ? 'That is more than the ' . Receivables::money($due) . ' still owed on this invoice. Record what settles it; an advance is not taken here.' : null,
+            $foreign && $amount > 0 && $inr <= 0 ? 'Give the rupees that reached the bank; the exchange rate follows from it.' : null,
+            $reference === '' ? 'Give the UTR / transaction ID (for cash, the voucher number).' : null,
+            $reference !== '' && ($used = DB::table('payments')->where('company_id', company()->id)->where('status', 'complete')->where('reference', $reference)->value('receipt_number'))
+                ? 'That UTR / transaction ID is already on receipt ' . $used . '.' : null,
+            $amount + $tds + $charges > $due + 0.009 && !$request->boolean('over_paid') ? 'That is more than the ' . Receivables::money($due, $invoice)
+                . ' still owed on this invoice. Put the amount right, or tick that the client paid more than is owed.' : null,
         ]);
+        $allocation = $problems ? null : $this->allocation($request, $invoice, round($amount + $tds + $charges, 2));
         if ($problems) {
             $this->fail(implode(' ', $problems));
         }
 
-        $id = DB::transaction(function () use ($invoice, $amount, $tds, $date, $request) {
+        $id = DB::transaction(function () use ($invoice, $amount, $tds, $date, $request, $charges, $foreign, $inr, $reference, $allocation, $due) {
             [$number, $seq, $fy] = Receivables::nextNumber('receipt', Carbon::parse($date));
             $currency = $invoice->currency_id ?: company()->currency_id;
 
             return DB::table('payments')->insertGetId([
                 'company_id' => company()->id, 'project_id' => $invoice->project_id, 'invoice_id' => $invoice->id, 'client_id' => $invoice->client_id,
-                'amount' => $amount, 'tds_amount' => $tds, 'currency_id' => $currency, 'default_currency_id' => $currency, 'exchange_rate' => 1,
+                'amount' => $amount, 'tds_amount' => $tds, 'currency_id' => $currency, 'default_currency_id' => company()->currency_id,
+                // rupees for one unit of the invoice's currency, as the bank gave them
+                'exchange_rate' => $foreign ? ($amount > 0 ? round($inr / $amount, 6) : ((float) $invoice->exchange_rate ?: 1)) : 1,
+                'inr_received' => $inr, 'bank_charges' => $charges, 'allocation' => $allocation, 'over_paid' => $amount + $tds + $charges > $due + 0.009,
                 'gateway' => 'Offline', 'status' => 'complete', 'paid_on' => $date . ' ' . now()->format('H:i:s'),
-                'mode' => $request->mode, 'reference' => mb_substr(trim((string) $request->reference), 0, 100) ?: null, 'transaction_id' => mb_substr(trim((string) $request->reference), 0, 100) ?: null,
+                'mode' => $request->mode, 'reference' => $reference, 'transaction_id' => $reference,
                 'remarks' => trim((string) $request->remarks) ?: null, 'receipt_number' => $number, 'receipt_seq' => $seq, 'financial_year' => $fy,
                 'added_by' => user()->id, 'last_updated_by' => user()->id, 'created_at' => now(), 'updated_at' => now(),
             ]);
@@ -116,7 +142,37 @@ class PaymentController extends MoneyController
         $after = Receivables::settle((int) $invoice->id);
         $number = DB::table('payments')->where('id', $id)->value('receipt_number');
 
-        return Reply::success('Receipt ' . $number . ' recorded. ' . ($after['status'] === 'paid' ? 'The invoice is paid.' : Receivables::money($after['due']) . ' still owed.'));
+        return Reply::success('Receipt ' . $number . ' recorded. ' . ($after['status'] === 'paid' ? 'The invoice is paid.' : ($after['due'] > 0 ? Receivables::money($after['due'], $invoice) . ' still owed.' : 'The invoice is settled.')));
+    }
+
+    /** The projects the invoice bills and their part of it; empty when there is one (nothing to split). */
+    private function projectParts(object $invoice): array
+    {
+        $parts = array_filter(ProjectShares::parts([(int) $invoice->id])[$invoice->id] ?? [], fn ($v, $k) => $k > 0, ARRAY_FILTER_USE_BOTH);
+        if (count($parts) < 2) {
+            return [];
+        }
+        $names = DB::table('projects')->whereIn('id', array_keys($parts))->pluck('project_name', 'id');
+
+        return collect($parts)->map(fn ($part, $id) => ['id' => $id, 'name' => $names[$id] ?? '—', 'part' => round($part, 6)])->values()->all();
+    }
+
+    /** The split typed by hand, as JSON; null = by the lines. It must add up to what the receipt settles. */
+    private function allocation(Request $request, object $invoice, float $settles): ?string
+    {
+        $projects = array_column($this->projectParts($invoice), 'id');
+        if (!$request->boolean('split_by_hand') || !$projects) {
+            return null;
+        }
+        $split = [];
+        foreach ($projects as $id) {
+            $split[$id] = round(max(0, (float) (((array) $request->allocation)[$id] ?? 0)), 2);
+        }
+        if (abs(array_sum($split) - $settles) > 0.01) {
+            $this->fail('The split over the projects adds up to ' . Receivables::money(array_sum($split), $invoice) . ', but this payment settles ' . Receivables::money($settles, $invoice) . '.');
+        }
+
+        return json_encode($split);
     }
 
     public function show($id)

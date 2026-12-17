@@ -51,6 +51,7 @@
                             @endforeach
                         </div>
                     </div>
+                    @include('finance-items.invoice-kind')
                     <div class="col-6 form-group">
                         <label for="iv_issue">{{ __('Invoice date') }}</label>
                         <input type="text" class="form-control" id="iv_issue" name="issue_date" value="{{ $date($f['issue_date']) }}" autocomplete="off">
@@ -65,6 +66,7 @@
                             <option value="">{{ __('None') }}</option>
                             @foreach ($projects as $p)<option value="{{ $p->id }}" @selected((int) $f['project_id'] === (int) $p->id)>{{ $p->project_name }}</option>@endforeach
                         </select>
+                        <label class="lg-check f-13 mt-2 mb-0 d-inline-block"><input type="checkbox" id="iv-many" @checked(array_filter(array_column($lines, 'project_id')))> {{ __('This invoice bills several projects (choose one on each line)') }}</label>
                     </div>
                     @if ($poOptions)
                         <div class="col-12 form-group">
@@ -128,16 +130,23 @@
                                 <button type="button" class="iv-del" title="{{ __('Remove the line') }}"><i class="fa fa-times"></i></button>
                             </div>
                             <input type="hidden" data-f="item_id" value="{{ $l['item_id'] ?? '' }}"><input type="hidden" data-f="po_item_id" value="{{ $l['po_item_id'] ?? '' }}">
+                            <input type="hidden" data-f="cor_id" value="{{ $l['cor_id'] ?? '' }}">
                             <div class="iv-po-chip"></div>
+                            <div class="iv-line-project" style="display:none"><label class="lg-hint mb-1">{{ __('Project') }}</label>
+                                <select class="form-control" data-f="project_id">
+                                    <option value="">{{ __('The invoice\'s own project') }}</option>
+                                    @foreach ($projects as $p)<option value="{{ $p->id }}" @selected((int) ($l['project_id'] ?? 0) === (int) $p->id)>{{ $p->project_name }}</option>@endforeach
+                                </select></div>
                             <textarea class="form-control iv-desc" data-f="description" rows="1" placeholder="{{ __('Details (optional)') }}">{{ $l['description'] }}</textarea>
                             <div class="iv-line-grid">
                                 <div><label>{{ __('HSN/SAC') }}</label><input type="text" class="form-control" data-f="hsn" value="{{ $l['hsn'] }}" maxlength="8" placeholder="998313"></div>
                                 <div><label>{{ __('Qty') }}</label><input type="number" step="0.001" min="0" class="form-control" data-f="qty" value="{{ $num($l['qty']) }}"></div>
                                 <div><label>{{ __('Unit') }}</label><input type="text" class="form-control" data-f="unit" value="{{ $l['unit'] }}" maxlength="20" placeholder="{{ __('Nos / Hrs') }}"></div>
-                                <div><label>{{ __('Rate (₹)') }}</label><input type="number" step="0.01" min="0" class="form-control" data-f="rate" value="{{ $num($l['rate']) }}"></div>
+                                <div><label>{{ __('Rate') }} (<span class="iv-cur">₹</span>)</label><input type="number" step="0.01" min="0" class="form-control" data-f="rate" value="{{ $num($l['rate']) }}"></div>
+                                <div><label>{{ __('Discount') }}</label><input type="text" class="form-control" data-f="discount_text" value="{{ $l['discount_text'] ?? '' }}" maxlength="20" placeholder="500 / 10%"></div>
                                 <div><label>GST</label>
                                     <select class="form-control" data-f="gst">
-                                        @foreach (\AppModules\Finance\Services\GstInvoice::RATES as $r)<option value="{{ $r }}" @selected((float) $l['gst'] === (float) $r)>{{ $r }}%</option>@endforeach
+                                        @foreach (\AppModules\Finance\Services\GstRates::all(0, $l['gst']) as $r)<option value="{{ $r }}" @selected((float) $l['gst'] === (float) $r)>{{ $r }}%</option>@endforeach
                                     </select>
                                 </div>
                             </div>
@@ -145,6 +154,7 @@
                     @endforeach
                 </div>
                 <a href="javascript:;" id="iv-add" class="f-13"><i class="fa fa-plus mr-1"></i>{{ __('Add a line') }}</a>
+                @include('finance-items.other-charges')
                 <p class="lg-hint mb-0 mt-2">{{ __('Common SAC codes: 998313 IT consulting / software, 998331 mapping & surveying, 998346 engineering drawing, 998399 other technical services.') }}</p>
             </div>
 
@@ -185,7 +195,7 @@
     .iv-line-top { display: flex; gap: 6px; }
     .iv-line-top .iv-name { font-weight: 600; }
     .iv-desc { margin: 6px 0; font-size: 12.5px !important; resize: vertical; }
-    .iv-line-grid { display: grid; grid-template-columns: 1.3fr .8fr .8fr 1.1fr .9fr; gap: 6px; }
+    .iv-line-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
     .iv-line-grid label { font-size: 11px !important; margin-bottom: 2px !important; }
     .iv-line-grid .form-control { padding: 4px 7px; font-size: 13px !important; height: 34px; }
     .iv-del { flex: 0 0 34px; border: 1px solid #eaecf0; background: #fff; border-radius: 6px; color: #98a2b3; }
@@ -215,7 +225,7 @@
 
         function taxKind() {
             var pos = $('#iv_pos').val();
-            $('#iv-taxkind').text(!pos ? '' : (pos === ourState ? 'Same state as ours: CGST + SGST' : 'Another state: IGST'));
+            $('#iv-taxkind').text(window.ivKindText && ivKindText() ? ivKindText() : !pos ? '' : (pos === ourState ? 'Same state as ours: CGST + SGST' : 'Another state: IGST'));
         }
 
         function refresh() {
@@ -241,7 +251,7 @@
 
         // lines
         var blank = $('#iv-lines .iv-line').first().clone();
-        blank.find('input, textarea').val('');
+        blank.find('input, textarea, [data-f=project_id]').val('');
         blank.find('[data-f=qty]').val(1);
         blank.find('[data-f=gst]').val('18');
         $('#iv-add').on('click', function () {
@@ -282,7 +292,7 @@
         $('.iv-toggle').on('click', function () { $($(this).data('target')).slideToggle(150); });
         @if (!$f['intro'] && !$f['notes'])$('#iv-wording').hide();@endif
 
-        datepicker('#iv_issue', {position: 'bl', onSelect: later, ...datepickerConfig});
+        datepicker('#iv_issue', {position: 'bl', onSelect: function () { $('#iv_issue').trigger('change'); }, ...datepickerConfig});
         datepicker('#iv_due', {position: 'bl', onSelect: later, ...datepickerConfig});
 
         function save(action) {

@@ -6,6 +6,7 @@
 @include('recruitment.partials.styles')
 @php
     $money = fn ($v) => '₹' . \App\Services\Payroll\SalaryRevisionLetter::inr($v);
+    $own = fn ($v, $i) => \AppModules\Finance\Services\InvoiceKinds::code($i) === 'INR' ? '₹' . \App\Services\Payroll\SalaryRevisionLetter::inr($v) : \AppModules\Finance\Services\InvoiceKinds::money($v, $i);
     $states = \AppModules\Finance\Services\GstInvoice::STATES;
 @endphp
 <div class="content-wrapper" data-swap-links>
@@ -26,6 +27,13 @@
                     @foreach (['draft' => 'Draft', 'issued' => 'Issued', 'overdue' => 'Overdue', 'cancelled' => 'Cancelled'] as $k => $l)
                         <option value="{{ $k }}" @selected(request('status') === $k)>{{ __t($l) }}</option>
                     @endforeach
+                </select>
+            </div>
+            <div class="col-md-2 mb-2">
+                <label class="f-13 text-dark-grey mb-1">{{ __('Kind') }}</label>
+                <select name="kind" class="form-control select-picker">
+                    <option value="">{{ __('All') }}</option>
+                    @foreach (\AppModules\Finance\Services\InvoiceKinds::KINDS as $k => $l)<option value="{{ $k }}" @selected(request('kind') === $k)>{{ __t($l) }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3 mb-2">
@@ -53,6 +61,7 @@
         <a href="{{ route('invoices.create') }}" class="btn btn-primary"><i class="fa fa-plus mr-1"></i>{{ __('New Invoice') }}</a>
         <a href="{{ route('finance.items.index') }}" class="btn btn-secondary openRightModal ml-2" title="{{ __('Saved items and services to pick on invoice lines') }}"><i class="fa fa-list-ul mr-1"></i>{{ __('Items') }}</a>
         <a href="{{ route('invoices.settings') }}" class="btn btn-secondary openRightModal ml-2" title="{{ __('GSTIN, numbering, bank details') }}"><i class="fa fa-cog"></i></a>
+        @include('crm::partials.export-links', ['class' => 'btn btn-secondary ml-2'])
     </div>
 
     {{-- The year --}}
@@ -85,18 +94,18 @@
                         <tr class="{{ $inv->status === 'canceled' ? 'is-off' : '' }}">
                             <td>
                                 <a href="{{ route('invoices.show', $inv->id) }}" class="iv-no">{{ $inv->status === 'draft' ? __('Draft') : $inv->invoice_number }}</a>
-                                <small>{{ __t($inv->d['title'] ?? 'Tax Invoice') }}{{ $inv->project_name ? ' · ' . $inv->project_name : '' }}</small>
+                                <small>{{ __t($inv->d['title'] ?? 'Tax Invoice') }}{{ $inv->invoice_kind !== 'domestic' ? ' · ' . __t(\AppModules\Finance\Services\InvoiceKinds::KINDS[$inv->invoice_kind] ?? '') : '' }}{{ $inv->project_name ? ' · ' . $inv->project_name : '' }}</small>
                             </td>
                             <td>
                                 <b class="iv-client">{{ $inv->d['bill_to']['name'] ?? '—' }}</b>
-                                <small>{{ ($inv->d['bill_to']['gstin'] ?? '') ?: __('Unregistered') }} · {{ $states[$inv->place_of_supply] ?? '' }}</small>
+                                <small>{{ ($inv->d['bill_to']['gstin'] ?? '') ?: (\AppModules\Finance\Services\InvoiceKinds::isExport($inv->invoice_kind) ? __('Overseas') : __('Unregistered')) }} · {{ $states[$inv->place_of_supply] ?? '' }}</small>
                             </td>
                             <td class="text-nowrap">{{ \Carbon\Carbon::parse($inv->issue_date)->translatedFormat('d M Y') }}</td>
                             <td class="text-nowrap {{ $overdue ? 'text-danger' : '' }}">{{ \Carbon\Carbon::parse($inv->due_date)->translatedFormat('d M Y') }}</td>
-                            <td class="text-right">{{ $money($inv->sub_total) }}</td>
-                            <td class="text-right">{{ $money($inv->cgst + $inv->sgst + $inv->igst) }}<small>{{ $inv->supply_type === 'inter' ? 'IGST' : __('CGST+SGST') }}</small></td>
-                            <td class="text-right"><b>{{ $money($inv->total) }}</b>@if ($inv->status === 'partial')<small>{{ $money($inv->due_amount) }} {{ __('owed') }}</small>@endif</td>
-                            <td><span class="iv-pill iv-pill--{{ $tone }}">{{ $label }}</span></td>
+                            <td class="text-right">{{ $own($inv->sub_total, $inv) }}</td>
+                            <td class="text-right">{{ $own($inv->cgst + $inv->sgst + $inv->igst, $inv) }}<small>{{ $inv->supply_type === 'inter' ? 'IGST' : __('CGST+SGST') }}</small></td>
+                            <td class="text-right"><b>{{ $own($inv->total, $inv) }}</b>@if ($inv->status === 'partial')<small>{{ $own($inv->due_amount, $inv) }} {{ __('owed') }}</small>@endif</td>
+                            <td><span class="iv-pill iv-pill--{{ $tone }}">{{ __t($label) }}</span></td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('invoices.download', $inv->id) }}" class="iv-icon" title="{{ __('Download PDF') }}"><i class="fa fa-file-pdf"></i></a>
                                 @if ($inv->status === 'draft')
@@ -107,7 +116,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="p-4"><x-cards.no-record icon="file-invoice" message="{{ request()->anyFilled(['status', 'client', 'project', 'search']) ? __('No invoices match.') : __('No invoices yet. Make the first one with New Invoice.') }}" /></td></tr>
+                        <tr><td colspan="9" class="p-4"><x-cards.no-record icon="file-invoice" message="{{ request()->anyFilled(['status', 'client', 'project', 'search', 'kind']) ? __('No invoices match.') : __('No invoices yet. Make the first one with New Invoice.') }}" /></td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -136,5 +145,5 @@
     .iv-icon:hover { background: #f2f4f7; color: #101828; text-decoration: none; }
     @media (max-width: 991px) { .iv-tiles { grid-template-columns: 1fr 1fr; } }
 </style>
-@include('recruitment.partials.standard-bar', ['form' => '#rc-filter-form', 'searchLabel' => 'Search invoices', 'active' => request()->anyFilled(['status', 'client', 'project', 'search']) || $fy !== \AppModules\Finance\Services\GstInvoice::financialYear(now())])
+@include('recruitment.partials.standard-bar', ['form' => '#rc-filter-form', 'searchLabel' => 'Search invoices', 'active' => request()->anyFilled(['status', 'client', 'project', 'search', 'kind']) || $fy !== \AppModules\Finance\Services\GstInvoice::financialYear(now())])
 @endsection

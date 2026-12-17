@@ -49,6 +49,8 @@
         @endforeach
         <a href="{{ $q(['show' => 'expiring']) }}" class="crm-chip {{ $show === 'expiring' ? 'is-active' : '' }}"><i class="fa fa-clock"></i>{{ __('Expiring soon') }}</a>
         <a href="{{ $q(['show' => 'all']) }}" class="crm-chip {{ $show === 'all' ? 'is-active' : '' }}">{{ __('All') }}</a>
+        <span class="ml-auto"></span>
+        @include('crm::partials.export-links', ['class' => 'crm-chip'])
     </div>
     <div class="crm-card rc-list-card">
         <div class="table-responsive">
@@ -63,8 +65,8 @@
                             <td>{{ $r->client_name ?: '--' }}<div class="crm-muted">{{ $r->opp_number }} · {{ \Illuminate\Support\Str::limit($r->opp_name, 40) }}</div></td>
                             <td><span class="op-stage" style="--c: {{ PurchaseOrders::VERIFICATION[$r->verification][1] }}">{{ __t(PurchaseOrders::VERIFICATION[$r->verification][0]) }}</span></td>
                             <td><span class="op-stage" style="--c: {{ PurchaseOrders::STATUSES[$r->status][1] }}">{{ __t(PurchaseOrders::label($r->status)) }}</span></td>
-                            <td class="text-right text-nowrap">{{ $r->currency }} {{ number_format((float) $r->value, 2) }}
-                                <div class="crm-muted">{{ $valueInr > 0 ? round($inv / $valueInr * 100) : 0 }}% · ₹{{ number_format($inv, 0) }}</div></td>
+                            <td class="text-right text-nowrap">{{ $r->currency }} {{ \AppModules\Crm\Support\Money::num((float) $r->value, 2, $r->currency) }}
+                                <div class="crm-muted">{{ $valueInr > 0 ? round($inv / $valueInr * 100) : 0 }}% · ₹{{ \AppModules\Crm\Support\Money::num($inv, 0) }}</div></td>
                             <td class="text-nowrap">{{ \Carbon\Carbon::parse($r->po_date)->translatedFormat($fmt) }}
                                 @if ($r->expiry_date)<div class="crm-muted {{ $r->expiry_date < $today ? 'text-danger' : ($r->expiry_date <= $soon && !in_array($r->status, ['closed', 'cancelled', 'fully_invoiced'], true) ? 'text-warning' : '') }}">{{ __('expires') }} {{ \Carbon\Carbon::parse($r->expiry_date)->translatedFormat($fmt) }}</div>@endif</td>
                             <td>{{ $r->bd_name ?: '--' }}</td>

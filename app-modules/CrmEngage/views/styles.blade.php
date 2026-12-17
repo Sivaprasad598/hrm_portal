@@ -24,6 +24,9 @@
     .eg-bar { display: grid; grid-template-columns: minmax(120px, 200px) 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
     .eg-bar .t { height: 10px; border-radius: 6px; background: #f2f4f7; overflow: hidden; }
     .eg-bar .t span { display: block; height: 100%; border-radius: 6px; background: var(--c, var(--epic-blue, #cb6b4f)); }
+    /* one scale for all bars of a card */
+    .eg-bars:has(> .eg-bar) { grid-template-columns: minmax(110px, max-content) minmax(40px, 1fr) auto; } .eg-bars > * { grid-column: 1 / -1; }
+    .eg-bars > .eg-bar { grid-template-columns: subgrid; } .eg-bars > .eg-bar > b, td .eg-bar > b { text-align: right; white-space: nowrap; } td .eg-bar > b { min-width: 62px; }
     .eg-cols { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding-top: 10px; }
     .eg-cols > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; font-size: 12px; color: #667085; }
     .eg-cols .c { width: 100%; max-width: 46px; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
@@ -42,6 +45,6 @@
     .eg-wa { color: #fff !important; background: #25d366 !important; border-color: #25d366 !important; }
     .eg-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
     .eg-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 575.98px) { .eg-bar { grid-template-columns: 110px 1fr auto; } }
+    @media (max-width: 575.98px) { .eg-bar { grid-template-columns: 110px 1fr auto; } .eg-bars:has(> .eg-bar) { grid-template-columns: minmax(90px, 130px) minmax(30px, 1fr) auto; } }
 </style>
 @endonce

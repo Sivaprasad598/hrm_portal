@@ -393,9 +393,9 @@ class Tools
         $i['overdue_invoices_oldest_first'] = DB::table('invoices as i')->leftJoin('client_details as cd', 'cd.user_id', '=', 'i.client_id')->leftJoin('users as cu', 'cu.id', '=', 'i.client_id')
             ->where('i.company_id', $this->companyId())->whereIn('i.status', ['unpaid', 'partial'])->where('i.due_date', '<', $this->today->toDateString())
             ->orderBy('i.due_date')->limit(10)
-            ->get(['i.invoice_number', 'i.due_date', 'i.status', 'i.total', 'i.due_amount', DB::raw($this->clientName() . ' as client')])
+            ->get(['i.invoice_number', 'i.due_date', 'i.status', 'i.total', 'i.due_amount', 'i.exchange_rate', DB::raw($this->clientName() . ' as client')])
             ->map(fn ($r) => ['number' => $r->invoice_number, 'client' => $r->client, 'due' => Carbon::parse($r->due_date)->format('d M Y'),
-                'owed' => $this->money($r->due_amount > 0 ? $r->due_amount : $r->total), 'part_paid' => $r->status === 'partial'])->all();
+                'owed' => $this->money(($r->due_amount > 0 ? $r->due_amount : $r->total) * ((float) $r->exchange_rate ?: 1)), 'part_paid' => $r->status === 'partial'])->all();
 
         return $i;
     }
@@ -431,7 +431,7 @@ class Tools
             'open_funnel' => collect($d::funnel($only))->map(fn ($f) => ['status' => $f['label'], 'leads' => $f['n']])->all(),
             'leads_per_month' => $d::trend($only),
             'team_this_quarter' => collect($team)->map(fn ($r) => collect($r)->except('id')->all())->all(),
-            'note' => 'Values in rupees. "converted" = leads turned into accounts/opportunities. Targets are per quarter.',
+            'note' => 'Values in rupees. "converted" = leads turned into accounts/opportunities. Targets are per quarter; achieved = purchase orders credited to the person in the quarter.',
         ];
     }
 

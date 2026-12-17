@@ -6,8 +6,10 @@ use App\Helper\Reply;
 use AppModules\Crm\Http\Controllers\CrmBaseController;
 use AppModules\Crm\Services\Activities;
 use AppModules\Crm\Services\Audit;
+use AppModules\Crm\Services\Notices;
 use AppModules\Crm\Services\Files;
 use AppModules\Crm\Support\CrmSettings;
+use AppModules\Crm\Services\Sheet;
 use AppModules\Crm\Support\Options;
 use AppModules\CrmLeads\Services\Converter;
 use AppModules\CrmLeads\Services\Duplicates;
@@ -53,6 +55,10 @@ class LeadController extends CrmBaseController
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('l.company_name', 'like', "%$s%")->orWhere('l.number', 'like', "%$s%")
                 ->orWhere('l.last_name', 'like', "%$s%")->orWhere('l.first_name', 'like', "%$s%")->orWhere('l.email', 'like', "%$s%")))
             ->orderByRaw('l.next_action_date IS NULL')->orderBy('l.next_action_date')->orderByDesc('l.id');
+
+        if (Sheet::asked($request)) {
+            return $this->listFile($query->get(), $request->format);
+        }
 
         $perPage = in_array((int) $request->per_page, [10, 25, 50, 100], true) ? (int) $request->per_page : 25;
         $this->leads = $query->paginate($perPage)->withQueryString();
@@ -238,6 +244,7 @@ class LeadController extends CrmBaseController
         [, $problems] = Converter::validate($row, ['account_mode' => $row->client_id ? 'existing' : 'new', 'client_id' => $row->client_id, 'client_code' => 'ZZ-TEST-CHECK']);
         unset($problems['client_code'], $problems['client_id']);
         $this->problems = $problems;
+        $this->groups = \Illuminate\Support\Facades\Schema::hasTable('crm_account_groups') ? DB::table('crm_account_groups')->where('company_id', company()->id)->orderBy('name')->pluck('name', 'id') : collect();
 
         return $this->panel('crmleads::leads.convert', __('Convert :v1', ['v1' => $row->number]));
     }
@@ -283,6 +290,10 @@ class LeadController extends CrmBaseController
             $n++;
         }
 
+        if ($n && $owner !== (int) user()->id) {
+            Notices::send([$owner], 'lead_assigned', $n . ' lead(s) for you', 'Given to you by ' . user()->name . '.', route('crm.leads.index', ['status' => 'open']));
+        }
+
         return Reply::success($n . ' lead(s) assigned to ' . DB::table('users')->where('id', $owner)->value('name') . '.');
     }
 
@@ -298,30 +309,20 @@ class LeadController extends CrmBaseController
         return Reply::successWithData('Lead deleted.', ['redirectUrl' => route('crm.leads.index')]);
     }
 
+    /** Every lead this person may see; the list itself gives what is filtered (?format=). */
     public function export(Request $request)
     {
-        $rows = LeadAccess::scope(Leads::query())->orderByDesc('l.id')->get();
-        $book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-        $sheet = $book->getActiveSheet()->setTitle('Leads');
-        $head = ['Lead ID', 'Status', 'Company', 'Contact', 'Title', 'Email', 'Phone', 'Service line', 'Source', 'Owner', 'Rating', 'Fit score',
-            'Estimated value', 'Currency', 'Budget status', 'Procurement', 'Expected decision', 'Next action', 'Next date', 'Created'];
-        $sheet->fromArray($head, null, 'A1');
-        $sheet->getStyle('A1:T1')->getFont()->setBold(true);
-        $r = 2;
+        return $this->listFile(LeadAccess::scope(Leads::query())->orderByDesc('l.id')->get(), $request->format === 'csv' ? 'csv' : 'xlsx');
+    }
 
-        foreach ($rows as $l) {
-            $sheet->fromArray([$l->number, Leads::STATUSES[$l->status][0] ?? $l->status, $l->company_name, Leads::name($l), $l->title, $l->email, $l->mobile ?: $l->phone,
+    protected function listFile($rows, string $format)
+    {
+        return Sheet::download('leads', ['Lead ID', 'Status', 'Company', 'Contact', 'Title', 'Email', 'Phone', 'Service line', 'Source', 'Owner', 'Rating', 'Fit score',
+            'Estimated value', 'Currency', 'Budget status', 'Procurement', 'Expected decision', 'Next action', 'Next date', 'Created', 'Email opt-out'], $rows->map(fn ($l) => [
+                $l->number, Leads::STATUSES[$l->status][0] ?? $l->status, $l->company_name, Leads::name($l), $l->title, $l->email, $l->mobile ?: $l->phone,
                 Leads::lines()[$l->service_line] ?? $l->service_line, Options::label('lead_source', $l->source), $l->owner_name, Options::label('lead_rating', $l->rating),
-                (int) $l->fit_score, $l->estimated_value, $l->currency, Options::label('budget_status', $l->budget_status), Options::label('procurement_type', $l->procurement_type),
-                $l->expected_decision_date, $l->next_action, $l->next_action_date, substr((string) $l->created_at, 0, 10)], null, 'A' . $r++);
-        }
-
-        foreach (range('A', 'T') as $c) {
-            $sheet->getColumnDimension($c)->setAutoSize(true);
-        }
-
-        return response()->streamDownload(fn () => (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save('php://output'),
-            'leads-' . now()->format('Y-m-d') . '.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+                (int) $l->fit_score, Sheet::num($l->estimated_value), $l->currency, Options::label('budget_status', $l->budget_status), Options::label('procurement_type', $l->procurement_type),
+                $l->expected_decision_date, $l->next_action, $l->next_action_date, substr((string) $l->created_at, 0, 10), $l->email_opt_out ? 'Yes' : 'No'])->all(), $format);
     }
 
     // -----------------------------------------------------------------
@@ -364,6 +365,18 @@ class LeadController extends CrmBaseController
         $accountId = (int) $request->client_id ?: ($dup['account']->user_id ?? null);
         $id = Leads::save($lead, $v, (array) $request->input('answers', []), $accountId, $duplicateNote);
         $saved = Leads::find($id);
+        $url = route('crm.leads.show', $id);
+
+        // the owner hears of a lead somebody else gave them (SRS 3.12), the account owner of a new enquiry on their account
+        if ((int) $saved->owner_id !== (int) user()->id && (int) $saved->owner_id !== (int) ($lead->owner_id ?? 0)) {
+            Notices::send([(int) $saved->owner_id], 'lead_assigned', 'Lead for you: ' . $saved->number, $saved->company_name . ' - from ' . user()->name . '.', $url);
+        }
+
+        $keeper = !$lead && $saved->client_id ? (int) DB::table('client_details')->where('user_id', $saved->client_id)->value('account_owner_id') : 0;
+
+        if ($keeper && !in_array($keeper, [(int) user()->id, (int) $saved->owner_id], true)) {
+            Notices::send([$keeper], 'lead_on_account', 'New lead on your account: ' . $saved->number, $saved->company_name . ' - owner ' . $saved->owner_name . '.', $url);
+        }
 
         return Reply::successWithData(($lead ? 'Lead saved.' : 'Lead ' . $saved->number . ' added.')
             . ($dup['account'] && !$lead ? ' Linked to the existing account ' . $dup['account']->company_name . '.' : '')

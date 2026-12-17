@@ -1,0 +1,3 @@
+{{-- one activity on the month view --}}
+@php $label = \AppModules\Crm\Support\Options::show('activity_type', $a->type) ?: $a->type; $time = \Carbon\Carbon::parse($a->happened_at)->timezone($tz)->format('H:i'); $tip = $time . ' ' . $label . ' · ' . $a->record_label . ' · ' . $a->by_name . ': ' . \Illuminate\Support\Str::limit($a->summary, 160); @endphp
+<{{ $a->record_url ? 'a' : 'span' }} @if ($a->record_url) href="{{ $a->record_url }}" @endif class="ev {{ $a->record_url ? 'openRightModal' : '' }}" style="--c: {{ \AppModules\Crm\Http\Controllers\ActivityLogController::COLOURS[$a->type] ?? '#98a2b3' }}" title="{{ $tip }}">{{ $time }} {{ $label }} · {{ $a->company_name ?: $a->record_label }}</{{ $a->record_url ? 'a' : 'span' }}>

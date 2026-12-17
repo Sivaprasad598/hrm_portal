@@ -21,7 +21,7 @@
                     <div class="col-md-4 col-6"><div class="form-group"><label data-label for="it-rate">{{ __('Rate (₹)') }}</label>
                         <input type="number" step="0.01" min="0" name="rate" id="it-rate" class="form-control f-14" placeholder="0.00"></div></div>
                     <div class="col-md-4 col-6"><div class="form-group"><label data-label for="it-gst">GST</label>
-                        <select name="gst" id="it-gst" class="form-control f-14">@foreach (GstInvoice::RATES as $r)<option value="{{ $r }}" @selected($r === 18)>{{ $r }}%</option>@endforeach</select></div></div>
+                        <select name="gst" id="it-gst" class="form-control f-14">@foreach (\AppModules\Finance\Services\GstRates::all(...$items->pluck('gst')->all()) as $r)<option value="{{ $r }}" @selected((float) $r === 18.0)>{{ $r }}%</option>@endforeach</select></div></div>
                     <div class="col-12"><div class="form-group"><label data-label for="it-desc">{{ __('Details (optional)') }}</label>
                         <textarea name="description" id="it-desc" class="form-control f-14" rows="2" maxlength="1000"></textarea></div></div>
                 </div>

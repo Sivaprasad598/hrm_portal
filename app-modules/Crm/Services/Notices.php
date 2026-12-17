@@ -2,6 +2,7 @@
 
 namespace AppModules\Crm\Services;
 
+use AppModules\Crm\Notifications\CrmMailNotice;
 use AppModules\Crm\Notifications\CrmNotice;
 use Illuminate\Support\Facades\DB;
 
@@ -23,6 +24,10 @@ class Notices
                 if ($user && $user->status === 'active') {
                     $user->notify(new CrmNotice($kind, $title, $text, $url));
                     $sent++;
+
+                    if (CrmMailNotice::wanted($kind, $user)) {   // in its own try: a mail problem never costs the bell notice
+                        rescue(fn () => $user->notify(new CrmMailNotice($title, $text, $url)));
+                    }
                 }
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::warning('CRM notice not sent: ' . $e->getMessage());

@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Money on an issued invoice: receipts (payments, with TDS), GST credit / debit notes, refund vouchers.
- *   what the client owes = invoice total + debit notes + refunds paid out - credit notes - received - TDS kept
+ *   what the client owes = invoice total + debit notes + refunds paid out - credit notes - received - TDS kept - bank charges
+ * All of it in the invoice's own currency; exchange_rate on each row turns it into rupees (InvoiceKinds).
  * That sets the invoice's due_amount and its status: paid (nothing owed), partial (some settled), unpaid.
  * Numbers per financial year (April-March): RCT/26-27/001, CN/26-27/001, DN/26-27/001, RV/26-27/001.
  * Written with the query builder (the Worksuite models' observers mail clients).
@@ -18,7 +19,7 @@ class Receivables
 {
     public const PREFIX = ['receipt' => 'RCT', 'credit' => 'CN', 'debit' => 'DN', 'refund' => 'RV'];
 
-    public const MODES = ['bank' => 'Bank transfer (NEFT / RTGS / IMPS)', 'upi' => 'UPI', 'cheque' => 'Cheque', 'card' => 'Card', 'cash' => 'Cash', 'other' => 'Other'];
+    public const MODES = ['bank' => 'Bank transfer (NEFT / RTGS / IMPS)', 'upi' => 'UPI', 'cheque' => 'Cheque', 'card' => 'Card', 'cash' => 'Cash', 'swift' => 'SWIFT / wire transfer', 'other' => 'Other'];
 
     /** GST reasons for a note (as the GST return asks). */
     public const REASONS = [
@@ -55,10 +56,11 @@ class Receivables
             'credits' => $notes('credit'),
             'received' => (float) (clone $payments)->sum('amount'),
             'tds' => (float) (clone $payments)->sum('tds_amount'),
+            'charges' => (float) (clone $payments)->sum('bank_charges'),
             'refunds' => (float) DB::table('finance_refunds')->where('invoice_id', $invoice->id)->where('status', 'issued')->sum('amount'),
         ];
         $b['billed'] = round($b['total'] + $b['debits'] - $b['credits'], 2);
-        $b['settled'] = round($b['received'] + $b['tds'], 2);
+        $b['settled'] = round($b['received'] + $b['tds'] + $b['charges'], 2);
         $b['due'] = round($b['billed'] + $b['refunds'] - $b['settled'], 2);
 
         return $b;
@@ -74,6 +76,9 @@ class Receivables
         $b = self::balance($invoice);
         $status = $b['due'] <= 0.004 ? 'paid' : ($b['settled'] > 0 || $b['credits'] > 0 ? 'partial' : 'unpaid');
         DB::table('invoices')->where('id', $invoiceId)->update(['due_amount' => max(0, $b['due']), 'status' => $status, 'updated_at' => now()]);
+        if ($status !== $invoice->status) {
+            InvoiceTrail::changed($invoiceId, $invoice);
+        }
 
         return $b + ['status' => $status];
     }
@@ -110,7 +115,7 @@ class Receivables
     public static function openInvoices(bool $credit = false)
     {
         return DB::table('invoices')->where('company_id', company()->id)->whereIn('status', $credit ? ['paid', 'partial', 'unpaid'] : ['unpaid', 'partial'])
-            ->orderByDesc('issue_date')->orderByDesc('id')->limit(300)->get(['id', 'invoice_number', 'issue_date', 'total', 'due_amount', 'status', 'details', 'client_id', 'project_id'])
+            ->orderByDesc('issue_date')->orderByDesc('id')->limit(300)->get(['id', 'invoice_number', 'issue_date', 'total', 'due_amount', 'status', 'details', 'client_id', 'project_id', 'currency_code', 'exchange_rate'])
             ->map(function ($i) {
                 $i->client = (json_decode((string) $i->details, true) ?: [])['bill_to']['name'] ?? '—';
                 unset($i->details);
@@ -124,9 +129,10 @@ class Receivables
         return (json_decode((string) $invoice->details, true) ?: [])['bill_to'] ?? ['name' => '—', 'address' => '', 'gstin' => '', 'state' => null, 'email' => ''];
     }
 
-    public static function money($v): string
+    /** An amount with its sign. $of = the invoice (or note, or a currency code) it belongs to; rupees when left out. */
+    public static function money($v, $of = 'INR'): string
     {
-        return '₹' . GstInvoice::money($v);
+        return InvoiceKinds::money($v, $of);
     }
 
     // ------------------------------------------------------------------ printing
@@ -139,8 +145,8 @@ class Receivables
 
         return view('finance-money.voucher-sheet', [
             'kind' => $kind, 'row' => $row, 'invoice' => $invoice, 'billTo' => self::billTo($invoice), 's' => GstInvoice::settings(), 'letter' => $letter,
-            'forPdf' => $forPdf, 'logo' => OfferLetter::logo($forPdf), 'states' => GstInvoice::STATES, 'words' => GstInvoice::words($amount),
-            'money' => fn ($v) => GstInvoice::money($v), 'modes' => self::MODES,
+            'forPdf' => $forPdf, 'logo' => OfferLetter::logo($forPdf), 'states' => GstInvoice::STATES, 'words' => InvoiceKinds::words($amount, $invoice),
+            'symbol' => InvoiceKinds::symbol($invoice), 'money' => fn ($v) => InvoiceKinds::number($v, $invoice), 'modes' => self::MODES,
         ])->render();
     }
 
@@ -162,7 +168,7 @@ class Receivables
             'note' => $note, 'd' => $d, 'lines' => $lines, 'summary' => array_values($summary), 'invoice' => $invoice, 'billTo' => $d['bill_to'] ?? self::billTo($invoice),
             's' => GstInvoice::settings(), 'letter' => $letter, 'forPdf' => $forPdf, 'logo' => OfferLetter::logo($forPdf),
             'stamp' => !empty($d['show_stamp']) ? OfferLetter::stamp($letter, $forPdf) : null, 'states' => GstInvoice::STATES,
-            'words' => GstInvoice::words((float) $note->total), 'money' => fn ($v) => GstInvoice::money($v), 'reasons' => self::REASONS[$note->type] ?? [],
+            'words' => InvoiceKinds::words((float) $note->total, $invoice), 'symbol' => InvoiceKinds::symbol($invoice), 'money' => fn ($v) => InvoiceKinds::number($v, $invoice), 'reasons' => self::REASONS[$note->type] ?? [],
         ])->render();
     }
 

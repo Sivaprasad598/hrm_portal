@@ -5,7 +5,7 @@ namespace AppModules\Crm\Notifications;
 use Illuminate\Notifications\Notification;
 
 /**
- * A CRM notice in the bell only (never e-mail, never queued): hand-offs, follow-ups due, meeting reminders,
+ * A CRM notice in the bell (never queued; CrmMailNotice is the e-mail, when switched on): hand-offs, follow-ups due, meeting reminders,
  * web enquiries. Shown by views-global/notifications/all/crm_notice.blade.php.
  */
 class CrmNotice extends Notification

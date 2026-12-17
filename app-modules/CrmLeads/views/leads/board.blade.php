@@ -89,7 +89,7 @@
                                 <span class="ld-score {{ $l->fit_score >= $threshold ? 'is-ok' : '' }}">{{ $l->fit_score }}</span>
                             </div>
                             <div class="ld-card-meta">{{ $l->number }} · {{ Leads::name($l) }} · {{ Leads::lines()[$l->service_line] ?? $l->service_line }}</div>
-                            <div class="ld-card-meta">{{ $l->owner_name ?: '--' }}{{ $l->estimated_value !== null ? ' · ' . $l->currency . ' ' . number_format((float) $l->estimated_value) : '' }}
+                            <div class="ld-card-meta">{{ $l->owner_name ?: '--' }}{{ $l->estimated_value !== null ? ' · ' . $l->currency . ' ' . \AppModules\Crm\Support\Money::num((float) $l->estimated_value, 0, $l->currency) : '' }}
                                 @if ($l->handoff_status === 'pending') · <span class="text-warning">{{ __('waiting acceptance') }}</span>@endif</div>
                             @if (in_array($l->status, Leads::OPEN, true) && $l->next_action)
                                 <div class="ld-card-next {{ $late ? 'is-late' : '' }}"><i class="fa fa-flag mr-1"></i>{{ $l->next_action }} · {{ \Carbon\Carbon::parse($l->next_action_date)->translatedFormat($fmt) }}</div>

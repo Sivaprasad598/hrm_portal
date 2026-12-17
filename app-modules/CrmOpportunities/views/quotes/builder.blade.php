@@ -49,7 +49,7 @@
                     <div class="col-6 form-group"><label for="qt-dpct">{{ __('Discount %') }}</label><input type="text" name="discount_pct" id="qt-dpct" class="form-control qt-calc" value="{{ $num($q->discount_pct) }}"></div>
                     <div class="col-6 form-group"><label for="qt-damt">{{ __('or amount') }}</label><input type="text" name="discount_amount" id="qt-damt" class="form-control qt-calc" value="{{ (float) $q->discount_amount > 0 ? $num($q->discount_amount) : '' }}"></div>
                     <div class="col-6 form-group"><label for="qt-tax">{{ __('GST %') }}</label>
-                        <select name="tax_pct" id="qt-tax" class="form-control qt-calc">@foreach (Quotes::TAX_RATES as $r)<option value="{{ $r }}" @selected((int) $q->tax_pct === $r)>{{ $r }}%</option>@endforeach</select></div>
+                        <select name="tax_pct" id="qt-tax" class="form-control qt-calc">@foreach (\AppModules\Crm\Support\TaxCodes::rates($q->tax_pct) as $r)<option value="{{ $r }}" @selected((float) $q->tax_pct === (float) $r)>{{ $r }}%</option>@endforeach</select></div>
                     <div class="col-6 form-group"><label class="d-flex align-items-center mt-4" style="gap: 8px"><input type="checkbox" name="export_lut" value="1" id="qt-lut" class="qt-calc" @checked($q->export_lut)> {{ __('Export under LUT (0%)') }}</label></div>
                     <div class="col-12 form-group" id="qt-lut-row" @if (!$q->export_lut) style="display: none" @endif><label for="qt-lutref">{{ __('LUT reference') }} <sup>*</sup></label>
                         <input type="text" name="lut_reference" id="qt-lutref" class="form-control" maxlength="120" value="{{ $q->lut_reference ?? '' }}"></div>
@@ -78,6 +78,9 @@
                 <input type="text" name="delivery_terms" id="qt-del" class="form-control" maxlength="500" list="qt-del-list" value="{{ $q->delivery_terms }}">
                 <datalist id="qt-del-list">@foreach (Options::pairs('delivery_terms') as $v)<option value="{{ $v }}">@endforeach</datalist></div>
             <div class="col-12 form-group"><label for="qt-notes">{{ __('Notes / terms and conditions') }}</label><textarea name="notes" id="qt-notes" class="form-control" rows="3">{{ $q->notes }}</textarea></div>
+            <div class="col-12 form-group"><label for="qt-dev">{{ __('Contract terms other than our standard (internal - not on the quote)') }}</label>
+                <textarea name="contract_deviation" id="qt-dev" class="form-control qt-calc" rows="2" maxlength="1000" placeholder="{{ __('e.g. penalty clause, unlimited liability, 10% retention. Leave empty if none.') }}">{{ $q->contract_deviation ?? '' }}</textarea>
+                <span class="crm-help">{{ __('Filled in, the quote needs approval whatever its value.') }}</span></div>
         </div>
         <div class="crm-actions">
             <button type="submit" class="btn btn-primary" data-submit="1"><i class="fa fa-paper-plane mr-1"></i>{{ __('Save & submit for approval') }}</button>
@@ -88,7 +91,7 @@
 </div>
 <script>
     $(function () {
-        var $t = $('#qt-lines tbody'), timer = null, units = @json($units), sac = @json(\AppModules\Crm\Support\CrmSettings::get('quote.sac', '998313'));
+        var $t = $('#qt-lines tbody'), timer = null, units = @json($units), sac = @json(\AppModules\Crm\Support\TaxCodes::sac($o->service_line));
         var fmt = function (v) { return (parseFloat(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
         var renumber = function () {
             $t.find('tr').each(function (i) { $(this).find('[name]').each(function () { this.name = this.name.replace(/lines\[\d+\]/, 'lines[' + i + ']'); }); });

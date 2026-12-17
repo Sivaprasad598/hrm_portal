@@ -9,7 +9,7 @@
                 @php $due = $s->refund_due && $s->refund_due <= now()->toDateString() && in_array($s->status, ['held', 'refund_requested'], true); @endphp
                 <tr>
                     <td>{{ __t(BidWork::SECURITY_KINDS[$s->kind] ?? $s->kind) }}</td><td>{{ __t(BidWork::SECURITY_MODES[$s->mode] ?? $s->mode) }}{{ $s->bank ? ' · ' . $s->bank : '' }}</td>
-                    <td class="text-right">{{ $s->amount !== null ? number_format((float) $s->amount, 2) : '--' }}</td><td>{{ $s->reference ?: '--' }}{{ $s->paid_on ? ' · ' . \Carbon\Carbon::parse($s->paid_on)->translatedFormat('d M Y') : '' }}</td>
+                    <td class="text-right">{{ $s->amount !== null ? \AppModules\Crm\Support\Money::num((float) $s->amount, 2) : '--' }}</td><td>{{ $s->reference ?: '--' }}{{ $s->paid_on ? ' · ' . \Carbon\Carbon::parse($s->paid_on)->translatedFormat('d M Y') : '' }}</td>
                     <td>{{ $s->valid_until ? \Carbon\Carbon::parse($s->valid_until)->translatedFormat('d M Y') : '--' }}</td>
                     <td class="{{ $due ? 'text-danger f-w-500' : '' }}">{{ $s->refund_due ? \Carbon\Carbon::parse($s->refund_due)->translatedFormat('d M Y') : '--' }}</td>
                     <td>{{ __t(BidWork::SECURITY_STATUS[$s->status] ?? $s->status) }}{{ $s->refunded_on ? ' ' . \Carbon\Carbon::parse($s->refunded_on)->translatedFormat('d M Y') : '' }}</td>

@@ -58,7 +58,7 @@ class AutoMessages
         }
 
         $this->config = WaConfig::forCompany($cid);
-        $this->left = $s['daily_max'] - DB::table('whatsapp_chats')->where('company_id', $cid)->where('auto_key', 'not like', 'answer:%')->where('created_at', '>=', now($tz)->startOfDay()->utc())->count();
+        $this->left = $s['daily_max'] - DB::table('whatsapp_chats')->where('company_id', $cid)->where('auto_key', 'not like', 'answer:%')->where('auto_key', 'not like', 'p:%')->where('created_at', '>=', now($tz)->startOfDay()->utc())->count();
         $error = '';
 
         try {
@@ -136,7 +136,7 @@ class AutoMessages
     }
 
     /** Whom to write to for a record. @return array{0: object, 1: string, 2: string, 3: array, 4: ?int}|null */
-    private function person(int $cid, string $type, int $id): ?array
+    public function person(int $cid, string $type, int $id): ?array
     {
         if ($type === 'lead') {
             $lead = DB::table('crm_leads')->where('company_id', $cid)->whereNull('deleted_at')->where('email_opt_out', 0)->find($id);

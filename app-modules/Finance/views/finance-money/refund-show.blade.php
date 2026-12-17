@@ -8,7 +8,7 @@
     <div class="p-20 border-bottom-grey d-flex align-items-start justify-content-between flex-wrap" style="gap:10px">
         <div><h4 class="mb-1 f-21 font-weight-normal">{{ __('Refund :v1', ['v1' => $r->number]) }}</h4>
             <span class="iv-pill {{ $r->status === 'issued' ? 'iv-pill--green' : 'iv-pill--red' }}">{{ $r->status === 'issued' ? __('Paid back') : __('Cancelled') }}</span></div>
-        <div style="font-size:24px;font-weight:600;color:#101828">{{ Receivables::money($r->amount) }}</div>
+        <div style="font-size:24px;font-weight:600;color:#101828">{{ Receivables::money($r->amount, $r) }}</div>
     </div>
     <div class="p-20">
         <dl class="fx-dl">

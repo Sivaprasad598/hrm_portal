@@ -10,8 +10,8 @@
         <span class="crm-muted">{{ __('EMD, bid securities and performance guarantees given on tenders: what is still with the clients, and what is due back.') }}</span>
     </div>
     <div class="tn-kpis">
-        <div class="tn-kpi"><b>₹{{ number_format((float) $totals['held']) }}</b><span>{{ __('Still with clients (:v1)', ['v1' => $totals['count']]) }}</span></div>
-        <div class="tn-kpi"><b class="{{ $totals['due_count'] ? 'text-danger' : '' }}">₹{{ number_format((float) $totals['due']) }}</b><span>{{ __('Refund due now (:v1)', ['v1' => $totals['due_count']]) }}</span></div>
+        <div class="tn-kpi"><b>₹{{ \AppModules\Crm\Support\Money::num((float) $totals['held']) }}</b><span>{{ __('Still with clients (:v1)', ['v1' => $totals['count']]) }}</span></div>
+        <div class="tn-kpi"><b class="{{ $totals['due_count'] ? 'text-danger' : '' }}">₹{{ \AppModules\Crm\Support\Money::num((float) $totals['due']) }}</b><span>{{ __('Refund due now (:v1)', ['v1' => $totals['due_count']]) }}</span></div>
     </div>
     <div class="crm-chips">
         @foreach (['open' => 'Still with clients', 'due' => 'Refund due', 'expiring' => 'Validity ending in 30 days', 'all' => 'All'] as $k => $v)
@@ -28,7 +28,7 @@
                         <tr>
                             <td><a href="{{ route('crm.tenders.show', $s->tender_id) }}?tab=emd" class="openRightModal text-dark f-w-500">{{ $s->title }}</a><div class="crm-muted">{{ $s->number }} · {{ __t(\AppModules\CrmTenders\Services\Tenders::STATUSES[$s->tender_status][0] ?? '') }}</div></td>
                             <td>{{ __t(BidWork::SECURITY_KINDS[$s->kind] ?? $s->kind) }}<div class="crm-muted">{{ __t(BidWork::SECURITY_MODES[$s->mode] ?? $s->mode) }}{{ $s->bank ? ' · ' . $s->bank : '' }}</div></td>
-                            <td class="text-right">{{ $s->amount !== null ? number_format((float) $s->amount, 2) : '--' }}</td>
+                            <td class="text-right">{{ $s->amount !== null ? \AppModules\Crm\Support\Money::num((float) $s->amount, 2) : '--' }}</td>
                             <td>{{ $s->reference ?: '--' }}</td>
                             <td>{{ $s->valid_until ? \Carbon\Carbon::parse($s->valid_until)->translatedFormat('d M Y') : '--' }}</td>
                             <td class="{{ $due ? 'text-danger f-w-500' : '' }}">{{ $s->refund_due ? \Carbon\Carbon::parse($s->refund_due)->translatedFormat('d M Y') : '--' }}</td>

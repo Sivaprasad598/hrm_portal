@@ -8,6 +8,7 @@ use AppModules\Crm\Services\CrmAccess;
 use AppModules\Crm\Support\CrmSettings;
 use AppModules\Crm\Support\Options;
 use AppModules\CrmEngage\Services\Dashboards;
+use AppModules\CrmEngage\Services\SalesFigures;
 use AppModules\CrmEngage\Services\Targets;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -82,7 +83,12 @@ class DashboardController extends CrmBaseController
         [$from, $to, $period] = $this->period($request);
 
         $this->hasTenders = class_exists(\AppModules\CrmTenders\Services\TenderAnalytics::class) && \AppModules\CrmTenders\Services\TenderAccess::canSee();
-        $this->tab = in_array($request->tab, ['overview', 'sources', 'team', 'tenders'], true) ? $request->tab : 'overview';
+        $this->tab = in_array($request->tab, ['overview', 'sources', 'team', 'tenders', 'pipeline', 'accounts', 'delivery', 'vendors', 'finance'], true) ? $request->tab : 'overview';
+        $this->more = SalesFigures::tabs($scope);
+
+        if (isset($this->more[$this->tab]) && !$this->more[$this->tab]) {
+            $this->tab = 'overview';
+        }
 
         if ($this->tab === 'tenders' && !$this->hasTenders) {
             $this->tab = 'overview';
@@ -108,11 +114,13 @@ class DashboardController extends CrmBaseController
             $this->bySource = array_slice(Dashboards::quality('source', $only, $from, $to), 0, 6);
             // the quarter against target: the person chosen, or me
             $this->teamRow = Dashboards::team($only ?: (int) user()->id)[0] ?? null;
+            $this->mine = SalesFigures::mine($only ?: (int) user()->id);
         }
 
         if ($this->tab === 'sources') {
             $this->by = in_array($request->by, ['source', 'procurement_type', 'service_line', 'campaign', 'utm_source'], true) ? $request->by : 'source';
             $this->rows = Dashboards::quality($this->by, $only, $from, $to);
+            $this->fromLeads = SalesFigures::fromLeads($this->by, $only, $from, $to);
         }
 
         if ($this->tab === 'team') {
@@ -123,6 +131,17 @@ class DashboardController extends CrmBaseController
         if ($this->tab === 'tenders') {
             $this->tn = \AppModules\CrmTenders\Services\TenderAnalytics::overview(\AppModules\CrmTenders\Services\TenderAccess::view() === 'all' ? $only : (int) user()->id, $from, $to);
         }
+
+        // the other dashboards of SRS 6.3
+        $this->fg = match ($this->tab) {
+            'pipeline' => SalesFigures::pipeline($only, $from, $to),
+            'accounts' => SalesFigures::accounts($only, $from, $to, $this->more['finance']),
+            'delivery' => SalesFigures::delivery($from, $to),
+            'vendors' => SalesFigures::vendors($only),
+            'finance' => SalesFigures::money($from, $to),
+            default => null,
+        };
+        $this->owed = $this->tab === 'pipeline' && $this->more['finance'] ? SalesFigures::owed() : null;
 
         $this->canTargets = CrmAccess::level('manage_crm_targets') === 'all';
 
@@ -147,6 +166,8 @@ class DashboardController extends CrmBaseController
         $this->currencies = Options::pairs('currency');
         $this->rates = collect(array_keys($this->currencies))->reject(fn ($c) => $c === 'INR')
             ->mapWithKeys(fn ($c) => [$c => CrmSettings::get('fx.' . $c, '')])->all();
+        $this->ratesAuto = CrmSettings::get('fx.auto', '0') === '1';
+        $this->ratesDate = CrmSettings::get('fx.date');
         $this->years = range($cfy - 1, $cfy + 1);
 
         return view('crmengage::dashboard.targets', $this->data);
@@ -236,8 +257,21 @@ class DashboardController extends CrmBaseController
             $put['fx.' . $code] = $value;
         }
 
-        CrmSettings::put($put);
+        CrmSettings::put($put + ['fx.auto' => $request->auto === '1' ? '1' : '0']);
 
         return Reply::success('Rates saved.');
+    }
+
+    /** The day's rates now (the European Central Bank's); a currency it does not have keeps the typed one. */
+    public function ratesToday()
+    {
+        abort_403(CrmAccess::level('manage_crm_targets') !== 'all');
+        [$saved, $missing, $date] = \AppModules\CrmEngage\Services\RateFeed::run((int) company()->id);
+
+        if (!$saved) {
+            return Reply::error('The rates could not be fetched now. Try again later, or type them in.');
+        }
+
+        return Reply::success('Rates of ' . \Carbon\Carbon::parse($date ?: now())->format('d-m-Y') . ' saved.' . ($missing ? ' No rate for ' . implode(', ', $missing) . ': type it in.' : ''));
     }
 }

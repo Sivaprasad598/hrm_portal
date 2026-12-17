@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Who may see / change an opportunity and its quotes: view_crm_opportunities and edit_crm_opportunities are "all" or
- * "owned" (owned = the owner, the follow-up owner or whoever created it); add_crm_opportunities (all / none).
+ * "owned" (owned = the owner, the follow-up owner or whoever created it; those of my team are for viewing); add_crm_opportunities (all / none).
  * The technical reviewer may always open the opportunity (and record the review); quote approvers may open what waits
  * for them. Cost and margin show only with view_crm_margins (SRS 8: Finance, Management, Sales Manager).
  */
@@ -36,7 +36,7 @@ class OppAccess
 
     public static function canView(object $o): bool
     {
-        return self::view() === 'all' || (self::view() === 'owned' && self::isMine($o)) || self::isReviewer($o) || self::isApprover();
+        return self::view() === 'all' || (self::view() === 'owned' && CrmAccess::inTeam($o->owner_id, $o->followup_owner_id, $o->created_by)) || self::isReviewer($o) || self::isApprover();
     }
 
     public static function canEdit(object $o): bool
@@ -94,7 +94,8 @@ class OppAccess
 
         return $query->where(function ($q) use ($me) {
             if (self::view() === 'owned') {
-                $q->where('o.owner_id', $me)->orWhere('o.followup_owner_id', $me)->orWhere('o.created_by', $me);
+                $team = CrmAccess::team();
+                $q->whereIn('o.owner_id', $team)->orWhereIn('o.followup_owner_id', $team)->orWhereIn('o.created_by', $team);
             }
 
             $q->orWhere('o.reviewer_id', $me);

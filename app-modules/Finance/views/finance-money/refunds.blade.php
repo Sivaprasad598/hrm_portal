@@ -40,7 +40,7 @@
                 <tbody>
                     @foreach ($owed as $i)
                         <tr><td><a href="{{ route('invoices.show', $i->id) }}" class="iv-no">{{ $i->invoice_number }}</a></td><td>{{ $i->client }}</td>
-                            <td class="text-right"><b>{{ $money($i->credit) }}</b></td>
+                            <td class="text-right"><b>{{ Receivables::money($i->credit, $i) }}</b></td>
                             <td class="text-right"><a href="{{ route('finance.refunds.create', ['invoice' => $i->id]) }}" class="btn btn-sm btn-primary openRightModal">{{ __('Refund') }}</a></td></tr>
                     @endforeach
                 </tbody>
@@ -60,7 +60,7 @@
                             <td><b>{{ $r->client }}</b>@if ($r->reason)<small>{{ \Illuminate\Support\Str::limit($r->reason, 60) }}</small>@endif</td>
                             <td><a href="{{ route('invoices.show', $r->invoice_id) }}">{{ $r->invoice_number }}</a></td>
                             <td>{{ __t(Receivables::MODES[$r->mode] ?? $r->mode) }}@if ($r->reference)<small>{{ $r->reference }}</small>@endif</td>
-                            <td class="text-right"><b>{{ $money($r->amount) }}</b></td>
+                            <td class="text-right"><b>{{ Receivables::money($r->amount, $r) }}</b></td>
                             <td class="text-right text-nowrap"><a href="{{ route('finance.refunds.download', $r->id) }}" class="iv-icon" title="PDF"><i class="fa fa-file-pdf"></i></a>
                                 <a href="{{ route('finance.refunds.show', $r->id) }}" class="iv-icon openRightModal" title="{{ __('Open') }}"><i class="fa fa-chevron-right"></i></a></td>
                         </tr>

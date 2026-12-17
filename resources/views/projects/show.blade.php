@@ -43,6 +43,12 @@ $projectArchived = $project->trashed();
                     <li>
                         <x-tab :href="route('projects.show', $project->id).'?tab=tracker'" text="Tracker" class="tracker" ajax="false" />
                     </li>
+                    {{-- CRM: status with its dates, submissions, change orders, feedback (Sales -> Project Delivery) --}}
+                    @if (Route::has('crm.delivery.show') && ($crmDelivery = \AppModules\CrmDelivery\Services\Delivery::find($project->id)) && \AppModules\CrmDelivery\Services\DeliveryAccess::canView($crmDelivery))
+                        <li>
+                            <x-tab :href="route('crm.delivery.show', $project->id)" :text="__('Delivery')" class="delivery" ajax="false" />
+                        </li>
+                    @endif
                     @if (\App\Services\Tracker\ProjectFinance::canSee())
                         <li>
                             <x-tab :href="route('projects.show', $project->id).'?tab=profitability'" text="Profitability" class="profitability" ajax="false" />

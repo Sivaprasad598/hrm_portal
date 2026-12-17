@@ -18,6 +18,7 @@
     </div>
     <div class="crm-muted mb-3">Project {{ ucfirst($pr->status) }} · PE {{ $details->pe_name ?: '--' }} · Priority {{ Options::show('project_priority', $details->priority) }}
         · <a href="{{ route('projects.show', $pr->id) }}">{{ __('Open the project') }}</a>
+        @if (Route::has('crm.delivery.show')) · <a href="{{ route('crm.delivery.show', $pr->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ __('Delivery') }}</a>@endif
         @foreach ($pos as $x) · <a href="{{ route('crm.pos.show', $x->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $x->number }}</a>@endforeach</div>
 
     @if ($details->handoff_status === 'accepted')

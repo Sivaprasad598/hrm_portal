@@ -66,6 +66,8 @@ class GstInvoice
             'phone' => $letter['footer_phone'],
             'email' => $letter['footer_email'],
             'website' => $letter['footer_website'],
+            // exports (InvoiceKinds): the LUT that lets an invoice go out without GST, and the account for foreign money
+            'lut' => trim((string) ($s->lut_number ?? '')), 'lut_until' => $s->lut_valid_until ?? null, 'bank_foreign' => $s->bank_details_foreign ?? '',
         ];
     }
 
@@ -104,6 +106,9 @@ class GstInvoice
     public static function compute(array $in, ?object $settings = null): array
     {
         $settings ??= self::settings();
+        $kind = isset(InvoiceKinds::KINDS[$in['invoice_kind'] ?? '']) ? $in['invoice_kind'] : 'domestic';
+        $currency = $kind === 'domestic' ? 'INR' : InvoiceKinds::code((string) ($in['currency'] ?? 'INR'));
+        $zero = $kind === 'export_lut';   // under the LUT every line is 0%
         $lines = [];
         foreach ((array) ($in['lines'] ?? []) as $row) {
             $name = trim((string) ($row['name'] ?? ''));
@@ -112,28 +117,40 @@ class GstInvoice
             }
             $qty = round(max(0, (float) ($row['qty'] ?? 0)), 3);
             $rate = round(max(0, (float) ($row['rate'] ?? 0)), 2);
-            $gst = in_array((float) ($row['gst'] ?? 0), array_map('floatval', self::RATES), true) ? (float) $row['gst'] : 18.0;
-            $taxable = round($qty * $rate, 2);
+            $gst = GstRates::pick($row['gst'] ?? 0);
+            $gst = $zero ? 0.0 : $gst;
+            $gross = round($qty * $rate, 2);
+            $discount = InvoiceKinds::discount($row['discount_text'] ?? ($row['discount'] ?? ''), $gross);
+            $taxable = round($gross - $discount, 2);
             $lines[] = [
                 'name' => mb_substr($name, 0, 190), 'description' => trim((string) ($row['description'] ?? '')),
                 'hsn' => strtoupper(trim((string) ($row['hsn'] ?? ''))), 'unit' => trim((string) ($row['unit'] ?? '')),
                 'qty' => $qty, 'rate' => $rate, 'gst' => $gst, 'taxable' => $taxable, 'tax' => round($taxable * $gst / 100, 2),
+                'gross' => $gross, 'discount' => $discount, 'discount_text' => mb_substr(str_replace(' ', '', trim((string) ($row['discount_text'] ?? ''))), 0, 20),
+                'project_id' => (int) ($row['project_id'] ?? 0) ?: null, 'cor_id' => (int) ($row['cor_id'] ?? 0) ?: null,
                 'item_id' => (int) ($row['item_id'] ?? 0) ?: null, 'po_item_id' => (int) ($row['po_item_id'] ?? 0) ?: null,   // the saved item / PO line (InvoicePo)
             ];
         }
 
         $pos = (string) ($in['place_of_supply'] ?? '');
         $pos = isset(self::STATES[$pos]) ? $pos : $settings->state_code;
-        $intra = $pos === $settings->state_code;
+        $pos = InvoiceKinds::isExport($kind) ? '96' : $pos;
+        $intra = $kind === 'domestic' && $pos === $settings->state_code;   // exports and SEZ are always inter-state
         $billOfSupply = ($in['title'] ?? '') === 'Bill of Supply';
 
         $subTotal = round(array_sum(array_column($lines, 'taxable')), 2);
-        $tax = $billOfSupply ? 0.0 : round(array_sum(array_column($lines, 'tax')), 2);
+        $other = ['label' => mb_substr(trim((string) ($in['other_label'] ?? '')), 0, 80) ?: 'Other charges', 'amount' => round(max(0, (float) ($in['other_amount'] ?? 0)), 2), 'gst' => 0.0];
+        $other['gst'] = !$zero && !$billOfSupply ? GstRates::pick($in['other_gst'] ?? 0, 0.0) : 0.0;
+        $other['tax'] = round($other['amount'] * $other['gst'] / 100, 2);
+        $tax = $billOfSupply ? 0.0 : round(array_sum(array_column($lines, 'tax')) + $other['tax'], 2);
         $cgst = $intra ? round($tax / 2, 2) : 0.0;
         $sgst = $intra ? round($tax - $cgst, 2) : 0.0;
         $igst = $intra ? 0.0 : $tax;
-        $exact = $subTotal + $tax;
-        $total = round($exact);
+        // reverse charge: the tax is shown, the client pays it to the government. Invoices issued before 2026-12-16 added it.
+        $reverse = !empty($in['reverse_charge']);
+        $taxDue = $reverse && (int) ($in['v'] ?? 1) >= 2 ? 0.0 : $tax;
+        $exact = round($subTotal + $taxDue + $other['amount'], 2);
+        $total = $currency === 'INR' ? round($exact) : $exact;
 
         // the tax summary, by HSN / SAC and rate
         $summary = [];
@@ -142,6 +159,9 @@ class GstInvoice
             $summary[$key] ??= ['hsn' => $l['hsn'], 'gst' => $l['gst'], 'taxable' => 0, 'tax' => 0];
             $summary[$key]['taxable'] += $l['taxable'];
             $summary[$key]['tax'] += $billOfSupply ? 0 : $l['tax'];
+        }
+        if ($other['tax'] > 0) {
+            $summary['other'] = ['hsn' => $other['label'], 'gst' => $other['gst'], 'taxable' => $other['amount'], 'tax' => $other['tax']];
         }
         foreach ($summary as &$row) {   // split as the totals are: CGST rounded, SGST the rest
             $row['tax'] = round($row['tax'], 2);
@@ -159,6 +179,11 @@ class GstInvoice
             'supply_type' => $intra ? 'intra' : 'inter',
             'sub_total' => $subTotal, 'tax' => $tax, 'cgst' => $cgst, 'sgst' => $sgst, 'igst' => $igst,
             'round_off' => round($total - $exact, 2), 'total' => (float) $total,
+            'v' => (int) ($in['v'] ?? 1), 'tax_due' => $taxDue,
+            'gross' => round(array_sum(array_column($lines, 'gross')), 2), 'discount' => round(array_sum(array_column($lines, 'discount')), 2), 'other' => $other,
+            'invoice_kind' => $kind, 'currency' => $currency, 'exchange_rate' => $currency === 'INR' ? 1.0 : round(max(0, (float) ($in['exchange_rate'] ?? 0)), 6),
+            'lut' => mb_substr(trim((string) ($in['lut'] ?? '')), 0, 60), 'country' => mb_substr(trim((string) ($in['country'] ?? '')), 0, 60),
+            'crm_milestone_id' => (int) ($in['crm_milestone_id'] ?? 0) ?: null, 'payment_terms' => mb_substr(trim((string) ($in['payment_terms'] ?? '')), 0, 30) ?: null,
             'summary' => array_values($summary),
             'bill_to' => [
                 'name' => trim((string) ($in['client_name'] ?? '')),
@@ -211,7 +236,7 @@ class GstInvoice
             }
         }
 
-        return array_values(array_unique($p));
+        return array_values(array_unique(array_merge($p, InvoiceKinds::problems($c, $issuing))));
     }
 
     /** "Rupees Twelve Thousand Three Hundred Forty and Fifty Paise Only" */
@@ -248,8 +273,11 @@ class GstInvoice
             'logo' => OfferLetter::logo($forPdf),
             'stamp' => $c['show_stamp'] ? OfferLetter::stamp($letter, $forPdf) : null,
             'states' => self::STATES,
-            'money' => fn ($v) => self::money($v),
-            'words' => self::words($c['total']),
+            'money' => fn ($v) => InvoiceKinds::number($v, $c['currency']),
+            'words' => InvoiceKinds::words($c['total'], $c['currency']),
+            'symbol' => InvoiceKinds::symbol($c['currency']), 'declaration' => InvoiceKinds::declaration($c),
+            'lineProjects' => array_filter(array_column($c['lines'], 'project_id')) ? DB::table('projects')->whereIn('id', array_filter(array_column($c['lines'], 'project_id')))
+                ->pluck('project_name', 'id')->all() : [],
         ];
     }
 
@@ -270,6 +298,7 @@ class GstInvoice
         $lines = DB::table('invoice_items')->where('invoice_id', $invoice->id)->where('type', 'item')->orderBy('field_order')->get()
             ->map(fn ($i) => ['name' => $i->item_name, 'description' => $i->item_summary, 'hsn' => $i->hsn_sac_code, 'unit' => $i->unit_label,
                 'qty' => (float) $i->quantity, 'rate' => (float) $i->unit_price, 'gst' => (float) $i->gst_rate,
+                'discount_text' => $i->discount_text ?? '', 'project_id' => $i->project_id ?? null, 'cor_id' => $i->cor_id ?? null,
                 'item_id' => $i->item_id ?? null, 'po_item_id' => $i->po_item_id ?? null])->all();
 
         return [
@@ -280,6 +309,10 @@ class GstInvoice
             'po' => $d['po'] ?? '', 'crm_po_id' => $invoice->crm_po_id ?? null, 'reverse_charge' => !empty($d['reverse_charge']), 'intro' => $d['intro'] ?? '', 'notes' => $d['notes'] ?? '',
             'terms' => $d['terms'] ?? '', 'bank' => $d['bank'] ?? '', 'signatory' => $d['signatory'] ?? '', 'show_stamp' => !empty($d['show_stamp']),
             'issue_date' => $invoice->issue_date, 'due_date' => $invoice->due_date,
+            'v' => $invoice->status === 'draft' ? 2 : (int) ($d['v'] ?? 1), 'invoice_kind' => $invoice->invoice_kind ?? 'domestic', 'currency' => $invoice->currency_code ?? 'INR',
+            'exchange_rate' => (float) ($invoice->exchange_rate ?? 1) ?: 1.0, 'lut' => $d['lut'] ?? '', 'country' => $d['country'] ?? '',
+            'other_label' => $d['other']['label'] ?? '', 'other_amount' => (float) ($d['other']['amount'] ?? 0), 'other_gst' => (float) ($d['other']['gst'] ?? 0),
+            'crm_milestone_id' => $invoice->crm_milestone_id ?? null, 'payment_terms' => $invoice->payment_terms ?? null,
         ];
     }
 

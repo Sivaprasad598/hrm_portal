@@ -3,13 +3,14 @@
 @include('finance-expenses.styles')
 @php
     use AppModules\Finance\Services\Receivables;
-    $money = fn ($v) => Receivables::money($v);
+    $money = fn ($v) => Receivables::money($v, $invoice);
     $b = Receivables::balance($invoice);
     $open = in_array($invoice->status, ['unpaid', 'partial', 'paid'], true);
     $rows = collect()
         ->merge(\Illuminate\Support\Facades\DB::table('payments')->where('invoice_id', $invoice->id)->whereNotNull('receipt_number')->get()
-            ->map(fn ($p) => ['date' => $p->paid_on, 'what' => 'Payment', 'no' => $p->receipt_number, 'tone' => 'green', 'amount' => -((float) $p->amount + (float) $p->tds_amount),
-                'more' => (Receivables::MODES[$p->mode] ?? $p->mode) . ((float) $p->tds_amount > 0 ? ' · incl. TDS ' . $money($p->tds_amount) : ''), 'off' => $p->status !== 'complete',
+            ->map(fn ($p) => ['date' => $p->paid_on, 'what' => 'Payment', 'no' => $p->receipt_number, 'tone' => 'green', 'amount' => -((float) $p->amount + (float) $p->tds_amount + (float) $p->bank_charges),
+                'more' => (Receivables::MODES[$p->mode] ?? $p->mode) . ((float) $p->tds_amount > 0 ? ' · incl. TDS ' . $money($p->tds_amount) : '')
+                    . ((float) $p->bank_charges > 0 ? ' · incl. bank charges ' . $money($p->bank_charges) : '') . ($p->inr_received ? ' · ' . Receivables::money($p->inr_received) . ' at ' . round((float) $p->exchange_rate, 4) : ''), 'off' => $p->status !== 'complete',
                 'open' => route('finance.payments.show', $p->id), 'panel' => true, 'pdf' => route('finance.payments.receipt', $p->id)]))
         ->merge(\Illuminate\Support\Facades\DB::table('finance_notes')->where('invoice_id', $invoice->id)->get()
             ->map(fn ($n) => ['date' => $n->issue_date, 'what' => $n->type === 'credit' ? 'Credit note' : 'Debit note', 'no' => $n->number, 'tone' => $n->type === 'credit' ? 'violet' : 'amber',
@@ -29,6 +30,7 @@
         @if ($b['credits'] > 0)<div><span>{{ __('− Credit notes') }}</span><b>{{ $money($b['credits']) }}</b></div>@endif
         <div><span>{{ __('− Received') }}</span><b>{{ $money($b['received']) }}</b></div>
         @if ($b['tds'] > 0)<div><span>{{ __('− TDS') }}</span><b>{{ $money($b['tds']) }}</b></div>@endif
+        @if ($b['charges'] > 0)<div><span>{{ __('− Bank charges') }}</span><b>{{ $money($b['charges']) }}</b></div>@endif
         @if ($b['refunds'] > 0)<div><span>{{ __('+ Refunded') }}</span><b>{{ $money($b['refunds']) }}</b></div>@endif
         <div class="fm-due {{ $b['due'] > 0.004 ? 'is-owed' : ($b['due'] < -0.004 ? 'is-back' : 'is-done') }}">
             <span>{{ $b['due'] < -0.004 ? __('Owed back to client') : __('Owed now') }}</span><b>{{ $money(abs($b['due'])) }}</b></div>

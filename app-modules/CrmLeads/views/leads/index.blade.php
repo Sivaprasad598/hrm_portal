@@ -89,7 +89,7 @@
         <a href="{{ $q(['status' => 'open', 'due' => 'week']) }}" class="crm-chip {{ request('due') === 'week' ? 'is-active' : '' }}">{{ __('Next 7 days') }}</a>
         <a href="{{ route('crm.leads.board', request()->only(['owner', 'line', 'search'])) }}" class="crm-chip ml-auto"><i class="fa fa-columns"></i>{{ __('Board') }}</a>
         @if ($canAssign)<a href="{{ route('crm.leads.webform') }}" class="crm-chip openRightModal"><i class="fa fa-globe"></i>{{ __('Website form') }}</a>@endif
-        <a href="{{ route('crm.leads.export') }}" class="crm-chip" download><i class="fa fa-file-excel"></i>{{ __('Export') }}</a>
+        @include('crm::partials.export-links', ['class' => 'crm-chip'])
     </div>
     @if ($engage)
         <div class="crm-chips align-items-center">
@@ -161,7 +161,7 @@
                                 @endif
                             </td>
                             <td class="text-center"><span class="ld-score {{ $l->fit_score >= \AppModules\Crm\Support\CrmSettings::int('fit_threshold', 60) ? 'is-ok' : '' }}">{{ $l->fit_score }}</span></td>
-                            <td class="text-right">{{ $l->estimated_value !== null ? $l->currency . ' ' . number_format((float) $l->estimated_value) : '--' }}</td>
+                            <td class="text-right">{{ $l->estimated_value !== null ? $l->currency . ' ' . \AppModules\Crm\Support\Money::num((float) $l->estimated_value, 0, $l->currency) : '--' }}</td>
                             <td>{{ $l->owner_name ?: '--' }}</td>
                             <td class="{{ $late ? 'text-danger' : '' }}">
                                 {{ $l->next_action ?: '--' }}

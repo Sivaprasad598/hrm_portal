@@ -66,6 +66,15 @@
                     </div>
                 </div>
 
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="services_interest">{{ __('Services of interest') }}</label>
+                        <select name="services_interest[]" id="services_interest" class="form-control select-picker" multiple title="--">
+                            @foreach (Options::choices('service_line') as $k => $v)<option value="{{ $k }}" @selected(in_array($k, explode(',', (string) $account->services_interest), true))>{{ $v }}</option>@endforeach
+                        </select>
+                    </div>
+                </div>
+
                 <div class="crm-section">{{ __('Ownership and lifecycle') }}</div>
                 <div class="row">
                     <div class="col-md-4 form-group">
@@ -88,6 +97,21 @@
                             <option value="">--</option>
                             @foreach (Options::choices('account_tier') as $k => $v)<option value="{{ $k }}" @selected($account->account_tier === $k)>{{ $v }}</option>@endforeach
                         </select>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label for="relationship_owner_id">{{ __('Relationship owner (BD)') }}</label>
+                        <select name="relationship_owner_id" id="relationship_owner_id" class="form-control select-picker" data-live-search="true" data-size="8" data-dropup-auto="false">
+                            <option value="">{{ __('The account owner') }}</option>
+                            @foreach ($owners as $o)<option value="{{ $o->id }}" @selected((int) $account->relationship_owner_id === (int) $o->id)>{{ $o->name }}</option>@endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label for="next_review_date">{{ __('Next account review') }}</label>
+                        <input type="date" name="next_review_date" id="next_review_date" class="form-control" value="{{ $account->next_review_date }}">
+                        <span class="crm-help">{{ __('Needed for an active customer. Logging an "Account review" activity moves it on by 90 days.') }}</span>
+                    </div>
+                    <div class="col-12 form-group" id="crm-move-work" style="display: none">
+                        <div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input" id="move_work" name="move_work" value="1"><label class="custom-control-label" for="move_work">{{ __('Give the new owner the open leads, opportunities and meetings of this account too') }}</label></div>
                     </div>
                 </div>
 
@@ -131,6 +155,14 @@
                         </select>
                         <span class="crm-help">{{ __('The GSTIN must start with this code.') }}</span>
                     </div>
+                    <div class="col-md-4 form-group">
+                        <label for="pan_number">PAN</label>
+                        <input type="text" name="pan_number" id="pan_number" class="form-control text-uppercase" maxlength="10" value="{{ $account->pan_number }}">
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label for="overseas_tax_no">{{ __('VAT / GST number (overseas)') }}</label>
+                        <input type="text" name="overseas_tax_no" id="overseas_tax_no" class="form-control" maxlength="40" value="{{ $account->overseas_tax_no }}">
+                    </div>
                 </div>
             </fieldset>
 
@@ -143,11 +175,12 @@
             @endif
         </form>
 
+        <div class="crm-section mt-4 d-flex align-items-center">{{ __('Contacts') }}
+            @if ($canEdit)<a href="{{ route('crm.people.create', ['account' => $account->user_id]) }}" class="btn btn-outline-primary btn-sm ml-auto" onclick="event.preventDefault(); crmReloadPanel(this.href)"><i class="fa fa-plus mr-1"></i>{{ __('Add contact') }}</a>@endif</div>
         @if ($contacts->isNotEmpty())
-            <div class="crm-section mt-4">{{ __('Contacts') }}</div>
             <table class="crm-table crm-card">
                 @foreach ($contacts as $c)
-                    <tr><td class="f-w-500">{{ $c->contact_name }}</td><td class="crm-muted">{{ $c->title }}</td><td class="crm-muted">{{ $c->email }}</td><td class="crm-muted">{{ $c->phone }}</td></tr>
+                    <tr><td class="f-w-500"><a href="{{ route('crm.people.edit', $c->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $c->contact_name }}</a>@if ($c->contact_status === 'left') <span class="crm-badge is-off">{{ __('Left') }}</span>@endif</td><td class="crm-muted">{{ $c->title }}</td><td class="crm-muted">{{ $c->email }}</td><td class="crm-muted">{{ $c->mobile ?: $c->phone }}</td></tr>
                 @endforeach
             </table>
         @endif
@@ -169,12 +202,15 @@
         @include('crm::partials.history', ['history' => $history, 'labels' => [
             'client_code' => 'Client Code', 'account_owner_id' => 'Owner', 'default_currency' => 'Currency', 'default_payment_terms' => 'Payment terms',
             'gst_registration_type' => 'GST registration', 'gst_number' => 'GSTIN', 'state_code' => 'Billing state', 'lifecycle_status' => 'Lifecycle',
-            'account_tier' => 'Tier', 'organisation_type' => 'Organisation type']])
+            'account_tier' => 'Tier', 'organisation_type' => 'Organisation type', 'relationship_owner_id' => 'Relationship owner (BD)', 'next_review_date' => 'Next account review',
+            'pan_number' => 'PAN', 'overseas_tax_no' => 'VAT / GST number (overseas)', 'services_interest' => 'Services of interest', 'contact_name' => 'Name', 'email' => 'E-mail', 'contact_status' => 'Status',
+            'contact_roles' => 'Role', 'email_opt_out' => 'No e-mails', 'reports_to_id' => 'Reports to']])
     @endif
 </div>
 <script>
     $(function () {
         $('#crm-account-panel .select-picker').selectpicker();
+        $('#account_owner_id').on('change', function () { $('#crm-move-work').toggle({{ (int) $account->account_owner_id }} > 0 && +this.value !== {{ (int) $account->account_owner_id }}); });
         @if (request()->ajax()) $(RIGHT_MODAL_TITLE).text(@json(\AppModules\Crm\Services\Accounts::number($account) . ' · ' . ($account->company_name ?: $account->name))); @endif
     });
 </script>

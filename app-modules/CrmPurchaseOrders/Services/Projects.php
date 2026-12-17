@@ -84,6 +84,7 @@ class Projects
         ]);
 
         DB::table('crm_po_projects')->insert(['po_id' => $po->id, 'project_id' => $projectId, 'created_by' => user()->id, 'created_at' => now()]);
+        self::prefill($projectId, $po);
         Handoff::start($projectId);
         Audit::event('po', (int) $po->id, 'project_made', $number . ' · ' . $p['name']);
         Audit::event('opportunity', (int) $o->id, 'project_made', $number);
@@ -117,16 +118,31 @@ class Projects
                 'pe_id' => $project->project_admin, 'client_pm_contact_id' => $po->contact_id, 'awarded_amount' => (float) $po->value,
                 'handoff_status' => $project->status === 'not started' ? 'open' : 'accepted', 'created_at' => now(), 'updated_at' => now(),
             ]);
+            self::prefill($projectId, $po);
 
             if ($project->status === 'not started') {
                 Handoff::start($projectId);
             }
         } else {
-            DB::table('crm_project_details')->where('project_id', $projectId)->update(['awarded_amount' => DB::raw('COALESCE(awarded_amount, 0) + ' . (float) $po->value), 'updated_at' => now()]);
+            DB::table('crm_project_details')->where('project_id', $projectId)->update(['awarded_amount' => DB::raw('COALESCE(awarded_amount, 0) + ' . self::share($po, $projectId)), 'updated_at' => now()]);
         }
 
         Handoff::syncVerified($projectId);
         Audit::event('po', (int) $po->id, 'project_linked', ($project->project_short_code ?: '#' . $projectId) . ' · ' . $project->project_name);
+    }
+
+    /** Currency, software, environment, security and budget from the PO and its opportunity (Project Delivery). */
+    private static function prefill(int $projectId, object $po): void
+    {
+        if (class_exists(\AppModules\CrmDelivery\Services\Prefill::class)) {
+            \AppModules\CrmDelivery\Services\Prefill::fromPo($projectId, $po);
+        }
+    }
+
+    /** The PO's value in the project's currency. */
+    private static function share(object $po, int $projectId): float
+    {
+        return class_exists(\AppModules\CrmDelivery\Services\Prefill::class) ? \AppModules\CrmDelivery\Services\Prefill::value($po, $projectId) : (float) $po->value;
     }
 
     public static function unlink(object $po, int $projectId): void
@@ -136,7 +152,7 @@ class Projects
         }
 
         DB::table('crm_po_projects')->where('po_id', $po->id)->where('project_id', $projectId)->delete();
-        DB::table('crm_project_details')->where('project_id', $projectId)->update(['awarded_amount' => DB::raw('GREATEST(COALESCE(awarded_amount, 0) - ' . (float) $po->value . ', 0)'), 'updated_at' => now()]);
+        DB::table('crm_project_details')->where('project_id', $projectId)->update(['awarded_amount' => DB::raw('GREATEST(COALESCE(awarded_amount, 0) - ' . self::share($po, $projectId) . ', 0)'), 'updated_at' => now()]);
         Handoff::syncVerified($projectId);
         Audit::event('po', (int) $po->id, 'project_unlinked', (string) DB::table('projects')->where('id', $projectId)->value('project_short_code'));
     }

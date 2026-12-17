@@ -39,6 +39,7 @@ class RecruitLog extends BaseModel
         'feedback' => ['Feedback', 'fa-clipboard-check', 'text-success'],
         'offer' => ['Offer', 'fa-file-signature', 'text-warning'],
         'email' => ['Email sent', 'fa-envelope', 'text-dark-grey'],
+        'whatsapp' => ['WhatsApp', 'fa-comment-dots', 'text-success'],
         'converted' => ['Joined as employee', 'fa-user-check', 'text-success'],
     ];
 

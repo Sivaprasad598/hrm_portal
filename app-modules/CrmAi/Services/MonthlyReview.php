@@ -50,7 +50,7 @@ class MonthlyReview
         $f['deals_lost'] = $lost->count();
         $f['deals_lost_value'] = round($lost->sum(fn ($o) => $inr($o->estimated_value, $o->exchange_rate)));
         $f['win_rate'] = $won->count() + $lost->count() ? (int) round(100 * $won->count() / ($won->count() + $lost->count())) : null;
-        $f['top_wins'] = $won->sortByDesc('estimated_value')->take(5)->map(fn ($o) => $o->name . ' (' . number_format($inr($o->estimated_value, $o->exchange_rate)) . ')')->values()->all();
+        $f['top_wins'] = $won->sortByDesc('estimated_value')->take(5)->map(fn ($o) => $o->name . ' (' . \AppModules\Crm\Support\Money::num($inr($o->estimated_value, $o->exchange_rate)) . ')')->values()->all();
         $f['loss_reasons'] = $lost->groupBy('loss_reason')->map(fn ($g, $k) => ['reason' => Options::label('opportunity_loss_reason', $k) ?: ($k ?: '--'), 'n' => $g->count()])
             ->sortByDesc('n')->values()->take(5)->all();
         $open = (clone $opps)->whereIn('stage', Opportunities::OPEN)->get(['estimated_value', 'exchange_rate', 'probability', 'next_step_date']);
@@ -157,9 +157,9 @@ class MonthlyReview
             $a = (float) ($n[$key] ?? 0);
             $b = (float) ($p[$key] ?? 0);
             if ($a > $b) {
-                $good[] = __(':what up from :before to :after.', ['what' => __($label), 'before' => number_format($b), 'after' => number_format($a)]);
+                $good[] = __(':what up from :before to :after.', ['what' => __($label), 'before' => \AppModules\Crm\Support\Money::num($b), 'after' => \AppModules\Crm\Support\Money::num($a)]);
             } elseif ($a < $b) {
-                $watch[] = __(':what down from :before to :after.', ['what' => __($label), 'before' => number_format($b), 'after' => number_format($a)]);
+                $watch[] = __(':what down from :before to :after.', ['what' => __($label), 'before' => \AppModules\Crm\Support\Money::num($b), 'after' => \AppModules\Crm\Support\Money::num($a)]);
             }
         };
         $cmp('leads_in', 'New leads');
@@ -182,8 +182,8 @@ class MonthlyReview
             $actions[] = __('Review the deals at risk with their owners.');
         }
         $headline = __(':won won (:value) from :leads new leads; :open deals open worth :pipeline.', ['won' => $n['deals_won'] ?? 0,
-            'value' => number_format((float) ($n['deals_won_value'] ?? 0)), 'leads' => $n['leads_in'] ?? 0, 'open' => $n['pipeline_open'] ?? 0,
-            'pipeline' => number_format((float) ($n['pipeline_value'] ?? 0))]);
+            'value' => \AppModules\Crm\Support\Money::num((float) ($n['deals_won_value'] ?? 0)), 'leads' => $n['leads_in'] ?? 0, 'open' => $n['pipeline_open'] ?? 0,
+            'pipeline' => \AppModules\Crm\Support\Money::num((float) ($n['pipeline_value'] ?? 0))]);
 
         return ['headline' => $headline, 'went_well' => $good, 'watch' => $watch, 'actions' => $actions];
     }

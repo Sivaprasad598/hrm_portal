@@ -56,6 +56,7 @@
             <div class="d-flex flex-wrap align-items-center" style="gap: 8px">
                 <b class="f-14">{{ $m->title }}</b>
                 <span class="crm-badge {{ $m->status === 'cancelled' ? 'is-off' : '' }}" data-v="{{ $m->status === 'done' ? 'active' : ($m->status === 'planned' ? 'prospect' : '') }}">{{ ['planned' => 'Planned', 'done' => 'Done', 'cancelled' => 'Cancelled'][$m->status] }}</span>
+                @if ($m->status === 'planned' && isset(\AppModules\Crm\Services\Meetings::CLIENT_REPLIES[$m->client_reply]))<span class="crm-badge" data-v="{{ \AppModules\Crm\Services\Meetings::CLIENT_REPLIES[$m->client_reply][1] }}"><i class="fab fa-whatsapp mr-1"></i>{{ __t(\AppModules\Crm\Services\Meetings::CLIENT_REPLIES[$m->client_reply][0]) }}</span>@endif
                 @if ($m->purpose)<span class="crm-muted">{{ Options::show('meeting_purpose', $m->purpose) }}</span>@endif
                 @if ($m->subject_type !== $subjectType)<span class="crm-badge">{{ ucfirst($m->subject_type) }}</span>@endif
             </div>
@@ -72,8 +73,24 @@
                     @if ($past)
                         <button type="button" class="btn btn-primary btn-sm crm-meet-result" data-id="{{ $m->id }}">{{ __('Record result') }}</button>
                     @endif
+                    <button type="button" class="btn btn-outline-secondary btn-sm crm-meet-move" data-id="{{ $m->id }}">{{ __('Change time') }}</button>
+                    @php $chatOf = $m->subject_type === 'lead' ? ['lead', $m->subject_id] : ($m->client_id && in_array($m->subject_type, ['account', 'opportunity'], true) ? ['account', $m->client_id] : null); @endphp
+                    @if (!$past && $chatOf && \AppModules\WhatsappLeads\Services\Chat::on())
+                        <a href="{{ route('whatsapp-chat.show', $chatOf) }}" class="btn btn-outline-secondary btn-sm crm-meet-wa" data-text="{{ 'Hello, your meeting with ' . company()->company_name . ' is on ' . $s->format('D, d M Y') . ' at ' . $s->format('h:i A') . '.' . ($m->mode === 'online' ? ($m->meeting_link ? ' Join here: ' . $m->meeting_link : '') : ($m->location ? ' Place: ' . $m->location . '.' : '')) }}"><i class="fab fa-whatsapp mr-1"></i>{{ __('WhatsApp') }}</a>
+                    @endif
                     <button type="button" class="btn btn-outline-secondary btn-sm crm-meet-cancel" data-id="{{ $m->id }}">{{ __('Cancel') }}</button>
                 </div>
+                <form class="crm-form mt-3" id="crm-meet-move-{{ $m->id }}" style="display: none"
+                      onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.meetings.move', $m->id) }}', {panel: '{{ $panelUrl }}'})">
+                    @csrf
+                    <div class="row">
+                        <div class="col-md-4 col-12 form-group"><label>{{ __('Date') }} <sup>*</sup></label><input type="date" name="date" class="form-control" min="{{ now($tz)->toDateString() }}" value="{{ $past ? now($tz)->toDateString() : $s->toDateString() }}"></div>
+                        <div class="col-md-4 col-6 form-group"><label>{{ __('Start') }} <sup>*</sup></label><input type="time" name="start" class="form-control" value="{{ $s->format('H:i') }}"></div>
+                        <div class="col-md-4 col-6 form-group"><label>{{ __('End') }} <sup>*</sup></label><input type="time" name="end" class="form-control" value="{{ $e->format('H:i') }}"></div>
+                        <div class="col-12 form-group"><label>{{ $m->mode === 'online' ? __('Meeting link') : __('Place') }}</label><input type="text" name="where" class="form-control" maxlength="{{ $m->mode === 'online' ? 500 : 255 }}" value="{{ $m->mode === 'online' ? $m->meeting_link : $m->location }}"></div>
+                    </div>
+                    <div class="crm-actions"><button type="submit" class="btn btn-primary btn-sm">{{ __('Save') }}</button></div>
+                </form>
                 @if ($past)
                     <form class="crm-form crm-meet-result-form mt-3" id="crm-meet-result-{{ $m->id }}" style="display: none"
                           onsubmit="event.preventDefault(); crmSubmit(this, '{{ route('crm.meetings.complete', $m->id) }}', {panel: '{{ $panelUrl }}'})">
@@ -104,6 +121,13 @@
             $('#{{ $formId }} .crm-mode-online').toggle(!off);
         });
         $('.crm-meet-result').off('click').on('click', function () { $('#crm-meet-result-' + $(this).data('id')).toggle(); });
+        $('.crm-meet-move').off('click').on('click', function () { $('#crm-meet-move-' + $(this).data('id')).toggle(); });
+        // the chat opens with the text ready; nothing goes until Send is pressed
+        $('.crm-meet-wa').off('click').on('click', function (ev) {
+            ev.preventDefault();
+            try { sessionStorage.setItem('waChatText', $(this).data('text')); } catch (x) {}
+            if ($(RIGHT_MODAL).hasClass('in')) { crmReloadPanel(this.href); } else { window.location.href = this.href; }
+        });
         $('.crm-meet-cancel').off('click').on('click', function () {
             var id = $(this).data('id');
             Swal.fire({ title: {!! json_encode(__('Cancel this meeting?')) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('Why? The invited people are told.')) !!}, showCancelButton: true,

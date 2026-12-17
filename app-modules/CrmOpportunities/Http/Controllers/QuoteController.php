@@ -3,14 +3,15 @@
 namespace AppModules\CrmOpportunities\Http\Controllers;
 
 use App\Helper\Reply;
-use App\Services\Employee\OfferLetter;
 use AppModules\Crm\Http\Controllers\CrmBaseController;
 use AppModules\Crm\Services\Approvals;
 use AppModules\Crm\Services\Audit;
 use AppModules\Crm\Services\Files;
+use AppModules\Crm\Services\Sheet;
 use AppModules\Crm\Support\CrmSettings;
 use AppModules\CrmOpportunities\Services\OppAccess;
 use AppModules\CrmOpportunities\Services\Opportunities;
+use AppModules\CrmOpportunities\Services\QuoteLinks;
 use AppModules\CrmOpportunities\Services\Quotes;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -48,6 +49,11 @@ class QuoteController extends CrmBaseController
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('q.number', 'like', "%$s%")->orWhere('o.name', 'like', "%$s%")
                 ->orWhere('o.number', 'like', "%$s%")->orWhere('cd.company_name', 'like', "%$s%")))
             ->orderByDesc('q.updated_at');
+
+        if (Sheet::asked($request)) {
+            return $this->listFile($query->get(), $request->format);
+        }
+
         $perPage = in_array((int) $request->per_page, [10, 25, 50, 100], true) ? (int) $request->per_page : 25;
         $this->quotes = $query->paginate($perPage)->withQueryString();
         $this->counts = (clone $base)->where('q.is_latest', 1)->groupBy('q.status')->selectRaw('q.status, count(*) as n')->pluck('n', 'status')->all();
@@ -56,6 +62,18 @@ class QuoteController extends CrmBaseController
         $this->margins = OppAccess::canSeeMargins();
 
         return view('crmopportunities::quotes.index', $this->data);
+    }
+
+    /** The quotes as filtered (cost and margin only for people who may see them). */
+    protected function listFile($rows, string $format)
+    {
+        $margins = OppAccess::canSeeMargins();
+
+        return Sheet::download('quotes', array_merge(['Quote no.', 'Version', 'Status', 'Opportunity', 'Opportunity name', 'Account', 'Currency', 'Value', 'Discount %', 'Tax', 'Total', 'Valid until', 'Payment terms', 'Prepared by', 'Sent', 'Decision', 'Created'],
+            $margins ? ['Internal cost', 'Outsource cost', 'Margin %'] : []), $rows->map(fn ($q) => array_merge([$q->number, (int) $q->version, Quotes::label($q->status), $q->opp_number, $q->opp_name, $q->client_name, $q->currency,
+                Sheet::num($q->value), Sheet::num($q->discount_pct), Sheet::num($q->tax_amount), Sheet::num($q->total), $q->validity_date, \AppModules\Crm\Support\Options::label('payment_terms', $q->payment_terms) ?: $q->payment_terms, $q->prepared_name,
+                substr((string) $q->sent_at, 0, 10), substr((string) $q->decision_date, 0, 10), substr((string) $q->created_at, 0, 10)],
+                $margins ? [Sheet::num($q->cost_internal), Sheet::num($q->cost_outsource), Sheet::num($q->margin_pct)] : []))->all(), $format);
     }
 
     public function create(Request $request)
@@ -72,7 +90,7 @@ class QuoteController extends CrmBaseController
             'intro' => 'Thank you for the opportunity. We are pleased to submit our offer for ' . $o->name . '.', 'notes' => null, 'currency' => $o->currency];
         $review = Opportunities::review((int) $o->id);
         $this->lines = collect([(object) ['service' => trim(($line ? $line . ' ' : '') . 'services'), 'description' => $review->scope ?? $o->description,
-            'sac' => CrmSettings::get('quote.sac', '998313'), 'unit' => $review && $review->man_hours ? 'hours' : 'lump_sum', 'qty' => $review->man_hours ?? 1,
+            'sac' => \AppModules\Crm\Support\TaxCodes::sac($o->service_line), 'unit' => $review && $review->man_hours ? 'hours' : 'lump_sum', 'qty' => $review->man_hours ?? 1,
             'rate' => $review && $review->man_hours ? null : $o->estimated_value]]);
 
         return $this->builder('New quote · ' . $o->number);
@@ -142,6 +160,7 @@ class QuoteController extends CrmBaseController
         $this->approvalRows = Approvals::latest('quote', 'quote', $quote);
         $this->myApproval = Quotes::pendingFor($q);
         $this->versions = DB::table('crm_quotes')->where('company_id', company()->id)->where('base_number', $q->base_number)->whereNull('deleted_at')->orderByDesc('version')->get();
+        $this->clientLink = QuoteLinks::of($quote);
         $this->review = Opportunities::review((int) $q->opportunity_id);
         $this->submitProblems = $q->status === 'draft' ? Quotes::submitProblems($q) : [];
         $this->reasons = Quotes::approvalReasons($q);
@@ -273,17 +292,7 @@ class QuoteController extends CrmBaseController
 
     protected function sheet(object $q, bool $forPdf): array
     {
-        $letter = OfferLetter::settings();
-        $account = $q->client_id ? \AppModules\Crm\Services\Accounts::find((int) $q->client_id) : null;
-        $o = DB::table('crm_opportunities')->where('id', $q->opportunity_id)->first();
-
-        return [
-            'q' => $q, 'lines' => Quotes::lines((int) $q->id), 'account' => $account, 'forPdf' => $forPdf, 'letter' => $letter,
-            'contact' => $o->contact_id ? DB::table('client_contacts')->where('id', $o->contact_id)->first() : null,
-            'logo' => OfferLetter::logo($forPdf), 'gst' => class_exists(\AppModules\Finance\Services\GstInvoice::class) ? \AppModules\Finance\Services\GstInvoice::settings() : null,
-            'states' => class_exists(\AppModules\Finance\Services\GstInvoice::class) ? \AppModules\Finance\Services\GstInvoice::STATES : [],
-            'preparer' => DB::table('users')->where('id', $q->prepared_by)->value('name'),
-        ];
+        return QuoteLinks::sheet($q, $forPdf);
     }
 
     protected function builder(string $title)

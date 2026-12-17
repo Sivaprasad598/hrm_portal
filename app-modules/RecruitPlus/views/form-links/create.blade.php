@@ -16,6 +16,13 @@
                             <label class="f-14 text-dark-grey mb-1" for="fl-name">{{ __('Name') }}</label>
                             <input type="text" id="fl-name" name="name" class="form-control f-14" maxlength="150">
                         </div>
+                        @if (\AppModules\WhatsappLeads\Services\PortalMessages::settings()['formlink']['on'])
+                        <div class="col-md-6 form-group" id="fl-mobile-box">
+                            <label class="f-14 text-dark-grey mb-1" for="fl-mobile">{{ __('Mobile') }}</label>
+                            <input type="tel" id="fl-mobile" name="mobile" class="form-control f-14" maxlength="30">
+                            <span class="rc-help">{{ __('For the link on WhatsApp, when that is switched on.') }}</span>
+                        </div>
+                        @endif
                         <div class="col-md-6 form-group">
                             <label class="f-14 text-dark-grey mb-1" for="fl-position">{{ __('Position') }}</label>
                             <select id="fl-position" name="job_position_id" class="form-control height-35 f-14">
@@ -53,9 +60,9 @@
 <script>
     $(function () {
         var sent = false;
-        // A name goes with one email only
+        // A name and a number go with one email only
         $('#fl-emails').on('input', function () {
-            $('#fl-name-box').toggleClass('d-none', $.trim(this.value).split(/[\s,;]+/).filter(Boolean).length > 1);
+            $('#fl-name-box, #fl-mobile-box').toggleClass('d-none', $.trim(this.value).split(/[\s,;]+/).filter(Boolean).length > 1);
         });
         $('#fl-send').on('click', function () {
             $.easyAjax({

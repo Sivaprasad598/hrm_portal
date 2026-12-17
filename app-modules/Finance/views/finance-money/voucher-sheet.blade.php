@@ -46,7 +46,7 @@
                 <tr><td class="k">{{ $receipt ? 'Receipt no.' : 'Voucher no.' }}</td><td><b>{{ $receipt ? $row->receipt_number : $row->number }}</b></td></tr>
                 <tr><td class="k">Date</td><td>{{ $date->format('d M Y') }}</td></tr>
                 <tr><td class="k">Against invoice</td><td><b>{{ $invoice->invoice_number }}</b> of {{ \Carbon\Carbon::parse($invoice->issue_date)->format('d M Y') }}</td></tr>
-                <tr><td class="k">Invoice total</td><td>₹ {{ $money($invoice->total) }}</td></tr>
+                <tr><td class="k">Invoice total</td><td>{{ $symbol }} {{ $money($invoice->total) }}</td></tr>
                 <tr><td class="k">Mode</td><td>{{ $modes[$row->mode] ?? ($row->mode ?: '—') }}</td></tr>
                 @if ($row->reference)<tr><td class="k">Reference</td><td>{{ $row->reference }}</td></tr>@endif
             </table>
@@ -64,17 +64,18 @@
 
 <div class="amount">
     <span class="lbl">{{ $receipt ? 'Amount received' : 'Amount refunded' }}</span><br>
-    <b>₹ {{ $money($row->amount) }}</b>
+    <b>{{ $symbol }} {{ $money($row->amount) }}</b>
     <div style="margin-top:4px">{{ $words }}</div>
 </div>
 
-@if ($receipt && (float) $row->tds_amount > 0)
+@if ($receipt && ((float) $row->tds_amount > 0 || (float) $row->bank_charges > 0))
     <table class="totals" style="width:60%; margin-top:6px">
-        <tr><td>Received</td><td class="n">₹ {{ $money($row->amount) }}</td></tr>
-        <tr><td>TDS deducted by you</td><td class="n">₹ {{ $money($row->tds_amount) }}</td></tr>
-        <tr class="grand"><td>Settled against the invoice</td><td class="n">₹ {{ $money((float) $row->amount + (float) $row->tds_amount) }}</td></tr>
+        <tr><td>Received</td><td class="n">{{ $symbol }} {{ $money($row->amount) }}</td></tr>
+        @if ((float) $row->tds_amount > 0)<tr><td>TDS deducted by you</td><td class="n">{{ $symbol }} {{ $money($row->tds_amount) }}</td></tr>@endif
+        @if ((float) $row->bank_charges > 0)<tr><td>Bank charges</td><td class="n">{{ $symbol }} {{ $money($row->bank_charges) }}</td></tr>@endif
+        <tr class="grand"><td>Settled against the invoice</td><td class="n">{{ $symbol }} {{ $money((float) $row->amount + (float) $row->tds_amount + (float) $row->bank_charges) }}</td></tr>
     </table>
-    <p class="muted" style="margin:6px 0 0">Please issue the TDS certificate (Form 16A) for the amount deducted.</p>
+    @if ((float) $row->tds_amount > 0)<p class="muted" style="margin:6px 0 0">Please issue the TDS certificate (Form 16A) for the amount deducted.</p>@endif
 @endif
 
 @php $note = $receipt ? $row->remarks : $row->reason; @endphp

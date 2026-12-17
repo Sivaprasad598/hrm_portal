@@ -33,7 +33,7 @@ class Checklist
         $add(trim((string) $lead->trigger) !== '', 'Trigger / buying signal', 'Why are they buying now? Note it on the lead.');
         $add($lead->estimated_value !== null, 'Estimated value', 'An estimate of the project value.');
         $add((bool) $lead->budget_status, 'Budget status', 'Confirmed, Estimated or Not decided.');
-        $add(trim((string) $lead->decision_maker_name) !== '', 'Decision maker', 'Who signs off - name and title.');
+        $add(\AppModules\CrmLeads\Services\Leads::decisionMaker($lead) !== '', 'Decision maker', 'Who signs off - name and title.');
         $add((bool) ($lead->expected_timeline || $lead->expected_decision_date), 'Timeline', 'When they expect to decide or start.');
         $contacted = DB::table('crm_activities')->where('subject_type', 'lead')->where('subject_id', $lead->id)->whereNull('deleted_at')->exists();
         $add($contacted, 'At least one call, email or meeting logged', 'Log the first conversation.', 'activities');

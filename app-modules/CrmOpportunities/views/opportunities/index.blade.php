@@ -12,7 +12,7 @@
     $stage = request('stage', 'open');
     $filtering = request()->anyFilled(['owner', 'line', 'month', 'type', 'search']);
     $s = $summary;
-    $money = fn ($v) => class_exists(\AppModules\CrmEngage\Services\Dashboards::class) ? \AppModules\CrmEngage\Services\Dashboards::money((float) $v) : '₹' . number_format((float) $v);
+    $money = fn ($v) => class_exists(\AppModules\CrmEngage\Services\Dashboards::class) ? \AppModules\CrmEngage\Services\Dashboards::money((float) $v) : '₹' . \AppModules\Crm\Support\Money::num((float) $v);
 @endphp
 <div class="content-wrapper" data-swap-links>
     <form method="GET" action="{{ route('crm.opportunities.index') }}" id="op-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
@@ -57,7 +57,7 @@
         <a href="{{ $q(['stage' => 'all']) }}" class="crm-chip {{ $stage === 'all' ? 'is-active' : '' }}">{{ __('All') }} <b>{{ array_sum($counts) }}</b></a>
         <a href="{{ route('crm.opportunities.board', request()->only(['owner', 'line', 'month', 'search'])) }}" class="crm-chip ml-auto"><i class="fa fa-columns"></i>{{ __('Board') }}</a>
         <a href="{{ route('crm.quotes.index') }}" class="crm-chip"><i class="fa fa-file-invoice"></i>{{ __('Quotes') }}</a>
-        <a href="{{ route('crm.opportunities.export', request()->only(['owner', 'line', 'month', 'type', 'search'])) }}" class="crm-chip" download><i class="fa fa-file-excel"></i>{{ __('Export') }}</a>
+        @include('crm::partials.export-links', ['class' => 'crm-chip'])
     </div>
 
     <div class="crm-card rc-list-card">
@@ -73,8 +73,8 @@
                             <td>{{ $o->client_name ?: '--' }}@if ($o->client_code)<div class="crm-muted">{{ $o->client_code }}</div>@endif</td>
                             <td><span class="op-stage" style="--c: {{ Opportunities::STAGES[$o->stage][1] ?? '#667085' }}">{{ __t(Opportunities::label($o->stage)) }}</span>
                                 <div class="crm-muted">{{ $o->probability }}%</div></td>
-                            <td class="text-right text-nowrap">{{ $o->currency }} {{ number_format((float) $o->estimated_value) }}
-                                <div class="crm-muted">{{ number_format(Opportunities::expected($o)) }}</div></td>
+                            <td class="text-right text-nowrap">{{ $o->currency }} {{ \AppModules\Crm\Support\Money::num((float) $o->estimated_value, 0, $o->currency) }}
+                                <div class="crm-muted">{{ \AppModules\Crm\Support\Money::num(Opportunities::expected($o)) }}</div></td>
                             <td class="text-nowrap">{{ $o->expected_close_date ? \Carbon\Carbon::parse($o->expected_close_date)->translatedFormat($fmt) : '--' }}</td>
                             <td>{{ $o->owner_name ?: '--' }}</td>
                             <td>{{ $o->next_step ?: '--' }}<div class="{{ $late ? 'text-danger f-w-500 f-12' : 'crm-muted' }}">{{ $o->next_step_date ? \Carbon\Carbon::parse($o->next_step_date)->translatedFormat($fmt) . ($late ? ' · ' . __('overdue') : '') : '' }}</div></td>

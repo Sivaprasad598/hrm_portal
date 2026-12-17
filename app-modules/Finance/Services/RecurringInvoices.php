@@ -66,7 +66,9 @@ class RecurringInvoices
     {
         $form = json_decode((string) $r->template, true) ?: [];
 
-        return (float) GstInvoice::compute($form)['total'];
+        $c = GstInvoice::compute(['v' => 2] + $form);
+
+        return round((float) $c['total'] * ($c['exchange_rate'] ?: 1), 2);   // in rupees
     }
 
     /** What comes next: the date and, when it is the last, so. */
@@ -149,8 +151,10 @@ class RecurringInvoices
         $form = self::fill(json_decode((string) $r->template, true) ?: [], $date, $r->frequency);
         $form['issue_date'] = $date->toDateString();
         $form['due_date'] = $date->copy()->addDays((int) $r->due_after)->toDateString();
+        $form['v'] = 2;
         $c = GstInvoice::compute($form, $settings);
         InvoicePo::tidy($c);
+        InvoiceKinds::tidy($c, (int) $r->company_id, (int) ($r->project_id ?? 0) ?: null);
 
         $issuing = $r->mode === 'issue';
         $note = null;
@@ -163,6 +167,9 @@ class RecurringInvoices
             if (!$problems) {
                 $problems = InvoicePo::problems($c, (int) $r->client_id ?: null, (int) $r->project_id ?: null, true);
             }
+            if (!$problems && $c['currency'] !== 'INR') {
+                $problems[] = 'It is in ' . $c['currency'] . ': check the exchange rate of the day, then issue it.';
+            }
             if ($problems) {
                 $issuing = false;
                 $note = mb_substr('Kept as a draft: ' . implode(' ', $problems), 0, 500);
@@ -172,21 +179,20 @@ class RecurringInvoices
         $companyId = (int) $r->company_id;
         $clientId = $r->client_id && DB::table('users')->where('company_id', $companyId)->where('id', $r->client_id)->exists() ? (int) $r->client_id : null;
         $projectId = $r->project_id && DB::table('projects')->where('company_id', $companyId)->where('id', $r->project_id)->whereNull('deleted_at')->exists() ? (int) $r->project_id : null;
-        $currency = DB::table('currencies')->where('company_id', $companyId)->where('currency_code', 'INR')->value('id')
-            ?? DB::table('companies')->where('id', $companyId)->value('currency_id');
         $by = $r->created_by ?: null;
 
         $row = [
             'company_id' => $companyId, 'project_id' => $projectId, 'client_id' => $clientId,
             'issue_date' => $form['issue_date'], 'due_date' => $form['due_date'],
-            'sub_total' => $c['sub_total'], 'discount' => 0, 'discount_type' => 'fixed', 'total' => $c['total'], 'due_amount' => $c['total'],
-            'currency_id' => $currency, 'default_currency_id' => $currency, 'exchange_rate' => 1, 'calculate_tax' => 'after_discount',
+            'sub_total' => $c['sub_total'], 'total' => $c['total'], 'due_amount' => $c['total'], 'calculate_tax' => 'after_discount',
             'note' => $c['notes'] ?: null, 'send_status' => 0,
-            'place_of_supply' => $c['place_of_supply'], 'supply_type' => $c['supply_type'], 'cgst' => $c['cgst'], 'sgst' => $c['sgst'], 'igst' => $c['igst'],
+            'place_of_supply' => $c['place_of_supply'], 'supply_type' => $c['supply_type'],
+            // the GST charged on it: none on a reverse-charge invoice (what the client pays the government still prints)
+            'cgst' => $c['tax_due'] > 0 ? $c['cgst'] : 0, 'sgst' => $c['tax_due'] > 0 ? $c['sgst'] : 0, 'igst' => $c['tax_due'] > 0 ? $c['igst'] : 0,
             'details' => json_encode(array_diff_key($c, array_flip(['lines', 'summary'])), JSON_UNESCAPED_UNICODE),
             'finance_recurring_id' => $r->id, 'last_updated_by' => $by, 'added_by' => $by, 'created_by' => $by,
             'hash' => md5(microtime() . Str::random(8)), 'created_at' => now(), 'updated_at' => now(),
-        ] + InvoicePo::column($c);
+        ] + InvoiceKinds::columns($c, $companyId) + InvoicePo::column($c);
 
         if ($issuing) {
             DB::table('invoices')->where('company_id', $companyId)->where('financial_year', GstInvoice::financialYear($date))->lockForUpdate()->get(['id']);
@@ -204,8 +210,10 @@ class RecurringInvoices
                 'quantity' => $l['qty'], 'unit_price' => $l['rate'], 'amount' => $l['taxable'], 'hsn_sac_code' => $l['hsn'] ?: null,
                 'gst_rate' => $l['gst'], 'tax_amount' => $c['title'] === 'Bill of Supply' ? 0 : $l['tax'], 'unit_label' => $l['unit'] ?: null,
                 'field_order' => $i + 1, 'created_at' => now(), 'updated_at' => now(),
-            ] + InvoicePo::lineColumns($l));
+            ] + InvoiceKinds::lineColumns($l) + InvoicePo::lineColumns($l));
         }
+
+        InvoiceTrail::changed((int) $id, null, $issuing ? 'invoice_issued' : 'invoice_created');
 
         return [$id, $note];
     }

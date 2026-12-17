@@ -18,7 +18,7 @@ class EmpanelmentSubject implements SubjectType
 
     public function canView(object $record): bool
     {
-        return CrmAccess::canViewAccount($record) || ((int) $record->bd_owner_id === (int) user()->id && CrmAccess::accounts('view') !== 'none');
+        return CrmAccess::canViewAccount($record) || (CrmAccess::inTeam($record->bd_owner_id) && CrmAccess::accounts('view') !== 'none');
     }
 
     public function canEdit(object $record): bool

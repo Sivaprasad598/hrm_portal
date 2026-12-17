@@ -42,7 +42,7 @@
 @php
     use AppModules\Crm\Support\Options;
     $fmt = company()->date_format;
-    $n = fn ($v) => number_format((float) $v, 2);
+    $n = fn ($v) => \AppModules\Crm\Support\Money::num((float) $v, 2, $q->currency);
     $pct = fn ($v) => rtrim(rtrim(number_format((float) $v, 2), '0'), '.') . '%';
     $state = fn ($code) => $code ? (($states[$code] ?? $code) . ' (' . $code . ')') : '—';
     $final = in_array($q->status, ['approved', 'sent', 'accepted'], true);

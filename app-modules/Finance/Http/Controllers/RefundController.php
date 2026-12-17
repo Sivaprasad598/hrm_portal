@@ -31,7 +31,7 @@ class RefundController extends MoneyController
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('r.number', 'like', "%$s%")->orWhere('i.invoice_number', 'like', "%$s%")
                 ->orWhere('r.reference', 'like', "%$s%")->orWhere('i.details', 'like', '%' . trim(json_encode($s), '"') . '%')))
             ->orderByDesc('r.refund_date')->orderByDesc('r.id')
-            ->select('r.*', 'i.invoice_number', 'i.details');
+            ->select('r.*', 'i.invoice_number', 'i.details');   // r.currency_code is the invoice's
 
         $perPage = in_array((int) $request->per_page, [25, 50, 100], true) ? (int) $request->per_page : 25;
         $this->refunds = $query->paginate($perPage)->withQueryString();
@@ -43,7 +43,7 @@ class RefundController extends MoneyController
 
         $year = (clone $base)->where('r.status', 'issued')->when($fy !== 'all', fn ($q) => $q->where('r.financial_year', $fy));
         $this->owed = $this->creditBalances();
-        $this->summary = ['refunded' => (float) (clone $year)->sum('r.amount'), 'count' => (clone $year)->count(), 'owed' => (float) $this->owed->sum('credit')];
+        $this->summary = ['refunded' => (float) (clone $year)->sum(DB::raw('r.amount * COALESCE(NULLIF(r.exchange_rate, 0), 1)')), 'count' => (clone $year)->count(), 'owed' => (float) $this->owed->sum(fn ($i) => $i->credit * ((float) $i->exchange_rate ?: 1))];
         $this->fyKey = $fy;
         $this->years = Receivables::years();
 
@@ -69,9 +69,9 @@ class RefundController extends MoneyController
         $amount = round((float) $request->amount, 2);
         $date = Receivables::date($request->refund_date);
         $problems = array_filter([
-            $credit <= 0 ? 'Nothing is owed back to the client on this invoice. A credit note comes first.' : null,
+            $credit <= 0 ? 'Nothing is owed back to the client on this invoice. A credit note comes first (or a payment above what was owed).' : null,
             $amount <= 0 ? 'Give the amount paid back.' : null,
-            $credit > 0 && $amount > $credit + 0.009 ? 'At most ' . Receivables::money($credit) . ' is owed back on this invoice.' : null,
+            $credit > 0 && $amount > $credit + 0.009 ? 'At most ' . Receivables::money($credit, $invoice) . ' is owed back on this invoice.' : null,
             !$date ? 'Give the date it was paid.' : null,
             $date && $date > now()->toDateString() ? 'The date cannot be in the future.' : null,
             !isset(Receivables::MODES[$request->mode]) ? 'Say how it was paid back.' : null,
@@ -86,6 +86,7 @@ class RefundController extends MoneyController
             return DB::table('finance_refunds')->insertGetId([
                 'company_id' => company()->id, 'number' => $number, 'seq' => $seq, 'financial_year' => $fy, 'invoice_id' => $invoice->id,
                 'client_id' => $invoice->client_id, 'project_id' => $invoice->project_id, 'refund_date' => $date, 'amount' => $amount, 'mode' => $request->mode,
+                'currency_code' => \AppModules\Finance\Services\InvoiceKinds::code($invoice), 'exchange_rate' => (float) $invoice->exchange_rate ?: 1,
                 'reference' => mb_substr(trim((string) $request->reference), 0, 100) ?: null, 'reason' => mb_substr(trim((string) $request->reason), 0, 500) ?: null,
                 'status' => 'issued', 'created_by' => user()->id, 'created_at' => now(), 'updated_at' => now(),
             ]);
@@ -136,8 +137,9 @@ class RefundController extends MoneyController
     /** Invoices where more is settled than billed: the client is owed money back. */
     private function creditBalances()
     {
-        // a credit note, or a debit note cancelled after it was paid
-        $ids = DB::table('finance_notes')->where('company_id', company()->id)->distinct()->pluck('invoice_id');
+        // a credit note, a debit note cancelled after it was paid, or a payment above what was owed
+        $ids = DB::table('finance_notes')->where('company_id', company()->id)->distinct()->pluck('invoice_id')
+            ->merge(DB::table('payments')->where('company_id', company()->id)->where('status', 'complete')->where('over_paid', 1)->distinct()->pluck('invoice_id'));
 
         return DB::table('invoices')->whereIn('id', $ids)->whereIn('status', ['paid', 'partial'])->get()
             ->map(function ($i) {

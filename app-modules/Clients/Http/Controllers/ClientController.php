@@ -568,7 +568,7 @@ class ClientController extends AccountBaseController
             ->where(function ($q) use ($id) {
                 $q->where('invoices.client_id', $id);
                 $q->orWhere('projects.client_id', $id);
-            })->sum('amount');
+            })->sum(DB::raw('payments.amount * COALESCE(NULLIF(payments.exchange_rate, 0), 1)'));
 
         $this->view = 'clients.ajax.profile';
 
@@ -643,8 +643,8 @@ class ClientController extends AccountBaseController
             ->select(
                 DB::raw('(select count(projects.id) from `projects` WHERE projects.client_id = ' . $id . ' and deleted_at IS NULL) as totalProjects'),
                 DB::raw('(select count(invoices.id) from `invoices` left join projects on projects.id=invoices.project_id WHERE invoices.status != "paid" and invoices.status != "canceled" and (projects.client_id = ' . $id . ' or invoices.client_id = ' . $id . ')) as totalUnpaidInvoices'),
-                DB::raw('(select sum(payments.amount) from `payments` left join projects on projects.id=payments.project_id WHERE payments.status = "complete" and projects.client_id = ' . $id . ') as projectPayments'),
-                DB::raw('(select sum(payments.amount) from `payments` inner join invoices on invoices.id=payments.invoice_id  WHERE payments.status = "complete" and invoices.client_id = ' . $id . ') as invoicePayments'),
+                DB::raw('(select sum(payments.amount * COALESCE(NULLIF(payments.exchange_rate, 0), 1)) from `payments` left join projects on projects.id=payments.project_id WHERE payments.status = "complete" and projects.client_id = ' . $id . ') as projectPayments'),
+                DB::raw('(select sum(payments.amount * COALESCE(NULLIF(payments.exchange_rate, 0), 1)) from `payments` inner join invoices on invoices.id=payments.invoice_id  WHERE payments.status = "complete" and invoices.client_id = ' . $id . ') as invoicePayments'),
                 DB::raw('(select count(contracts.id) from `contracts` WHERE contracts.client_id = ' . $id . ') as totalContracts')
             )
             ->first();

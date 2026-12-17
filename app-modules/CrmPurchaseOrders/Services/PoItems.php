@@ -141,7 +141,7 @@ class PoItems
 
             $rows[] = ['id' => $id, 'item_id' => (int) ($r['item_id'] ?? 0) ?: null, 'name' => $name, 'description' => mb_substr(trim((string) ($r['description'] ?? '')), 0, 2000) ?: null,
                 'sac' => $sac ?: null, 'unit' => mb_substr(trim((string) ($r['unit'] ?? '')), 0, 20) ?: null, 'qty' => round($qty, 3), 'rate' => round($rate, 2),
-                'gst' => in_array($gst, [0.0, 5.0, 12.0, 18.0, 28.0], true) ? $gst : 18.0, 'amount' => round($qty * $rate, 2)];
+                'gst' => \AppModules\Crm\Support\TaxCodes::rate($gst), 'amount' => round($qty * $rate, 2)];
         }
 
         $gone = $have->whereNotIn('id', array_filter(array_column($rows, 'id')))->first(fn ($h) => $h->billed > 0);

@@ -30,7 +30,7 @@ class EngageAutomations extends Command
 
     public function handle(): int
     {
-        $n = ['decision' => 0, 'meetings' => 0, 'stale' => 0, 'renewals' => 0, 'certificates' => 0, 'lifecycle' => 0];
+        $n = ['decision' => 0, 'meetings' => 0, 'stale' => 0, 'renewals' => 0, 'certificates' => 0, 'reviews' => 0, 'lifecycle' => 0];
 
         foreach (DB::table('companies')->get(['id', 'timezone']) as $company) {
             $cid = (int) $company->id;
@@ -116,6 +116,14 @@ class EngageAutomations extends Command
                         'The vendor certificate expires on ' . Carbon::parse($r->certificate_expiry)->format('d M Y') . ' - start the renewal.',
                         route('crm.empanelment.show', $r->id), (string) $r->certificate_expiry);
                 }
+            }
+
+            // account reviews: an active customer without a date gets one; the owner is told once when it is reached
+            DB::table('client_details')->where('company_id', $cid)->where('lifecycle_status', 'active')->whereNull('next_review_date')
+                ->update(['next_review_date' => $local->copy()->addDays(\AppModules\Crm\Services\Accounts::REVIEW_DAYS)->toDateString()]);
+            foreach (DB::table('client_details')->where('company_id', $cid)->where('next_review_date', '<=', $today)->whereNotNull('account_owner_id')->get(['user_id', 'company_name', 'account_owner_id', 'next_review_date']) as $a) {
+                $n['reviews'] += (int) Notices::once((int) $a->account_owner_id, 'account_review', (string) $a->user_id, 'Account review due: ' . $a->company_name,
+                    'Go through the account with the client, then log an "Account review" activity on it.', route('crm.accounts.show', $a->user_id) . '?tab=activities', (string) $a->next_review_date);
             }
 
             // account lifecycle, once a day from 6:00

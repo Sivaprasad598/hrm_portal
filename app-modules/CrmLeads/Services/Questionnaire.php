@@ -72,6 +72,13 @@ class Questionnaire
                     $out[$line][$key] = $value;
                 }
             }
+
+            // asked for among the deliverables: the two questions about these drawings are answered with it (SRS 3.3)
+            foreach (['Fabrication' => 'fabrication_drawings', 'Erection' => 'erection_drawings'] as $drawing => $key) {
+                if ($line === 'tekla' && !isset($out[$line][$key]) && in_array($drawing, $out[$line]['deliverables'] ?? [], true)) {
+                    $out[$line][$key] = 'Yes';
+                }
+            }
         }
 
         return $out;

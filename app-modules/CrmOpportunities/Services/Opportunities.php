@@ -293,6 +293,11 @@ class Opportunities
                     $missing[] = $label;
                 }
             }
+
+            // our connection design needs the loads (SRS 3.3)
+            if ($line === 'tekla' && ($answers[$line]['connection_design'] ?? null) === 'Yes' && empty($answers[$line]['design_loads'])) {
+                $missing[] = 'Design loads available';
+            }
         }
 
         return $missing;
@@ -551,20 +556,8 @@ class Opportunities
                 Audit::event('account', (int) $o->client_id, 'opportunity_' . ($to === 'closed_won' ? 'won' : 'lost'), $o->number . ' · ' . $o->name);
             }
 
-            // the first won opportunity makes a prospect an active customer (SRS AC-4.06)
-            if ($to === 'closed_won' && $o->client_id && \Illuminate\Support\Facades\Schema::hasColumn('client_details', 'lifecycle_status')) {
-                $cd = DB::table('client_details')->where('user_id', $o->client_id)->first();
-
-                if ($cd && in_array($cd->lifecycle_status, [null, '', 'prospect', 'dormant'], true)) {
-                    $up = ['lifecycle_status' => $cd->lifecycle_status === 'dormant' ? 'reactivated' : 'active'];
-
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('client_details', 'customer_since') && !$cd->customer_since) {
-                        $up['customer_since'] = now()->toDateString();
-                    }
-
-                    DB::table('client_details')->where('user_id', $o->client_id)->update($up);
-                    Audit::event('account', (int) $o->client_id, 'lifecycle', 'Automatic: ' . ucfirst($up['lifecycle_status']) . ' (won ' . $o->number . ')');
-                }
+            if ($to === 'closed_won') {
+                self::customerWon((int) $o->client_id, (string) $o->number);
             }
 
             // the tender it came from closes too
@@ -574,6 +567,25 @@ class Opportunities
 
             return $message;
         });
+    }
+
+    /** The first won opportunity makes a prospect an active customer, a dormant one is back (SRS 4.6, AC-4.06). */
+    protected static function customerWon(int $clientId, string $number): void
+    {
+        $cd = $clientId && \Illuminate\Support\Facades\Schema::hasColumn('client_details', 'lifecycle_status') ? DB::table('client_details')->where('user_id', $clientId)->first() : null;
+
+        if (!$cd || !in_array($cd->lifecycle_status, [null, '', 'prospect', 'dormant'], true)) {
+            return;
+        }
+
+        $up = ['lifecycle_status' => $cd->lifecycle_status === 'dormant' ? 'reactivated' : 'active'];
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('client_details', 'customer_since') && !$cd->customer_since) {
+            $up['customer_since'] = now()->toDateString();
+        }
+
+        DB::table('client_details')->where('user_id', $clientId)->update($up);
+        Audit::event('account', $clientId, 'lifecycle', 'Automatic: ' . ucfirst($up['lifecycle_status']) . ' (won ' . $number . ')');
     }
 
     public static function progress(int $id): \Illuminate\Support\Collection
@@ -690,6 +702,10 @@ class Opportunities
             self::saveAnswers($id, $answers);
         }
 
+        // its planned meetings go on with the opportunity (the held ones stay in the lead's history)
+        DB::table('crm_meetings')->where('company_id', company()->id)->where('subject_type', 'lead')->where('subject_id', $leadId)->where('status', 'planned')
+            ->update(['subject_type' => 'opportunity', 'subject_id' => $id, 'client_id' => $lead->client_id, 'updated_at' => now()]);
+
         // the lead's documents show on the opportunity too
         foreach (DB::table('crm_files')->where('subject_type', 'lead')->where('subject_id', $leadId)->whereNull('deleted_at')->get() as $f) {
             DB::table('crm_files')->insert(array_merge((array) $f, ['id' => null, 'subject_type' => 'opportunity', 'subject_id' => $id]));
@@ -749,6 +765,7 @@ class Opportunities
             }
         }
 
+        self::customerWon((int) DB::table('crm_opportunities')->where('id', $id)->value('client_id'), (string) DB::table('crm_opportunities')->where('id', $id)->value('number'));
         DB::table('crm_tenders')->where('id', $tenderId)->update(['pending_opportunity' => 0]);
         Audit::event('tender', $tenderId, 'opportunity_created', DB::table('crm_opportunities')->where('id', $id)->value('number'));
 

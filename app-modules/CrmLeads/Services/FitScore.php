@@ -48,7 +48,7 @@ class FitScore
             $points['timeline'] = 10;
         }
 
-        $named = trim((string) ($lead->decision_maker_name ?? '')) !== '';
+        $named = Leads::decisionMaker($lead) !== '';
         $reached = !empty($lead->id) && DB::table('crm_activities')->where('subject_type', 'lead')->where('subject_id', $lead->id)->whereNull('deleted_at')->exists();
         $points['decision'] = $named ? ($reached ? 15 : 8) : 0;
 

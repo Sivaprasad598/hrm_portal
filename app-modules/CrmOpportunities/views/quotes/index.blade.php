@@ -11,6 +11,7 @@
     $filtering = request()->anyFilled(['owner', 'search']);
 @endphp
 <div class="content-wrapper" data-swap-links>
+    @if (\AppModules\CrmOpportunities\Services\OppAccess::edit() !== 'none')<a href="{{ route('crm.quotes.new') }}" class="btn btn-primary rounded f-14 openRightModal mb-3"><i class="fa fa-plus mr-1"></i>{{ __('New quote') }}</a>@endif
     <form method="GET" action="{{ route('crm.quotes.index') }}" id="qt-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
         @foreach (['status', 'expiring'] as $keep)
             @if (request($keep))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif
@@ -23,7 +24,7 @@
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control f-14" placeholder="{{ __('QT-, opportunity, account') }}"></div>
         </div>
     </form>
-    <p class="crm-muted">{{ __('A quote is prepared from its opportunity (Pipeline → the opportunity → Prepare quote).') }}</p>
+    <p class="crm-muted">{{ __('A quote belongs to an opportunity: New quote asks which one. When it is approved, Send to client emails or WhatsApps the link.') }}</p>
     <div class="crm-chips">
         <a href="{{ $q(['status' => 'latest']) }}" class="crm-chip {{ $status === 'latest' && !request('expiring') ? 'is-active' : '' }}">{{ __('Latest versions') }} <b>{{ array_sum($counts) }}</b></a>
         @if ($waiting)<a href="{{ $q(['status' => 'mine']) }}" class="crm-chip {{ $status === 'mine' ? 'is-active' : '' }}"><i class="fa fa-hourglass-half text-warning"></i>{{ __('Waiting for my approval') }} <b>{{ $waiting }}</b></a>@endif
@@ -35,6 +36,7 @@
         <a href="{{ $q(['status' => 'all', 'expiring' => 1]) }}" class="crm-chip {{ request('expiring') ? 'is-active' : '' }}"><i class="fa fa-clock"></i>{{ __('Validity ending soon') }}</a>
         <a href="{{ $q(['status' => 'all']) }}" class="crm-chip {{ $status === 'all' && !request('expiring') ? 'is-active' : '' }}">{{ __('All versions') }}</a>
         <a href="{{ route('crm.opportunities.board') }}" class="crm-chip ml-auto"><i class="fa fa-columns"></i>{{ __('Pipeline') }}</a>
+        @include('crm::partials.export-links', ['class' => 'crm-chip'])
     </div>
     <div class="crm-card rc-list-card">
         <div class="table-responsive">
@@ -47,7 +49,7 @@
                                 @if (!$r->is_latest)<div class="crm-muted">{{ __('earlier version') }}</div>@endif</td>
                             <td>{{ $r->opp_name }}<div class="crm-muted">{{ $r->opp_number }} · {{ $r->client_name ?: '--' }}</div></td>
                             <td><span class="op-stage" style="--c: {{ Quotes::STATUSES[$r->status][1] }}">{{ __t(Quotes::label($r->status)) }}</span></td>
-                            <td class="text-right text-nowrap">{{ $r->currency }} {{ number_format((float) $r->value, 2) }}<div class="crm-muted">{{ number_format((float) $r->total, 2) }}</div></td>
+                            <td class="text-right text-nowrap">{{ $r->currency }} {{ \AppModules\Crm\Support\Money::num((float) $r->value, 2, $r->currency) }}<div class="crm-muted">{{ \AppModules\Crm\Support\Money::num((float) $r->total, 2, $r->currency) }}</div></td>
                             @if ($margins)<td class="text-right">{{ rtrim(rtrim(number_format((float) $r->discount_pct, 2), '0'), '.') }}%<div class="crm-muted">{{ $r->margin_pct !== null ? rtrim(rtrim(number_format((float) $r->margin_pct, 2), '0'), '.') . '%' : '--' }}</div></td>@endif
                             <td class="text-nowrap">{{ $r->validity_date ? \Carbon\Carbon::parse($r->validity_date)->translatedFormat($fmt) : '--' }}</td>
                             <td>{{ $r->prepared_name ?: '--' }}</td>

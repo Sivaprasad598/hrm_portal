@@ -14,7 +14,7 @@
             <h3>{{ $note->number }}
                 <span class="iv-pill {{ $credit ? 'iv-pill--violet' : 'iv-pill--amber' }}">{{ $credit ? __('Credit note') : __('Debit note') }}</span>
                 @if ($note->status !== 'issued')<span class="iv-pill iv-pill--red">{{ __('Cancelled') }}</span>@endif</h3>
-            <p>{{ $d['bill_to']['name'] ?? '—' }} · <b>{{ Receivables::money($note->total) }}</b> · against
+            <p>{{ $d['bill_to']['name'] ?? '—' }} · <b>{{ Receivables::money($note->total, $note) }}</b> · against
                 @if ($invoice)<a href="{{ route('invoices.show', $invoice->id) }}">{{ $invoice->invoice_number }}</a>@endif
                 · {{ __t(Receivables::REASONS[$note->type][$note->reason] ?? $note->reason) }}</p>
             @if ($note->status !== 'issued' && $note->cancel_reason)<p class="text-danger mb-0"><i class="fa fa-ban mr-1"></i>{{ __('Cancelled: :v1', ['v1' => $note->cancel_reason]) }}</p>@endif

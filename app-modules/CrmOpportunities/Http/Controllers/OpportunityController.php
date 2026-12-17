@@ -8,6 +8,7 @@ use AppModules\Crm\Services\Activities;
 use AppModules\Crm\Services\Audit;
 use AppModules\Crm\Services\Files;
 use AppModules\Crm\Services\Meetings;
+use AppModules\Crm\Services\Sheet;
 use AppModules\Crm\Support\Options;
 use AppModules\CrmLeads\Services\Questionnaire;
 use AppModules\CrmOpportunities\Services\OppAccess;
@@ -110,6 +111,11 @@ class OpportunityController extends CrmBaseController
             ->when(isset(Opportunities::STAGES[$stage]), fn ($q) => $q->where('o.stage', $stage))
             ->when($request->due === 'overdue', fn ($q) => $q->whereIn('o.stage', Opportunities::OPEN)->where('o.next_step_date', '<', now(company()->timezone)->toDateString()))
             ->orderByRaw("FIELD(o.stage, 'negotiate', 'propose', 'solve', 'discover', 'closed_won', 'closed_lost')")->orderBy('o.expected_close_date');
+
+        if (Sheet::asked($request)) {
+            return $this->listFile($query->get(), $request->format);
+        }
+
         $perPage = in_array((int) $request->per_page, [10, 25, 50, 100], true) ? (int) $request->per_page : 25;
         $this->opportunities = $query->paginate($perPage)->withQueryString();
         $this->counts = (clone $base)->groupBy('o.stage')->selectRaw('o.stage, count(*) as n')->pluck('n', 'stage')->all();
@@ -291,30 +297,19 @@ class OpportunityController extends CrmBaseController
         return Reply::success($o->number . ' removed.');
     }
 
+    /** Every stage, with the filters of the board; the list itself gives what it shows (?format=). */
     public function export(Request $request)
     {
-        $rows = $this->filtered($request)->orderByDesc('o.id')->get();
-        $book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-        $sheet = $book->getActiveSheet()->setTitle('Opportunities');
-        $head = ['Opportunity ID', 'Name', 'Account', 'Stage', 'Type', 'Service line', 'Owner', 'Estimated value', 'Currency', 'Probability %', 'Expected revenue',
-            'Expected close', 'Expected start', 'Next step', 'Next step date', 'Competitor', 'Loss reason', 'Award ref.', 'Created'];
-        $sheet->fromArray($head, null, 'A1');
-        $sheet->getStyle('A1:S1')->getFont()->setBold(true);
-        $r = 2;
+        return $this->listFile($this->filtered($request)->orderByDesc('o.id')->get(), $request->format === 'csv' ? 'csv' : 'xlsx');
+    }
 
-        foreach ($rows as $o) {
-            $sheet->fromArray([$o->number, $o->name, $o->client_name, Opportunities::label($o->stage), Options::label('opportunity_type', $o->opp_type),
-                Opportunities::lineLabel($o->service_line), $o->owner_name, $o->estimated_value, $o->currency, $o->probability, Opportunities::expected($o),
-                $o->expected_close_date, $o->expected_start_date, $o->next_step, $o->next_step_date, $o->competitor,
-                Options::label('opportunity_loss_reason', $o->loss_reason), $o->award_reference, substr((string) $o->created_at, 0, 10)], null, 'A' . $r++);
-        }
-
-        foreach (range('A', 'S') as $c) {
-            $sheet->getColumnDimension($c)->setAutoSize(true);
-        }
-
-        return response()->streamDownload(fn () => (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save('php://output'),
-            'opportunities-' . now()->format('Y-m-d') . '.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+    protected function listFile($rows, string $format)
+    {
+        return Sheet::download('opportunities', ['Opportunity ID', 'Name', 'Account', 'Stage', 'Type', 'Service line', 'Owner', 'Estimated value', 'Currency', 'Probability %', 'Expected revenue',
+            'Expected close', 'Expected start', 'Next step', 'Next step date', 'Competitor', 'Loss reason', 'Award ref.', 'Created'], $rows->map(fn ($o) => [
+                $o->number, $o->name, $o->client_name, Opportunities::label($o->stage), Options::label('opportunity_type', $o->opp_type), Opportunities::lineLabel($o->service_line), $o->owner_name,
+                Sheet::num($o->estimated_value), $o->currency, (int) $o->probability, Opportunities::expected($o), $o->expected_close_date, $o->expected_start_date, $o->next_step, $o->next_step_date, $o->competitor,
+                Options::label('opportunity_loss_reason', $o->loss_reason), $o->award_reference, substr((string) $o->created_at, 0, 10)])->all(), $format);
     }
 
     // -----------------------------------------------------------------

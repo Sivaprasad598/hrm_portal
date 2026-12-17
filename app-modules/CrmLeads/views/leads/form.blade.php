@@ -83,7 +83,7 @@
         <div class="crm-section">{{ __('Address') }}</div>
         <div class="row">
             <div class="col-md-4 form-group">
-                <label for="f-country_id">{{ __('Country') }}</label>
+                <label for="f-country_id">{{ __('Country') }} <sup>*</sup></label>
                 <select name="country_id" id="f-country_id" class="form-control select-picker" data-live-search="true" data-size="8" data-dropup-auto="false">
                     <option value="">--</option>
                     @foreach ($countries as $c)<option value="{{ $c->id }}" @selected((int) $val('country_id') === (int) $c->id)>{{ ucwords(strtolower($c->name)) }}</option>@endforeach

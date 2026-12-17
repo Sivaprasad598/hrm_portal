@@ -67,7 +67,7 @@ class Items
             'hsn' => strtoupper(trim((string) ($in['hsn'] ?? ''))) ?: null,
             'unit' => mb_substr(trim((string) ($in['unit'] ?? '')), 0, 20) ?: null,
             'rate' => round($num($in['rate'] ?? 0), 2),
-            'gst' => in_array($num($in['gst'] ?? 18), array_map('floatval', GstInvoice::RATES), true) ? $num($in['gst'] ?? 18) : 18.0,
+            'gst' => GstRates::pick($num($in['gst'] ?? 18)),
         ];
         $p = [];
         if ($v['name'] === '') {

@@ -15,6 +15,9 @@
         <div class="crm-tabs mb-0 mr-auto" style="border-bottom: 0">
             <a href="{{ $url(['tab' => 'overview']) }}" class="{{ $tab === 'overview' ? 'is-active' : '' }}">{{ __('Overview') }}</a>
             <a href="{{ $url(['tab' => 'sources']) }}" class="{{ $tab === 'sources' ? 'is-active' : '' }}">{{ __('Lead source quality') }}</a>
+            @foreach (['pipeline' => 'Pipeline', 'accounts' => 'Account growth', 'delivery' => 'Delivery', 'finance' => 'Finance', 'vendors' => 'Vendor registrations'] as $k => $v)
+                @if ($more[$k])<a href="{{ $url(['tab' => $k]) }}" class="{{ $tab === $k ? 'is-active' : '' }}">{{ __t($v) }}</a>@endif
+            @endforeach
             @if ($scope === 'all')<a href="{{ $url(['tab' => 'team']) }}" class="{{ $tab === 'team' ? 'is-active' : '' }}">{{ __('Team') }}</a>@endif
             @if ($hasTenders)<a href="{{ $url(['tab' => 'tenders']) }}" class="{{ $tab === 'tenders' ? 'is-active' : '' }}">{{ __('Tenders') }}</a>@endif
         </div>
@@ -35,7 +38,7 @@
             <div><label class="f-13 text-dark-grey mb-1 d-block">{{ __('To') }}</label><input type="date" name="to" class="form-control" value="{{ $to->toDateString() }}"></div>
             <button class="btn btn-primary" style="height: 38px">{{ __('Show') }}</button>
         </div>
-        @if ($scope === 'all' && $tab !== 'team')
+        @if ($scope === 'all' && !in_array($tab, ['team', 'delivery', 'finance'], true))
             <div>
                 <label class="f-13 text-dark-grey mb-1 d-block">{{ __('Sales person') }}</label>
                 <select name="person" class="form-control" style="min-width: 200px" onchange="PageSwap.submit(this.form)">
@@ -49,6 +52,8 @@
 
     @if ($tab === 'tenders')
         @include('crmengage::dashboard.tenders')
+    @elseif ($fg)
+        @include('crmengage::dashboard.' . $tab)
     @else
     <div class="eg-kpi">
         <div class="eg-stat"><b>{{ $h['leads'] }}</b><span>{{ __('Leads added') }}</span></div>
@@ -94,7 +99,7 @@
                     @endforelse
                 </div>
             </div>
-            <div class="crm-card"><div class="crm-card-head"><h5>{{ $only && $only !== (int) user()->id ? ($teamRow['name'] ?? '') : __('Your') }} {{ __('quarter') }}</h5><p>{{ __(':v1 · target vs converted lead value (POs once Purchase Orders are in)', ['v1' => $quarterLabel]) }}</p></div>
+            <div class="crm-card"><div class="crm-card-head"><h5>{{ $only && $only !== (int) user()->id ? ($teamRow['name'] ?? '') : __('Your') }} {{ __('quarter') }}</h5><p>{{ __(':v1 · target vs value of the POs', ['v1' => $quarterLabel]) }}</p></div>
                 <div class="crm-card-body">
                     @if ($teamRow)
                         @if ($teamRow['target'])
@@ -102,10 +107,13 @@
                             <div class="crm-muted">{{ __(':v1 of :v2 · balance :v3', ['v1' => $money($teamRow['achieved']), 'v2' => $money($teamRow['target']), 'v3' => $money(max(0, $teamRow['target'] - $teamRow['achieved']))]) }}</div>
                         @else
                             <p class="crm-muted">{{ __('No target set for this quarter. :v1', ['v1' => $canTargets ? __('Set it under Targets.') : '']) }}</p>
-                            <div class="crm-muted">{{ __('Converted this quarter: :v1', ['v1' => $money($teamRow['achieved'])]) }}</div>
+                            <div class="crm-muted">{{ __('POs this quarter: :v1', ['v1' => $money($teamRow['achieved'])]) }}</div>
                         @endif
                         <div class="d-flex flex-wrap mt-3" style="gap: 18px">
                             <div><b>{{ $teamRow['open'] }}</b> <span class="crm-muted">{{ __('open leads') }}</span></div>
+                            <div><b>{{ $mine['opps'] }}</b> <span class="crm-muted">{{ __('open opportunities') }} · {{ $money($mine['opps_value']) }}</span></div>
+                            <div><b>{{ $mine['tenders'] }}</b> <span class="crm-muted">{{ __('open tenders') }}</span></div>
+                            <div><b class="{{ $mine['due'] ? 'text-danger' : '' }}">{{ $mine['due'] }}</b> <span class="crm-muted">{{ __('follow-ups due') }}</span></div>
                             <div><b class="{{ $teamRow['overdue'] ? 'text-danger' : '' }}">{{ $teamRow['overdue'] }}</b> <span class="crm-muted">{{ __('overdue') }}</span></div>
                             <div><b>{{ $teamRow['activities'] }}</b> <span class="crm-muted">{{ __('activities (30 days)') }}</span></div>
                             <div><b>{{ $teamRow['meetings'] }}</b> <span class="crm-muted">{{ __('meetings held (30 days)') }}</span></div>
@@ -127,14 +135,15 @@
                 <table class="crm-table">
                     <thead><tr><th>{{ __t(['source' => 'Source', 'procurement_type' => 'Procurement type', 'service_line' => 'Service line', 'campaign' => 'Campaign', 'utm_source' => 'Ad source'][$by]) }}</th>
                         <th class="text-right">{{ __('Leads') }}</th><th class="text-right">{{ __('Qualified') }}</th><th>{{ __('Qualified rate') }}</th><th class="text-right">{{ __('Converted') }}</th><th class="text-right">{{ __('Converted value') }}</th>
+                        <th class="text-right">{{ __('Opportunities') }}</th><th class="text-right">{{ __('Won value') }}</th>
                         <th class="text-right">{{ __('Disqualified') }}</th><th class="text-right">{{ __('Avg fit') }}</th></tr></thead>
                     <tbody>
                         @forelse ($rows as $r)
                             <tr><td class="f-w-500">{{ __t($r['label']) }}</td><td class="text-right">{{ $r['leads'] }}</td><td class="text-right">{{ $r['qualified'] }}</td>
                                 <td style="min-width: 160px"><div class="eg-bar" style="grid-template-columns: 1fr auto"><span class="t"><span style="width: {{ $r['rate'] }}%; --c: #12b76a"></span></span><b>{{ $r['rate'] }}%</b></div></td>
-                                <td class="text-right">{{ $r['converted'] }}</td><td class="text-right">{{ $money($r['value']) }}</td><td class="text-right">{{ $r['disqualified'] }}</td><td class="text-right">{{ $r['fit'] }}</td></tr>
+                                <td class="text-right">{{ $r['converted'] }}</td><td class="text-right">{{ $money($r['value']) }}</td><td class="text-right">{{ $fromLeads[$r['key']]['opps'] ?? 0 }}</td><td class="text-right">{{ ($fromLeads[$r['key']]['won'] ?? 0) ? $fromLeads[$r['key']]['won'] . ' · ' . $money($fromLeads[$r['key']]['won_value']) : '--' }}</td><td class="text-right">{{ $r['disqualified'] }}</td><td class="text-right">{{ $r['fit'] }}</td></tr>
                         @empty
-                            <tr><td colspan="8" class="text-center crm-muted py-4">{{ __('No leads in this period.') }}</td></tr>
+                            <tr><td colspan="10" class="text-center crm-muted py-4">{{ __('No leads in this period.') }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -148,7 +157,7 @@
             <div class="table-responsive">
                 <table class="crm-table">
                     <thead><tr><th>{{ __('Sales person') }}</th><th class="text-right">{{ __('Open leads') }}</th><th class="text-right">{{ __('Overdue') }}</th><th class="text-right">{{ __('Activities (30d)') }}</th>
-                        <th class="text-right">{{ __('Meetings (30d)') }}</th><th class="text-right">{{ __('Converted (qtr)') }}</th><th>{{ __('Target') }}</th></tr></thead>
+                        <th class="text-right">{{ __('Meetings (30d)') }}</th><th class="text-right">{{ __('POs (qtr)') }}</th><th>{{ __('Target') }}</th></tr></thead>
                     <tbody>
                         @forelse ($team as $p)
                             <tr>

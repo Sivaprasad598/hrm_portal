@@ -55,6 +55,7 @@ class IrnController extends MoneyController
 
         DB::table('invoices')->where('id', $invoice->id)->update(['irn' => $irn, 'irn_ack_no' => $ack, 'irn_ack_date' => $date . ' ' . $time . ':00',
             'irn_qr' => $qr ?: null, 'last_updated_by' => user()->id, 'updated_at' => now()]);
+        \AppModules\Finance\Services\InvoiceTrail::changed((int) $invoice->id, $invoice);
 
         return Reply::success('E-invoice details saved; they print on the invoice.');
     }
@@ -65,6 +66,7 @@ class IrnController extends MoneyController
         $invoice = $this->invoiceOr404($id);
         DB::table('invoices')->where('id', $invoice->id)->update(['irn' => null, 'irn_ack_no' => null, 'irn_ack_date' => null, 'irn_qr' => null,
             'last_updated_by' => user()->id, 'updated_at' => now()]);
+        \AppModules\Finance\Services\InvoiceTrail::changed((int) $invoice->id, $invoice);
 
         return Reply::success('E-invoice details removed.');
     }

@@ -9,7 +9,7 @@
     .tn-cal .d { min-height: 104px; background: #fff; border: 1px solid var(--epic-line, #eaecf0); border-radius: 8px; padding: 6px; font-size: 12px; }
     .tn-cal .d.out { background: #f9fafb; color: #98a2b3; } .tn-cal .d.today { border-color: var(--epic-blue, #cb6b4f); box-shadow: inset 0 0 0 1px var(--epic-blue, #cb6b4f); }
     .tn-cal .ev { display: block; margin-top: 4px; padding: 2px 6px; border-radius: 5px; color: #fff; background: var(--c); font-size: 11.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    @media (max-width: 767.98px) { .tn-cal { grid-template-columns: 1fr; } .tn-cal .h { display: none; } .tn-cal .d.out { display: none; } .tn-cal .d { min-height: 0; } }
+    @media (max-width: 767.98px) { .tn-cal { grid-template-columns: minmax(0, 1fr); } .tn-cal .h { display: none; } .tn-cal .d.out { display: none; } .tn-cal .d { min-height: 0; } }
 </style>
 @php $tz = company()->timezone; $today = now($tz)->toDateString(); @endphp
 <div class="content-wrapper" data-swap-links>

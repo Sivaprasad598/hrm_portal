@@ -10,6 +10,7 @@ use AppModules\Crm\Services\Audit;
 use AppModules\Crm\Services\Files;
 use AppModules\Crm\Services\Meetings;
 use AppModules\Crm\Services\Notices;
+use AppModules\Crm\Services\Sheet;
 use AppModules\Crm\Support\Options;
 use AppModules\CrmTenders\Services\TenderAccess;
 use AppModules\CrmTenders\Services\Tenders;
@@ -66,6 +67,10 @@ class TenderController extends CrmBaseController
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('t.title', 'like', "%$s%")->orWhere('t.number', 'like', "%$s%")
                 ->orWhere('t.reference_no', 'like', "%$s%")->orWhere('t.authority', 'like', "%$s%")->orWhere('cd.company_name', 'like', "%$s%")))
             ->orderByRaw("t.status IN ('identified','go_no_go','documents') DESC")->orderBy('t.deadline_at');
+
+        if (Sheet::asked($request)) {
+            return $this->listFile($query->get(), $request->format);
+        }
 
         $perPage = in_array((int) $request->per_page, [10, 25, 50, 100], true) ? (int) $request->per_page : 25;
         $this->tenders = $query->paginate($perPage)->withQueryString();
@@ -220,32 +225,22 @@ class TenderController extends CrmBaseController
         return Reply::success($t->number . ' removed.');
     }
 
+    /** Every tender this person may see; the list itself gives what is filtered (?format=). */
     public function export()
     {
-        $rows = TenderAccess::scope(Tenders::query())->orderByDesc('t.id')->get();
-        $book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-        $sheet = $book->getActiveSheet()->setTitle('Tenders');
-        $head = ['Tender ID', 'Status', 'Title', 'Type', 'Account', 'Authority', 'Reference no.', 'Service line', 'Deadline', 'Submitted', 'Estimated value', 'Currency',
-            'Tender fee', 'EMD', 'EMD exempt', 'Bid owner', 'Go/No-Go', 'Award ref.', 'Award value', 'Loss reason', 'Competitor', 'Next action', 'Next date'];
-        $sheet->fromArray($head, null, 'A1');
-        $sheet->getStyle('A1:W1')->getFont()->setBold(true);
-        $r = 2;
-        $tz = company()->timezone;
+        return $this->listFile(TenderAccess::scope(Tenders::query())->orderByDesc('t.id')->get(), request('format') === 'csv' ? 'csv' : 'xlsx');
+    }
 
-        foreach ($rows as $t) {
-            $sheet->fromArray([$t->number, Tenders::STATUSES[$t->status][0] ?? $t->status, $t->title, Tenders::TYPES[$t->type] ?? $t->type, $t->client_name, $t->authority,
-                $t->reference_no, Options::label('service_line', $t->service_line), Carbon::parse($t->deadline_at)->timezone($tz)->format('d-m-Y H:i'),
-                $t->submitted_at ? Carbon::parse($t->submitted_at)->timezone($tz)->format('d-m-Y H:i') : null, $t->estimated_value, $t->currency, $t->tender_fee,
-                $t->emd_amount, $t->emd_exempt ? 'Yes' : 'No', $t->owner_name, ucfirst(Tenders::approvalState((int) $t->id)), $t->award_reference, $t->award_value,
-                Options::label('tender_loss_reason', $t->loss_reason) ?: Options::label('tender_cancel_reason', $t->loss_reason), $t->competitor, $t->next_action, $t->next_action_date], null, 'A' . $r++);
-        }
+    protected function listFile($rows, string $format)
+    {
+        $at = fn ($v) => $v ? Carbon::parse($v)->timezone(company()->timezone)->format('d-m-Y H:i') : null;
 
-        foreach (range('A', 'W') as $c) {
-            $sheet->getColumnDimension($c)->setAutoSize(true);
-        }
-
-        return response()->streamDownload(fn () => (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save('php://output'),
-            'tenders-' . now()->format('Y-m-d') . '.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+        return Sheet::download('tenders', ['Tender ID', 'Status', 'Title', 'Type', 'Account', 'Authority', 'Reference no.', 'Service line', 'Deadline', 'Submitted', 'Estimated value', 'Currency',
+            'Tender fee', 'EMD', 'EMD exempt', 'Bid owner', 'Go/No-Go', 'Award ref.', 'Award value', 'Loss reason', 'Competitor', 'Next action', 'Next date'], $rows->map(fn ($t) => [
+                $t->number, Tenders::STATUSES[$t->status][0] ?? $t->status, $t->title, Tenders::TYPES[$t->type] ?? $t->type, $t->client_name, $t->authority, $t->reference_no, Options::label('service_line', $t->service_line),
+                $at($t->deadline_at), $at($t->submitted_at), Sheet::num($t->estimated_value), $t->currency, Sheet::num($t->tender_fee), Sheet::num($t->emd_amount), $t->emd_exempt ? 'Yes' : 'No', $t->owner_name,
+                ucfirst(Tenders::approvalState((int) $t->id)), $t->award_reference, Sheet::num($t->award_value),
+                Options::label('tender_loss_reason', $t->loss_reason) ?: Options::label('tender_cancel_reason', $t->loss_reason), $t->competitor, $t->next_action, $t->next_action_date])->all(), $format);
     }
 
     // -----------------------------------------------------------------

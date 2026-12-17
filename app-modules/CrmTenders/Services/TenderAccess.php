@@ -6,7 +6,7 @@ use AppModules\Crm\Services\CrmAccess;
 
 /**
  * Who may see / change a tender: view_crm_tenders and edit_crm_tenders are "all" or "owned" (owned = the bid owner or
- * the person who registered it); add_crm_tenders (all / none). Approvers of a Go/No-Go may always open the tender.
+ * the person who registered it; those of my team are for viewing); add_crm_tenders (all / none). Approvers of a Go/No-Go may always open the tender.
  */
 class TenderAccess
 {
@@ -33,7 +33,7 @@ class TenderAccess
 
     public static function canView(object $t): bool
     {
-        return self::view() === 'all' || (self::view() === 'owned' && self::isMine($t)) || self::isApprover() || self::isTeam($t);
+        return self::view() === 'all' || (self::view() === 'owned' && CrmAccess::inTeam($t->bid_owner_id, $t->created_by)) || self::isApprover() || self::isTeam($t);
     }
 
     /** Given a bid task on this tender: may open it (to see and tick their task). */
@@ -74,7 +74,8 @@ class TenderAccess
         $me = (int) user()->id;
 
         return $query->where(function ($q) use ($me) {
-            $q->where('t.bid_owner_id', $me)->orWhere('t.created_by', $me);
+            $team = self::view() === 'owned' ? CrmAccess::team() : [$me];
+            $q->whereIn('t.bid_owner_id', $team)->orWhereIn('t.created_by', $team);
 
             if (\Illuminate\Support\Facades\Schema::hasTable('crm_tender_tasks')) {
                 $q->orWhereIn('t.id', \Illuminate\Support\Facades\DB::table('crm_tender_tasks')->where('assignee_id', $me)->select('tender_id'));

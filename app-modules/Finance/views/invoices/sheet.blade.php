@@ -63,6 +63,9 @@
     $state = fn ($code) => $code ? (($states[$code] ?? $code) . ' (' . $code . ')') : '—';
     $pan = $s->gstin ? substr($s->gstin, 2, 10) : null;
     $qty = fn ($v) => rtrim(rtrim(number_format((float) $v, 3, '.', ''), '0'), '.');
+    $export = \AppModules\Finance\Services\InvoiceKinds::isExport($c['invoice_kind']);
+    $hasDiscount = $c['discount'] > 0;
+    $cols = 7 + ($supply ? 2 : 0) + ($hasDiscount ? 1 : 0);
     $rate = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
 @endphp
 
@@ -103,11 +106,15 @@
             <table class="kv">
                 <tr><td class="k">Invoice no.</td><td><b>{{ $number ?: 'Draft — numbered when issued' }}</b></td></tr>
                 <tr><td class="k">Invoice date</td><td>{{ $issueDate?->format('d M Y') ?? '—' }}</td></tr>
+                @if ($c['payment_terms'])<tr><td class="k">Payment terms</td><td>{{ $c['payment_terms'] }}</td></tr>@endif
                 <tr><td class="k">Due date</td><td>{{ $dueDate?->format('d M Y') ?? '—' }}</td></tr>
                 <tr><td class="k">Place of supply</td><td>{{ $state($c['place_of_supply']) }}</td></tr>
+                @if ($export && $c['country'])<tr><td class="k">Country</td><td>{{ $c['country'] }}</td></tr>@endif
+                @if ($c['currency'] !== 'INR')<tr><td class="k">Currency</td><td>{{ $c['currency'] }}@if ($c['exchange_rate'] > 0) (1 {{ $c['currency'] }} = ₹ {{ rtrim(rtrim(number_format($c['exchange_rate'], 4, '.', ''), '0'), '.') }})@endif</td></tr>@endif
+                @if (\AppModules\Finance\Services\InvoiceKinds::needsLut($c) && $c['lut'])<tr><td class="k">LUT reference</td><td><b>{{ $c['lut'] }}</b></td></tr>@endif
                 <tr><td class="k">Reverse charge</td><td>{{ $c['reverse_charge'] ? 'Yes' : 'No' }}</td></tr>
                 @if ($c['po'])<tr><td class="k">PO / reference</td><td>{{ $c['po'] }}</td></tr>@endif
-                @if ($project)<tr><td class="k">Project</td><td>{{ $project }}</td></tr>@endif
+                @if ($project && !$lineProjects)<tr><td class="k">Project</td><td>{{ $project }}</td></tr>@endif
             </table>
         </td>
     </tr>
@@ -117,8 +124,11 @@
             <div class="strong">{{ $c['bill_to']['name'] ?: '—' }}</div>
             @if ($c['bill_to']['address'])<div class="pre">{{ $c['bill_to']['address'] }}</div>@endif
             <div>
+                @if ($export){{ $c['country'] ?: 'Overseas customer' }}
+                @else
                 GSTIN: <b>{{ $c['bill_to']['gstin'] ?: 'Unregistered' }}</b>
                 &nbsp;·&nbsp; State: {{ $state($c['bill_to']['state']) }}
+                @endif
                 @if ($c['bill_to']['email']) &nbsp;·&nbsp; {{ $c['bill_to']['email'] }}@endif
             </div>
         </td>
@@ -136,6 +146,7 @@
             <th style="width:54px">HSN/SAC</th>
             <th class="n" style="width:50px">Qty</th>
             <th class="n" style="width:64px">Rate</th>
+            @if ($hasDiscount)<th class="n" style="width:58px">Discount</th>@endif
             <th class="n" style="width:74px">Taxable</th>
             @if ($supply)<th class="n" style="width:34px">GST</th><th class="n" style="width:62px">Tax</th>@endif
             <th class="n" style="width:76px">Amount</th>
@@ -145,16 +156,18 @@
         @forelse ($c['lines'] as $i => $l)
             <tr>
                 <td class="c">{{ $i + 1 }}</td>
-                <td><b>{{ $l['name'] }}</b>@if ($l['description'])<div class="desc">{{ $l['description'] }}</div>@endif</td>
+                <td><b>{{ $l['name'] }}</b>@if ($l['description'])<div class="desc">{{ $l['description'] }}</div>@endif
+                    @if ($lineProjects)<div class="desc">Project: {{ $lineProjects[$l['project_id']] ?? $project ?? '—' }}</div>@endif</td>
                 <td>{{ $l['hsn'] }}</td>
                 <td class="n">{{ $qty($l['qty']) }}{{ $l['unit'] ? ' ' . $l['unit'] : '' }}</td>
                 <td class="n">{{ $money($l['rate']) }}</td>
+                @if ($hasDiscount)<td class="n">{{ $l['discount'] > 0 ? $money($l['discount']) : '' }}</td>@endif
                 <td class="n">{{ $money($l['taxable']) }}</td>
                 @if ($supply)<td class="n">{{ $rate($l['gst']) }}%</td><td class="n">{{ $money($l['tax']) }}</td>@endif
                 <td class="n">{{ $money($l['taxable'] + ($supply ? $l['tax'] : 0)) }}</td>
             </tr>
         @empty
-            <tr><td colspan="{{ $supply ? 9 : 7 }}" class="muted" style="text-align:center; padding:14px">Lines appear here as they are added.</td></tr>
+            <tr><td colspan="{{ $cols }}" class="muted" style="text-align:center; padding:14px">Lines appear here as they are added.</td></tr>
         @endforelse
     </tbody>
 </table>
@@ -167,6 +180,10 @@
         </td>
         <td>
             <table class="totals">
+                @if ($hasDiscount)
+                    <tr><td>Subtotal</td><td class="n">{{ $money($c['gross']) }}</td></tr>
+                    <tr><td>Discount</td><td class="n">− {{ $money($c['discount']) }}</td></tr>
+                @endif
                 <tr><td>Taxable value</td><td class="n">{{ $money($c['sub_total']) }}</td></tr>
                 @if ($supply)
                     @if ($intra)
@@ -176,8 +193,11 @@
                         <tr><td>IGST</td><td class="n">{{ $money($c['igst']) }}</td></tr>
                     @endif
                 @endif
+                @if ($c['other']['amount'] > 0)<tr><td>{{ $c['other']['label'] }}{{ $c['other']['gst'] > 0 ? ' (GST ' . $rate($c['other']['gst']) . '% above)' : '' }}</td><td class="n">{{ $money($c['other']['amount']) }}</td></tr>@endif
+                @if ($supply && $c['tax'] > 0 && $c['tax_due'] <= 0)<tr><td>Less: tax payable by you (reverse charge)</td><td class="n">− {{ $money($c['tax']) }}</td></tr>@endif
                 @if (abs($c['round_off']) > 0.001)<tr><td>Round off</td><td class="n">{{ $money($c['round_off']) }}</td></tr>@endif
-                <tr class="grand"><td>Total</td><td class="n">₹ {{ $money($c['total']) }}</td></tr>
+                <tr class="grand"><td>Total</td><td class="n">{{ $symbol }} {{ $money($c['total']) }}</td></tr>
+                @if ($c['currency'] !== 'INR' && $c['exchange_rate'] > 0)<tr><td>In rupees</td><td class="n">₹ {{ \AppModules\Finance\Services\GstInvoice::money($c['total'] * $c['exchange_rate']) }}</td></tr>@endif
             </table>
         </td>
     </tr>
@@ -209,7 +229,8 @@
     </table>
 @endif
 
-@if ($c['reverse_charge'])<p class="muted" style="margin:8px 0 0">Tax on this supply is payable by the recipient under reverse charge.</p>@endif
+@if ($c['reverse_charge'])<p style="margin:8px 0 0"><b>Tax payable on reverse charge</b> <span class="muted">- tax on this supply is payable by the recipient under reverse charge.</span></p>@endif
+@if ($declaration)<p style="margin:8px 0 0"><b>{{ $declaration }}</b></p>@endif
 
 {{-- Bank, terms, signature --}}
 <table class="foot2" style="margin-top:14px">

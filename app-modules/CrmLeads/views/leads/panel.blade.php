@@ -139,7 +139,7 @@
                 {!! $kv(['Trigger' => $l->trigger, 'Decision maker' => trim($l->decision_maker_name . ($l->decision_maker_title ? ' (' . $l->decision_maker_title . ')' : '')),
                     'Budget' => Options::show('budget_status', $l->budget_status), 'Procurement' => Options::show('procurement_type', $l->procurement_type),
                     'Competitor' => $l->competitor, 'Expected decision' => $l->expected_decision_date ? $d($l->expected_decision_date) : null,
-                    'Estimated value' => $l->estimated_value !== null ? $l->currency . ' ' . number_format((float) $l->estimated_value, 2) : null,
+                    'Estimated value' => $l->estimated_value !== null ? $l->currency . ' ' . \AppModules\Crm\Support\Money::num((float) $l->estimated_value, 2, $l->currency) : null,
                     'Timeline' => Options::show('expected_timeline', $l->expected_timeline)]) !!}
                 @if ($l->status === 'disqualified' || $l->status === 'nurture' || $l->return_reason || $l->qualified_override)
                     <div class="crm-section mt-3">{{ __('Status notes') }}</div>

@@ -42,7 +42,7 @@
             </div>
             <div class="text-right">
                 <div class="eg-health mb-2" data-v="{{ $health['label'] }}" title="{{ __('Account health') }}">{{ $health['score'] }} · {{ __t($health['label']) }}</div>
-                <div class="d-flex flex-wrap justify-content-end" style="gap: 8px">
+                <div class="d-flex flex-wrap align-items-center justify-content-end" style="gap: 8px">
                     <a href="{{ route('crm.contact', ['account', $a->user_id]) }}" class="btn btn-primary btn-sm openRightModal"><i class="fa fa-phone-alt mr-1"></i>{{ __('Contact') }}</a>
                     @if (Route::has('crm-ai.brief'))<a href="{{ route('crm-ai.brief', ['account', $a->user_id]) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-magic mr-1"></i>{{ __('Brief me') }}</a>@endif
                     <a href="{{ $panel }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-edit mr-1"></i>{{ __('Details') }}</a>
@@ -69,16 +69,17 @@
             <div class="crm-card-body">
                 @forelse ($contacts as $c)
                     <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px">
-                        <b>{{ $c->contact_name }}</b>
+                        <a href="{{ route('crm.people.edit', $c->id) }}" class="f-w-500 text-dark openRightModal">{{ $c->contact_name }}</a>
                         @if ($c->title)<span class="crm-muted">{{ $c->title }}</span>@endif
                         @foreach (array_filter(explode(',', (string) $c->contact_roles)) as $role)<span class="crm-badge">{{ Options::show('contact_role', $role) ?: $role }}</span>@endforeach
                         @if ($c->reports_to_id && isset($contactNames[$c->reports_to_id]))<span class="crm-muted">{{ __('→ reports to :v1', ['v1' => $contactNames[$c->reports_to_id]]) }}</span>@endif
                         @if (($c->contact_status ?? 'active') === 'left')<span class="crm-badge is-off">{{ __('Left') }}</span>@endif
-                        <span class="crm-muted ml-auto">{{ $c->phone }} {{ $c->email }}</span>
+                        <span class="crm-muted ml-auto">{{ $c->mobile ?: $c->phone }} {{ $c->email }}</span>
                     </div>
                 @empty
-                    <p class="crm-muted mb-0">{{ __('No contacts yet - add them in Clients.') }}</p>
+                    <p class="crm-muted mb-0">{{ __('No contacts yet.') }}</p>
                 @endforelse
+                @if ($canEdit)<a href="{{ route('crm.people.create', ['account' => $a->user_id]) }}" class="btn btn-outline-primary btn-sm openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Add contact') }}</a>@endif
             </div>
         </div>
 
@@ -89,15 +90,16 @@
                     <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px">
                         <a href="{{ route('crm.leads.show', $l->id) }}" class="openRightModal f-w-500">{{ $l->number }}</a>
                         <span class="ld-status" style="--c: {{ Leads::STATUSES[$l->status][1] }}">{{ __t(Leads::STATUSES[$l->status][0]) }}</span>
-                        <span class="crm-muted">{{ Leads::lines()[$l->service_line] ?? $l->service_line }}{{ $l->estimated_value !== null ? ' · ' . $l->currency . ' ' . number_format((float) $l->estimated_value) : '' }}</span>
+                        <span class="crm-muted">{{ Leads::lines()[$l->service_line] ?? $l->service_line }}{{ $l->estimated_value !== null ? ' · ' . $l->currency . ' ' . \AppModules\Crm\Support\Money::num((float) $l->estimated_value, 0, $l->currency) : '' }}</span>
                         @if (in_array($l->status, Leads::OPEN, true) && $l->next_action)<span class="crm-muted ml-auto">{{ __('Next: :v1 :v2', ['v1' => $l->next_action, 'v2' => $d($l->next_action_date)]) }}</span>@endif
                     </div>
                 @empty
                     <p class="crm-muted mb-0">{{ __('No leads linked to this account.') }}</p>
                 @endforelse
-                <div class="crm-muted mt-2">{{ __('Opportunities, quotes and POs appear here as those phases are built.') }}</div>
             </div>
         </div>
+
+        @include('crmengage::accounts.sales')
 
         {{-- tenders (phase 3) --}}
         @if (class_exists(\AppModules\CrmTenders\Services\Tenders::class))
@@ -125,10 +127,10 @@
             <div class="crm-card-body">
                 @forelse ($money as $m)
                     <div class="d-flex flex-wrap mb-2" style="gap: 18px">
-                        <div><b>{{ $m->currency }} {{ number_format((float) $m->invoiced) }}</b> <span class="crm-muted">{{ __('invoiced') }}</span></div>
-                        <div><b>{{ number_format((float) $m->received) }}</b> <span class="crm-muted">{{ __('received') }}</span></div>
-                        <div><b>{{ number_format((float) $m->outstanding) }}</b> <span class="crm-muted">{{ __('outstanding') }}</span></div>
-                        <div><b class="{{ (float) $m->overdue > 0 ? 'text-danger' : '' }}">{{ number_format((float) $m->overdue) }}</b> <span class="crm-muted">{{ __('overdue') }}</span></div>
+                        <div><b>{{ $m->currency }} {{ \AppModules\Crm\Support\Money::num((float) $m->invoiced, 0, $m->currency) }}</b> <span class="crm-muted">{{ __('invoiced') }}</span></div>
+                        <div><b>{{ \AppModules\Crm\Support\Money::num((float) $m->received, 0, $m->currency) }}</b> <span class="crm-muted">{{ __('received') }}</span></div>
+                        <div><b>{{ \AppModules\Crm\Support\Money::num((float) $m->outstanding, 0, $m->currency) }}</b> <span class="crm-muted">{{ __('outstanding') }}</span></div>
+                        <div><b class="{{ (float) $m->overdue > 0 ? 'text-danger' : '' }}">{{ \AppModules\Crm\Support\Money::num((float) $m->overdue, 0, $m->currency) }}</b> <span class="crm-muted">{{ __('overdue') }}</span></div>
                     </div>
                 @empty
                     <p class="crm-muted">{{ __('No invoices yet.') }}</p>
@@ -143,7 +145,7 @@
 
         {{-- vendor empanelment --}}
         <div class="crm-card"><div class="crm-card-head d-flex align-items-center"><div class="mr-auto"><h5>{{ __('Vendor registration') }}</h5><p>{{ __('Empanelment with this client: status, vendor ID, certificate, renewal.') }}</p></div>
-                @if ($canEdit)<a href="{{ route('crm.empanelment.create', ['client' => $a->user_id]) }}" class="btn btn-outline-secondary btn-sm openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Add') }}</a>@endif</div>
+                @if ($canEdit)<a href="{{ route('crm.empanelment.create', ['client' => $a->user_id]) }}" class="btn btn-outline-secondary btn-sm text-nowrap openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Add') }}</a>@endif</div>
             <div class="crm-card-body">
                 @forelse ($empanelments as $e)
                     <div class="d-flex flex-wrap align-items-center mb-2" style="gap: 8px">

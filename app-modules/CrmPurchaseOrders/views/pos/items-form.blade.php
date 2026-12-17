@@ -27,7 +27,7 @@
                 <label><span>{{ __('Qty') }}</span><input type="number" step="0.001" min="0" class="form-control form-control-sm" data-f="qty" value="{{ PoItems::qty($l->qty) }}"></label>
                 <label><span>{{ __('Unit') }}</span><input type="text" class="form-control form-control-sm" data-f="unit" maxlength="20" value="{{ $l->unit }}"></label>
                 <label><span>{{ __('Rate') }}</span><input type="number" step="0.01" min="0" class="form-control form-control-sm" data-f="rate" value="{{ $l->rate === null ? '' : PoItems::qty($l->rate) }}"></label>
-                <label><span>GST</span><select class="form-control form-control-sm" data-f="gst">@foreach ([0, 5, 12, 18, 28] as $r)<option value="{{ $r }}" @selected((float) $l->gst === (float) $r)>{{ $r }}%</option>@endforeach</select></label>
+                <label><span>GST</span><select class="form-control form-control-sm" data-f="gst">@foreach (\AppModules\Crm\Support\TaxCodes::rates($l->gst) as $r)<option value="{{ $r }}" @selected((float) $l->gst === (float) $r)>{{ $r }}%</option>@endforeach</select></label>
                 <label class="po-it-amt"><span>{{ __('Amount') }}</span><b></b></label>
             </div>
         </div>

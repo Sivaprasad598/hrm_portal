@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Who may see / change a PO: view_crm_purchase_orders and edit_crm_purchase_orders are "all" or "owned" (owned = the BD
- * member credited, whoever recorded it, or the opportunity's owner / follow-up owner); add_crm_purchase_orders (all / none).
+ * member credited, whoever recorded it, or the opportunity's owner / follow-up owner; those of my team are for viewing); add_crm_purchase_orders (all / none).
  * Finance (the roles in the CRM setting po.verify.roles) see every PO and verify it. A project engineer sees the handoff
  * of their projects and answers it.
  */
@@ -45,7 +45,7 @@ class PoAccess
 
     public static function canView(object $po): bool
     {
-        return self::view() === 'all' || (self::view() === 'owned' && self::isMine($po)) || PurchaseOrders::canVerify()
+        return self::view() === 'all' || (self::view() === 'owned' && CrmAccess::inTeam($po->bd_member_id, $po->created_by, $po->owner_id ?? 0, $po->followup_owner_id ?? 0)) || PurchaseOrders::canVerify()
             || DB::table('crm_po_projects as pp')->join('crm_project_details as d', 'd.project_id', '=', 'pp.project_id')
                 ->where('pp.po_id', $po->id)->where('d.pe_id', user()->id)->exists();
     }
@@ -71,7 +71,8 @@ class PoAccess
 
         return $query->where(function ($q) use ($me) {
             if (self::view() === 'owned') {
-                $q->where('p.bd_member_id', $me)->orWhere('p.created_by', $me)->orWhere('o.owner_id', $me)->orWhere('o.followup_owner_id', $me);
+                $team = CrmAccess::team();
+                $q->whereIn('p.bd_member_id', $team)->orWhereIn('p.created_by', $team)->orWhereIn('o.owner_id', $team)->orWhereIn('o.followup_owner_id', $team);
             }
 
             $q->orWhereIn('p.id', DB::table('crm_po_projects as pp')->join('crm_project_details as d', 'd.project_id', '=', 'pp.project_id')

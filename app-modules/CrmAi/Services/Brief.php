@@ -154,7 +154,7 @@ class Brief
             // money they owe: only for those who may see invoices
             if (in_array(user()->permission('view_invoices'), ['all', 'added', 'owned', 'both'], true)) {
                 $due = DB::table('invoices')->where('client_id', $cid)->whereIn('status', ['unpaid', 'partial'])->where('send_status', 1)
-                    ->selectRaw('count(*) as n, sum(due_amount) as amount, sum(case when due_date < ? then due_amount else 0 end) as overdue, min(due_date) as oldest', [$today->toDateString()])->first();
+                    ->selectRaw('count(*) as n, sum(due_amount * COALESCE(NULLIF(exchange_rate, 0), 1)) as amount, sum(case when due_date < ? then due_amount * COALESCE(NULLIF(exchange_rate, 0), 1) else 0 end) as overdue, min(due_date) as oldest', [$today->toDateString()])->first();
                 if ($due && $due->n) {
                     $facts['Unpaid invoices'] = $due->n . ' · ' . $money($due->amount) . ($due->overdue > 0 ? ' (' . $money($due->overdue) . ' overdue)' : '');
                     if ($due->overdue > 0) {

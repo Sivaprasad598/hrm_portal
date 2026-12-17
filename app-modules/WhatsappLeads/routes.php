@@ -1,6 +1,7 @@
 <?php
 
 use AppModules\WhatsappLeads\Http\Controllers\ChatController;
+use AppModules\WhatsappLeads\Http\Controllers\PortalController;
 use AppModules\WhatsappLeads\Http\Controllers\WebhookController;
 use AppModules\WhatsappLeads\Http\Controllers\WhatsappController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,8 @@ Route::middleware(['web', 'auth'])->prefix('account/whatsapp-leads')->name('what
 Route::middleware(['web', 'auth'])->prefix('account/whatsapp-chat')->name('whatsapp-chat.')->group(function () {
     Route::get('settings', [ChatController::class, 'settings'])->name('settings');
     Route::post('settings', [ChatController::class, 'saveSettings'])->name('settings.save');
+    Route::get('portal', [PortalController::class, 'settings'])->name('portal');
+    Route::post('portal', [PortalController::class, 'save'])->name('portal.save');
     Route::get('template/{id?}', [ChatController::class, 'template'])->whereNumber('id')->name('template');
     Route::post('template/{id?}', [ChatController::class, 'saveTemplate'])->whereNumber('id')->name('template.save');
     Route::delete('template/{id}', [ChatController::class, 'deleteTemplate'])->whereNumber('id')->name('template.delete');

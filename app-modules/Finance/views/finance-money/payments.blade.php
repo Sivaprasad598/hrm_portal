@@ -31,6 +31,7 @@
 
     <div class="d-inline-flex" data-rc-bar data-no-bar>
         <a href="{{ route('finance.payments.create') }}" class="btn btn-primary openRightModal"><i class="fa fa-plus mr-1"></i>{{ __('Record Payment') }}</a>
+        @include('crm::partials.export-links', ['class' => 'btn btn-secondary ml-2'])
     </div>
 
     <div class="iv-tiles">
@@ -52,8 +53,8 @@
                             <td><b>{{ $p->client }}</b>@if ($p->project_name)<small>{{ $p->project_name }}</small>@endif</td>
                             <td>@if ($p->invoice_id)<a href="{{ route('invoices.show', $p->invoice_id) }}">{{ $p->invoice_number }}</a>@else — @endif</td>
                             <td>{{ __t(Receivables::MODES[$p->mode] ?? ($p->mode ?: '—')) }}@if ($p->reference)<small>{{ $p->reference }}</small>@endif</td>
-                            <td class="text-right text-nowrap"><b>{{ $money($p->amount) }}</b></td>
-                            <td class="text-right text-nowrap">{{ (float) $p->tds_amount > 0 ? $money($p->tds_amount) : '—' }}</td>
+                            <td class="text-right text-nowrap"><b>{{ Receivables::money($p->amount, $p) }}</b></td>
+                            <td class="text-right text-nowrap">{{ (float) $p->tds_amount > 0 ? Receivables::money($p->tds_amount, $p) : '—' }}</td>
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('finance.payments.receipt', $p->id) }}" class="iv-icon" title="{{ __('Receipt PDF') }}"><i class="fa fa-file-pdf"></i></a>
                                 <a href="{{ route('finance.payments.show', $p->id) }}" class="iv-icon openRightModal" title="{{ __('Open') }}"><i class="fa fa-chevron-right"></i></a>

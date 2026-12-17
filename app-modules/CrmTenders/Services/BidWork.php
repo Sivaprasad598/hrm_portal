@@ -93,7 +93,7 @@ class BidWork
         }
 
         Audit::event('tender', (int) $tender->id, 'security', self::SECURITY_KINDS[$v['kind']] . ' · ' . self::SECURITY_STATUS[$v['status']]
-            . ($v['amount'] !== null ? ' · ' . number_format($v['amount'], 2) : ''));
+            . ($v['amount'] !== null ? ' · ' . \AppModules\Crm\Support\Money::num($v['amount'], 2) : ''));
 
         return [];
     }

@@ -4,6 +4,7 @@ namespace AppModules\Crm\Http\Controllers;
 
 use App\Helper\Reply;
 use AppModules\Crm\Services\Meetings;
+use AppModules\Crm\Services\Sheet;
 use AppModules\Crm\Services\Subjects;
 use Illuminate\Http\Request;
 
@@ -36,20 +37,37 @@ class MeetingController extends CrmBaseController
             ->when($when === 'past', fn ($q) => $q->where('m.status', 'done')->orderByDesc('m.starts_at'))
             ->when($when === 'cancelled', fn ($q) => $q->where('m.status', 'cancelled')->orderByDesc('m.starts_at'));
 
-        $this->meetings = $query->paginate(25)->withQueryString();
-        $this->meetings->getCollection()->transform(function ($m) {
+        $named = function ($m) {
             $handler = Subjects::type($m->subject_type);
             $record = $handler?->find((int) $m->subject_id);
             $m->record_label = $record ? $handler->label($record) : ucfirst($m->subject_type) . ' #' . $m->subject_id;
             $m->record_url = $record && $handler->canView($record) ? $handler->url($record) : null;
 
             return $m;
-        });
+        };
+
+        if (Sheet::asked($request)) {
+            return $this->listFile($query->get()->map($named), $request->format);
+        }
+
+        $this->meetings = $query->paginate(25)->withQueryString();
+        $this->meetings->getCollection()->transform($named);
         $this->scope = $scope;
         $this->when = $when;
         $this->canSeeAll = $all;
 
         return view('crm::meetings.index', $this->data);
+    }
+
+    protected function listFile($rows, string $format)
+    {
+        $tz = company()->timezone;
+
+        return Sheet::download('meetings', ['Date', 'Time', 'Minutes', 'Meeting', 'For', 'Where', 'Link', 'From the client', 'Organiser', 'Status', 'Result', 'Notes'], $rows->map(function ($m) use ($tz) {
+            $at = \Carbon\Carbon::parse($m->starts_at)->timezone($tz);
+
+            return [$at->toDateString(), $at->format('H:i'), (int) $at->diffInMinutes(\Carbon\Carbon::parse($m->ends_at)), $m->title, $m->record_label, $m->location, $m->meeting_link, $m->client_attendees, $m->organiser_name, ucfirst($m->status), \AppModules\Crm\Support\Options::label('activity_outcome', $m->outcome) ?: $m->outcome, $m->result_notes];
+        })->all(), $format);
     }
 
     public function store(Request $request)
@@ -73,6 +91,15 @@ class MeetingController extends CrmBaseController
         [$ok, $errors] = Meetings::complete($m, $request->all());
 
         return $ok ? Reply::success('Result saved and logged as an activity.') : $this->fieldErrors($errors);
+    }
+
+    public function move(Request $request, int $meeting)
+    {
+        $m = $this->meeting($meeting);
+        abort_if($m->status !== 'planned', 422);
+        $errors = Meetings::move($m, $request->all());
+
+        return $errors ? $this->fieldErrors($errors) : Reply::success(__('Meeting changed; the invited people are told.'));
     }
 
     public function cancel(Request $request, int $meeting)

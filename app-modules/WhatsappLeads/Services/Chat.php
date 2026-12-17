@@ -66,8 +66,9 @@ class Chat
 
         $add($record->mobile, $record->name);
 
-        foreach (DB::table('client_contacts')->where('user_id', $record->user_id)->where(fn ($q) => $q->whereNull('contact_status')->orWhere('contact_status', '!=', 'left'))
-            ->orderBy('contact_name')->get(['contact_name', 'phone']) as $c) {
+        foreach (DB::table('client_contacts')->where('user_id', $record->user_id)->where(fn ($q) => $q->whereNull('contact_status')->orWhereNotIn('contact_status', ['left', 'do_not_contact']))
+            ->orderBy('contact_name')->get(['contact_name', 'phone', 'mobile']) as $c) {
+            $add($c->mobile, $c->contact_name);
             $add($c->phone, $c->contact_name);
         }
 
@@ -105,7 +106,7 @@ class Chat
     // ------------------------------------------------------------------ sending
 
     /**
-     * @param object  $who  type, id, client_id of the lead / account
+     * @param object  $who  type, id, client_id of the lead / account (or, from PortalMessages, an employee / candidate / formlink)
      * @param ?string $text own words (within 24 hours) - or
      * @param ?object $template a whatsapp_templates row, filled from $context
      * @param ?string $autoKey an automatic message: sent once per key
@@ -139,9 +140,12 @@ class Chat
             throw new RuntimeException(__('This template has no approved ID for the WhatsApp connection in use.'));
         }
 
+        // a personal link is sent, but not kept
+        $kept = empty($who->secret) ? $body : str_replace($who->secret, '[personal link]', $body);
+
         // written first: an automatic message that is already there is not sent again
         $fresh = DB::table('whatsapp_chats')->insertOrIgnore(['company_id' => $cid, 'direction' => 'out', 'number' => $number, 'name' => mb_substr($name, 0, 150), 'subject_type' => $who->type,
-            'subject_id' => $who->id, 'client_id' => $who->client_id, 'body' => $body, 'template_id' => $template->id ?? null, 'auto_key' => $autoKey, 'provider' => $config->provider(),
+            'subject_id' => $who->id, 'client_id' => $who->client_id, 'body' => $kept, 'template_id' => $template->id ?? null, 'auto_key' => $autoKey, 'provider' => $config->provider(),
             'status' => 'sending', 'user_id' => $userId, 'created_at' => now(), 'updated_at' => now()]);
 
         if (!$fresh) {
@@ -163,7 +167,9 @@ class Chat
             throw $e;
         }
 
-        if ($autoKey) {
+        if (in_array($who->type, PortalMessages::PRIVATE, true)) {
+            PortalMessages::timeline($cid, $who, 'WhatsApp to ' . $name . "\n" . $kept);
+        } elseif ($autoKey) {
             // in the history, not an activity: a message nobody wrote is no contact by the owner
             DB::table('crm_audits')->insert(['company_id' => $cid, 'subject_type' => $who->type, 'subject_id' => $who->id, 'field' => 'whatsapp_sent',
                 'note' => mb_substr('Automatic WhatsApp to ' . $name . ': ' . $body, 0, 250), 'user_id' => null, 'created_at' => now()]);
@@ -176,6 +182,12 @@ class Chat
 
     private static function log(int $cid, object $who, string $summary, ?int $userId): void
     {
+        if (in_array($who->type, PortalMessages::PRIVATE, true)) {
+            PortalMessages::timeline($cid, $who, $summary);
+
+            return;
+        }
+
         DB::table('crm_activities')->insert(['company_id' => $cid, 'subject_type' => $who->type, 'subject_id' => $who->id, 'client_id' => $who->client_id, 'type' => 'whatsapp',
             'summary' => $summary, 'happened_at' => now(), 'created_by' => $userId, 'created_at' => now(), 'updated_at' => now()]);
     }
@@ -282,16 +294,24 @@ class Chat
         $cid = $config->companyId();
         $number = ContactMatch::digits($from);
 
-        if (!$number || $id === '' || CardLeads::employeeFor($number, $cid)) {
+        if (!$number || $id === '') {
             return false;
+        }
+
+        $word = mb_strtoupper(trim($text, " \t\n\r.!"));
+
+        if (CardLeads::employeeFor($number, $cid)) {
+            return self::stopWord($cid, $number, $word);   // the rest of an employee's messages are business cards
         }
 
         // the record we last wrote to this number about, else whoever has the number
         $last = DB::table('whatsapp_chats')->where('company_id', $cid)->where('number', $number)->where('direction', 'out')->where('created_at', '>=', now()->subDays(30))->orderByDesc('id')->first();
-        $who = ($last && $last->subject_type ? ContactMatch::record($last->subject_type, (int) $last->subject_id, $cid) : null) ?? ContactMatch::byNumber($number, $cid);
+        $private = $last && in_array($last->subject_type, PortalMessages::PRIVATE, true);
+        $who = ($private ? PortalMessages::person($last, $cid) : ($last && $last->subject_type ? ContactMatch::record($last->subject_type, (int) $last->subject_id, $cid) : null))
+            ?? ContactMatch::byNumber($number, $cid);
 
         if (!$who) {
-            return false;
+            return $private && self::stopWord($cid, $number, $word);
         }
 
         $name = $last->name ?? ($who->name ?: ($profile ?: '+' . $number));
@@ -308,40 +328,55 @@ class Chat
         DB::table('whatsapp_settings')->where('id', $config->row->id)->update(['last_webhook_at' => now()]);
         self::log($cid, $who, 'WhatsApp from ' . $name . ': ' . $body, null);
 
-        $word = mb_strtoupper(trim($text, " \t\n\r.!"));
-        if (in_array($word, ['STOP', 'STOP ALL', 'STOPALL', 'UNSUBSCRIBE'], true)) {
-            DB::table('whatsapp_optouts')->insertOrIgnore(['company_id' => $cid, 'number' => $number, 'created_at' => now()]);
-        } elseif (in_array($word, ['START', 'UNSTOP'], true)) {
-            DB::table('whatsapp_optouts')->where('company_id', $cid)->where('number', $number)->delete();
+        $stop = self::stopWord($cid, $number, $word);
+
+        $thanks = $stop || in_array($who->type, PortalMessages::PRIVATE, true) ? null : PortalMessages::meetingReply($cid, $who, $number, $name, $word);
+
+        if ($thanks === null && $who->owner_id && !$busy) {   // several messages in a row: one notice
+            Notices::send($who->owner_id, 'client_whatsapp', 'WhatsApp from ' . $name, Str::limit($body, 150), PortalMessages::url($who->type, $who->id));
         }
 
-        if ($who->owner_id && !$busy) {   // several messages in a row: one notice
-            Notices::send($who->owner_id, 'client_whatsapp', 'WhatsApp from ' . $name, Str::limit($body, 150), self::url($who->type, $who->id));
+        if (!$stop && $thanks !== '') {
+            app()->terminating(fn () => self::answer($config, $who, $number, $name, $id, $thanks));
         }
 
-        if (!in_array($word, ['STOP', 'STOP ALL', 'STOPALL', 'UNSUBSCRIBE', 'START', 'UNSTOP'], true)) {
-            app()->terminating(fn () => self::answer($config, $who, $number, $name, $id));
-        }
-
-        if ($media && in_array($type, ['image', 'document'], true)) {
+        if ($media && in_array($type, ['image', 'document'], true) && !in_array($who->type, PortalMessages::PRIVATE, true)) {
             app()->terminating(fn () => self::attach($config, $who, $media, $fileName, $name));   // after the answer has gone
         }
 
         return true;
     }
 
+    /** STOP and START: kept for every message we send. True when it was one of them. */
+    private static function stopWord(int $cid, string $number, string $word): bool
+    {
+        if (in_array($word, ['STOP', 'STOP ALL', 'STOPALL', 'UNSUBSCRIBE'], true)) {
+            DB::table('whatsapp_optouts')->insertOrIgnore(['company_id' => $cid, 'number' => $number, 'created_at' => now()]);
+
+            return true;
+        }
+
+        if (in_array($word, ['START', 'UNSTOP'], true)) {
+            DB::table('whatsapp_optouts')->where('company_id', $cid)->where('number', $number)->delete();
+
+            return true;
+        }
+
+        return false;
+    }
+
     /** "Okay, we will reply soon" - not when we wrote to this person in the last 12 hours. No template: they just wrote to us. */
-    private static function answer(WaConfig $config, object $who, string $number, string $name, string $id): void
+    private static function answer(WaConfig $config, object $who, string $number, string $name, string $id, ?string $thanks = null): void
     {
         $cid = $config->companyId();
 
-        if ((string) CrmSettings::get('wa.answer.on', '0', $cid) !== '1' || DB::table('whatsapp_chats')->where('company_id', $cid)->where('number', $number)
-            ->where('direction', 'out')->where('status', '!=', 'failed')->where('created_at', '>=', now()->subHours(12))->exists()) {
+        if ($thanks === null && ((string) CrmSettings::get('wa.answer.on', '0', $cid) !== '1' || DB::table('whatsapp_chats')->where('company_id', $cid)->where('number', $number)
+            ->where('direction', 'out')->where('status', '!=', 'failed')->where('created_at', '>=', now()->subHours(12))->exists())) {
             return;
         }
 
         try {
-            self::send($config, $who, $number, $name, (string) CrmSettings::get('wa.answer.text', self::ANSWER, $cid), null, [], null, 'answer:' . sha1($id));
+            self::send($config, $who, $number, $name, $thanks ?? (string) CrmSettings::get('wa.answer.text', self::ANSWER, $cid), null, [], null, 'answer:' . sha1($id));
         } catch (Throwable $e) {
             report($e);
         }

@@ -18,7 +18,7 @@
                     <td class="text-right text-nowrap">{{ PoItems::qty($l->billed) }}<div class="po-bar"><span style="width: {{ $share }}%"></span></div>
                         @if ($l->in_draft > 0)<div class="crm-muted">{{ __(':v1 in drafts', ['v1' => PoItems::qty($l->in_draft)]) }}</div>@endif</td>
                     <td class="text-right text-nowrap"><b>{{ PoItems::qty($l->left) }}</b></td>
-                    <td class="text-right text-nowrap">{{ number_format((float) $l->rate, 2) }}</td>
+                    <td class="text-right text-nowrap">{{ \AppModules\Crm\Support\Money::num((float) $l->rate, 2, $p->currency) }}</td>
                     <td class="text-right text-nowrap">{{ $money($l->amount) }}</td>
                 </tr>
             @empty
@@ -40,7 +40,7 @@
                 <tr>
                     <td>@if ($billing)<a href="{{ route('invoices.show', $i->id) }}">{{ $i->status === 'draft' ? __('Draft invoice') : $i->invoice_number }}</a>@else{{ $i->status === 'draft' ? __('Draft invoice') : $i->invoice_number }}@endif</td>
                     <td class="text-nowrap">{{ $d($i->issue_date) }}</td>
-                    <td class="text-right text-nowrap">₹{{ number_format((float) $i->sub_total, 2) }}</td>
+                    <td class="text-right text-nowrap">₹{{ \AppModules\Crm\Support\Money::num((float) $i->sub_total, 2) }}</td>
                     <td><span class="op-stage" style="--c: {{ $states[$i->status][1] ?? '#667085' }}">{{ __t($states[$i->status][0] ?? $i->status) }}</span></td>
                 </tr>
             @empty

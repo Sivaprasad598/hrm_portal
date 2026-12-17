@@ -597,3 +597,4 @@ change is a setting or a small change, not a rebuild.
 | 0.7 | 10 Dec 2026 | Phase 3 add-ons: scorecard, library, EMD tracker, corrigenda, queries, bid tasks, bidders / L1, board, calendar, portals, dashboard tab, mobile API |
 | 0.8 | 11 Dec 2026 | Phase 4 Opportunities, technical review and Quotes built (6.3 / 6.4 as built) |
 | 0.9 | 11 Dec 2026 | Phase 5 Purchase Orders, verification, project + delivery handoff built (6.5 as built) |
+| 1.0 | 17 Dec 2026 | Gaps against SRS v1.1 built: foreign / export invoices, project delivery (5.6-5.10), register import (6.6), dashboards (6.3), exports, GST rates and SAC per line, invoice audit (6.4), e-mail reminders (off at first), editable stage probabilities |

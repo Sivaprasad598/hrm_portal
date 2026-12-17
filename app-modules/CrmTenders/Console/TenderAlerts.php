@@ -136,7 +136,7 @@ class TenderAlerts extends Command
                 ->get(['s.id', 's.amount', 's.kind', 't.id as tender_id', 't.number', 't.title', 't.bid_owner_id']) as $s) {
                 foreach (array_unique(array_filter(array_merge([(int) $s->bid_owner_id], $cfo))) as $userId) {
                     $sent += (int) Notices::once((int) $userId, 'tender_refund_due', (string) $s->id, 'EMD refund due: ' . $s->number,
-                        $s->title . ($s->amount !== null ? ' - ' . number_format((float) $s->amount) : '') . ' is still with the client.', route('crm.tenders.show', $s->tender_id) . '?tab=emd', $today);
+                        $s->title . ($s->amount !== null ? ' - ' . \AppModules\Crm\Support\Money::num((float) $s->amount) : '') . ' is still with the client.', route('crm.tenders.show', $s->tender_id) . '?tab=emd', $today);
                 }
             }
 

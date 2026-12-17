@@ -342,7 +342,7 @@ class PurchaseOrders
 
                 // Finance verifies it
                 $verifiers = self::verifiers();
-                Notices::send($verifiers, 'po_verify', 'PO to verify: ' . $number, ($o->client_name ?? '') . ' · ' . $v['currency'] . ' ' . number_format((float) $v['value'], 2)
+                Notices::send($verifiers, 'po_verify', 'PO to verify: ' . $number, ($o->client_name ?? '') . ' · ' . $v['currency'] . ' ' . \AppModules\Crm\Support\Money::num((float) $v['value'], 2, $v['currency'])
                     . ' · client PO ' . $v['client_po_number'], route('crm.pos.show', $id));
             }
 
@@ -456,19 +456,32 @@ class PurchaseOrders
         $links = DB::table('crm_po_projects')->whereIn('po_id', $pos->keys()->all() ?: [0])->get(['po_id', 'project_id'])->groupBy('project_id');
         $attached = PoItems::ready();
         $invoices = DB::table('invoices')->where('company_id', $companyId)
-            ->where(fn ($q) => $q->whereIn('project_id', $links->keys()->all() ?: [0])->when($attached, fn ($w) => $w->orWhereIn('crm_po_id', $pos->keys()->all() ?: [0])))
+            ->where(fn ($q) => $q->where(fn ($w) => \AppModules\Finance\Services\ProjectShares::on($w, $links->keys()->all()))->when($attached, fn ($w) => $w->orWhereIn('crm_po_id', $pos->keys()->all() ?: [0])))
             ->whereNotIn('status', ['draft', 'canceled'])->where(fn ($q) => $q->whereNull('credit_note')->orWhere('credit_note', 0))
-            ->orderBy('issue_date')->orderBy('id')->get(array_merge(['id', 'project_id', 'sub_total', 'exchange_rate'], $attached ? ['crm_po_id'] : []));
+            ->orderBy('issue_date')->orderBy('id')->get(array_merge(['id', 'project_id', 'sub_total', 'exchange_rate', 'currency_code'], $attached ? ['crm_po_id'] : []));
         $out = array_fill_keys($pos->keys()->all(), 0.0);
 
         [$direct, $invoices] = $invoices->partition(fn ($inv) => !empty($inv->crm_po_id) && isset($pos[$inv->crm_po_id]));
 
+        // an invoice in the PO's own currency counts at the PO's rate, so a full bill fills the PO whatever the day's rate was
+        $rate = fn ($inv, $po) => $inv->currency_code !== 'INR' && $inv->currency_code === $po->currency && (float) $po->exchange_rate > 0
+            ? (float) $po->exchange_rate : ((float) $inv->exchange_rate ?: 1);
+        // what an invoice bills for change orders is on top of the PO: it does not use the PO up
+        $cors = \Illuminate\Support\Facades\Schema::hasColumn('invoice_items', 'cor_id') ? DB::table('invoice_items as it')->join('invoices as i', 'i.id', '=', 'it.invoice_id')->where('i.company_id', $companyId)
+            ->whereNotNull('it.cor_id')->where('it.type', 'item')->groupBy('it.invoice_id', 'p')->selectRaw('it.invoice_id, COALESCE(it.project_id, i.project_id, 0) as p, sum(it.amount) as v')->get()->groupBy('invoice_id') : collect();
         foreach ($direct as $inv) {
-            $out[$inv->crm_po_id] = round($out[$inv->crm_po_id] + (float) $inv->sub_total * ((float) $inv->exchange_rate ?: 1), 2);
+            $inv->sub_total = (float) $inv->sub_total - (float) (isset($cors[$inv->id]) ? $cors[$inv->id]->sum('v') : 0);
+            $out[$inv->crm_po_id] = round($out[$inv->crm_po_id] + (float) $inv->sub_total * $rate($inv, $pos[$inv->crm_po_id]), 2);
         }
 
+        // one invoice can bill several projects: each project's lines go to that project's POs
+        $parts = \AppModules\Finance\Services\ProjectShares::parts($invoices->pluck('id')->all());
+        $invoices = $invoices->flatMap(fn ($inv) => collect($parts[$inv->id] ?? [])->filter(fn ($part, $project) => isset($links[$project]))
+            ->map(fn ($part, $project) => (object) ['project_id' => $project, 'sub_total' => (float) $inv->sub_total * $part - (float) (($cors[$inv->id] ?? collect())->firstWhere('p', $project)->v ?? 0), 'exchange_rate' => $inv->exchange_rate,
+                'currency_code' => $inv->currency_code])->values());
+
         foreach ($invoices as $inv) {
-            $amount = round((float) $inv->sub_total * ((float) $inv->exchange_rate ?: 1), 2);
+            $amount = round((float) $inv->sub_total * $rate($inv, $pos[$links[$inv->project_id]->first()->po_id]), 2);
             $ids = $links[$inv->project_id]->pluck('po_id')->sortBy(fn ($id) => array_search($id, $pos->keys()->all(), true))->values();
 
             foreach ($ids as $i => $poId) {
@@ -523,9 +536,19 @@ class PurchaseOrders
     {
         $left = self::invoiced($po) / max(0.0001, $po->currency === 'INR' || !$po->currency ? 1 : (float) ($po->exchange_rate ?: 1));
 
-        return self::milestones((int) $po->id)->map(function ($m) use (&$left) {
-            $m->invoiced = round(min((float) $m->amount, max(0, $left)), 2);
-            $left -= (float) $m->amount;
+        // a milestone named on an invoice is billed by that invoice; the rest of the money fills the others in order
+        $named = DB::table('invoices')->whereNotIn('status', ['draft', 'canceled'])->whereIn('crm_milestone_id', self::milestones((int) $po->id)->pluck('id')->all() ?: [0])
+            ->where('details', 'not like', '%"title":"Proforma Invoice"%')->pluck('invoice_number', 'crm_milestone_id');
+        $left -= self::milestones((int) $po->id)->whereIn('id', $named->keys())->sum(fn ($m) => (float) $m->amount);
+
+        return self::milestones((int) $po->id)->map(function ($m) use (&$left, $named) {
+            $m->invoice_number = $named[$m->id] ?? null;
+            if ($m->invoice_number) {
+                $m->invoiced = (float) $m->amount;
+            } else {
+                $m->invoiced = round(min((float) $m->amount, max(0, $left)), 2);
+                $left -= (float) $m->amount;
+            }
             $m->state = $m->invoiced <= 0 ? 'open' : ($m->invoiced + 0.5 >= (float) $m->amount ? 'invoiced' : 'part');
 
             return $m;
@@ -551,6 +574,12 @@ class PurchaseOrders
         }
 
         if ($pos->contains('verification', 'verified')) {
+            return null;
+        }
+
+        // a project from the old register has the client's PO number only
+        if ($pos->isEmpty() && \Illuminate\Support\Facades\Schema::hasColumn('crm_project_details', 'po_ref')
+            && DB::table('crm_project_details')->where('project_id', $projectId)->whereNotNull('po_ref')->where('po_ref', '!=', '')->exists()) {
             return null;
         }
 

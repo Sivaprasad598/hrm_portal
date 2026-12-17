@@ -8,7 +8,7 @@
     $tz = company()->timezone;
     $fmt = company()->date_format;
     $self = route('crm.quotes.show', $q->id);
-    $m = fn ($v) => $q->currency . ' ' . number_format((float) $v, 2);
+    $m = fn ($v) => $q->currency . ' ' . \AppModules\Crm\Support\Money::num((float) $v, 2, $q->currency);
     $pct = fn ($v) => rtrim(rtrim(number_format((float) $v, 2), '0'), '.') . '%';
     $kv = function (array $pairs) { $out = '<dl class="op-kv">'; foreach ($pairs as $k => $v) { if ($v !== null && $v !== '') { $out .= '<dt>' . e(__t($k)) . '</dt><dd>' . e($v) . '</dd>'; } } return $out . '</dl>'; };
     $roleName = fn ($r) => $r->approver_id ? DB::table('users')->where('id', $r->approver_id)->value('name') : Quotes::roleName((string) $r->approver_role);
@@ -47,14 +47,22 @@
         <div class="op-banner is-warn"><i class="fa fa-lock"></i><span>{{ __('Before it can be submitted: :v1', ['v1' => implode(' ', $submitProblems)]) }}</span></div>
     @endif
 
+    @if ($clientLink && ($clientLink->views || $clientLink->response))
+        <div class="op-banner {{ $clientLink->response === 'accepted' ? 'is-approved' : ($clientLink->response ? 'is-rejected' : 'is-pending') }}"><i class="fa {{ $clientLink->response ? 'fa-user-check' : 'fa-eye' }}"></i>
+            <span>@if ($clientLink->response)<b>{{ $clientLink->response === 'accepted' ? __('Accepted online by :v1', ['v1' => $clientLink->response_name]) : __('Declined online by :v1', ['v1' => $clientLink->response_name]) }}</b>{{ $clientLink->response_note ? ': ' . $clientLink->response_note : '' }} · @endif
+                {{ __('Opened by the client: :n', ['n' => $clientLink->views]) }} · {{ __('last :v1', ['v1' => \Carbon\Carbon::parse($clientLink->last_viewed_at ?: $clientLink->responded_at)->timezone($tz)->format($fmt . ' H:i')]) }}</span></div>
+    @endif
     @if ($canAct && $q->is_latest)
         <div class="d-flex flex-wrap mb-3" style="gap: 8px">
             @if ($q->status === 'draft')
                 <button type="button" class="btn btn-primary btn-sm" onclick="opPost('{{ route('crm.quotes.submit', $q->id) }}')" @disabled($submitProblems)><i class="fa fa-paper-plane mr-1"></i>{{ __('Submit:v1', ['v1' => $reasons ? ' ' . __('for approval') : '']) }}</button>
                 <button type="button" class="btn btn-outline-danger btn-sm" onclick="crmDelete('{{ route('crm.quotes.destroy', $q->id) }}', 'Remove the draft {{ $q->number }}?', '{{ route('crm.opportunities.show', $o->id) }}?tab=quotes')">{{ __('Remove draft') }}</button>
             @endif
+            @if (in_array($q->status, ['approved', 'sent'], true))
+                <a href="{{ route('crm.quotes.send', $q->id) }}" class="btn btn-primary btn-sm" id="qt-send-open"><i class="fa fa-paper-plane mr-1"></i>{{ $q->status === 'sent' ? __('Send again') : __('Send to client') }}</a>
+            @endif
             @if ($q->status === 'approved')
-                <button type="button" class="btn btn-primary btn-sm" id="qt-sent"><i class="fa fa-envelope mr-1"></i>{{ __('Mark as sent') }}</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="qt-sent"><i class="fa fa-envelope mr-1"></i>{{ __('Mark as sent') }}</button>
             @endif
             @if (in_array($q->status, ['approved', 'sent'], true))
                 <button type="button" class="btn btn-outline-success btn-sm qt-outcome" data-v="accepted">{{ __('Client accepted') }}</button>
@@ -73,7 +81,7 @@
                 @foreach ($lines as $l)
                     <tr><td class="f-w-500">{{ $l->service }}@if ($l->description)<div class="crm-muted" style="white-space: pre-line">{{ $l->description }}</div>@endif</td>
                         <td>{{ $l->sac }}</td><td class="text-right">{{ rtrim(rtrim(number_format((float) $l->qty, 3), '0'), '.') }}</td><td>{{ Options::show('unit', $l->unit) }}</td>
-                        <td class="text-right text-nowrap">{{ number_format((float) $l->rate, 2) }}</td><td class="text-right text-nowrap">{{ number_format((float) $l->amount, 2) }}</td></tr>
+                        <td class="text-right text-nowrap">{{ \AppModules\Crm\Support\Money::num((float) $l->rate, 2, $q->currency) }}</td><td class="text-right text-nowrap">{{ \AppModules\Crm\Support\Money::num((float) $l->amount, 2, $q->currency) }}</td></tr>
                 @endforeach
             </tbody>
         </table>
@@ -81,7 +89,7 @@
     <div class="row mt-3">
         <div class="col-md-6">
             {!! $kv(['Valid until' => $q->validity_date ? \Carbon\Carbon::parse($q->validity_date)->translatedFormat($fmt) : null, 'Payment terms' => Options::show('payment_terms', $q->payment_terms),
-                'Delivery terms' => $q->delivery_terms, 'Place of supply' => $q->supply_type === 'export' ? __('Export (LUT :v1)', ['v1' => $q->lut_reference]) : $q->place_of_supply,
+                'Delivery terms' => $q->delivery_terms, 'Contract terms other than our standard' => $q->contract_deviation, 'Place of supply' => $q->supply_type === 'export' ? __('Export (LUT :v1)', ['v1' => $q->lut_reference]) : $q->place_of_supply,
                 'Decision' => $q->decision_date ? __t(Quotes::label($q->status)) . ' · ' . \Carbon\Carbon::parse($q->decision_date)->translatedFormat($fmt) : null]) !!}
             @if ($margins)
                 <div class="qt-margin mt-3">
@@ -92,18 +100,18 @@
         </div>
         <div class="col-md-6">
             <div class="qt-sum">
-                <span>{{ __('Lines') }}</span><span class="text-right">{{ number_format((float) $q->sub_total, 2) }}</span>
-                @if ((float) $q->discount_amount > 0)<span>{{ __('Discount (:v1)', ['v1' => $pct($q->discount_pct)]) }}</span><span class="text-right">-{{ number_format((float) $q->discount_amount, 2) }}</span>@endif
-                <span>{{ __('Value before tax') }}</span><span class="text-right">{{ number_format((float) $q->value, 2) }}</span>
+                <span>{{ __('Lines') }}</span><span class="text-right">{{ \AppModules\Crm\Support\Money::num((float) $q->sub_total, 2, $q->currency) }}</span>
+                @if ((float) $q->discount_amount > 0)<span>{{ __('Discount (:v1)', ['v1' => $pct($q->discount_pct)]) }}</span><span class="text-right">-{{ \AppModules\Crm\Support\Money::num((float) $q->discount_amount, 2, $q->currency) }}</span>@endif
+                <span>{{ __('Value before tax') }}</span><span class="text-right">{{ \AppModules\Crm\Support\Money::num((float) $q->value, 2, $q->currency) }}</span>
                 @if ($q->supply_type === 'intra')
-                    <span>CGST {{ $pct($q->tax_pct / 2) }}</span><span class="text-right">{{ number_format((float) $q->cgst, 2) }}</span>
-                    <span>SGST {{ $pct($q->tax_pct / 2) }}</span><span class="text-right">{{ number_format((float) $q->sgst, 2) }}</span>
+                    <span>CGST {{ $pct($q->tax_pct / 2) }}</span><span class="text-right">{{ \AppModules\Crm\Support\Money::num((float) $q->cgst, 2, $q->currency) }}</span>
+                    <span>SGST {{ $pct($q->tax_pct / 2) }}</span><span class="text-right">{{ \AppModules\Crm\Support\Money::num((float) $q->sgst, 2, $q->currency) }}</span>
                 @elseif ($q->supply_type === 'inter')
-                    <span>IGST {{ $pct($q->tax_pct) }}</span><span class="text-right">{{ number_format((float) $q->igst, 2) }}</span>
+                    <span>IGST {{ $pct($q->tax_pct) }}</span><span class="text-right">{{ \AppModules\Crm\Support\Money::num((float) $q->igst, 2, $q->currency) }}</span>
                 @else
                     <span>{{ __('GST (export under LUT)') }}</span><span class="text-right">0.00</span>
                 @endif
-                <span class="grand">{{ __('Total (:v1)', ['v1' => $q->currency]) }}</span><span class="grand text-right">{{ number_format((float) $q->total, 2) }}</span>
+                <span class="grand">{{ __('Total (:v1)', ['v1' => $q->currency]) }}</span><span class="grand text-right">{{ \AppModules\Crm\Support\Money::num((float) $q->total, 2, $q->currency) }}</span>
             </div>
         </div>
     </div>
@@ -113,7 +121,7 @@
         <ul class="crm-timeline">
             @foreach ($versions as $v)
                 <li><span class="crm-dot"></span>
-                    <div class="crm-when">{{ \Carbon\Carbon::parse($v->created_at)->timezone($tz)->translatedFormat('d M Y') }} · {{ __t(Quotes::label($v->status)) }} · {{ $v->currency }} {{ number_format((float) $v->total, 2) }}</div>
+                    <div class="crm-when">{{ \Carbon\Carbon::parse($v->created_at)->timezone($tz)->translatedFormat('d M Y') }} · {{ __t(Quotes::label($v->status)) }} · {{ $v->currency }} {{ \AppModules\Crm\Support\Money::num((float) $v->total, 2, $v->currency) }}</div>
                     <div class="crm-what">@if ((int) $v->id === (int) $q->id)<b>{{ $v->number }}</b>@else<a href="{{ route('crm.quotes.show', $v->id) }}" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $v->number }}</a>@endif
                         {{ $v->revision_reason ? ' · ' . $v->revision_reason : '' }}</div></li>
             @endforeach
@@ -123,7 +131,7 @@
     @include('crm::partials.files', ['files' => $files, 'canEdit' => $canAct, 'subjectType' => $subjectType, 'subjectId' => $subjectId, 'panelUrl' => $self])
     <div class="crm-section mt-3">{{ __('History') }}</div>
     @include('crm::partials.history', ['history' => $history, 'labels' => ['value' => 'Value', 'discount_pct' => 'Discount %', 'tax_pct' => 'GST %', 'total' => 'Total',
-        'margin_pct' => 'Margin %', 'validity_date' => 'Valid until', 'payment_terms' => 'Payment terms', 'status' => 'Status']])
+        'margin_pct' => 'Margin %', 'validity_date' => 'Valid until', 'payment_terms' => 'Payment terms', 'contract_deviation' => 'Contract terms other than our standard', 'status' => 'Status']])
 </div>
 <script>
     $(function () {
@@ -137,6 +145,7 @@
         $('#qt-reject').on('click', function () { ask({ title: {!! json_encode(__('Reject :v1', ['v1' => $q->number])) !!}, input: 'text', inputPlaceholder: {!! json_encode(__('Why? The preparer sees this.')) !!}, confirmButtonText: {!! json_encode(__('Reject')) !!},
             preConfirm: function (v) { if (!v || !v.trim()) { Swal.showValidationMessage('Give the reason'); return false; } return v; } },
             function (v) { opPost('{{ route('crm.quotes.decide', $q->id) }}', { decision: 'reject', comment: v }); }); });
+        $('#qt-send-open').on('click', function (e) { if ($(RIGHT_MODAL).hasClass('in')) { e.preventDefault(); crmReloadPanel(this.href); } });
         $('#qt-sent').on('click', function () { ask({ title: {!! json_encode(__('Sent to the client on')) !!}, input: 'date', inputValue: '{{ now($tz)->toDateString() }}', confirmButtonText: {!! json_encode(__('Mark as sent')) !!} },
             function (v) { opPost('{{ route('crm.quotes.sent', $q->id) }}', { date: v }); }); });
         $('.qt-outcome').on('click', function () { var o = $(this).data('v');

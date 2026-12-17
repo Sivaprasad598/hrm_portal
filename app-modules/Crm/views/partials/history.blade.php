@@ -3,10 +3,10 @@
     $fmt = company()->date_format . ' H:i';
     $events = ['file_added' => 'File added', 'file_removed' => 'File removed', 'approval_requested' => 'Approval asked', 'approval_given' => 'Approved',
         'approval_rejected' => 'Rejected', 'created' => 'Created'];
-    $users = \Illuminate\Support\Facades\DB::table('users')->whereIn('id', $history->whereIn('field', ['account_owner_id', 'owner_id'])->flatMap(fn ($h) => [$h->old_value, $h->new_value])->filter()->unique())->pluck('name', 'id');
+    $users = \Illuminate\Support\Facades\DB::table('users')->whereIn('id', $history->whereIn('field', ['account_owner_id', 'owner_id', 'relationship_owner_id'])->flatMap(fn ($h) => [$h->old_value, $h->new_value])->filter()->unique())->pluck('name', 'id');
     $show = function ($h, $value) use ($users) {
         if ($value === null || $value === '') { return '--'; }
-        return in_array($h->field, ['account_owner_id', 'owner_id'], true) ? ($users[$value] ?? '#' . $value) : $value;
+        return in_array($h->field, ['account_owner_id', 'owner_id', 'relationship_owner_id'], true) ? ($users[$value] ?? '#' . $value) : $value;
     };
 @endphp
 @if ($history->isEmpty())

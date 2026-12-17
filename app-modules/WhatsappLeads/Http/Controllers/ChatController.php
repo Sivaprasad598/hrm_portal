@@ -11,6 +11,7 @@ use AppModules\CrmEngage\Services\Engage;
 use AppModules\CrmLeads\Services\LeadAccess;
 use AppModules\WhatsappLeads\Services\AutoMessages;
 use AppModules\WhatsappLeads\Services\Chat;
+use AppModules\WhatsappLeads\Services\PortalMessages;
 use AppModules\WhatsappLeads\Services\WaConfig;
 use AppModules\WhatsappLeads\Services\WaSender;
 use Illuminate\Http\Request;
@@ -35,6 +36,7 @@ class ChatController extends CrmBaseController
         $this->record = $record;
         $this->who = $type === 'lead' ? $record->company_name : ($record->company_name ?: $record->name);
         $this->messages = $this->number === '' ? collect() : DB::table('whatsapp_chats as c')->leftJoin('users as u', 'u.id', '=', 'c.user_id')->where('c.company_id', $cid)->where('c.number', $this->number)
+            ->whereNotIn('c.subject_type', PortalMessages::PRIVATE)   // an employee's or candidate's messages are not for the sales team
             ->orderByDesc('c.id')->limit(60)->get(['c.*', 'u.name as by_name'])->reverse()->values();
         $this->ready = Chat::ready($cid);
         $this->canSend = $this->ready && $this->number !== '' && $handler->canEdit($record);
@@ -46,7 +48,7 @@ class ChatController extends CrmBaseController
         // ready texts for own words (the CRM's message templates), and the approved ones that work for this connection
         $this->texts = $this->open ? Engage::templates('whatsapp', $type === 'lead' ? $record->service_line : null)->map(fn ($t) => ['name' => $t->name, 'text' => Engage::fill($t->body, $context)])->values() : collect();
         $this->approved = DB::table('whatsapp_templates')->where('company_id', $cid)->where('is_active', 1)->orderBy('name')->get()
-            ->filter(fn ($t) => Chat::approved($t, $config) && !array_intersect(Chat::fields($t->body), array_keys(Chat::AUTO_FIELDS)))
+            ->filter(fn ($t) => Chat::approved($t, $config) && !array_intersect(Chat::fields($t->body), array_keys(Chat::AUTO_FIELDS + PortalMessages::FIELDS)))
             ->map(fn ($t) => ['id' => $t->id, 'name' => $t->name, 'text' => Engage::fill($t->body, $context)])->values();
         $this->backUrl = route('crm.contact', [$type, $id]);
 
@@ -104,7 +106,7 @@ class ChatController extends CrmBaseController
         $this->answer = ['on' => (string) CrmSettings::get('wa.answer.on', '0') === '1', 'text' => (string) CrmSettings::get('wa.answer.text', Chat::ANSWER)];
         $this->templates = DB::table('whatsapp_templates')->where('company_id', $cid)->orderBy('name')->get();
         $this->sources = Options::pairs('lead_source');
-        $this->last = DB::table('whatsapp_chats')->where('company_id', $cid)->orderByDesc('id')->limit(15)->get();
+        $this->last = DB::table('whatsapp_chats')->where('company_id', $cid)->whereNotIn('subject_type', PortalMessages::PRIVATE)->orderByDesc('id')->limit(15)->get();
 
         return $this->panel('whatsappleads::client-settings', __('Client messages'));
     }
@@ -151,7 +153,7 @@ class ChatController extends CrmBaseController
 
             if ($active) {
                 // a field this kind of message cannot fill would reach the client as {field}
-                $cannot = $template ? array_diff(array_intersect(Chat::fields($template->body), array_keys(Chat::AUTO_FIELDS)),
+                $cannot = $template ? array_diff(array_intersect(Chat::fields($template->body), array_keys(Chat::AUTO_FIELDS + PortalMessages::FIELDS)),
                     ['welcome' => [], 'meeting' => ['meeting_title', 'meeting_date', 'meeting_time'], 'quote' => ['quote_number']][$kind]) : [];
 
                 if (!$template || !Chat::approved($template, $config)) {
@@ -188,7 +190,7 @@ class ChatController extends CrmBaseController
     {
         $this->managersOnly();
         $this->t = $id ? $this->row($id) : (object) ['id' => null, 'name' => '', 'body' => '', 'meta_name' => '', 'meta_language' => 'en', 'twilio_sid' => '', 'is_active' => 1];
-        $this->fields = Engage::FIELDS + Chat::AUTO_FIELDS;
+        $this->fields = Engage::FIELDS + Chat::AUTO_FIELDS + PortalMessages::FIELDS;
 
         return $this->panel('whatsappleads::template', $id ? __('Edit template') : __('Add template'));
     }
@@ -210,7 +212,7 @@ class ChatController extends CrmBaseController
             $e['body'] = __('Keep the message under :n characters.', ['n' => 1024]);
         } elseif (str_contains($v['body'], '{{')) {
             $e['body'] = __('Write the fields by name, for example {first_name}, where WhatsApp has {{1}}.');
-        } elseif ($bad = array_diff(Chat::fields($v['body']), array_keys(Engage::FIELDS + Chat::AUTO_FIELDS))) {
+        } elseif ($bad = array_diff(Chat::fields($v['body']), array_keys(Engage::FIELDS + Chat::AUTO_FIELDS + PortalMessages::FIELDS))) {
             $e['body'] = __('Unknown field(s):') . ' {' . implode('}, {', $bad) . '}';
         }
         if ($v['meta_name'] && !preg_match('/^[a-z0-9_]{1,191}$/', $v['meta_name'])) {
@@ -241,6 +243,8 @@ class ChatController extends CrmBaseController
         $this->row($id);
         $auto = AutoMessages::settings();
         $used = array_filter(array_keys(AutoMessages::KINDS), fn ($k) => $auto[$k]['on'] && $auto[$k]['template'] === $id);
+        $portal = PortalMessages::settings();
+        $used = $used ?: array_filter(PortalMessages::kinds(), fn ($k) => $portal[$k]['ticked'] && $portal[$k]['template'] === $id);
 
         if ($used) {
             return Reply::error(__('An automatic message uses this template. Switch that message off first.'));

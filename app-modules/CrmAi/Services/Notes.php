@@ -136,7 +136,7 @@ class Notes
             return null;
         }
         $show = fn ($v) => $v === null || $v === '' ? '—' : ($list ? (Options::label($list, (string) $v) ?? $v)
-            : ($field === 'estimated_value' ? number_format((float) $v, 0) : (preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $v) ? \Carbon\Carbon::parse($v)->format(company()->date_format) : $v)));
+            : ($field === 'estimated_value' ? \AppModules\Crm\Support\Money::num((float) $v, 0) : (preg_match('/^\d{4}-\d{2}-\d{2}/', (string) $v) ? \Carbon\Carbon::parse($v)->format(company()->date_format) : $v)));
 
         return ['field' => $field, 'label' => $label, 'value' => $value, 'from' => $show($now), 'to' => $show($value)];
     }

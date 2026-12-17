@@ -36,7 +36,7 @@ class FormLinks
     {
     }
 
-    public function create(int $companyId, string $email, ?string $name, ?int $positionId, ?string $message, int $days, ?int $by): FormLink
+    public function create(int $companyId, string $email, ?string $name, ?int $positionId, ?string $message, int $days, ?int $by, ?string $mobile = null): FormLink
     {
         $email = strtolower(trim($email));
 
@@ -44,7 +44,7 @@ class FormLinks
         FormLink::withoutGlobalScopes()->where('company_id', $companyId)->where('email', $email)->where('job_position_id', $positionId)
             ->whereNull('submitted_at')->whereNull('cancelled_at')->where('expires_at', '>=', now())->update(['cancelled_at' => now()]);
 
-        $link = new FormLink(['email' => $email, 'name' => $name ?: null, 'job_position_id' => $positionId, 'message' => $message ?: null,
+        $link = new FormLink(['email' => $email, 'mobile' => $mobile ?: null, 'name' => $name ?: null, 'job_position_id' => $positionId, 'message' => $message ?: null,
             'valid_days' => $days, 'created_by' => $by]);
         $link->company_id = $companyId;
         $this->newToken($link);

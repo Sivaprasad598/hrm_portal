@@ -11,7 +11,7 @@
     $status = request('status', 'open');
     $filtering = request()->anyFilled(['type', 'owner', 'line', 'month', 'search']);
     $s = $summary;
-    $money = fn ($v) => class_exists(\AppModules\CrmEngage\Services\Dashboards::class) ? \AppModules\CrmEngage\Services\Dashboards::money((float) $v) : number_format((float) $v);
+    $money = fn ($v) => class_exists(\AppModules\CrmEngage\Services\Dashboards::class) ? \AppModules\CrmEngage\Services\Dashboards::money((float) $v) : \AppModules\Crm\Support\Money::num((float) $v);
 @endphp
 <div class="content-wrapper" data-swap-links>
     <form method="GET" action="{{ route('crm.tenders.index') }}" id="tn-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
@@ -71,7 +71,7 @@
         <a href="{{ route('crm.tenders.securities') }}" class="crm-chip"><i class="fa fa-rupee-sign"></i>{{ __('EMD & guarantees') }}</a>
         <a href="{{ route('crm.tenders.library') }}" class="crm-chip"><i class="fa fa-folder-open"></i>{{ __('Document library') }}</a>
         <a href="{{ route('crm.tenders.portals') }}" class="crm-chip"><i class="fa fa-globe"></i>{{ __('Portals') }}</a>
-        <a href="{{ route('crm.tenders.export') }}" class="crm-chip" download><i class="fa fa-file-excel"></i>{{ __('Export') }}</a>
+        @include('crm::partials.export-links', ['class' => 'crm-chip'])
     </div>
     <div class="crm-chips">
         <a href="{{ $q(['status' => 'open']) }}" class="crm-chip {{ $status === 'open' && !request('band') && !request('approval') ? 'is-active' : '' }}">{{ __('app.open') }} <b>{{ collect($counts)->only(Tenders::OPEN)->sum() }}</b></a>
@@ -99,8 +99,8 @@
                             <td class="text-nowrap">{{ $deadline->translatedFormat('d M Y, H:i') }}
                                 @if ($band !== 'done')<div><span class="tn-band" style="--c: {{ Tenders::BANDS[$band][1] }}">{{ $band === 'overdue' ? __('Overdue') : ($days === 0 ? __('Today') : $days . ' day' . ($days === 1 ? '' : 's')) }}</span></div>
                                 @elseif ($t->submitted_at)<div class="crm-muted">{{ __('Submitted :v1', ['v1' => \Carbon\Carbon::parse($t->submitted_at)->timezone($tz)->translatedFormat('d M')]) }}</div>@endif</td>
-                            <td class="text-right text-nowrap">{{ $t->estimated_value !== null ? $t->currency . ' ' . number_format((float) $t->estimated_value) : '--' }}
-                                <div class="crm-muted">{{ $t->emd_exempt ? __('EMD exempt') : ($t->emd_amount !== null ? __('EMD') . ' ' . number_format((float) $t->emd_amount) : '') }}</div></td>
+                            <td class="text-right text-nowrap">{{ $t->estimated_value !== null ? $t->currency . ' ' . \AppModules\Crm\Support\Money::num((float) $t->estimated_value, 0, $t->currency) : '--' }}
+                                <div class="crm-muted">{{ $t->emd_exempt ? __('EMD exempt') : ($t->emd_amount !== null ? __('EMD') . ' ' . \AppModules\Crm\Support\Money::num((float) $t->emd_amount) : '') }}</div></td>
                             <td>{{ $t->owner_name ?: '--' }}</td>
                             <td>{{ $t->next_action ?: '--' }}<div class="crm-muted">{{ $t->next_action_date ? \Carbon\Carbon::parse($t->next_action_date)->format(company()->date_format) : '' }}</div></td>
                         </tr>

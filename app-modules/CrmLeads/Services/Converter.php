@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
  * Convert a qualified lead (ARO-CRM-SRS-001 3.10): link an existing account or create one (a client, made the way
  * Clients -> Add makes it, without the welcome email), add the person as a contact of that account (and the decision
  * maker as a second contact when different), move the lead's activities onto the account's timeline, and close the
- * lead (read-only). The opportunity comes with phase 4: until then the lead is marked "opportunity pending".
+ * lead (read-only). Its opportunity is made at Discover, with the requirement answers, files and planned meetings.
  */
 class Converter
 {
@@ -20,7 +20,7 @@ class Converter
     {
         $e = [];
         $mode = ($in['account_mode'] ?? 'new') === 'existing' ? 'existing' : 'new';
-        $v = ['mode' => $mode, 'client_id' => null, 'client_code' => null, 'company_name' => null,
+        $v = ['mode' => $mode, 'client_id' => null, 'client_code' => null, 'company_name' => null, 'group_id' => null, 'new_group' => null,
             'add_decision_maker' => !empty($in['add_decision_maker'])];
 
         if ($lead->status !== 'qualified') {
@@ -41,6 +41,12 @@ class Converter
             $v['company_name'] = trim((string) ($in['company_name'] ?? '')) ?: $lead->company_name;
             $code = strtoupper(trim((string) ($in['client_code'] ?? '')));
             $v['client_code'] = $code;
+            $v['new_group'] = mb_substr(trim((string) ($in['new_group'] ?? '')), 0, 150) ?: null;
+            $v['group_id'] = $v['new_group'] ? null : ((int) ($in['group_id'] ?? 0) ?: null);
+
+            if ($v['group_id'] && !DB::table('crm_account_groups')->where('company_id', company()->id)->where('id', $v['group_id'])->exists()) {
+                $e['group_id'] = 'Choose a group from the list.';
+            }
 
             if (!preg_match('/^[A-Z0-9][A-Z0-9-]{1,11}$/', $code)) {
                 $e['client_code'] = 'Client Code: 2-12 capital letters, digits or "-" (e.g. IRONLINE).';
@@ -63,12 +69,17 @@ class Converter
             $lead = DB::table('crm_leads')->where('id', $lead->id)->lockForUpdate()->first();
             $clientId = $v['mode'] === 'existing' ? (int) $v['client_id'] : self::createAccount($lead, $v);
 
-            $contactId = self::contact($clientId, trim(($lead->salutation ? \AppModules\Crm\Support\Options::label('salutation', $lead->salutation) . ' ' : '')
+            $known = self::known($clientId, $lead->email, $lead->email2);
+            $contactId = $known ?: self::contact($clientId, trim(($lead->salutation ? \AppModules\Crm\Support\Options::label('salutation', $lead->salutation) . ' ' : '')
                 . Leads::name($lead)), $lead->email, $lead->mobile ?: $lead->phone, $lead->title, $lead->contact_role, $lead->preferred_contact);
+            $known ? self::fill($known, $lead) : DB::table('client_contacts')->where('id', $contactId)->update(['salutation' => $lead->salutation, 'first_name' => $lead->first_name, 'last_name' => $lead->last_name, 'email2' => $lead->email2,
+                'mobile' => $lead->mobile, 'lead_source' => $lead->source, 'email_opt_out' => (int) $lead->email_opt_out, 'owner_id' => $lead->owner_id]);
 
             if ($v['add_decision_maker'] && trim((string) $lead->decision_maker_name) !== ''
                 && mb_strtolower(trim($lead->decision_maker_name)) !== mb_strtolower(Leads::name($lead))) {
-                self::contact($clientId, $lead->decision_maker_name, null, null, $lead->decision_maker_title, 'economic_buyer_decision_maker', null);
+                $dm = (int) DB::table('client_contacts')->where('user_id', $clientId)->whereRaw('LOWER(contact_name) = ?', [mb_strtolower(trim($lead->decision_maker_name))])->value('id');
+                $dm ? self::role($dm, 'economic_buyer_decision_maker')
+                    : self::contact($clientId, $lead->decision_maker_name, null, null, $lead->decision_maker_title, 'economic_buyer_decision_maker', null);
             }
 
             // the lead's activities show on the account's timeline from now on
@@ -107,6 +118,7 @@ class Converter
             'client_code' => $v['client_code'], 'account_owner_id' => $lead->owner_id, 'industry' => $lead->industry,
             'default_currency' => $lead->currency ?: CrmSettings::get('default_currency', 'INR'), 'lifecycle_status' => 'prospect',
         ]);
+        self::group((int) $user->id, $v);
 
         $role = \App\Models\Role::where('name', 'client')->first(['id']);
         $user->attachRole($role->id);
@@ -120,11 +132,58 @@ class Converter
         return (int) $user->id;
     }
 
+    /** The account's parent group: one that is there, or a new one by its name. */
+    protected static function group(int $clientId, array $v): void
+    {
+        $id = $v['group_id'];
+
+        if ($v['new_group']) {
+            $id = DB::table('crm_account_groups')->where('company_id', company()->id)->where('name', $v['new_group'])->value('id')
+                ?: DB::table('crm_account_groups')->insertGetId(['company_id' => company()->id, 'name' => $v['new_group'], 'created_by' => user()->id, 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        if ($id) {
+            DB::table('client_details')->where('user_id', $clientId)->update(['crm_group_id' => $id]);
+        }
+    }
+
+    /** The person is already a contact of this account (same e-mail). */
+    protected static function known(int $clientId, ?string ...$emails): ?int
+    {
+        $emails = array_map('mb_strtolower', array_filter($emails));
+
+        return $emails ? ((int) DB::table('client_contacts')->where('user_id', $clientId)
+            ->where(fn ($q) => $q->whereIn(DB::raw('LOWER(email)'), $emails)->orWhereIn(DB::raw('LOWER(email2)'), $emails))->orderBy('id')->value('id') ?: null) : null;
+    }
+
+    /** What the lead knows and the contact does not; nothing already there is changed. */
+    protected static function fill(int $contactId, object $lead): void
+    {
+        $c = DB::table('client_contacts')->where('id', $contactId)->first();
+        $set = array_filter(['title' => $lead->title, 'email2' => $lead->email2 && mb_strtolower((string) $c->email) !== $lead->email2 ? $lead->email2 : null, 'phone' => $lead->phone, 'mobile' => $lead->mobile,
+            'preferred_contact' => $lead->preferred_contact, 'lead_source' => $lead->source], fn ($v, $k) => $v && !$c->{$k}, ARRAY_FILTER_USE_BOTH);
+
+        if ($set) {
+            DB::table('client_contacts')->where('id', $contactId)->update($set + ['updated_at' => now()]);
+        }
+
+        self::role($contactId, $lead->contact_role);
+    }
+
+    protected static function role(int $contactId, ?string $role): void
+    {
+        $roles = array_filter(explode(',', (string) DB::table('client_contacts')->where('id', $contactId)->value('contact_roles')));
+
+        if ($role && !in_array($role, $roles, true)) {
+            DB::table('client_contacts')->where('id', $contactId)->update(['contact_roles' => implode(',', array_merge($roles, [$role])), 'updated_at' => now()]);
+        }
+    }
+
     protected static function contact(int $clientId, string $name, ?string $email, ?string $phone, ?string $title, ?string $role, ?string $preferred): int
     {
         return (int) DB::table('client_contacts')->insertGetId([
             'user_id' => $clientId, 'contact_name' => mb_substr($name, 0, 191), 'email' => $email, 'phone' => $phone, 'title' => $title,
-            'contact_roles' => $role, 'preferred_contact' => $preferred, 'contact_status' => 'active',
+            'contact_roles' => $role, 'preferred_contact' => $preferred, 'contact_status' => 'active', 'last_name' => mb_substr($name, 0, 100), 'owner_id' => user()->id,
             'added_by' => user()->id, 'last_updated_by' => user()->id, 'company_id' => company()->id, 'created_at' => now(), 'updated_at' => now(),
         ]);
     }

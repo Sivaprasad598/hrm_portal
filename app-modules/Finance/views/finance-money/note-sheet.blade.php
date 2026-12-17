@@ -103,7 +103,7 @@
                     @else<tr><td>IGST</td><td class="n">{{ $money($note->igst) }}</td></tr>@endif
                 @endif
                 @if (abs((float) ($d['round_off'] ?? 0)) > 0.001)<tr><td>Round off</td><td class="n">{{ $money($d['round_off']) }}</td></tr>@endif
-                <tr class="grand"><td>{{ $credit ? 'Credit' : 'Debit' }} total</td><td class="n">₹ {{ $money($note->total) }}</td></tr>
+                <tr class="grand"><td>{{ $credit ? 'Credit' : 'Debit' }} total</td><td class="n">{{ $symbol }} {{ $money($note->total) }}</td></tr>
             </table>
         </td>
     </tr>

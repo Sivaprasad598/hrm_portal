@@ -30,6 +30,14 @@ class ModuleServiceProvider extends ServiceProvider
         Services\Subjects::register('account', Services\AccountSubject::class);
         Support\Options::register('meeting_purpose', 'Meeting purposes', 'Why a meeting is held (Introduction, Discovery ...).');
 
+        // a contact added or renamed in Clients (one name box) keeps its first and last name in step
+        \App\Models\ClientContact::saving(function ($c) {
+            if ($c->isDirty('contact_name') && !$c->isDirty('last_name') && \Illuminate\Support\Facades\Schema::hasColumn('client_contacts', 'last_name')) {
+                $c->forceFill(Services\Contacts::nameParts((string) $c->contact_name));
+                $c->owner_id = $c->owner_id ?: \Illuminate\Support\Facades\DB::table('client_details')->where('user_id', $c->user_id)->value('account_owner_id');
+            }
+        });
+
         // the "Sales" row in Settings -> Roles & Permissions (module "sales"), without touching the core language files
         foreach (array_unique([app()->getLocale(), 'eng', 'en']) as $locale) {
             // load the language files first: addLines alone marks the whole group as loaded and the files are then never read

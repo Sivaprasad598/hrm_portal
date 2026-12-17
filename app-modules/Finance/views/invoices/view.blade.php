@@ -5,7 +5,7 @@
      or cancelled (its number stays used). --}}
 @section('content')
 @php
-    $money = fn ($v) => '₹' . \AppModules\Finance\Services\GstInvoice::money($v);
+    $money = fn ($v) => \AppModules\Finance\Services\InvoiceKinds::money($v, $invoice);
     $overdue = in_array($invoice->status, ['unpaid', 'partial'], true) && $invoice->due_date < now()->toDateString();
     [$label, $tone] = match (true) {
         $invoice->status === 'draft' => ['Draft', 'grey'],
@@ -22,7 +22,9 @@
             <a href="{{ route('invoices.index') }}" class="f-13 text-dark-grey"><i class="fa fa-arrow-left mr-1"></i>{{ __('Invoices') }}</a>
             <h3>{{ $invoice->status === 'draft' ? __('Draft invoice') : $invoice->invoice_number }} <span class="iv-pill iv-pill--{{ $tone }}">{{ __t($label) }}</span></h3>
             <p>{{ $d['bill_to']['name'] ?? '—' }} · <b>{{ $money($invoice->total) }}</b> · {{ __('due :v1', ['v1' => \Carbon\Carbon::parse($invoice->due_date)->translatedFormat('d M Y')]) }}
-                @if ($projectName) · {{ $projectName }}@endif</p>
+                @if ($projectName) · {{ $projectName }}@endif
+                @if ($invoice->invoice_kind !== 'domestic') · {{ __t(\AppModules\Finance\Services\InvoiceKinds::KINDS[$invoice->invoice_kind] ?? '') }}@endif
+                @if ($invoice->currency_code !== 'INR') · {{ __(':v1 at :v2', ['v1' => \AppModules\Finance\Services\InvoiceKinds::money(\AppModules\Finance\Services\InvoiceKinds::inr($invoice->total, $invoice)), 'v2' => round((float) $invoice->exchange_rate, 4)]) }}@endif</p>
             @if ($invoice->status === 'canceled' && $invoice->cancel_reason)<p class="text-danger mb-0"><i class="fa fa-ban mr-1"></i>{{ __('Cancelled: :v1', ['v1' => $invoice->cancel_reason]) }}</p>@endif
         </div>
         <div class="iv-head-actions">
@@ -45,6 +47,7 @@
     <div class="iv-paper">
         <iframe src="{{ route('invoices.sheet', $invoice->id) }}" title="{{ __('Invoice') }}"></iframe>
     </div>
+    @include('finance-items.trail')
 </div>
 
 <style>

@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\DB;
  */
 class Meetings
 {
+    /** What the client answered on WhatsApp => label, badge colour */
+    public const CLIENT_REPLIES = ['confirmed' => ['Client is coming', 'active'], 'change' => ['Client asks for another time', 'prospect'], 'call' => ['Client asks for a call', 'prospect']];
+
     /** @return array{0: array, 1: array<string, string>} */
     public static function validate(array $in): array
     {
@@ -133,6 +136,33 @@ class Meetings
         });
 
         return [true, []];
+    }
+
+    /** Another time (and link / place): colleagues are told, they are reminded again, the client's old answer goes. @return array<string, string> errors */
+    public static function move(object $meeting, array $in): array
+    {
+        [$v, $e] = self::validate(['date' => $in['date'] ?? '', 'start' => $in['start'] ?? '', 'end' => $in['end'] ?? '', 'title' => $meeting->title, 'mode' => $meeting->mode,
+            'location' => $meeting->mode === 'offline' ? ($in['where'] ?? '') : $meeting->location, 'meeting_link' => $meeting->mode === 'online' ? ($in['where'] ?? '') : $meeting->meeting_link]);
+
+        if ($e) {
+            $where = $e['location'] ?? $e['meeting_link'] ?? null;
+
+            return array_diff_key($e, ['location' => 1, 'meeting_link' => 1]) + ($where ? ['where' => $where] : []);
+        }
+
+        $tz = company()->timezone;
+        $new = Carbon::parse($v['starts_at']);
+        $moved = !$new->equalTo(Carbon::parse($meeting->starts_at));
+        DB::table('crm_meetings')->where('id', $meeting->id)->update(['starts_at' => $v['starts_at'], 'ends_at' => $v['ends_at'], 'location' => $v['location'], 'meeting_link' => $v['meeting_link'], 'updated_at' => now()]
+            + ($moved ? ['reminder_sent_at' => null, 'client_reply' => null, 'client_replied_at' => null] : []));
+
+        if ($moved) {
+            $when = Carbon::parse($meeting->starts_at)->timezone($tz)->format('d-m-Y H:i') . ' → ' . $new->copy()->timezone($tz)->format('d-m-Y H:i');
+            Audit::event($meeting->subject_type, (int) $meeting->subject_id, 'meeting_moved', $meeting->title . ' · ' . $when);
+            Notices::send(array_diff(self::people($meeting), [(int) user()->id]), 'meeting_moved', 'New time: ' . $meeting->title, $when, route('crm.meetings.index'));
+        }
+
+        return [];
     }
 
     public static function cancel(object $meeting, string $reason): void

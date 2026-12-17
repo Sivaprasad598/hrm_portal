@@ -38,6 +38,7 @@ Route::middleware(['web', 'auth'])->prefix('account/crm')->name('crm.')->group(f
     Route::get('targets', [DashboardController::class, 'targets'])->name('targets');
     Route::post('targets', [DashboardController::class, 'saveTargets'])->name('targets.save');
     Route::post('targets/rates', [DashboardController::class, 'saveRates'])->name('targets.rates');
+    Route::post('targets/rates/today', [DashboardController::class, 'ratesToday'])->name('targets.rates.today');
 
     // Company 360, account groups
     Route::get('accounts/{client}/360', [AccountHubController::class, 'show'])->whereNumber('client')->name('accounts.360');

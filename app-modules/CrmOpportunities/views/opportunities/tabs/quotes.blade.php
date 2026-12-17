@@ -12,8 +12,8 @@
                     <td><a href="{{ route('crm.quotes.show', $q->id) }}" class="f-w-500" onclick="event.preventDefault(); crmReloadPanel(this.href)">{{ $q->number }}</a>
                         @if ($q->revision_reason)<div class="crm-muted">{{ \Illuminate\Support\Str::limit($q->revision_reason, 80) }}</div>@endif</td>
                     <td><span class="op-stage" style="--c: {{ Quotes::STATUSES[$q->status][1] }}">{{ __t(Quotes::label($q->status)) }}</span></td>
-                    <td class="text-right text-nowrap">{{ $q->currency }} {{ number_format((float) $q->value, 2) }}</td>
-                    <td class="text-right text-nowrap">{{ number_format((float) $q->total, 2) }}</td>
+                    <td class="text-right text-nowrap">{{ $q->currency }} {{ \AppModules\Crm\Support\Money::num((float) $q->value, 2, $q->currency) }}</td>
+                    <td class="text-right text-nowrap">{{ \AppModules\Crm\Support\Money::num((float) $q->total, 2, $q->currency) }}</td>
                     @if ($margins)<td class="text-right">{{ $q->margin_pct !== null ? rtrim(rtrim(number_format((float) $q->margin_pct, 2), '0'), '.') . '%' : '--' }}</td>@endif
                     <td class="text-nowrap">{{ $q->validity_date ? \Carbon\Carbon::parse($q->validity_date)->translatedFormat($fmt) : '--' }}</td>
                     <td>{{ $q->prepared_name }}</td>

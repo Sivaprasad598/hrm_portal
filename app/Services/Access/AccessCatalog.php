@@ -129,6 +129,8 @@ class AccessCatalog
         'crm-pipeline' => ['view_crm_opportunities' => 'See', 'add_crm_opportunities' => 'Add', 'edit_crm_opportunities' => 'Edit'],
         'crm-quotes' => ['view_crm_opportunities' => 'See', 'edit_crm_opportunities' => 'Edit quotes', 'view_crm_margins' => 'See cost & margin'],
         'crm-purchase-orders' => ['view_crm_purchase_orders' => 'See', 'add_crm_purchase_orders' => 'Add', 'edit_crm_purchase_orders' => 'Edit'],
+        'crm-contacts' => ['view_crm_accounts' => 'See', 'edit_crm_accounts' => 'Edit'],
+        'crm-delivery' => ['view_crm_projects' => 'See', 'edit_crm_projects' => 'Work on', 'approve_crm_change_orders' => 'Approve change orders'],
         'crm-meetings-index' => ['view_crm_accounts' => 'Accounts', 'view_crm_leads' => 'Leads'],
         'crm-settings-index' => ['manage_crm_settings' => 'Change (lists, numbering, approvals)'],
     ];

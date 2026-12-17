@@ -28,13 +28,14 @@ class ModuleServiceProvider extends ServiceProvider
         Subjects::register('empanelment', Services\EmpanelmentSubject::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Console\EngageAutomations::class, Console\DailyDigest::class]);
+            $this->commands([Console\EngageAutomations::class, Console\DailyDigest::class, Console\DailyRates::class]);
         }
 
         // where the server's scheduler runs: automations hourly (lifecycle once a day), the digest from 9:00
         $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule) {
             $schedule->command('crm:engage-automations')->hourly()->withoutOverlapping();
             $schedule->command('crm:daily-digest')->hourly()->withoutOverlapping();
+            $schedule->command('crm:daily-rates')->dailyAt('02:30')->withoutOverlapping();   // only where it is turned on
         });
 
         foreach (array_unique([app()->getLocale(), 'eng', 'en']) as $locale) {

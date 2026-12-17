@@ -3,7 +3,9 @@
 @include('finance-expenses.styles')
 @php
     use AppModules\Finance\Services\Receivables;
-    $money = fn ($v) => Receivables::money($v);
+    $money = fn ($v) => Receivables::money($v, $invoice);
+    $cur = \AppModules\Finance\Services\InvoiceKinds::symbol($invoice);
+    $foreign = $cur !== '₹';
 @endphp
 <div class="row">
     <div class="col-sm-12">
@@ -15,7 +17,7 @@
                         <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Invoice') }}<sup>*</sup></label>
                             <select id="fm-pick" class="form-control select-picker" data-live-search="true" data-size="10">
                                 <option value="">{{ __('Choose the invoice paid') }}</option>
-                                @foreach ($invoices as $i)<option value="{{ $i->id }}">{{ $i->invoice_number }} · {{ $i->client }} · {{ $money($i->due_amount) }} {{ __('owed') }}</option>@endforeach
+                                @foreach ($invoices as $i)<option value="{{ $i->id }}">{{ $i->invoice_number }} · {{ $i->client }} · {{ Receivables::money($i->due_amount, $i) }} {{ __('owed') }}</option>@endforeach
                             </select>
                             <span class="rc-help">{{ $invoices->count() ? __('Issued invoices with something still owed.') : __('No issued invoice has anything owed.') }}</span></div>
                     @else
@@ -33,33 +35,52 @@
                         @else
                             <div class="row">
                                 <div class="col-md-6">
-                                    <div class="form-group mb-1"><label data-label class="f-14 text-dark-grey">{{ __('Amount received (₹)') }}<sup>*</sup></label>
+                                    <div class="form-group mb-1"><label data-label class="f-14 text-dark-grey">{{ __('Amount received (:v1)', ['v1' => $cur]) }}<sup>*</sup></label>
                                         <input type="number" step="0.01" min="0" name="amount" id="fm_amount" class="form-control" placeholder="0.00"></div>
                                     <div class="fx-rates mb-3"><button type="button" id="fm-rest">{{ __('The rest of the bill') }}</button></div>
                                 </div>
                                 <div class="col-md-6">
-                                    <div class="form-group mb-1"><label data-label class="f-14 text-dark-grey">{{ __('TDS kept by the client (₹)') }}</label>
+                                    <div class="form-group mb-1"><label data-label class="f-14 text-dark-grey">{{ __('TDS kept by the client (:v1)', ['v1' => $cur]) }}</label>
                                         <input type="number" step="0.01" min="0" name="tds_amount" id="fm_tds" class="form-control" placeholder="{{ __('0 if none') }}"></div>
                                     <div class="fx-rates mb-3"><span class="fx-muted mr-1">{{ __('On the taxable :v1 at', ['v1' => $money($invoice->sub_total)]) }}</span>
                                         @foreach ([1, 2, 10] as $r)<button type="button" data-fm-tds="{{ $r }}">{{ $r }}%</button>@endforeach</div>
                                 </div>
+                                @if ($foreign)
+                                    <div class="col-md-6"><div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Rupees that reached the bank (₹)') }}<sup>*</sup></label>
+                                        <input type="number" step="0.01" min="0" name="inr_received" id="fm_inr" class="form-control" placeholder="0.00">
+                                        <span class="rc-help" id="fm-rate"></span></div></div>
+                                @endif
+                                <div class="col-md-6"><div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Bank charges / short payment (:v1)', ['v1' => $cur]) }}</label>
+                                    <input type="number" step="0.01" min="0" name="bank_charges" id="fm_charges" class="form-control" placeholder="{{ __('0 if none') }}"></div></div>
                                 <div class="col-md-6">
                                     <div class="form-group"><label data-label class="f-14 text-dark-grey">{{ __('Received on') }}<sup>*</sup></label>
                                         <input type="date" name="paid_on" class="form-control" value="{{ now()->toDateString() }}" min="{{ $invoice->issue_date }}" max="{{ now()->toDateString() }}"></div>
                                 </div>
                                 <div class="col-md-6">
                                     <x-forms.select fieldId="fm_mode" :fieldLabel="__('How')" fieldName="mode" :fieldRequired="true">
-                                        @foreach (Receivables::MODES as $k => $l)<option value="{{ $k }}">{{ __t($l) }}</option>@endforeach
+                                        @foreach (Receivables::MODES as $k => $l)<option value="{{ $k }}" @selected($foreign && $k === 'swift')>{{ __t($l) }}</option>@endforeach
                                     </x-forms.select>
                                 </div>
                                 <div class="col-md-12">
-                                    <x-forms.text fieldId="fm_ref" :fieldLabel="__('Reference')" fieldName="reference" :fieldPlaceholder="__('UTR / cheque no. / UPI ref')" />
+                                    <x-forms.text fieldId="fm_ref" :fieldLabel="__('UTR / transaction ID')" fieldName="reference" :fieldRequired="true" :fieldPlaceholder="__('UTR / cheque no. / UPI ref / cash voucher no.')" />
+                                    <span class="rc-help d-block mt-n3 mb-3">{{ __('Each one can be used once.') }}</span>
                                 </div>
                                 <div class="col-md-12">
                                     <x-forms.textarea fieldId="fm_rem" :fieldLabel="__('Notes')" fieldName="remarks" :fieldPlaceholder="__('Anything to remember (printed on the receipt)')" />
                                 </div>
                             </div>
+                            @if ($split)
+                                <div class="fx-box mt-0 mb-3">
+                                    <h6>{{ __('Over the projects on this invoice') }}</h6>
+                                    @foreach ($split as $sp)
+                                        <div class="d-flex justify-content-between align-items-center mb-2" style="gap:10px"><span>{{ $sp['name'] }}</span>
+                                            <input type="number" step="0.01" min="0" class="form-control" style="max-width:150px" name="allocation[{{ $sp['id'] }}]" data-fm-part="{{ $sp['part'] }}" disabled></div>
+                                    @endforeach
+                                    <label class="f-13 mb-0"><input type="checkbox" name="split_by_hand" value="1" id="fm-hand"> {{ __('Split it by hand (otherwise it follows the lines)') }}</label>
+                                </div>
+                            @endif
                             <div class="fx-muted" id="fm-left"></div>
+                            <label class="f-13 mt-2" id="fm-over" style="display:none"><input type="checkbox" name="over_paid" value="1"> {{ __('The client paid more than is owed: record it, the extra is owed back') }}</label>
                         @endif
                     @endif
                 </div>
@@ -76,13 +97,24 @@
 <script>
     $(function () {
         var due = {{ $invoice ? max(0, $balance['due']) : 0 }}, taxable = {{ $invoice ? (float) $invoice->sub_total : 0 }};
+        var cur = @json($cur), t = {!! json_encode(['left' => __('Left owed after this: :v1'), 'over' => __('That is :v1 more than is owed.'), 'done' => __('This settles the invoice.'), 'rate' => __('Exchange rate: 1 :v1 = ₹:v2')]) !!};
+        function num(id) { return parseFloat($(id).val()) || 0; }
+        function show(v) { return cur + v.toLocaleString(cur === '₹' ? 'en-IN' : 'en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
         function left() {
-            var a = parseFloat($('#fm_amount').val()) || 0, t = parseFloat($('#fm_tds').val()) || 0, l = Math.round((due - a - t) * 100) / 100;
-            $('#fm-left').text(a || t ? (l > 0 ? 'Left owed after this: ₹' + l.toLocaleString('en-IN', {minimumFractionDigits: 2}) : (l < 0 ? 'That is more than is owed.' : 'This settles the invoice.')) : '');
+            var paid = num('#fm_amount') + num('#fm_tds') + num('#fm_charges'), l = Math.round((due - paid) * 100) / 100;
+            $('#fm-left').text(paid ? (l > 0 ? t.left.replace(':v1', show(l)) : (l < 0 ? t.over.replace(':v1', show(-l)) : t.done)) : '');
+            $('#fm-over').toggle(l < 0).find('input').prop('checked', function (i, on) { return l < 0 && on; });
+            $('#fm-rate').text(num('#fm_amount') && num('#fm_inr') ? t.rate.replace(':v1', cur).replace(':v2', (num('#fm_inr') / num('#fm_amount')).toFixed(4)) : '');
+            if (!$('#fm-hand').is(':checked')) {
+                var $p = $('[data-fm-part]'), rest = Math.round(paid * 100) / 100;
+                $p.each(function (i) { var v = i === $p.length - 1 ? rest : Math.round(paid * $(this).data('fm-part') * 100) / 100; rest = Math.round((rest - v) * 100) / 100; $(this).val(paid ? v.toFixed(2) : ''); });
+            }
         }
+        $('#fm_inr, #fm_charges').on('input', left);
+        $('#fm-hand').on('change', function () { $('[data-fm-part]').prop('disabled', !this.checked); left(); });
         $('#fm_amount, #fm_tds').on('input', left);
         $('[data-fm-tds]').on('click', function () { $('#fm_tds').val((taxable * $(this).data('fm-tds') / 100).toFixed(2)); left(); });
-        $('#fm-rest').on('click', function () { $('#fm_amount').val(Math.max(0, due - (parseFloat($('#fm_tds').val()) || 0)).toFixed(2)); left(); });
+        $('#fm-rest').on('click', function () { $('#fm_amount').val(Math.max(0, due - num('#fm_tds') - num('#fm_charges')).toFixed(2)); left(); });
         $('#fm-pick').on('change', function () {
             if (!this.value) { return; }
             $.easyAjax({ url: @json(route('finance.payments.create')) + '?invoice=' + this.value, type: 'GET', blockUI: true,

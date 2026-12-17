@@ -14,8 +14,7 @@
     @if ($problems)
         <div class="crm-warn mb-3">{{ implode(' ', $problems) }}</div>
     @else
-        <p class="crm-muted">Converting makes (or links) the account and adds {{ \AppModules\CrmLeads\Services\Leads::name($l) }} as its contact. The lead then closes and stays read-only.
-            The opportunity at Discover is created once Opportunities (phase 4) is switched on; the lead is marked for it.</p>
+        <p class="crm-muted">{{ __('Converting makes (or links) the account, adds :v1 as its contact and starts the opportunity at Discover with the requirement answers, files and planned meetings. The lead then closes and stays read-only.', ['v1' => \AppModules\CrmLeads\Services\Leads::name($l)]) }}</p>
 
         <form id="ld-convert-form" class="crm-form" onsubmit="event.preventDefault(); ldConvert()">
             @csrf
@@ -44,13 +43,24 @@
                         <label for="c-code">{{ __('Client Code') }} <sup>*</sup></label>
                         <input type="text" name="client_code" id="c-code" class="form-control text-uppercase" value="{{ $suggestedCode }}" maxlength="12">
                     </div>
+                    <div class="col-md-6 form-group">
+                        <label for="c-group">{{ __('Parent group') }}</label>
+                        <select name="group_id" id="c-group" class="form-control select-picker" data-live-search="true" data-size="8" data-dropup-auto="false">
+                            <option value="">--</option>
+                            @foreach ($groups as $gid => $g)<option value="{{ $gid }}">{{ $g }}</option>@endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <label for="c-newgroup">{{ __('or a new group') }}</label>
+                        <input type="text" name="new_group" id="c-newgroup" class="form-control" maxlength="150">
+                    </div>
                 </div>
                 <p class="crm-muted">{{ __('The account gets the lead\'s address, website and currency, and :v1 as its owner. No login or email is sent to the client.', ['v1' => $l->owner_name ?: 'the lead owner']) }}</p>
             </div>
 
             @if ($l->decision_maker_name && mb_strtolower(trim($l->decision_maker_name)) !== mb_strtolower(\AppModules\CrmLeads\Services\Leads::name($l)))
                 <label class="d-flex align-items-center mb-3" style="gap: 8px"><input type="checkbox" name="add_decision_maker" value="1" checked>
-                    Also add the decision maker, {{ $l->decision_maker_name }}, as a contact</label>
+                    {{ __('Also add the decision maker, :v1, as a contact', ['v1' => $l->decision_maker_name]) }}</label>
             @endif
 
             <div class="crm-actions"><button type="submit" class="btn btn-primary rounded f-14" id="ld-convert-go"><i class="fa fa-exchange-alt mr-1"></i>{{ __('Convert') }}</button></div>

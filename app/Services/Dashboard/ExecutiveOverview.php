@@ -392,28 +392,28 @@ class ExecutiveOverview
         $issued = DB::table('invoices')->where('invoices.company_id', $this->company)->whereNotIn('invoices.status', ['draft', 'canceled'])
             ->where('invoices.issue_date', '>=', $fyStart->toDateString());
         $open = DB::table('invoices')->where('company_id', $this->company)->whereIn('status', ['unpaid', 'partial']);
-        $owed = 'coalesce(nullif(due_amount, 0), total)';
+        $owed = 'coalesce(nullif(due_amount, 0), total) * COALESCE(NULLIF(exchange_rate, 0), 1)';   // in rupees
 
         $ageing = ['Not due' => 0, '1–30 days' => 0, '31–60 days' => 0, '61–90 days' => 0, '90+ days' => 0];
-        foreach ((clone $open)->get(['due_date', 'total', 'due_amount']) as $inv) {
+        foreach ((clone $open)->get(['due_date', 'total', 'due_amount', 'exchange_rate']) as $inv) {
             $late = $inv->due_date ? (int) Carbon::parse($inv->due_date)->diffInDays($this->today, false) : 0;
             $key = $late <= 0 ? 'Not due' : ($late <= 30 ? '1–30 days' : ($late <= 60 ? '31–60 days' : ($late <= 90 ? '61–90 days' : '90+ days')));
-            $ageing[$key] += (float) ($inv->due_amount > 0 ? $inv->due_amount : $inv->total);
+            $ageing[$key] += (float) ($inv->due_amount > 0 ? $inv->due_amount : $inv->total) * ((float) $inv->exchange_rate ?: 1);
         }
 
         $months = collect(range(0, 11))->map(fn ($i) => $fyStart->copy()->addMonths($i))->filter(fn ($m) => $m->lte($this->today));
-        $byMonth = (clone $issued)->selectRaw("DATE_FORMAT(issue_date, '%Y-%m') as ym, sum(total) as t")->groupBy('ym')->pluck('t', 'ym');
+        $byMonth = (clone $issued)->selectRaw("DATE_FORMAT(issue_date, '%Y-%m') as ym, sum(total * COALESCE(NULLIF(exchange_rate, 0), 1)) as t")->groupBy('ym')->pluck('t', 'ym');
 
         $clients = (clone $issued)->leftJoin('client_details as c', 'c.user_id', '=', 'invoices.client_id')->leftJoin('users as u', 'u.id', '=', 'invoices.client_id')
-            ->selectRaw("COALESCE(NULLIF(c.company_name, ''), u.name, 'Unknown') as client_name, sum(invoices.total) as total, count(*) as n")
+            ->selectRaw("COALESCE(NULLIF(c.company_name, ''), u.name, 'Unknown') as client_name, sum(invoices.total * COALESCE(NULLIF(invoices.exchange_rate, 0), 1)) as total, count(*) as n")
             ->groupBy('client_name')->orderByDesc('total')->limit(5)->get();
 
         return [
             'fy' => $fyStart->format('Y') . '–' . $fyStart->copy()->addYear()->format('y'),
             'count' => (clone $issued)->count(),
-            'invoiced' => (float) (clone $issued)->sum('total'),
-            'gst' => (float) (clone $issued)->sum(DB::raw('coalesce(cgst, 0) + coalesce(sgst, 0) + coalesce(igst, 0)')),
-            'collected' => (float) (clone $issued)->where('status', 'paid')->sum('total'),
+            'invoiced' => (float) (clone $issued)->sum(DB::raw('total * COALESCE(NULLIF(exchange_rate, 0), 1)')),
+            'gst' => (float) (clone $issued)->sum(DB::raw('(coalesce(cgst, 0) + coalesce(sgst, 0) + coalesce(igst, 0)) * COALESCE(NULLIF(exchange_rate, 0), 1)')),
+            'collected' => (float) (clone $issued)->where('status', 'paid')->sum(DB::raw('total * COALESCE(NULLIF(exchange_rate, 0), 1)')),
             'outstanding' => (float) (clone $open)->sum(DB::raw($owed)),
             'overdue' => (float) (clone $open)->where('due_date', '<', $this->today->toDateString())->sum(DB::raw($owed)),
             'overdueCount' => (clone $open)->where('due_date', '<', $this->today->toDateString())->count(),

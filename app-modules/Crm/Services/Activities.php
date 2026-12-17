@@ -75,6 +75,11 @@ class Activities
     {
         $values['contact_ids'] = $values['contact_ids'] ? json_encode($values['contact_ids']) : null;
 
+        // an account review held: the next one in 90 days
+        if ($clientId && ($values['type'] ?? '') === 'account_review') {
+            DB::table('client_details')->where('user_id', $clientId)->update(['next_review_date' => now(company()->timezone)->addDays(Accounts::REVIEW_DAYS)->toDateString(), 'updated_at' => now()]);
+        }
+
         return (int) DB::table('crm_activities')->insertGetId($values + [
             'company_id' => company()->id, 'subject_type' => $subjectType, 'subject_id' => $subjectId, 'client_id' => $clientId,
             'created_by' => user()?->id, 'created_at' => now(), 'updated_at' => now(),

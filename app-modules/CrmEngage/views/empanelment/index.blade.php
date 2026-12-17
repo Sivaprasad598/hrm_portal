@@ -47,6 +47,8 @@
             <a href="{{ $q(['status' => $key]) }}" class="crm-chip {{ $status === $key ? 'is-active' : '' }}"><span class="ld-dot" style="background: {{ $colour }}"></span>{{ __t($label) }} <b>{{ $counts[$key] ?? 0 }}</b></a>
         @endforeach
         <a href="{{ $q(['status' => 'all']) }}" class="crm-chip {{ $status === 'all' ? 'is-active' : '' }}">{{ __('All') }} <b>{{ array_sum($counts) }}</b></a>
+        <span class="ml-auto"></span>
+        @include('crm::partials.export-links', ['class' => 'crm-chip'])
     </div>
     <div class="crm-chips">
         <a href="{{ $q(['status' => 'open', 'due' => 'overdue']) }}" class="crm-chip {{ request('due') ? 'is-active' : '' }}"><i class="fa fa-exclamation-triangle text-danger"></i>{{ __('Follow-up overdue') }} <b>{{ $overdue }}</b></a>

@@ -43,12 +43,12 @@ class BoardTrends
         $ym = fn (string $col) => "DATE_FORMAT($col, '%Y-%m')";
 
         $invoiced = DB::table('invoices')->where('company_id', $company)->whereNotIn('status', ['draft', 'canceled'])
-            ->whereBetween('issue_date', [$from, $to])->selectRaw($ym('issue_date') . ' as ym, sum(total) as v')->groupBy('ym')->pluck('v', 'ym');
+            ->whereBetween('issue_date', [$from, $to])->selectRaw($ym('issue_date') . ' as ym, sum(total * COALESCE(NULLIF(exchange_rate, 0), 1)) as v')->groupBy('ym')->pluck('v', 'ym');
 
         $collected = collect();
         if (Schema::hasTable('payments')) {
             $collected = DB::table('payments')->where('company_id', $company)->where('status', 'complete')
-                ->whereBetween('paid_on', [$from . ' 00:00:00', $to . ' 23:59:59'])->selectRaw($ym('paid_on') . ' as ym, sum(amount) as v')->groupBy('ym')->pluck('v', 'ym');
+                ->whereBetween('paid_on', [$from . ' 00:00:00', $to . ' 23:59:59'])->selectRaw($ym('paid_on') . ' as ym, sum(amount * COALESCE(NULLIF(exchange_rate, 0), 1)) as v')->groupBy('ym')->pluck('v', 'ym');
         }
 
         $leads = collect();

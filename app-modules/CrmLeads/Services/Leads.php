@@ -53,6 +53,12 @@ class Leads
         return trim(($lead->first_name ? $lead->first_name . ' ' : '') . $lead->last_name);
     }
 
+    /** Who decides: the name given, or the contact when their role is the decision maker. */
+    public static function decisionMaker(object $lead): string
+    {
+        return trim((string) ($lead->decision_maker_name ?? '')) ?: (($lead->contact_role ?? '') === 'economic_buyer_decision_maker' ? self::name($lead) : '');
+    }
+
     public static function lines(): array
     {
         return Options::pairs('service_line') + ['multiple' => 'Multiple'];
@@ -113,6 +119,9 @@ class Leads
         if (!$v['company_name']) { $e['company_name'] = 'Company name is required.'; }
         if (!$v['last_name']) { $e['last_name'] = 'Last name is required.'; }
         if (!$v['email'] && !$v['phone'] && !$v['mobile']) { $e['email'] = 'Give an email or a phone number.'; }
+
+        // the form sends it (imports, web enquiries and business cards may not know it)
+        if (array_key_exists('country_id', $in) && !$v['country_id']) { $e['country_id'] = 'Choose the country.'; }
 
         foreach (['email', 'email2'] as $k) {
             if ($v[$k] && !filter_var($v[$k], FILTER_VALIDATE_EMAIL)) { $e[$k] = 'Not a valid email address.'; }
@@ -254,7 +263,7 @@ class Leads
                 if (!trim((string) $lead->trigger)) { $missing[] = 'trigger / buying signal'; }
                 if ($lead->estimated_value === null) { $missing[] = 'estimated value'; }
                 if (!$lead->budget_status) { $missing[] = 'budget status'; }
-                if (!trim((string) $lead->decision_maker_name)) { $missing[] = 'decision maker'; }
+                if (!self::decisionMaker($lead)) { $missing[] = 'decision maker'; }
                 if (!$lead->expected_timeline && !$lead->expected_decision_date) { $missing[] = 'timeline'; }
 
                 if ($missing) {

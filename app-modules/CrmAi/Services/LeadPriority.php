@@ -99,9 +99,9 @@ class LeadPriority
             // the money
             $value = (float) ($l->estimated_value ?? 0);
             if ($value >= 5000000) {
-                $add(12, 'Big value (:value).', ['value' => number_format($value)]);
+                $add(12, 'Big value (:value).', ['value' => \AppModules\Crm\Support\Money::num($value)]);
             } elseif ($value >= 1000000) {
-                $add(8, 'Good value (:value).', ['value' => number_format($value)]);
+                $add(8, 'Good value (:value).', ['value' => \AppModules\Crm\Support\Money::num($value)]);
             }
             if (($l->budget_status ?? null) === 'confirmed') {
                 $add(6, 'Budget confirmed.');

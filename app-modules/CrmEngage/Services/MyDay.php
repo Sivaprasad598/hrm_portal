@@ -57,6 +57,11 @@ class MyDay
                 ->whereColumn('b.happened_at', '>', 'a.happened_at'))
             ->orderBy('a.next_action_date')->get(['a.id', 'a.client_id', 'a.next_action', 'a.next_action_date', 'cd.company_name', 'cd.client_code']);
 
+        // account reviews due on my accounts
+        $accountFollowUps = DB::table('client_details')->where('company_id', company()->id)->where('account_owner_id', $userId)->where('next_review_date', '<=', $today)
+            ->whereNotIn('user_id', $accountFollowUps->pluck('client_id')->all() ?: [0])->orderBy('next_review_date')->get(['user_id as client_id', 'next_review_date as next_action_date', 'company_name', 'client_code'])
+            ->each(fn ($r) => $r->next_action = __('Account review'))->concat($accountFollowUps)->values();
+
         $vendor = DB::getSchemaBuilder()->hasTable('crm_empanelments')
             ? DB::table('crm_empanelments as e')->join('client_details as cd', 'cd.user_id', '=', 'e.client_id')
                 ->where('e.company_id', company()->id)->whereNull('e.deleted_at')->where('e.bd_owner_id', $userId)

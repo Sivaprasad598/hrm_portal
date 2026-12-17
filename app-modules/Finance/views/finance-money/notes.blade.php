@@ -51,9 +51,9 @@
                             <td><b>{{ $n->client }}</b></td>
                             <td><a href="{{ route('invoices.show', $n->invoice_id) }}">{{ $n->invoice_number }}</a></td>
                             <td>{{ __t(Receivables::REASONS[$n->type][$n->reason] ?? $n->reason) }}</td>
-                            <td class="text-right">{{ $money($n->sub_total) }}</td>
-                            <td class="text-right">{{ $money($n->cgst + $n->sgst + $n->igst) }}<small>{{ $n->supply_type === 'inter' ? 'IGST' : __('CGST+SGST') }}</small></td>
-                            <td class="text-right"><b>{{ $money($n->total) }}</b></td>
+                            <td class="text-right">{{ Receivables::money($n->sub_total, $n) }}</td>
+                            <td class="text-right">{{ Receivables::money($n->cgst + $n->sgst + $n->igst, $n) }}<small>{{ $n->supply_type === 'inter' ? 'IGST' : __('CGST+SGST') }}</small></td>
+                            <td class="text-right"><b>{{ Receivables::money($n->total, $n) }}</b></td>
                             <td class="text-right text-nowrap"><a href="{{ route('finance.notes.download', $n->id) }}" class="iv-icon" title="PDF"><i class="fa fa-file-pdf"></i></a>
                                 <a href="{{ route('finance.notes.show', $n->id) }}" class="iv-icon" title="{{ __('Open') }}"><i class="fa fa-chevron-right"></i></a></td>
                         </tr>

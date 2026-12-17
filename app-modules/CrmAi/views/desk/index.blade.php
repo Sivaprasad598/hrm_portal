@@ -9,7 +9,7 @@
     $fmt = company()->date_format;
     $d = fn ($v) => $v ? \Carbon\Carbon::parse($v)->translatedFormat($fmt) : '';
     $url = fn ($extra = []) => route('crm-ai.desk', array_filter(['tab' => $tab, 'owner' => $owner ?: null] + $extra));
-    $money = fn ($v, $c = 'INR') => trim($c . ' ' . number_format((float) $v));
+    $money = fn ($v, $c = 'INR') => trim($c . ' ' . \AppModules\Crm\Support\Money::num((float) $v, 0, $c));
 @endphp
 {{-- Sales -> AI desk (CRM AI phases 2 and 3): next steps to accept, deals at risk, enquiry e-mails, the monthly review. --}}
 <div class="content-wrapper" data-swap-links>
@@ -207,7 +207,7 @@
                                     'pos_value' => 'Purchase order value', 'tenders_submitted' => 'Tenders submitted', 'tenders_won' => 'Tenders won', 'activities' => 'Activities logged',
                                     'meetings' => 'Meetings and visits', 'pipeline_value' => 'Open pipeline (now)', 'overdue_now' => 'Follow-ups overdue (now)'] as $k => $label)
                                     @continue(!array_key_exists($k, $n))
-                                    <tr><td>{{ __($label) }}</td><td class="text-right"><b>{{ $n[$k] === null ? '--' : number_format((float) $n[$k]) }}</b></td><td class="text-right crm-muted">{{ ($p[$k] ?? null) === null ? '--' : number_format((float) $p[$k]) }}</td></tr>
+                                    <tr><td>{{ __($label) }}</td><td class="text-right"><b>{{ $n[$k] === null ? '--' : \AppModules\Crm\Support\Money::num((float) $n[$k]) }}</b></td><td class="text-right crm-muted">{{ ($p[$k] ?? null) === null ? '--' : \AppModules\Crm\Support\Money::num((float) $p[$k]) }}</td></tr>
                                 @endforeach
                             </tbody>
                         </table>
