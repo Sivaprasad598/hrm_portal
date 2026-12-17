@@ -38,6 +38,14 @@ Route::middleware(['web', 'auth'])->prefix('account/crm')->name('crm.')->group(f
     Route::post('settings/lines', [SettingsController::class, 'saveLines'])->name('settings.lines');
     Route::post('settings/numbering', [SettingsController::class, 'saveNumbering'])->name('settings.numbering');
     Route::post('settings/approvals', [SettingsController::class, 'saveApprovals'])->name('settings.approvals');
+    Route::post('settings/zoho', [\AppModules\Crm\Http\Controllers\ConnectionsController::class, 'saveZoho'])->name('settings.zoho');
+    Route::post('settings/zoho/run', [\AppModules\Crm\Http\Controllers\ConnectionsController::class, 'runZoho'])->middleware('throttle:6,1')->name('settings.zoho.run');
+    Route::post('settings/check/{what}', [\AppModules\Crm\Http\Controllers\ConnectionsController::class, 'check'])->where('what', 'zoho|books|projects|calendar')->middleware('throttle:10,1')->name('settings.check');
+    Route::post('settings/zoho/projects', [\AppModules\Crm\Http\Controllers\ConnectionsController::class, 'runProjects'])->middleware('throttle:6,1')->name('settings.zoho.projects');
+    Route::post('settings/books', [\AppModules\Crm\Http\Controllers\ConnectionsController::class, 'saveBooks'])->name('settings.books');
+    Route::post('settings/books/sync', [\AppModules\Crm\Http\Controllers\ConnectionsController::class, 'syncBooks'])->middleware('throttle:6,1')->name('settings.books.sync');
+    Route::post('settings/erp', [\AppModules\Crm\Http\Controllers\ConnectionsController::class, 'saveErp'])->name('settings.erp');
+    Route::post('settings/erp/keys', [\AppModules\Crm\Http\Controllers\ConnectionsController::class, 'erpKeys'])->name('settings.erp.keys');
 });
 
 // Meetings on CRM records (and Sales -> Meetings)
@@ -47,4 +55,10 @@ Route::middleware(['web', 'auth'])->prefix('account/crm/meetings')->name('crm.me
     Route::post('{meeting}/complete', [\AppModules\Crm\Http\Controllers\MeetingController::class, 'complete'])->whereNumber('meeting')->name('complete');
     Route::post('{meeting}/move', [\AppModules\Crm\Http\Controllers\MeetingController::class, 'move'])->whereNumber('meeting')->name('move');
     Route::post('{meeting}/cancel', [\AppModules\Crm\Http\Controllers\MeetingController::class, 'cancel'])->whereNumber('meeting')->name('cancel');
+});
+
+// what the ERP sends in (ErpLink, 2026-12-17): bearer token, JSON
+Route::prefix('api/erp/v1')->middleware(['api', 'throttle:60,1'])->group(function () {
+    Route::post('payments', [\AppModules\Crm\Http\Controllers\Api\ErpController::class, 'payment']);
+    Route::post('costs', [\AppModules\Crm\Http\Controllers\Api\ErpController::class, 'cost']);
 });

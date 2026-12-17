@@ -64,7 +64,9 @@
                         <a href="{{ $link }}" class="openRightModal f-w-500 text-dark">{{ $title }}</a>
                         <span class="crm-muted f-12">{{ $isLead ? __('Lead') : __('Deal') }}@if ($isManager) · {{ $s->owner_name ?: '--' }}@endif</span>
                         @if ($s->mode === 'ai')<span class="cai-mode">{{ __('AI') }}</span>@endif
-                        <a href="javascript:;" class="crm-muted f-12 ml-auto cai-dismiss" title="{{ __('Remove from the list') }}"><i class="fa fa-times"></i></a>
+                        @php $msgTo = $isLead ? ['lead', $s->subject_id] : ($s->opp_client ? ['account', $s->opp_client] : null); @endphp
+                        @if ($msgTo && Route::has('crm.contact'))<a href="{{ route('crm.contact', $msgTo) }}" class="openRightModal f-12 ml-auto"><i class="fab fa-whatsapp mr-1"></i>{{ __('Write a message') }}</a>@endif
+                        <a href="javascript:;" class="crm-muted f-12 {{ $msgTo ? '' : 'ml-auto' }} cai-dismiss" title="{{ __('Remove from the list') }}"><i class="fa fa-times"></i></a>
                     </div>
                     @if ($s->kind === 'risk')
                         <ul class="mb-0 mt-1 pl-3 f-13 text-danger">@foreach (array_filter(explode('; ', (string) $s->reason)) as $r)<li>{{ $r }}</li>@endforeach</ul>
@@ -175,6 +177,9 @@
                 </table>
             </div>
 
+        @elseif ($tab === 'alike')
+            @include('crmai::desk.alike')
+
         @else
             @php $rv = $review; $n = $rv->data['now'] ?? []; $p = $rv->data['prev'] ?? []; @endphp
             <form method="GET" action="{{ route('crm-ai.desk') }}" class="d-flex flex-wrap align-items-center mb-3" style="gap: 8px" onchange="PageSwap.submit(this)">
@@ -217,6 +222,7 @@
                     @if (!empty($n['by_person']))<h5>{{ __('Activity by person') }}</h5><ul>@foreach ($n['by_person'] as $x)<li>{{ $x['name'] }}: {{ $x['activities'] }}</li>@endforeach</ul>@endif
                 </div>
             @endif
+            @include('crmai::desk.winloss')
         @endif
         </div>
     </div>

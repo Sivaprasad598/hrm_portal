@@ -86,7 +86,7 @@
                 <label for="f-country_id">{{ __('Country') }} <sup>*</sup></label>
                 <select name="country_id" id="f-country_id" class="form-control select-picker" data-live-search="true" data-size="8" data-dropup-auto="false">
                     <option value="">--</option>
-                    @foreach ($countries as $c)<option value="{{ $c->id }}" @selected((int) $val('country_id') === (int) $c->id)>{{ ucwords(strtolower($c->name)) }}</option>@endforeach
+                    @foreach ($countries as $c)<option value="{{ $c->id }}" data-iso="{{ $c->iso ?? '' }}" @selected((int) $val('country_id') === (int) $c->id)>{{ ucwords(strtolower($c->name)) }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-4 form-group"><label for="f-state">{{ __('State') }}</label><input type="text" name="state" id="f-state" class="form-control" maxlength="120" value="{{ $val('state') }}"></div>
@@ -95,6 +95,7 @@
             <div class="col-md-4 form-group"><label for="f-postcode">{{ __('Postcode') }}</label><input type="text" name="postcode" id="f-postcode" class="form-control" maxlength="20" value="{{ $val('postcode') }}"></div>
             <div class="col-md-4 col-6 form-group"><label for="f-latitude">{{ __('Latitude') }}</label><input type="number" step="0.0000001" name="latitude" id="f-latitude" class="form-control" value="{{ $val('latitude') }}"></div>
             <div class="col-md-4 col-6 form-group"><label for="f-longitude">{{ __('Longitude') }}</label><input type="number" step="0.0000001" name="longitude" id="f-longitude" class="form-control" value="{{ $val('longitude') }}"></div>
+            @include('crm::partials.places', ['places' => ['street' => 'f-street', 'city' => 'f-city', 'state' => 'f-state', 'postcode' => 'f-postcode', 'country' => 'f-country_id', 'lat' => 'f-latitude', 'lng' => 'f-longitude']])
         </div>
 
         <div class="crm-section">{{ __('Interest') }}</div>

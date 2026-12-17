@@ -29,6 +29,7 @@
         <div class="cai-row">
             <input type="file" class="cai-file" accept="image/*,.pdf,.txt,.eml,.vcf,.csv">
             <span class="crm-muted f-12">{{ $caiText[2] }}</span>
+            @include('crmai::sample', ['sample' => $kind])
             <button type="button" class="btn btn-sm cai-btn ml-auto cai-go"><i class="fa fa-magic mr-1"></i>{{ __('Fill the form') }}</button>
         </div>
         <div class="cai-done" style="display: none"></div>

@@ -14,6 +14,7 @@
         <textarea class="form-control cai-text" rows="4" placeholder="{{ __('Paste the eligibility / pre-qualification and scope from the tender (optional)') }}"></textarea>
         <div class="cai-row">
             <input type="file" class="cai-file" accept=".pdf,.txt" @disabled($caiWhy)>
+            @include('crmai::sample', ['sample' => 'tender'])
             <span class="crm-muted f-12">{{ __('or the tender PDF (needs AI)') }}</span>
         </div>
     </div>

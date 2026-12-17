@@ -102,7 +102,9 @@ class WebEnquiryController extends Controller
         }
 
         $parts = preg_split('/\s+/', $in['name'], 2);
-        $owner = (int) (Options::find('service_line', $in['line'])->meta['owner_id'] ?? 0) ?: (int) CrmSettings::get('webform.owner_id', 0, $companyId)
+        $countryId = $in['country'] ? (int) DB::table('countries')->where('nicename', $in['country'])->orWhere('name', strtoupper($in['country']))->value('id') : null;
+        $owner = (int) \AppModules\CrmLeads\Services\Assignment::inTurn((string) $in['line'], $countryId ?: null)
+            ?: (int) (Options::find('service_line', $in['line'])->meta['owner_id'] ?? 0) ?: (int) CrmSettings::get('webform.owner_id', 0, $companyId)
             ?: (Notices::roleHolders('bd_master', $companyId)[0] ?? Notices::roleHolders('admin', $companyId)[0] ?? null);
         $v = [
             'first_name' => count($parts) > 1 ? $parts[0] : null, 'last_name' => count($parts) > 1 ? $parts[1] : $parts[0],

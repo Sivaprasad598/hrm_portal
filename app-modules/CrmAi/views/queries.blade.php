@@ -13,6 +13,7 @@
         <textarea class="form-control cai-text" rows="3" placeholder="{{ __('Paste the scope, eligibility and terms from the tender (AI reads them for unclear points)...') }}"></textarea>
         <div class="cai-row">
             <input type="file" class="cai-file" accept=".pdf,.txt">
+            @include('crmai::sample', ['sample' => 'tender'])
             <span class="crm-muted f-12">{{ __('or the tender PDF (needs AI)') }}</span>
             <button type="button" class="btn btn-sm cai-btn ml-auto cai-go"><i class="fa fa-magic mr-1"></i>{{ __('Suggest') }}</button>
         </div>

@@ -19,4 +19,17 @@ Route::middleware(['web', 'auth'])->prefix('account')->group(function () {
     Route::get('invoices/{invoice}/download', [InvoiceController::class, 'download'])->whereNumber('invoice')->name('invoices.download');
     Route::post('invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->whereNumber('invoice')->name('invoices.cancel');
     Route::delete('invoices/{invoice}', [InvoiceController::class, 'destroy'])->whereNumber('invoice')->name('invoices.destroy');
+
+    // the GST e-invoice portal (2026-12-17)
+    Route::get('finance/e-invoice-portal', [\AppModules\Finance\Http\Controllers\IrpController::class, 'settingsForm'])->name('finance.irp.settings');
+    Route::post('finance/e-invoice-portal', [\AppModules\Finance\Http\Controllers\IrpController::class, 'saveSettings'])->name('finance.irp.settings.save');
+    Route::post('finance/e-invoice-portal/test', [\AppModules\Finance\Http\Controllers\IrpController::class, 'test'])->middleware('throttle:6,1')->name('finance.irp.test');
+    Route::post('invoices/{invoice}/irp', [\AppModules\Finance\Http\Controllers\IrpController::class, 'generate'])->whereNumber('invoice')->middleware('throttle:20,1')->name('finance.irp.generate');
+    Route::post('invoices/{invoice}/irp/cancel', [\AppModules\Finance\Http\Controllers\IrpController::class, 'cancel'])->whereNumber('invoice')->middleware('throttle:20,1')->name('finance.irp.cancel');
+
+    // billing companies of the group (2026-12-17)
+    Route::get('finance/billing-companies/create', [\AppModules\Finance\Http\Controllers\BillingEntityController::class, 'create'])->name('finance.billing-entities.create');
+    Route::post('finance/billing-companies', [\AppModules\Finance\Http\Controllers\BillingEntityController::class, 'store'])->name('finance.billing-entities.store');
+    Route::get('finance/billing-companies/{id}/edit', [\AppModules\Finance\Http\Controllers\BillingEntityController::class, 'edit'])->whereNumber('id')->name('finance.billing-entities.edit');
+    Route::put('finance/billing-companies/{id}', [\AppModules\Finance\Http\Controllers\BillingEntityController::class, 'update'])->whereNumber('id')->name('finance.billing-entities.update');
 });

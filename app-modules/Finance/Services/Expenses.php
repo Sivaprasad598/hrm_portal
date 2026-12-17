@@ -30,7 +30,7 @@ class Expenses
     public const ROTATIONS = ['monthly' => 'Every month', 'quarterly' => 'Every 3 months', 'half-yearly' => 'Every 6 months', 'annually' => 'Every year',
         'weekly' => 'Every week', 'bi-weekly' => 'Every 2 weeks'];
 
-    public const COST_TYPES = ['direct' => 'Direct - charged to the project it is entered against', 'shared' => 'Shared - an overhead spread over the projects'];
+    public const COST_TYPES = ['direct' => 'For one project', 'shared' => 'Company overhead (shared by all projects)'];
 
     public const EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'doc', 'docx', 'xls', 'xlsx'];
 

@@ -33,6 +33,30 @@
                                 <option value="">{{ __('Choose') }}</option>
                                 @foreach ($categories as $c)<option value="{{ $c->id }}" @selected((string) $e->category_id === (string) $c->id)>{{ __t($c->category_name) }}{{ $c->cost_type === 'shared' ? ' (' . __('overhead') . ')' : '' }}</option>@endforeach
                             </x-forms.select>
+                            @if (\AppModules\Finance\Services\Expenses::canPay())
+                                <a href="javascript:;" class="f-13" id="fx-cat-new-open" style="margin-top: -8px; display: inline-block"><i class="fa fa-plus mr-1"></i>{{ __('New category') }}</a>
+                                <div id="fx-cat-new" class="d-flex flex-wrap align-items-center mt-2 mb-3" style="gap: 8px; display: none !important">
+                                    <input type="text" id="fx-cat-name" class="form-control form-control-sm" style="max-width: 220px" maxlength="191" placeholder="{{ __('Category name') }}">
+                                    <select id="fx-cat-type" class="form-control form-control-sm" style="max-width: 260px">@foreach (\AppModules\Finance\Services\Expenses::COST_TYPES as $k => $v)<option value="{{ $k }}">{{ __($v) }}</option>@endforeach</select>
+                                    <button type="button" class="btn btn-primary btn-sm" id="fx-cat-add">{{ __('Add') }}</button>
+                                </div>
+                                <script>
+                                    $(function () {
+                                        $('#fx-cat-new-open').on('click', function () { $('#fx-cat-new').attr('style', 'gap: 8px'); $('#fx-cat-name').trigger('focus'); $(this).hide(); });
+                                        $('#fx-cat-add').on('click', function () {
+                                            $.easyAjax({ url: @json(route('finance.expenses.categories.save')), type: 'POST', blockUI: true,
+                                                data: { _token: '{{ csrf_token() }}', name: $('#fx-cat-name').val(), cost_type: $('#fx-cat-type').val(), inline: 1 },
+                                                success: function (r) {
+                                                    if (r.status !== 'success' || !r.id) { return; }
+                                                    var label = r.name + (r.shared ? ' (' + @json(__('overhead')) + ')' : '');
+                                                    $('#fx_cat').append($('<option>').val(r.id).text(label)).val(String(r.id));
+                                                    if ($('#fx_cat').data('selectpicker')) { $('#fx_cat').selectpicker('refresh'); }
+                                                    $('#fx-cat-new').attr('style', 'gap: 8px; display: none !important'); $('#fx-cat-name').val(''); $('#fx-cat-new-open').show();
+                                                } });
+                                        });
+                                    });
+                                </script>
+                            @endif
                         </div>
                         <div class="col-md-6">
                             <x-forms.select fieldId="fx_project" :fieldLabel="__('Project (if for one)')" fieldName="project_id" search="true">

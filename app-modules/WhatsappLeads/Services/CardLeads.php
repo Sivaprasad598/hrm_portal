@@ -300,8 +300,10 @@ class CardLeads
             $first = null;
         }
 
-        $line = $config->row->service_line && Options::valid('service_line', $config->row->service_line)
-            ? $config->row->service_line : (array_key_first(Options::pairs('service_line')) ?? '');
+        // the line the AI read from the card (2026-12-17), else the one set for WhatsApp leads, else the first
+        $byCard = !empty($card['service_line']) && Options::valid('service_line', $card['service_line']);
+        $line = $byCard ? $card['service_line'] : ($config->row->service_line && Options::valid('service_line', $config->row->service_line)
+            ? $config->row->service_line : (array_key_first(Options::pairs('service_line')) ?? ''));
 
         $country = $card['country'] ? DB::table('countries')->where('nicename', $card['country'])->orWhere('name', strtoupper($card['country']))->orWhere('iso', strtoupper($card['country']))->value('id') : null;
 
@@ -309,14 +311,15 @@ class CardLeads
             'first_name' => $first, 'last_name' => $last ?: 'Not on card', 'title' => $card['title'],
             'email' => $card['email'], 'phone' => $card['phone'] ? mb_substr($card['phone'], 0, 30) : null, 'mobile' => $card['mobile'] ? mb_substr($card['mobile'], 0, 30) : null,
             'company_name' => $card['company_name'] ?: 'Not on card', 'website' => $card['website'],
-            'street' => $card['street'], 'city' => $card['city'], 'state' => $card['state'], 'postcode' => $card['postcode'], 'country_id' => $country,
+            'street' => $card['street'], 'city' => $card['city'], 'state' => $card['state'], 'postcode' => $card['postcode'],
             'service_line' => $line,
+        ] + ($country ? ['country_id' => $country] : []) + [   // no country on the card: the lead is still made (the form asks for it)
             'source' => Options::valid('lead_source', 'whatsapp_card') ? 'whatsapp_card' : (Options::valid('lead_source', 'other') ? 'other' : (Options::of('lead_source')->first()->value ?? null)),
             'owner_id' => $employee->id,
             'next_action' => 'Call the contact from the business card',
             'next_action_date' => class_exists(\AppModules\CrmEngage\Services\MyDay::class) ? \AppModules\CrmEngage\Services\MyDay::nextWorkingDay()
                 : now(company()->timezone)->addWeekday()->toDateString(),
-            'description' => 'Business card sent on WhatsApp by ' . $employee->name . ' (' . $msg->from_number . ').' . ($msg->body ? "\n" . $msg->body : ''),
+            'description' => 'Business card sent on WhatsApp by ' . $employee->name . ' (' . $msg->from_number . ').' . ($byCard ? ' Service line chosen by AI from the card: check it.' : '') . ($msg->body ? "\n" . $msg->body : ''),
         ];
     }
 

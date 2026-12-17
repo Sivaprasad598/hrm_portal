@@ -49,7 +49,7 @@
 @push('scripts')
 <script>
     (function () {
-        var form = $('#iv-form'), banks = @js(['inr' => (string) $settings->bank, 'foreign' => (string) $settings->bank_foreign]);
+        var form = $('#iv-form'), banks = window.ivBanks = @js(['inr' => (string) $settings->bank, 'foreign' => (string) $settings->bank_foreign]);
         var t = @js(['lut' => __('Export: no GST, under the LUT'), 'igst' => __('Export: IGST on every line'), 'sez' => __('SEZ: always IGST; choose 0% on the lines when it goes under the LUT')]);
         var fmt = @js(company()->moment_date_format ?: 'DD-MM-YYYY'), was = null;
         function kind() { return $('#iv_kind').val(); }

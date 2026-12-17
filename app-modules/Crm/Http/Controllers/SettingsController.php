@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 /** Sales -> CRM Settings: general values, the lists, service lines, numbering and approvers. */
 class SettingsController extends CrmBaseController
 {
-    public const TABS = ['general' => 'General', 'lists' => 'Lists', 'lines' => 'Service lines', 'numbering' => 'Numbering', 'approvals' => 'Approvals'];
+    public const TABS = ['general' => 'General', 'lists' => 'Lists', 'lines' => 'Service lines', 'numbering' => 'Numbering', 'approvals' => 'Approvals', 'connections' => 'Connections'];
 
     /** Lists whose stored value is typed in (a code), not made from the label. */
     public const CODED = [
@@ -87,6 +87,9 @@ class SettingsController extends CrmBaseController
             'deal_stale_days' => (int) $request->deal_stale_days,
             'file_max_mb' => (int) $request->file_max_mb,
             'reminders.email' => $request->input('reminders_email') ? '1' : '0',
+            'cal.push' => $request->input('cal_push') ? '1' : '0',
+            'cal.pull' => $request->input('cal_pull') ? '1' : '0',
+            'cal.provider' => $request->input('cal_provider') === 'google' ? 'google' : 'microsoft',
         ];
 
         if (!Options::valid('currency', $in['default_currency'])) {
@@ -101,6 +104,17 @@ class SettingsController extends CrmBaseController
 
         [$limits, $problems] = Limits::read($request);
         $errors += $problems;
+
+        // Google service account key (pasted JSON): kept encrypted, replaced only when a new one is pasted
+        $gkey = trim((string) $request->input('cal_google_key'));
+        if ($gkey !== '') {
+            $k = json_decode($gkey, true);
+            if (empty($k['client_email']) || empty($k['private_key']) || !openssl_pkey_get_private($k['private_key'])) {
+                $errors['cal_google_key'] = 'Paste the whole service account key file (JSON with client_email and private_key).';
+            } else {
+                $limits['cal.google_key'] = \Illuminate\Support\Facades\Crypt::encryptString($gkey);
+            }
+        }
 
         if ($errors) {
             return $this->fieldErrors($errors);
@@ -223,6 +237,7 @@ class SettingsController extends CrmBaseController
         }
 
         Options::forget();
+        CrmAccess::forgetLines();
 
         return Reply::success('Service lines saved.');
     }
@@ -349,6 +364,10 @@ class SettingsController extends CrmBaseController
         $types = array_values(array_map('intval', array_filter((array) ($row['project_types'] ?? []))));
         $owner = (int) ($row['owner_id'] ?? 0) ?: null;
         $reviewer = (int) ($row['reviewer_id'] ?? 0) ?: null;
+        $staffIds = $this->staff()->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $managers = array_values(array_intersect(array_map('intval', (array) ($row['managers'] ?? [])), $staffIds));
+        $rr = array_values(array_intersect(array_map('intval', (array) ($row['round_robin'] ?? [])), $staffIds));
+        $rrAbroad = array_values(array_intersect(array_map('intval', (array) ($row['round_robin_abroad'] ?? [])), $staffIds));
         $sac = trim((string) ($row['sac'] ?? ''));
 
         if ($sac !== '' && !preg_match('/^\d{4,8}$/', $sac)) {
@@ -357,7 +376,7 @@ class SettingsController extends CrmBaseController
 
         return [[
             'label' => mb_substr($label, 0, 191),
-            'meta' => json_encode(['prefix' => $prefix, 'project_types' => $types, 'owner_id' => $owner, 'reviewer_id' => $reviewer, 'sac' => $sac ?: null]),
+            'meta' => json_encode(['prefix' => $prefix, 'project_types' => $types, 'owner_id' => $owner, 'reviewer_id' => $reviewer, 'sac' => $sac ?: null, 'managers' => $managers, 'round_robin' => $rr, 'round_robin_abroad' => $rrAbroad]),
             'is_active' => !empty($row['active']) ? 1 : 0,
             'sort_order' => (int) ($row['sort'] ?? 0),
         ], $errors];

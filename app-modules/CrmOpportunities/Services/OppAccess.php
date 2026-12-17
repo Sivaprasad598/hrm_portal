@@ -36,11 +36,19 @@ class OppAccess
 
     public static function canView(object $o): bool
     {
+        if (!\AppModules\Crm\Services\CrmAccess::lineOk($o->service_line ?? null)) {
+            return \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::canView($o));
+        }
+
         return self::view() === 'all' || (self::view() === 'owned' && CrmAccess::inTeam($o->owner_id, $o->followup_owner_id, $o->created_by)) || self::isReviewer($o) || self::isApprover();
     }
 
     public static function canEdit(object $o): bool
     {
+        if (!\AppModules\Crm\Services\CrmAccess::lineOk($o->service_line ?? null)) {
+            return \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::canEdit($o));
+        }
+
         return self::edit() === 'all' || (self::edit() === 'owned' && self::isMine($o));
     }
 
@@ -87,7 +95,13 @@ class OppAccess
     public static function scope($query)
     {
         if (self::view() === 'all') {
-            return $query;
+            $lines = \AppModules\Crm\Services\CrmAccess::lines();
+            if ($lines === null || self::view() !== 'all') {
+                return $query;
+            }
+
+            // a manager of some service lines: those lines, and the rest as wide as their team
+            return $query->where(fn ($q) => $q->whereIn('o.service_line', $lines)->orWhere(fn ($w) => \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::scope($w))));
         }
 
         $me = (int) user()->id;

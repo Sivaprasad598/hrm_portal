@@ -24,5 +24,6 @@ class ModuleServiceProvider extends ServiceProvider
         View::addNamespace('language', __DIR__ . '/views');
         // the messages a save answers with, in the user's language
         $this->app['router']->pushMiddlewareToGroup('web', Http\Middleware\TranslateReplies::class);
+        $this->app['router']->pushMiddlewareToGroup('web', Http\Middleware\TranslateHrPages::class);   // HR pages: text translated as sent (2026-12-17)
     }
 }

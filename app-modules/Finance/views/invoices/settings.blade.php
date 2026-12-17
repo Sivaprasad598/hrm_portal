@@ -53,6 +53,27 @@
                     </div>
                     <p class="rc-help mb-0">{{ __('Company name, address and contact details come from the letterhead (Letter Settings), so letters and invoices match.') }}</p>
                 </div>
+                @if (\AppModules\Finance\Services\BillingEntities::ready())
+                    <div class="px-20 pb-3">
+                        <h5 class="f-15 mb-2">{{ __('Other billing companies') }}</h5>
+                        <p class="f-13 text-dark-grey mb-2">{{ __('Companies of the group that also raise invoices, each with its own GSTIN, number series, bank and signatory. An account can name its billing company; the invoice form offers them.') }}</p>
+                        @foreach (\AppModules\Finance\Services\BillingEntities::all(false) as $be)
+                            <div class="d-flex align-items-center f-13 mb-1" style="gap: 8px"><b>{{ $be->name }}</b><span class="text-lightest">{{ $be->prefix }} · {{ $be->gstin ?: __('GSTIN not set') }}{{ $be->active ? '' : ' · ' . __('Off') }}</span>
+                                <a href="{{ route('finance.billing-entities.edit', $be->id) }}" class="openRightModal ml-auto">{{ __('Edit') }}</a></div>
+                        @endforeach
+                        <a href="{{ route('finance.billing-entities.create') }}" class="openRightModal f-13"><i class="fa fa-plus mr-1"></i>{{ __('Add a billing company') }}</a>
+                    </div>
+                @endif
+                @if (\Illuminate\Support\Facades\Schema::hasTable('finance_irp_settings'))
+                    <div class="px-20 pb-3">
+                        <h5 class="f-15 mb-2">{{ __('E-invoice portal (IRN)') }}</h5>
+                        @foreach (collect([null])->merge(\AppModules\Finance\Services\BillingEntities::all()) as $be)
+                            @php $irp = \AppModules\Finance\Services\Irp::settings($be->id ?? null); @endphp
+                            <div class="d-flex align-items-center f-13 mb-1" style="gap: 8px">{{ $be->name ?? $s->company }} <span class="text-lightest">{{ $irp && $irp->enabled ? __('On') : __('Off') }}</span>
+                                <a href="{{ route('finance.irp.settings', ['entity' => $be->id ?? null]) }}" class="openRightModal ml-auto">{{ $irp ? __('Edit') : __('Set up') }}</a></div>
+                        @endforeach
+                    </div>
+                @endif
                 <x-form-actions>
                     <x-forms.button-primary id="save-iv-settings" class="mr-3" icon="check">@lang('app.save')</x-forms.button-primary>
                     <x-forms.button-cancel id="cancel-iv-settings" class="border-0">@lang('app.cancel')</x-forms.button-cancel>

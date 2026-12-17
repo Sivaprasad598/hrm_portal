@@ -193,7 +193,7 @@ class LeadController extends CrmBaseController
         $this->belowThreshold = $to === 'qualified' && (int) $row->fit_score < CrmSettings::int('fit_threshold', 60);
         $this->threshold = CrmSettings::int('fit_threshold', 60);
         $this->owners = $this->staff();
-        $this->suggested = $to === 'qualified' ? \AppModules\CrmLeads\Services\Assignment::salesOwner($row) : null;
+        $this->suggested = $to === 'qualified' ? \AppModules\CrmLeads\Services\Assignment::salesOwner($row, false) : null;
 
         return $this->panel('crmleads::leads.move', __('Move :v1 to :v2', ['v1' => $row->number, 'v2' => __t(Leads::STATUSES[$to][0])]));
     }
@@ -387,7 +387,7 @@ class LeadController extends CrmBaseController
     {
         $this->owners = $this->staff();
         $this->questions = Questionnaire::all();
-        $this->countries = DB::table('countries')->orderBy('name')->get(['id', 'name']);
+        $this->countries = DB::table('countries')->orderBy('name')->get(['id', 'name', 'iso']);
         $this->accounts = DB::table('client_details')->where('company_id', company()->id)->orderBy('company_name')->get(['user_id', 'company_name', 'client_code']);
         $this->isManager = LeadAccess::isManager();
 

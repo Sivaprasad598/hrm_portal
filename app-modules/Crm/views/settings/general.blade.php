@@ -37,6 +37,32 @@
         </div>
     </div>
     @php use AppModules\Crm\Support\Limits; @endphp
+    <div class="crm-section">{{ __('Calendar sync') }}</div>
+    <div class="row">
+        <div class="col-md-4 form-group">
+            <label for="cal_provider">{{ __('Calendars of') }}</label>
+            <select name="cal_provider" id="cal_provider" class="form-control" onchange="$('#cal-google').toggle(this.value === 'google')">
+                <option value="microsoft" @selected(($settings['cal.provider'] ?? 'microsoft') !== 'google')>Microsoft 365 (Outlook)</option>
+                <option value="google" @selected(($settings['cal.provider'] ?? '') === 'google')>Google Workspace</option>
+            </select>
+        </div>
+        <div class="col-md-8 form-group" id="cal-google" @if (($settings['cal.provider'] ?? '') !== 'google') style="display: none" @endif>
+            <label for="cal_google_key">{{ __('Google service account key (JSON)') }}</label>
+            <textarea name="cal_google_key" id="cal_google_key" rows="2" class="form-control f-12" style="font-family: monospace" placeholder="{{ !empty($settings['cal.google_key']) ? __('Saved — paste to replace') : '{ \"type\": \"service_account\", ... }' }}"></textarea>
+            <span class="crm-help">{{ __('Your Google Workspace admin makes a service account, allows it domain-wide for the scope https://www.googleapis.com/auth/calendar, and gives its key file.') }}</span>
+        </div>
+        <div class="col-md-6 form-group">
+            <label class="d-flex align-items-center" style="gap: 8px"><input type="checkbox" name="cal_push" value="1" style="width: 18px; height: 18px; flex-shrink: 0" @checked(($settings['cal.push'] ?? '0') === '1')> {{ __('Put CRM meetings on the staff\'s calendars') }}</label>
+            <span class="crm-help">{{ __('The organiser and the staff invited; moved and removed with the meeting. Clients get no invitation from it.') }}</span>
+        </div>
+        <div class="col-md-6 form-group">
+            <label class="d-flex align-items-center" style="gap: 8px"><input type="checkbox" name="cal_pull" value="1" style="width: 18px; height: 18px; flex-shrink: 0" @checked(($settings['cal.pull'] ?? '0') === '1')> {{ __('Log calendar meetings with clients and leads as activities') }}</label>
+            <span class="crm-help">{{ __('Meetings of the sales staff with someone from a client or a lead, once they are over.') }}</span>
+        </div>
+        <div class="col-12 mb-2"><button type="button" class="btn btn-secondary btn-sm" id="crm-cal-check"><i class="fa fa-plug mr-1"></i>{{ __('Check my calendar (read only)') }}</button>
+            <script>$(function () { $('#crm-cal-check').on('click', function () { $.easyAjax({ url: @json(route('crm.settings.check', 'calendar')), type: 'POST', blockUI: true, data: { _token: '{{ csrf_token() }}' }, success: function (r) { if (r.status === 'success') { Swal.fire({ icon: 'success', text: r.message }); } } }); }); });</script></div>
+        <div class="col-12"><span class="crm-help d-block mb-3">{{ __('Microsoft 365: uses the app of CRM Settings → AI helpers, which also needs the Calendars.ReadWrite permission. Runs every 5 minutes on the server.') }}@if (!empty($settings['cal.last_error'])) <span class="text-danger">{{ __('Last problem:') }} {{ $settings['cal.last_error'] }}</span>@endif</span></div>
+    </div>
     <div class="crm-section">{{ __('Probability of each stage (%)') }}</div>
     <div class="row">
         @foreach (Limits::STAGES as $key => [$label, $min, $max, $default])

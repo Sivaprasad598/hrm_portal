@@ -132,6 +132,17 @@
                         </select>
                         <span class="crm-help">{{ __('Copied to quotes, POs and invoices.') }}</span>
                     </div>
+                    @php $entities = class_exists(\AppModules\Finance\Services\BillingEntities::class) ? \AppModules\Finance\Services\BillingEntities::all() : collect(); @endphp
+                    @if ($entities->count())
+                        <div class="col-md-6 form-group">
+                            <label for="billing_entity_id">{{ __('Billing company (ours)') }}</label>
+                            <select name="billing_entity_id" id="billing_entity_id" class="form-control select-picker" data-dropup-auto="false">
+                                <option value="">{{ \AppModules\Finance\Services\GstInvoice::settings()->company }}</option>
+                                @foreach ($entities as $be)<option value="{{ $be->id }}" @selected((int) ($account->billing_entity_id ?? 0) === (int) $be->id)>{{ $be->name }}</option>@endforeach
+                            </select>
+                            <span class="crm-help">{{ __('Which of our companies invoices this client.') }}</span>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="crm-section">GST</div>

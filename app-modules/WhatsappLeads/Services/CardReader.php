@@ -17,7 +17,7 @@ use RuntimeException;
  */
 class CardReader extends AiClient
 {
-    public const FIELDS = ['first_name', 'last_name', 'title', 'company_name', 'email', 'phone', 'mobile', 'website', 'street', 'city', 'state', 'postcode', 'country'];
+    public const FIELDS = ['first_name', 'last_name', 'title', 'company_name', 'email', 'phone', 'mobile', 'website', 'street', 'city', 'state', 'postcode', 'country', 'service_line'];
 
     private const IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
@@ -26,6 +26,17 @@ class CardReader extends AiClient
         . 'title: their job title. company_name: the organisation. phone: a landline / office number; mobile: a mobile number. '
         . 'Keep phone numbers with their country code if printed. email in lower case. website without "http". '
         . 'If the image is not a business card, return every field as null.';
+
+    /** The instructions, with the company's service lines for the AI to choose from (2026-12-17). */
+    private static function instructions(): string
+    {
+        $lines = class_exists(\AppModules\Crm\Support\Options::class) && company() ? \AppModules\Crm\Support\Options::pairs('service_line') : [];
+
+        return self::INSTRUCTIONS . ($lines ? ' service_line: the one of our services this company most likely needs, judged from its name, the person\'s title and anything '
+            . 'printed about its business (e.g. steel fabrication or structures: a steel detailing line; architects, builders, MEP: a BIM line; survey, mapping, land, '
+            . 'utilities, government departments: a GIS line). Answer with the code only, one of: ' . collect($lines)->map(fn ($l, $k) => $k . ' (' . $l . ')')->implode(', ')
+            . '; null when the card does not suggest one.' : ' service_line: always null.');
+    }
 
     public static function forCompany(int $companyId): self
     {
@@ -43,7 +54,7 @@ class CardReader extends AiClient
     {
         return ['first_name' => 'Ravi', 'last_name' => 'Kumar (sample)', 'title' => 'Head of Projects', 'company_name' => 'Sample Infra Projects Pvt Ltd',
             'email' => 'ravi.kumar@sample-infra.example', 'phone' => '+91 40 2345 6789', 'mobile' => '+91 90000 12345', 'website' => 'sample-infra.example',
-            'street' => '4th Floor, Sample Towers, Road No. 2', 'city' => 'Hyderabad', 'state' => 'Telangana', 'postcode' => '500033', 'country' => 'India'];
+            'street' => '4th Floor, Sample Towers, Road No. 2', 'city' => 'Hyderabad', 'state' => 'Telangana', 'postcode' => '500033', 'country' => 'India', 'service_line' => null];
     }
 
     /** @return array<string, ?string> the card's fields (every key in FIELDS) */
@@ -94,6 +105,10 @@ class CardReader extends AiClient
             $out[$f] = $v === '' || strtolower($v) === 'null' ? null : mb_substr($v, 0, 191);
         }
 
+        if ($out['service_line']) {
+            $out['service_line'] = mb_strtolower($out['service_line']);
+        }
+
         if ($out['email']) {
             $out['email'] = mb_strtolower($out['email']);
         }
@@ -110,7 +125,7 @@ class CardReader extends AiClient
         $r = $this->anthropicRequest($key, [
             'model' => $model,
             'max_tokens' => 2048,
-            'system' => self::INSTRUCTIONS,
+            'system' => self::instructions(),
             'messages' => [['role' => 'user', 'content' => [$file, ['type' => 'text', 'text' => 'Read this business card.']]]],
             // reading a card is routine work: low effort is enough
             'output_config' => ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' => self::schema()]],
@@ -135,7 +150,7 @@ class CardReader extends AiClient
 
         $r = Http::withToken($key)->timeout(60)->acceptJson()->post('https://api.openai.com/v1/chat/completions', [
             'model' => $model,
-            'messages' => [['role' => 'system', 'content' => self::INSTRUCTIONS], ['role' => 'user', 'content' => [$file, ['type' => 'text', 'text' => 'Read this business card.']]]],
+            'messages' => [['role' => 'system', 'content' => self::instructions()], ['role' => 'user', 'content' => [$file, ['type' => 'text', 'text' => 'Read this business card.']]]],
             'response_format' => ['type' => 'json_schema', 'json_schema' => ['name' => 'business_card', 'strict' => true, 'schema' => self::schema()]],
         ] + \App\Services\Ai\Saver::openAi($model));
         $this->failUnlessOk($r, 'OpenAI');
@@ -151,7 +166,7 @@ class CardReader extends AiClient
     {
         $r = Http::withHeaders(['x-goog-api-key' => $key])->timeout(60)->acceptJson()
             ->post('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent', [
-                'systemInstruction' => ['parts' => [['text' => self::INSTRUCTIONS]]],
+                'systemInstruction' => ['parts' => [['text' => self::instructions()]]],
                 'contents' => [['role' => 'user', 'parts' => [['inline_data' => ['mime_type' => $mime, 'data' => base64_encode($bytes)]], ['text' => 'Read this business card.']]]],
                 'generationConfig' => ['responseMimeType' => 'application/json', 'responseSchema' => $this->geminiSchema(self::schema())],
             ]);

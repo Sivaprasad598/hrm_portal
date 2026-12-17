@@ -1,5 +1,6 @@
 {{-- Bid team tasks: who prepares what, by when; done ticks the document on the checklist. --}}
 @php use AppModules\Crm\Support\Options; @endphp
+@if (Route::has('crm-ai.tender.read'))@include('crmai::tender-reader', ['t' => $t])@endif
 @forelse ($tasks as $k)
     @php $late = $k->status !== 'done' && $k->due_date && $k->due_date < now($tz)->toDateString(); @endphp
     <div class="d-flex flex-wrap align-items-center mb-2 f-13" style="gap: 10px">

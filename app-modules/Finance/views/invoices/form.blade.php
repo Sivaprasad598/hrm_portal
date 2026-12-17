@@ -86,6 +86,7 @@
 
             <div class="lg-card">
                 <h5>{{ __('Bill to') }}</h5>
+                @include('finance-items.billing-entity')
                 <div class="form-group">
                     <label for="iv_client">{{ __('Client') }}</label>
                     <select class="form-control select-picker" id="iv_client" name="client_id" data-live-search="true" data-size="8" title="{{ __('Choose a client, or type the details below') }}">
@@ -225,7 +226,7 @@
 
         function taxKind() {
             var pos = $('#iv_pos').val();
-            $('#iv-taxkind').text(window.ivKindText && ivKindText() ? ivKindText() : !pos ? '' : (pos === ourState ? 'Same state as ours: CGST + SGST' : 'Another state: IGST'));
+            $('#iv-taxkind').text(window.ivKindText && ivKindText() ? ivKindText() : !pos ? '' : (pos === (window.ivOurState || ourState) ? 'Same state as ours: CGST + SGST' : 'Another state: IGST'));
         }
 
         function refresh() {

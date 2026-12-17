@@ -12,7 +12,8 @@
         @else<button type="button" class="btn btn-sm cai-btn ml-auto" id="rb-go"><i class="fa fa-camera mr-1"></i>{{ __('Take or choose a photo') }}</button>@endif
     </div>
     @unless ($rbWhy)
-        <div class="crm-muted f-12 mt-1" style="color: #667085">{{ __('A photo or PDF of the bill. AI fills the fields and the bill is attached; check them before saving.') }}</div>
+        <div class="crm-muted f-12 mt-1" style="color: #667085">{{ __('A photo or PDF of the bill. AI fills the fields and the bill is attached; check them before saving.') }}
+            @if (view()->exists('crmai::sample'))@include('crmai::sample', ['sample' => 'bill'])@endif</div>
         <input type="file" id="rb-file" class="d-none" accept="image/jpeg,image/png,image/webp,application/pdf">
         <div class="cai-done" id="rb-done" style="display: none"></div>
     @endunless

@@ -263,11 +263,12 @@ class ExpenseController extends AccountBaseController
             DB::table('expenses_category')->where('company_id', company()->id)->where('id', $request->id)
                 ->update(['category_name' => mb_substr($name, 0, 191), 'cost_type' => $type, 'last_updated_by' => user()->id, 'updated_at' => now()]);
         } else {
-            DB::table('expenses_category')->insert(['company_id' => company()->id, 'category_name' => mb_substr($name, 0, 191), 'cost_type' => $type,
+            $newId = DB::table('expenses_category')->insertGetId(['company_id' => company()->id, 'category_name' => mb_substr($name, 0, 191), 'cost_type' => $type,
                 'added_by' => user()->id, 'last_updated_by' => user()->id, 'created_at' => now(), 'updated_at' => now()]);
         }
 
-        return Reply::success('Category saved.');
+        // the expense form adds one in place and picks it (2026-12-17)
+        return Reply::successWithData('Category saved.', ['id' => (int) ($request->id ?: $newId ?? 0), 'name' => mb_substr($name, 0, 191), 'shared' => $type === 'shared']);
     }
 
     public function deleteCategory(int $id)

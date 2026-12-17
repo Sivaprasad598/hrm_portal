@@ -20,12 +20,15 @@ class ModuleServiceProvider extends ServiceProvider
         View::addLocation(__DIR__ . '/views-global');   // the bell: notifications/all/crm_notice
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Console\MeetingReminders::class]);
+            $this->commands([Console\MeetingReminders::class, Console\CalendarSyncCommand::class, Console\IntegrationsCommand::class]);
         }
 
         // meeting reminders every 5 minutes (runs only where the server's scheduler runs)
         $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, function ($schedule) {
             $schedule->command('crm:meeting-reminders')->everyFiveMinutes()->withoutOverlapping();
+            $schedule->command('crm:calendar-sync')->everyFiveMinutes()->withoutOverlapping();   // does nothing until switched on
+            $schedule->command('crm:integrations erp-push')->everyFiveMinutes()->withoutOverlapping();   // likewise
+            $schedule->command('crm:integrations books-sync')->everyFiveMinutes()->withoutOverlapping();   // Zoho Books, likewise
         });
         Services\Subjects::register('account', Services\AccountSubject::class);
         Support\Options::register('meeting_purpose', 'Meeting purposes', 'Why a meeting is held (Introduction, Discovery ...).');

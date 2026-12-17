@@ -33,7 +33,7 @@ use RuntimeException;
  */
 class DeskController extends CrmBaseController
 {
-    public const TABS = ['steps' => 'Next steps', 'leads' => 'Call first', 'risk' => 'Deals at risk', 'inbox' => 'Enquiries', 'review' => 'Monthly review'];
+    public const TABS = ['steps' => 'Next steps', 'leads' => 'Call first', 'risk' => 'Deals at risk', 'inbox' => 'Enquiries', 'alike' => 'Look-alikes', 'review' => 'Monthly review'];
 
     private static function manager(): bool
     {
@@ -52,6 +52,9 @@ class DeskController extends CrmBaseController
         }
         if (!LeadAccess::canAdd()) {
             unset($tabs['inbox']);
+        }
+        if (!self::manager()) {
+            unset($tabs['alike']);
         }
         $this->tabs = $tabs;
         $this->tab = array_key_exists((string) $request->tab, $tabs) ? $request->tab : 'steps';
@@ -74,12 +77,15 @@ class DeskController extends CrmBaseController
             $this->view = $request->view === 'done' ? 'done' : 'new';
             $this->rows = Inbox::rows($this->view);
             $this->mail = Inbox::settings();
+        } elseif ($this->tab === 'alike') {
+            $this->alike = \AppModules\CrmAi\Services\LookAlikes::find();
         } else {
             $this->months = collect(range(1, 12))->map(fn ($i) => now(company()->timezone)->startOfMonth()->subMonths($i)->format('Y-m'))->all();
             $this->month = in_array($request->month, $this->months, true) ? $request->month : $this->months[0];
             $who = $this->isManager ? $this->owner : (int) user()->id;
             $this->review = MonthlyReview::find($this->month, $who);
             $this->who = $who;
+            $this->winLoss = \AppModules\CrmAi\Services\WinLoss::board($who);
         }
 
         return view('crmai::desk.index', $this->data);

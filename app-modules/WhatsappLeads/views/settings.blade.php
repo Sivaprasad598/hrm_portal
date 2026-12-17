@@ -124,6 +124,7 @@
                     <option value="">-- {{ __t('the first in the list') }}</option>
                     @foreach ($lines as $k => $v)<option value="{{ $k }}" @selected($r->service_line === $k)>{{ $v }}</option>@endforeach
                 </select>
+                <span class="crm-help f-12 text-lightest">{{ __('The AI picks the line from the card; this one is used when the card does not show it.') }}</span>
             </div>
             <div class="col-md-6 form-group d-flex align-items-end">
                 <label class="d-flex align-items-center mb-2" style="gap: 8px"><input type="checkbox" name="reply_enabled" value="1" @checked($r->reply_enabled)> {{ __t('Reply to the employee on WhatsApp with the lead number') }}</label>

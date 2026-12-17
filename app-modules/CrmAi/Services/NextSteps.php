@@ -182,7 +182,7 @@ class NextSteps
             ->leftJoin('crm_opportunities as o', fn ($j) => $j->on('o.id', '=', 's.subject_id')->where('s.subject_type', 'opportunity'))
             ->where('s.company_id', company()->id)->where('s.status', 'open')
             ->select('s.*', 'u.name as owner_name', 'l.number as lead_number', 'l.company_name as lead_company', 'l.next_action as lead_next', 'l.next_action_date as lead_next_date',
-                'o.number as opp_number', 'o.name as opp_name', 'o.next_step as opp_next', 'o.next_step_date as opp_next_date');
+                'o.number as opp_number', 'o.name as opp_name', 'o.client_id as opp_client', 'o.next_step as opp_next', 'o.next_step_date as opp_next_date');
         if ($ownerId) {
             $q->where('s.user_id', $ownerId);
         } elseif (!$all) {

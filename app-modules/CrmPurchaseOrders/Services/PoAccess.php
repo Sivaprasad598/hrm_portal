@@ -45,6 +45,10 @@ class PoAccess
 
     public static function canView(object $po): bool
     {
+        if (!\AppModules\Crm\Services\CrmAccess::lineOk($po->service_line ?? \Illuminate\Support\Facades\DB::table('crm_opportunities')->where('id', $po->opportunity_id ?? 0)->value('service_line'))) {
+            return \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::canView($po));
+        }
+
         return self::view() === 'all' || (self::view() === 'owned' && CrmAccess::inTeam($po->bd_member_id, $po->created_by, $po->owner_id ?? 0, $po->followup_owner_id ?? 0)) || PurchaseOrders::canVerify()
             || DB::table('crm_po_projects as pp')->join('crm_project_details as d', 'd.project_id', '=', 'pp.project_id')
                 ->where('pp.po_id', $po->id)->where('d.pe_id', user()->id)->exists();
@@ -52,6 +56,10 @@ class PoAccess
 
     public static function canEdit(object $po): bool
     {
+        if (!\AppModules\Crm\Services\CrmAccess::lineOk($po->service_line ?? \Illuminate\Support\Facades\DB::table('crm_opportunities')->where('id', $po->opportunity_id ?? 0)->value('service_line'))) {
+            return \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::canEdit($po));
+        }
+
         return $po->status !== 'cancelled' && (self::edit() === 'all' || (self::edit() === 'owned' && self::isMine($po)));
     }
 
@@ -64,7 +72,13 @@ class PoAccess
     public static function scope($query)
     {
         if (self::view() === 'all' || PurchaseOrders::canVerify()) {
-            return $query;
+            $lines = \AppModules\Crm\Services\CrmAccess::lines();
+            if ($lines === null || self::view() !== 'all') {
+                return $query;
+            }
+
+            // a manager of some service lines: those lines, and the rest as wide as their team
+            return $query->where(fn ($q) => $q->whereIn('o.service_line', $lines)->orWhere(fn ($w) => \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::scope($w))));
         }
 
         $me = (int) user()->id;

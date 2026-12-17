@@ -18,7 +18,7 @@ class InvoiceTrail
         'place_of_supply' => 'Place of supply', 'supply_type' => 'Supply', 'currency_code' => 'Currency', 'exchange_rate' => 'Exchange rate', 'sub_total' => 'Value before tax',
         'other_charges' => 'Other charges', 'cgst' => 'CGST', 'sgst' => 'SGST', 'igst' => 'IGST', 'total' => 'Total', 'irn' => 'IRN'];
 
-    public const EVENTS = ['invoice_created' => 'Draft made', 'invoice_issued' => 'Issued', 'invoice_cancelled' => 'Cancelled', 'invoice_imported' => 'Brought in from the old register'];
+    public const EVENTS = ['invoice_created' => 'Draft made', 'invoice_issued' => 'Issued', 'invoice_cancelled' => 'Cancelled', 'invoice_imported' => 'Brought in from the old register', 'irn_generated' => 'IRN received', 'irn_cancelled' => 'IRN cancelled'];
 
     private const MONEY = ['sub_total', 'other_charges', 'cgst', 'sgst', 'igst', 'total'];
 

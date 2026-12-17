@@ -35,4 +35,8 @@ Route::middleware(['web', 'auth'])->prefix('account/crm/ai')->name('crm-ai.')->g
 
     // phase 4 (2026-12-14): suggested pre-bid queries; the fill box also reads opportunities, POs, vendor registrations, corrigenda
     Route::post('queries/{tender}', [DeskController::class, 'queries'])->whereNumber('tender')->middleware('throttle:20,1')->name('queries');
+
+    // phase 5 (2026-12-17): tender document reader
+    Route::post('tender/{tender}/read', [\AppModules\CrmAi\Http\Controllers\PhaseFiveController::class, 'readTender'])->whereNumber('tender')->middleware('throttle:10,1')->name('tender.read');
+    Route::post('tender/{tender}/tasks', [\AppModules\CrmAi\Http\Controllers\PhaseFiveController::class, 'tenderTasks'])->whereNumber('tender')->name('tender.tasks');
 });

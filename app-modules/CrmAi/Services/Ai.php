@@ -33,6 +33,7 @@ class Ai extends AiClient
         'bid' => ['Bid / no-bid help', 'Suggests the tender scorecard ratings from the tender text and our company profile.'],
         'inbox' => ['Enquiry mailbox', 'Reads enquiry e-mails from the sales mailbox and fills the lead details for each.'],
         'review' => ['Monthly review', 'Writes the monthly sales review from the month\'s figures.'],
+        'reader' => ['Read tender documents', 'On a tender: the eligibility checked against our profile, the documents to submit and the key dates.'],
         'bill' => ['Read bills for expenses', 'Finance → Expenses and My Expense Claims: fills the form from a photo or PDF of the bill.'],
     ];
 
@@ -40,7 +41,7 @@ class Ai extends AiClient
     public const FAILED = 'AI did not answer just now, so this was done the plain way.';
 
     /** Helpers that only read what is given: the same input gives the same answer, so it is kept for a while. */
-    private const READS = ['fill', 'bill', 'bid'];
+    private const READS = ['fill', 'bill', 'bid', 'reader'];
 
     public const IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 

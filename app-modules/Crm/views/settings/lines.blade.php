@@ -40,6 +40,27 @@
                         @foreach ($staffList as $s)<option value="{{ $s->id }}" @selected((int) ($m['reviewer_id'] ?? 0) === (int) $s->id)>{{ $s->name }}</option>@endforeach
                     </select>
                 </div>
+                <div class="col-md-6 form-group">
+                    <label>{{ __('Managers of this line') }}</label>
+                    <select name="lines[{{ $line->id }}][managers][]" class="form-control select-picker" multiple data-live-search="true" data-size="8" title="--" data-dropup-auto="false">
+                        @foreach ($staffList as $s)<option value="{{ $s->id }}" @selected(in_array((int) $s->id, array_map('intval', $m['managers'] ?? []), true))>{{ $s->name }}</option>@endforeach
+                    </select>
+                    <span class="crm-help">{{ __('They see every lead, deal, tender, PO and project of this line, and outside it only their own team\'s. Empty: managers see everything.') }}</span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label>{{ __('New leads in turn to') }}</label>
+                    <select name="lines[{{ $line->id }}][round_robin][]" class="form-control select-picker" multiple data-live-search="true" data-size="8" title="--" data-dropup-auto="false">
+                        @foreach ($staffList as $s)<option value="{{ $s->id }}" @selected(in_array((int) $s->id, array_map('intval', $m['round_robin'] ?? []), true))>{{ $s->name }}</option>@endforeach
+                    </select>
+                    <span class="crm-help">{{ __('A lead with no account owner goes to the next of these people in turn. Empty: the default owner, else the Sales Manager queue.') }}</span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label>{{ __('Leads from abroad in turn to') }}</label>
+                    <select name="lines[{{ $line->id }}][round_robin_abroad][]" class="form-control select-picker" multiple data-live-search="true" data-size="8" title="--" data-dropup-auto="false">
+                        @foreach ($staffList as $s)<option value="{{ $s->id }}" @selected(in_array((int) $s->id, array_map('intval', $m['round_robin_abroad'] ?? []), true))>{{ $s->name }}</option>@endforeach
+                    </select>
+                    <span class="crm-help">{{ __('For leads outside India. Empty: the list above.') }}</span>
+                </div>
                 <div class="col-md-2 col-6 form-group">
                     <label>{{ __('Order') }}</label>
                     <input type="number" name="lines[{{ $line->id }}][sort]" value="{{ $line->sort_order }}" class="form-control">

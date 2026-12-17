@@ -33,11 +33,19 @@ class LeadAccess
 
     public static function canView(object $lead): bool
     {
+        if (!\AppModules\Crm\Services\CrmAccess::lineOk($lead->service_line ?? null)) {
+            return \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::canView($lead));
+        }
+
         return self::view() === 'all' || (self::view() === 'owned' && self::isMine($lead));
     }
 
     public static function canEdit(object $lead): bool
     {
+        if (!\AppModules\Crm\Services\CrmAccess::lineOk($lead->service_line ?? null)) {
+            return \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::canEdit($lead));
+        }
+
         return self::edit() === 'all' || (self::edit() === 'owned' && self::isMine($lead));
     }
 
@@ -56,7 +64,13 @@ class LeadAccess
     public static function scope($query)
     {
         if (self::view() === 'all') {
-            return $query;
+            $lines = \AppModules\Crm\Services\CrmAccess::lines();
+            if ($lines === null || self::view() !== 'all') {
+                return $query;
+            }
+
+            // a manager of some service lines: those lines, and the rest as wide as their team
+            return $query->where(fn ($q) => $q->whereIn('l.service_line', $lines)->orWhere(fn ($w) => \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::scope($w))));
         }
 
         $team = CrmAccess::team();

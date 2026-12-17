@@ -33,6 +33,10 @@ class TenderAccess
 
     public static function canView(object $t): bool
     {
+        if (!\AppModules\Crm\Services\CrmAccess::lineOk($t->service_line ?? null)) {
+            return \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::canView($t));
+        }
+
         return self::view() === 'all' || (self::view() === 'owned' && CrmAccess::inTeam($t->bid_owner_id, $t->created_by)) || self::isApprover() || self::isTeam($t);
     }
 
@@ -45,6 +49,10 @@ class TenderAccess
 
     public static function canEdit(object $t): bool
     {
+        if (!\AppModules\Crm\Services\CrmAccess::lineOk($t->service_line ?? null)) {
+            return \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::canEdit($t));
+        }
+
         return self::edit() === 'all' || (self::edit() === 'owned' && self::isMine($t));
     }
 
@@ -68,7 +76,13 @@ class TenderAccess
     public static function scope($query)
     {
         if (self::view() === 'all') {
-            return $query;
+            $lines = \AppModules\Crm\Services\CrmAccess::lines();
+            if ($lines === null || self::view() !== 'all') {
+                return $query;
+            }
+
+            // a manager of some service lines: those lines, and the rest as wide as their team
+            return $query->where(fn ($q) => $q->whereIn('t.service_line', $lines)->orWhere(fn ($w) => \AppModules\Crm\Services\CrmAccess::asOwned(fn () => self::scope($w))));
         }
 
         $me = (int) user()->id;

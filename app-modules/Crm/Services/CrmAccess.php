@@ -16,7 +16,59 @@ class CrmAccess
             return 'none';
         }
 
-        return (string) (user()->permission($permission) ?: 'none');
+        $level = (string) (user()->permission($permission) ?: 'none');
+
+        // inside asOwned(): a manager of some service lines is, outside them, only as wide as their team
+        return self::$owned && $level === 'all' && preg_match('/^(view|edit)_crm_/', $permission) ? 'owned' : $level;
+    }
+
+    protected static bool $owned = false;
+
+    /** @var array<int, ?array> */
+    protected static array $lines = [];
+
+    /**
+     * The service lines this person manages (CRM Settings -> Service lines -> Managers of this line), or null when they
+     * are not limited (admins, and managers not named on any line). SRS 2.3: managers see all records in their line.
+     */
+    public static function lines(): ?array
+    {
+        if (!user()) {
+            return null;
+        }
+        $me = (int) user()->id;
+        if (!array_key_exists($me, self::$lines)) {
+            $mine = user()->hasRole('admin') ? [] : \AppModules\Crm\Support\Options::of('service_line', false)
+                ->filter(fn ($l) => in_array($me, array_map('intval', (array) ($l->meta['managers'] ?? [])), true))->pluck('value')->values()->all();
+            self::$lines[$me] = $mine ?: null;
+        }
+
+        return self::$lines[$me];
+    }
+
+    /** May a manager limited to some lines see a record of this line? (true when not limited) */
+    public static function lineOk(?string $line): bool
+    {
+        $lines = self::lines();
+
+        return self::$owned || $lines === null || in_array((string) $line, $lines, true);
+    }
+
+    /** Run a check as if "all" were "owned" (the record is outside the person's lines). */
+    public static function asOwned(callable $fn)
+    {
+        $was = self::$owned;
+        self::$owned = true;
+        try {
+            return $fn();
+        } finally {
+            self::$owned = $was;
+        }
+    }
+
+    public static function forgetLines(): void
+    {
+        self::$lines = [];
     }
 
     /** all / owned / none */

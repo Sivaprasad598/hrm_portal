@@ -978,6 +978,16 @@ body.epic .dropdown-menu {
     border-radius: 2px !important;
     box-shadow: 0 6px 24px rgba(15, 34, 58, .16) !important;
 }
+/* bootstrap-select puts .dropdown-menu on its inner list too: only the outer box gets the shadow, or a second, shorter box shows over the list */
+body.epic .bootstrap-select .dropdown-menu .dropdown-menu,
+body.epic .bootstrap-select .dropdown-menu.inner {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    position: static !important;
+    float: none !important;
+    margin: 0 !important;
+    transform: none !important;
+}
 
 body.epic .dropdown-item { color: var(--epic-text); font-size: 14px; }
 body.epic .dropdown-item:hover,

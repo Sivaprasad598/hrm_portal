@@ -18,7 +18,7 @@ class Accounts
         'gst_registration_type', 'gst_number', 'state_code', 'lifecycle_status', 'account_tier'];
 
     public const WATCHED = ['client_code', 'account_owner_id', 'default_currency', 'default_payment_terms', 'gst_registration_type',
-        'gst_number', 'state_code', 'lifecycle_status', 'account_tier', 'organisation_type', 'relationship_owner_id', 'next_review_date', 'pan_number', 'overseas_tax_no', 'services_interest'];
+        'gst_number', 'state_code', 'lifecycle_status', 'account_tier', 'organisation_type', 'relationship_owner_id', 'billing_entity_id', 'next_review_date', 'pan_number', 'overseas_tax_no', 'services_interest'];
 
     /** Days to the next account review, after one is logged or when an account turns Active without a date. */
     public const REVIEW_DAYS = 90;
@@ -92,6 +92,11 @@ class Accounts
 
         $owner = (int) ($in['account_owner_id'] ?? 0);
         $v['account_owner_id'] = $owner ?: null;
+
+        // the group company that invoices this client (SRS 4.2; empty = the main company)
+        if (array_key_exists('billing_entity_id', $in) && class_exists(\AppModules\Finance\Services\BillingEntities::class) && \AppModules\Finance\Services\BillingEntities::ready()) {
+            $v['billing_entity_id'] = \AppModules\Finance\Services\BillingEntities::find((int) $in['billing_entity_id'])->id ?? null;
+        }
 
         if (!$owner) {
             $errors['account_owner_id'] = 'Choose the account owner.';

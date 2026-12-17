@@ -1,0 +1,26 @@
+From: Ravi Shankar <ravi.shankar@deccanpipes.example>
+To: sales@arowanasoft.com
+Subject: Enquiry - GIS mapping of water pipeline network, Visakhapatnam
+Date: 15 Dec 2026 10:42 +0530
+
+Dear Sir / Madam,
+
+We are Deccan Pipes & Utilities Pvt Ltd, a water supply contractor working for GVMC.
+We need GIS mapping of about 180 km of water pipelines (DI and HDPE) in Visakhapatnam,
+with valve and meter locations, as shapefiles and a GeoDatabase. A DGPS survey of the
+main lines is also needed. We already have the AutoCAD drawings of the network.
+
+Expected start: February 2027. Our budget is about INR 18 lakh (estimated).
+We will decide by 20 January 2027 and want to award directly (no tender).
+Mr. K. Prasad, Project Director, will take the final decision.
+
+Please call me to discuss and share your proposal.
+
+Regards,
+Ravi Shankar
+Senior Manager - Projects
+Deccan Pipes & Utilities Pvt Ltd
+Plot 21, Industrial Estate, Autonagar, Visakhapatnam - 530012, Andhra Pradesh
+Mobile: +91 98480 12345 | www.deccanpipes.example
+
+-- SAMPLE FILE for the CRM "Fill from an e-mail" helper. All names are made up. --

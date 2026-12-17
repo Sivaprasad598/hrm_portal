@@ -47,8 +47,12 @@ class GstInvoice
     }
 
     /** The company's invoice settings, with India's defaults. */
-    public static function settings(): object
+    /** The main company's invoice settings; with $entityId, that billing company's details in their place (BillingEntities). */
+    public static function settings(?int $entityId = null): object
     {
+        if ($entityId && class_exists(BillingEntities::class)) {
+            return BillingEntities::overlay(self::settings(), BillingEntities::find($entityId));
+        }
         $s = DB::table('invoice_settings')->where('company_id', company()->id)->first();
         $letter = OfferLetter::settings();
 
@@ -68,6 +72,7 @@ class GstInvoice
             'website' => $letter['footer_website'],
             // exports (InvoiceKinds): the LUT that lets an invoice go out without GST, and the account for foreign money
             'lut' => trim((string) ($s->lut_number ?? '')), 'lut_until' => $s->lut_valid_until ?? null, 'bank_foreign' => $s->bank_details_foreign ?? '',
+            'entity_id' => null,
         ];
     }
 
@@ -84,7 +89,10 @@ class GstInvoice
     {
         $settings ??= self::settings();
         $fy = self::financialYear($date);
+        // each billing company has its own series
+        $entity = $settings->entity_id ?? null;
         $last = (int) DB::table('invoices')->where('company_id', company()->id)->where('financial_year', $fy)->where('status', '!=', 'draft')
+            ->when(\Illuminate\Support\Facades\Schema::hasColumn('invoices', 'billing_entity_id'), fn ($q) => $entity ? $q->where('billing_entity_id', $entity) : $q->whereNull('billing_entity_id'))
             ->max(DB::raw('CAST(original_invoice_number AS UNSIGNED)'));
         $seq = $last + 1;
 
@@ -105,7 +113,7 @@ class GstInvoice
      */
     public static function compute(array $in, ?object $settings = null): array
     {
-        $settings ??= self::settings();
+        $settings ??= self::settings((int) ($in['billing_entity_id'] ?? 0) ?: null);
         $kind = isset(InvoiceKinds::KINDS[$in['invoice_kind'] ?? '']) ? $in['invoice_kind'] : 'domestic';
         $currency = $kind === 'domestic' ? 'INR' : InvoiceKinds::code((string) ($in['currency'] ?? 'INR'));
         $zero = $kind === 'export_lut';   // under the LUT every line is 0%
@@ -173,6 +181,7 @@ class GstInvoice
         $gstin = strtoupper(trim((string) ($in['client_gstin'] ?? '')));
 
         return [
+            'billing_entity_id' => $settings->entity_id ?? null,
             'title' => in_array($in['title'] ?? '', self::TITLES, true) ? $in['title'] : 'Tax Invoice',
             'lines' => $lines,
             'place_of_supply' => $pos,
@@ -259,7 +268,7 @@ class GstInvoice
     /** Everything the invoice sheet needs. */
     public static function sheet(array $c, array $meta, bool $forPdf): array
     {
-        $s = self::settings();
+        $s = self::settings((int) ($c['billing_entity_id'] ?? 0) ?: null);
         $letter = OfferLetter::settings();
 
         return [
@@ -313,6 +322,7 @@ class GstInvoice
             'exchange_rate' => (float) ($invoice->exchange_rate ?? 1) ?: 1.0, 'lut' => $d['lut'] ?? '', 'country' => $d['country'] ?? '',
             'other_label' => $d['other']['label'] ?? '', 'other_amount' => (float) ($d['other']['amount'] ?? 0), 'other_gst' => (float) ($d['other']['gst'] ?? 0),
             'crm_milestone_id' => $invoice->crm_milestone_id ?? null, 'payment_terms' => $invoice->payment_terms ?? null,
+            'billing_entity_id' => $invoice->billing_entity_id ?? ($d['billing_entity_id'] ?? null),
         ];
     }
 

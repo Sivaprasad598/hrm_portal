@@ -5,6 +5,7 @@ namespace AppModules\Finance\Http\Controllers;
 use App\Helper\Reply;
 use App\Http\Controllers\AccountBaseController;
 use AppModules\Crm\Services\Sheet;
+use AppModules\Finance\Services\BillingEntities;
 use AppModules\Finance\Services\GstInvoice;
 use AppModules\Finance\Services\InvoiceKinds;
 use AppModules\Finance\Services\InvoicePo;
@@ -331,6 +332,9 @@ class InvoiceController extends AccountBaseController
         $this->projects = DB::table('projects')->where('company_id', company()->id)->whereNull('deleted_at')->whereNotIn('status', ['canceled'])
             ->orderBy('project_name')->get(['id', 'project_name']);
         $this->poOptions = InvoicePo::options((int) ($form['crm_po_id'] ?? 0) ?: null);
+        $this->entities = BillingEntities::all();
+        $this->entityDefaults = $this->entities->mapWithKeys(fn ($e) => [$e->id => array_intersect_key((array) GstInvoice::settings((int) $e->id), array_flip(['bank', 'bank_foreign', 'signatory', 'terms', 'lut', 'state_code'])) + ['name' => $e->name]])
+            ->put('', array_intersect_key((array) GstInvoice::settings(), array_flip(['bank', 'bank_foreign', 'signatory', 'terms', 'lut', 'state_code'])) + ['name' => GstInvoice::settings()->company])->all();
         $this->pageTitle = $invoice ? 'Edit draft invoice' : 'New invoice';
 
         return view('invoices.form', $this->data);
@@ -344,7 +348,12 @@ class InvoiceController extends AccountBaseController
         InvoicePo::tidy($c);
         InvoiceKinds::tidy($c, (int) company()->id, (int) ($in['project_id'] ?? 0) ?: null);
         $problems = GstInvoice::problems($c, $in, $issuing);
-        $c['signatory'] = $c['signatory'] !== '' || !$issuing ? $c['signatory'] : trim((string) GstInvoice::settings()->signatory);
+        // a billing company's own bank when none was typed
+        if (trim((string) ($c['bank'] ?? '')) === '' && !empty($c['billing_entity_id'])) {
+            $es = GstInvoice::settings((int) $c['billing_entity_id']);
+            $c['bank'] = ($c['currency'] ?? 'INR') !== 'INR' && $es->bank_foreign ? $es->bank_foreign : $es->bank;
+        }
+        $c['signatory'] = $c['signatory'] !== '' || !$issuing ? $c['signatory'] : trim((string) GstInvoice::settings($c['billing_entity_id'] ?? null)->signatory);
         if ($issuing && $c['signatory'] === '') {
             $problems[] = 'Give the authorised signatory (under Wording, or once for all in Invoice settings).';
         }
@@ -382,7 +391,8 @@ class InvoiceController extends AccountBaseController
             'cgst' => $c['tax_due'] > 0 ? $c['cgst'] : 0, 'sgst' => $c['tax_due'] > 0 ? $c['sgst'] : 0, 'igst' => $c['tax_due'] > 0 ? $c['igst'] : 0,
             'details' => json_encode(array_diff_key($c, array_flip(['lines', 'summary'])), JSON_UNESCAPED_UNICODE),
             'last_updated_by' => user()->id, 'updated_at' => now(),
-        ] + InvoiceKinds::columns($c, (int) company()->id) + InvoicePo::column($c);
+        ] + InvoiceKinds::columns($c, (int) company()->id) + InvoicePo::column($c)
+            + (\Illuminate\Support\Facades\Schema::hasColumn('invoices', 'billing_entity_id') ? ['billing_entity_id' => $c['billing_entity_id'] ?? null] : []);
 
         $id = DB::transaction(function () use ($row, $invoice, $c, $issuing, $issueDate, $clientId, $projectId) {
             if ($issuing) {
@@ -392,7 +402,7 @@ class InvoiceController extends AccountBaseController
                 }
                 // the number, in the year of the invoice date; locked against two people issuing at once
                 DB::table('invoices')->where('company_id', company()->id)->where('financial_year', GstInvoice::financialYear($issueDate))->lockForUpdate()->get(['id']);
-                [$number, $seq] = GstInvoice::nextNumber($issueDate);
+                [$number, $seq] = GstInvoice::nextNumber($issueDate, GstInvoice::settings($c['billing_entity_id'] ?? null));
                 $row += ['status' => 'unpaid', 'invoice_number' => $number, 'custom_invoice_number' => $number, 'original_invoice_number' => (string) $seq,
                     'financial_year' => GstInvoice::financialYear($issueDate), 'issued_at' => now()];
             } elseif (!$invoice) {
@@ -439,7 +449,8 @@ class InvoiceController extends AccountBaseController
     {
         $in = $request->only(['title', 'lines', 'place_of_supply', 'client_id', 'project_id', 'client_name', 'client_address', 'client_gstin', 'client_email',
             'po', 'crm_po_id', 'reverse_charge', 'intro', 'notes', 'terms', 'bank', 'signatory', 'show_stamp',
-            'invoice_kind', 'currency', 'exchange_rate', 'lut', 'country', 'other_label', 'other_amount', 'other_gst', 'crm_milestone_id', 'payment_terms']);
+            'invoice_kind', 'currency', 'exchange_rate', 'lut', 'country', 'other_label', 'other_amount', 'other_gst', 'crm_milestone_id', 'payment_terms', 'billing_entity_id']);
+        $in['billing_entity_id'] = BillingEntities::find((int) ($in['billing_entity_id'] ?? 0))->id ?? null;
         $in['v'] = 2;
         $fmt = company()->date_format;
         foreach (['issue_date', 'due_date'] as $f) {
@@ -497,6 +508,7 @@ class InvoiceController extends AccountBaseController
             'client_gstin' => $gstin,
             'client_email' => $c->email,
             'place_of_supply' => GstInvoice::stateOf($gstin) ?? $c->state_code ?? null,
+            'billing_entity_id' => \Illuminate\Support\Facades\Schema::hasColumn('client_details', 'billing_entity_id') ? DB::table('client_details')->where('user_id', $c->id)->value('billing_entity_id') : null,
         ], fn ($v) => $v !== null && $v !== '');
     }
 

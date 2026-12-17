@@ -10,7 +10,8 @@
         <i class="fa fa-magic cai-spark"></i>
         <b>{{ __('Type rough notes in "What was discussed", then tidy them') }}</b>
         <span class="cai-mode {{ $caiWhy ? 'is-plain' : '' }}" title="{{ $caiWhy ? __($caiWhy) : '' }}">{{ $caiWhy ? __('Without AI: next step and date from the words') : __('AI') }}</span>
-        <button type="button" class="btn btn-sm cai-btn ml-auto cai-go"><i class="fa fa-magic mr-1"></i>{{ __('Tidy my notes') }}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary ml-auto cai-mic" style="display: none" title="{{ __('Speak your notes: the words are typed into the box') }}"><i class="fa fa-microphone mr-1"></i><span>{{ __('Speak') }}</span></button>
+        <button type="button" class="btn btn-sm cai-btn cai-go"><i class="fa fa-magic mr-1"></i>{{ __('Tidy my notes') }}</button>
     </div>
     <div class="cai-done" style="display: none"></div>
     <div class="cai-changes" style="display: none">
@@ -22,6 +23,20 @@
 <script>
     $(function () {
         var $box = $('#cai-tidy'), esc = function (s) { return $('<div>').text(s == null ? '' : String(s)).html(); };
+        // speak the notes (the browser's own speech-to-text: Chrome, Edge, Safari); the words go into "What was discussed"
+        var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+        if (Rec) {
+            var $mic = $box.find('.cai-mic').show();
+            $mic.on('click', function () {
+                if (rec) { rec.stop(); return; }
+                rec = new Rec(); rec.lang = @json(['te' => 'te-IN', 'hi' => 'hi-IN'][app()->getLocale()] ?? 'en-IN'); rec.continuous = true; rec.interimResults = false;
+                rec.onresult = function (e) { var t = ''; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) { t += e.results[i][0].transcript; } }
+                    if (t) { var $s = $('#ql-summary'); $s.val(($.trim($s.val()) ? $.trim($s.val()) + ' ' : '') + $.trim(t)).trigger('input'); } };
+                rec.onend = function () { rec = null; $mic.removeClass('btn-danger').addClass('btn-outline-secondary').find('span').text(@json(__('Speak'))); };
+                rec.onerror = function (e) { if (e.error === 'not-allowed') { Swal.fire({ icon: 'info', text: @json(__('Allow the microphone for this site to speak your notes.')) }); } };
+                rec.start(); $mic.removeClass('btn-outline-secondary').addClass('btn-danger').find('span').text(@json(__('Stop')));
+            });
+        }
         $box.find('.cai-go').on('click', function () {
             var notes = $('#ql-summary').val();
             caiPost(@json(route('crm-ai.tidy', [$type, $caiRid])), { notes: notes.replace(/</g, '\u2039').replace(/>/g, '\u203a') }, function (r) {
