@@ -215,6 +215,7 @@ class AssignMenuController extends AccountBaseController
 
         $menu->coming_soon = $request->boolean('coming_soon');
         $menu->save();
+        \App\Services\Access\ComingSoon::markWith((string) $menu->slug, (bool) $menu->coming_soon, $menu->company_id);
 
         \App\Services\Access\ComingSoon::forget();
         \App\Models\User::forgetAllMenuCaches();

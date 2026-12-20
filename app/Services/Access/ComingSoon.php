@@ -30,6 +30,15 @@ class ComingSoon
 
     private const CACHE = 'coming_soon_rules_';
 
+    /** Entries of a module that sit in another menu (My Space, Reports): they are marked and opened with it. */
+    private const WITH = [
+        'sales' => ['crm-my-day', 'lead-report-index'],
+        'finance' => ['my-expense-claims', 'finance-report-index', 'income-expense-report-index', 'expense-report-index'],
+    ];
+
+    /** Lookups of a module that forms of another one use (Contracts: the client's details): never closed. */
+    private const SHARED = ['clients.client_details', 'clients.ajax_details'];
+
     /** @var array<int, array>|null per company, for this request */
     private static array $rules = [];
 
@@ -70,7 +79,7 @@ class ComingSoon
     /** The module a route belongs to when that module is marked Coming soon, else null. */
     public static function moduleFor(?string $routeName): ?string
     {
-        if (!$routeName || !user()) {
+        if (!$routeName || !user() || in_array($routeName, self::SHARED, true)) {
             return null;
         }
 
@@ -99,6 +108,13 @@ class ComingSoon
         }
 
         return $module;
+    }
+
+    /** The module's entries in other menus follow it. Call forget() after. */
+    public static function markWith(string $slug, bool $soon, ?int $companyId = null): void
+    {
+        DB::table('sidebar_menus')->whereIn('slug', self::WITH[$slug] ?? [])->when($companyId, fn ($q) => $q->where('company_id', $companyId))
+            ->update(['coming_soon' => $soon, 'updated_at' => now()]);
     }
 
     /** The modules (top-level menus) and whether each is marked, for the settings page. */
