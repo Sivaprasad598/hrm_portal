@@ -177,7 +177,8 @@ class PageGroups
     /** Tabs for the page being viewed, or [] when it is not one of a group's pages. */
     public static function tabsFor(?string $routeName): array
     {
-        if (!$routeName || !user()) {
+        // opened from HR's My Team: not a page of the HR menu's tabs there
+        if (!$routeName || !user() || HrTeam::viewing()) {
             return [];
         }
 

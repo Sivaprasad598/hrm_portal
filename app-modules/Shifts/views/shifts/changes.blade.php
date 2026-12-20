@@ -6,6 +6,7 @@
 @php $filtering = request()->anyFilled(['kind', 'from', 'to', 'search']); @endphp
 <div class="content-wrapper" data-swap-links>
     <form method="GET" action="{{ route('shift-requests.changes') }}" id="shift-change-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
+        @if (\App\Services\Access\HrTeam::viewing())<input type="hidden" name="team" value="1">@endif
         <div class="row align-items-end">
             <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('How') }}</label>
                 <select name="kind" class="form-control select-picker"><option value="">{{ __('All') }}</option>

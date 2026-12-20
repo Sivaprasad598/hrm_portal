@@ -91,7 +91,7 @@
         return \Illuminate\Support\Facades\Route::has($fallbackRoute) ? route($fallbackRoute) : null;
     };
 
-    $currentRouteName = request()->route() ? request()->route()->getName() : null;
+    $currentRouteName = \App\Support\MenuMatch::currentRoute();
     $currentUrl = url()->current();
 
     $menusForMatch = $databaseMenus ?? null;   // the whole sidebar (sections/menu), to know whether this page has its own entry
@@ -108,6 +108,11 @@
         }
 
         [$route, $params, $query] = $parseRoute($item->route);
+
+        // A bare entry steps back when another one names this page exactly (HR: Shift Requests and My Team's, ?team=1)
+        if ($route && $route === $currentRouteName && !$params && !$query && \App\Support\MenuMatch::pageHasOwnEntry($menusForMatch)) {
+            return false;
+        }
 
         if ($route && $route === $currentRouteName) {
             // Same page: the person and the query must match too (My Attendance is

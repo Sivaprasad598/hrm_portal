@@ -7,11 +7,12 @@
     use App\Services\Leaves\LeaveApprovals;
     use AppModules\Shifts\Services\ShiftRequests;
     $filtering = request()->anyFilled(['shift', 'from', 'to', 'search']);
-    $to_ = fn (string $show) => route('shift-requests.index', array_filter(['show' => $show] + request()->only(['shift', 'from', 'to', 'search'])));
+    $to_ = fn (string $show) => route('shift-requests.index', array_filter(['show' => $show] + \App\Services\Access\HrTeam::carry() + request()->only(['shift', 'from', 'to', 'search'])));
     $chips = ['waiting' => 'Waiting for me'] + array_map(fn ($s) => $s[0], array_diff_key(ShiftRequests::STATUSES, ['withdrawn' => 1])) + ['all' => 'All'];
 @endphp
 <div class="content-wrapper" data-swap-links>
     <form method="GET" action="{{ route('shift-requests.index') }}" id="shift-request-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
+        @if (\App\Services\Access\HrTeam::viewing())<input type="hidden" name="team" value="1">@endif
         <input type="hidden" name="show" value="{{ $show }}">
         <div class="row align-items-end">
             <div class="col-md-3 col-6 mb-2"><label class="f-13 text-dark-grey mb-1">{{ __('Shift asked for') }}</label>
@@ -60,7 +61,7 @@
     // from the bell: open the request, once
     $(function () {
         setTimeout(function () { $('#sr-open').trigger('click'); }, 300);
-        history.replaceState(history.state, '', @json(route('shift-requests.index')));
+        history.replaceState(history.state, '', @json(route('shift-requests.index', \App\Services\Access\HrTeam::carry())));
     });
 </script>
 @endif

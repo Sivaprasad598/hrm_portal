@@ -27,6 +27,9 @@
         background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); animation: cs-soon-shine 3.2s ease-in-out infinite; }
     @keyframes cs-soon-shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
     @media (prefers-reduced-motion: reduce) { .cs-soon::after { animation: none; display: none; } }
+    /* under a menu: the rocket only (its tooltip says Coming soon), so it fits after a long name */
+    .accordionItemContent .cs-soon { margin-left: 6px; padding: 0; width: 18px; height: 18px; border-radius: 50%; justify-content: center; gap: 0; font-size: 0; letter-spacing: 0; flex-shrink: 0; }
+    .accordionItemContent .cs-soon i, .accordionItemContent .cs-soon svg { font-size: 9px; color: #fff; }
     .sidebar-mini .cs-soon, .sidebar-collapsed .cs-soon { display: none; }
     /* ---------- sidebar look: sections, rows, icon tiles, sub-links ----------
        Everything is scoped to #sideMenuScroll so it beats the theme's !important rules. */

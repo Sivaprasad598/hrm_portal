@@ -42,6 +42,14 @@ class MenuMatch
         return [$route, $params, $query];
     }
 
+    /** The page in view, as the sidebar names it: in HR's My Team, the shift change history is part of the requests. */
+    public static function currentRoute(): ?string
+    {
+        $name = request()->route()?->getName();
+
+        return $name === 'shift-requests.changes' && \App\Services\Access\HrTeam::viewing() ? 'shift-requests.index' : $name;
+    }
+
     /** Whether an entry names the page in view exactly: its route, its person and its query. */
     public static function names(object $item): bool
     {
@@ -52,7 +60,7 @@ class MenuMatch
         [$route, $params, $query] = self::parse($item->route);
         $current = request()->route();
 
-        if (!$current || $route !== $current->getName() || ($params === [] && $query === [])) {
+        if (!$current || $route !== self::currentRoute() || ($params === [] && $query === [])) {
             return false;   // a bare route is not more exact than a group entry
         }
 

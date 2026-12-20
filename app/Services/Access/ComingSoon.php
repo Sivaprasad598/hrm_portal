@@ -30,14 +30,20 @@ class ComingSoon
 
     private const CACHE = 'coming_soon_rules_';
 
-    /** Entries of a module that sit in another menu (My Space, Reports): they are marked and opened with it. */
+    /** Entries marked and opened with their module: those in another menu (My Space, Reports), and Finance's and Work's
+     *  own pages, which can also be marked one by one (Finance open for Invoices and Expenses, Work for the task pages). */
     private const WITH = [
         'sales' => ['crm-my-day', 'lead-report-index'],
-        'finance' => ['my-expense-claims', 'finance-report-index', 'income-expense-report-index', 'expense-report-index'],
+        'finance' => ['my-expense-claims', 'finance-report-index', 'income-expense-report-index', 'expense-report-index',
+            'proposals-index', 'estimates-index', 'invoices-index', 'finance-recurring-invoices', 'payments-index', 'creditnotes-index',
+            'finance-refunds', 'expenses-index', 'bankaccounts-index', 'products-index', 'orders-index'],
+        'work' => ['project-dashboard', 'contracts-index', 'projects-index', 'work-schedule', 'resource-planner', 'tasks-index', 'taskboards',
+            'timelogs-index', 'weekly-timesheets', 'employee-kpis'],
     ];
 
-    /** Lookups of a module that forms of another one use (Contracts: the client's details): never closed. */
-    private const SHARED = ['clients.client_details', 'clients.ajax_details'];
+    /** Lookups of a module that forms of another one use (Contracts: the client's details; Tasks and the timer: a project's
+     *  members, labels and open tasks): never closed. */
+    private const SHARED = ['clients.client_details', 'clients.ajax_details', 'projects.members', 'projects.labels', 'projects.pendingTasks'];
 
     /** @var array<int, array>|null per company, for this request */
     private static array $rules = [];

@@ -1424,7 +1424,7 @@ class User extends BaseModel implements AuthenticatableContract, AuthorizableCon
                 return null;
             }
 
-            return $this->menuPermissionAllows($menu, $permissions, $modules) ? $menu : null;
+            return $this->menuPermissionAllows($menu, $permissions, $modules) ? \App\Services\Access\HrTeam::entry($menu) : null;
         };
 
         return $menus->map($prune)->filter()->values();
@@ -1464,9 +1464,10 @@ class User extends BaseModel implements AuthenticatableContract, AuthorizableCon
                 'not_client' => !in_array('client', $roles),
                 'not_employee' => !in_array('employee', $roles),
                 'employee_or_admin' => in_array('employee', $roles) || in_array('admin', $roles),
-                // My Team: people report to them, or they decide someone's leave
+                // My Team: people report to them, they decide someone's leave, or they are HR (the requests only)
                 'has_team' => (bool) \App\Services\Attendance\CorrectionApprovals::teamUserIds((int) $this->id)
-                    || \App\Services\Leaves\LeaveApprovals::isApprover((int) $this->id),
+                    || \App\Services\Leaves\LeaveApprovals::isApprover((int) $this->id)
+                    || \App\Services\Access\HrTeam::gives($menu),
                 // the profile page (assets, OT bank tabs) only opens for the employee role
                 'has_employee_record' => $this->employeeDetail !== null && in_array('employee', $roles),
                 'ot_bank' => $this->employeeDetail !== null && in_array('employee', $roles) && (new \App\Services\Payroll\OtBank())->enabled((int) $this->company_id),
