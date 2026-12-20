@@ -71,6 +71,8 @@ class LeaveDataTable extends BaseDataTable
 
                 return $leavePaidStatus;
             })
+            // Where the leave came from: an attendance sheet (Attendance Import) or applied here
+            ->addColumn('source', fn ($row) => \App\Support\LeaveSource::cell($row->attendance_import_id ?? null, (int) $row->id))
             ->addColumn('leave_date', function ($row) {
                 $date = Carbon::parse($row->leave_date);
 
@@ -296,7 +298,7 @@ class LeaveDataTable extends BaseDataTable
             })
             ->smart(false)
             ->setRowId(fn($row) => 'row-' . $row->id)
-            ->rawColumns(['status', 'leave_type', 'action', 'check', 'employee', 'duration', 'leave_paid', 'leave_date']);
+            ->rawColumns(['status', 'leave_type', 'action', 'check', 'employee', 'duration', 'leave_paid', 'leave_date', 'source']);
     }
 
     /**
@@ -468,6 +470,8 @@ class LeaveDataTable extends BaseDataTable
             // out rather than hidden, so a saved table state cannot bring it back.
             __('app.paid') => ['data' => 'leave_paid', 'name' => 'leaves.paid', 'title' => __('app.paid')],
         ]) + [
+            __('Source') => ['data' => 'source', 'name' => 'leaves.attendance_import_id', 'searchable' => false, 'title' => __('Source')],
+        ] + [
             Column::computed('action', __('app.action'))
                 ->exportable(false)
                 ->printable(false)

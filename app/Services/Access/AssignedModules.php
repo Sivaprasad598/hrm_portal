@@ -25,6 +25,7 @@ class AssignedModules
         'assets-index' => 'assets',
         'assets-assigned' => 'assets',
         'asset-types-index' => 'assets',
+        'asset-logs' => 'assets',
         'payslips-index' => 'payroll',
         'payroll-run-index' => 'payroll',
         'payslips-generated' => 'payroll',

@@ -678,6 +678,7 @@ class EmployeeShiftScheduleController extends AccountBaseController
             $insertData += 1;
 
             $shift = EmployeeShiftSchedule::where('user_id', $userId)->where('date', $date->format('Y-m-d'))->first() ?? new EmployeeShiftSchedule();
+            $was = $shift->exists ? (int) $shift->getOriginal('employee_shift_id') : \App\Services\Attendance\ShiftHistory::usualShiftId((int) $userId, $date->format('Y-m-d'));
             $shift->user_id = $userId;
             $shift->company_id = $userData->company_id;
             $shift->date = $date->copy()->format('Y-m-d');
@@ -694,7 +695,12 @@ class EmployeeShiftScheduleController extends AccountBaseController
                 $shift->shift_end_time = $date->copy()->toDateString() . ' ' . $shift->shift->office_end_time;
             }
 
+            if ($shift->isDirty('employee_shift_id')) {
+                $shift->assignment_id = null;   // rostered by hand, as the observer does: a later shift change leaves it
+            }
+
             $shift->saveQuietly();
+            \App\Services\Attendance\ShiftHistory::log((int) $userId, $date->format('Y-m-d'), $date->format('Y-m-d'), $was, (int) $shift->employee_shift_id, 'roster', user()->id, $request->remarks);
 
             // Saved quietly (no observer): a Day Off still frees leave on that day
             \App\Services\Leaves\DayOffLeaves::forShift((int) $userId, $date->format('Y-m-d'), (int) $shift->employee_shift_id);

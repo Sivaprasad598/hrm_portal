@@ -3,6 +3,8 @@
 @push('datatable-styles')
     @include('sections.datatable_css')
     <style>
+        /* a wide list (Telugu, phone) scrolls inside its box instead of being cut off */
+        .content-wrapper .w-tables:has(#leaves-table) { overflow-x: auto !important; }
         .filter-box {
             z-index: 2;
         }

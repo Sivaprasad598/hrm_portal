@@ -30,7 +30,7 @@ class ShiftAssignments
      * Give an employee a shift from a date. A null shift means "back to the
      * company default": the current assignment ends and nothing replaces it.
      */
-    public function assign(int $userId, ?int $shiftId, string $from, ?int $by = null, ?string $note = null): void
+    public function assign(int $userId, ?int $shiftId, string $from, ?int $by = null, ?string $note = null, ?int $requestId = null): void
     {
         $from = Carbon::parse($from)->toDateString();
         $current = $this->current($userId, $from);
@@ -39,6 +39,11 @@ class ShiftAssignments
         if ($current && (int) $current->employee_shift_id === (int) $shiftId) {
             return;
         }
+
+        // for the change log (ShiftHistory): the shift before, and the assignments this one takes the place of
+        $was = ShiftHistory::usualShiftId($userId, $from);
+        $gone = DB::table('employee_shift_assignments')->where('user_id', $userId)->where('effective_from', '>=', $from)->orderBy('effective_from')
+            ->get(['employee_shift_id', 'effective_from', 'effective_to', 'assigned_by', 'note'])->map(fn ($a) => (array) $a)->all();
 
         DB::transaction(function () use ($userId, $shiftId, $from, $by, $note) {
             $companyId = DB::table('users')->where('id', $userId)->value('company_id');
@@ -71,6 +76,7 @@ class ShiftAssignments
         });
 
         ShiftResolver::reset();
+        ShiftHistory::log($userId, $from, null, $was, $shiftId ?: ShiftHistory::usualShiftId($userId, $from), $requestId ? 'request' : 'assigned', $by, $note, $requestId, $gone);
     }
 
     /** The assignment in force on a date, or null (company default). */

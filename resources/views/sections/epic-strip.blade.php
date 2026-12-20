@@ -65,6 +65,7 @@
                 'dashboard' => 'bi bi-speedometer2', 'leaves.personal' => 'bi bi-calendar-check', 'attendances.by_member' => 'bi bi-calendar2-week',
                 'my-payslips.index' => 'bi bi-receipt', 'my-interviews.index' => 'bi bi-people',
                 'employees.show:assets' => 'bi bi-laptop', 'employees.show:ot-bank' => 'bi bi-hourglass-split',
+                'project-tracker.my-work' => 'bi bi-kanban', 'employees.show:kpi' => 'bi bi-graph-up-arrow', 'finance.claims.mine' => 'bi bi-wallet2',
             ];
             $icon = $byPage[$route . (isset($query['tab']) ? ':' . $query['tab'] : '')] ?? $icons[$m->slug] ?? ($m->icon ?: 'bi bi-circle');
             $shortcuts[] = [$route === 'dashboard' ? 'Dashboard' : $m->name, $url, $icon, $active];

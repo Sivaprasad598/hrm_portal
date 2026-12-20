@@ -6,6 +6,8 @@
     $days = $upload['days'];
     $when = \Carbon\Carbon::parse($i->created_at)->timezone(company()->timezone ?? 'Asia/Kolkata');
     $cls = ['P' => 'au-p', 'HD1' => 'au-hd', 'HD2' => 'au-hd', 'A' => 'au-a'];
+    $leaveDays = collect($days)->where('state', 'leave')->count();
+    foreach (collect($days)->where('state', 'leave')->pluck('mark')->unique() as $code) { $cls[$code] = 'au-l'; }   // Arowana format: CL, SL, ...
     $listMax = 300;   // the day-by-day list; the register shows every day
 @endphp
 <div class="au-panel">
@@ -30,7 +32,7 @@
         .au-panel .au-grid tbody td.au-name { text-align: left; }
         .au-panel .au-grid .au-month { border-left: 2px solid #99a5b5 !important; }
         .au-panel .au-c { display: inline-block; min-width: 24px; padding: 2px 4px; border-radius: 4px; font-size: 10px; font-weight: 700; color: #fff; text-align: center; }
-        .au-panel .au-p { background: #12b76a; } .au-panel .au-hd { background: #f79009; } .au-panel .au-a { background: #f04438; }
+        .au-panel .au-p { background: #12b76a; } .au-panel .au-hd { background: #f79009; } .au-panel .au-a { background: #f04438; } .au-panel .au-l { background: #7a5af8; }
         .au-panel .au-none { color: #d0d5dd; font-size: 10px; }
         .au-panel .au-from { color: #8a94a6; text-decoration: line-through; }
         .au-panel .au-list { max-height: 40vh; overflow: auto; }
@@ -60,6 +62,9 @@
             <div class="au-tile"><b class="text-success">{{ $i->days_created }}</b><span>{{ __('days added') }}</span></div>
             <div class="au-tile"><b class="text-success">{{ collect($days)->where('state', 'changed')->count() }}</b><span>{{ __('days corrected') }}</span></div>
             <div class="au-tile"><b class="{{ collect($days)->where('state', 'absent')->count() ? 'text-red' : 'text-lightest' }}">{{ collect($days)->where('state', 'absent')->count() }}</b><span>{{ __('marked absent') }}</span></div>
+            @if ($leaveDays)
+                <div class="au-tile"><b class="text-success">{{ $leaveDays }}</b><span>{{ __('leave days, approved') }}</span></div>
+            @endif
             <div class="au-tile"><b>{{ count($grid['rows']) }}</b><span>{{ __('employees') }}</span></div>
             <div class="au-tile"><b class="{{ $i->days_skipped ? 'text-red' : 'text-lightest' }}">{{ $i->days_skipped }}</b><span>{{ __('left out when saved') }}</span></div>
         </div>
@@ -82,7 +87,7 @@
                             @php $d = \Carbon\Carbon::parse($date); @endphp
                             <th class="text-center {{ $d->day === 1 ? 'au-month' : '' }}">{{ $d->day }}<br><span class="f-10 text-lightest">{{ $d->format('D')[0] }}</span></th>
                         @endforeach
-                        <th class="text-right">P</th><th class="text-right">HD</th><th class="text-right">A</th>
+                        <th class="text-right">P</th><th class="text-right">HD</th><th class="text-right">A</th>@if ($leaveDays)<th class="text-right">{{ __('Leave') }}</th>@endif
                     </tr>
                 </thead>
                 <tbody>
@@ -95,6 +100,7 @@
                             <td class="text-right font-weight-bold text-success">{{ $r['totals']['P'] ?: '' }}</td>
                             <td class="text-right">{{ $r['totals']['HD'] ?: '' }}</td>
                             <td class="text-right text-red">{{ $r['totals']['A'] ?: '' }}</td>
+                            @if ($leaveDays)<td class="text-right">{{ $r['totals']['L'] ?: '' }}</td>@endif
                         </tr>
                     @endforeach
                 </tbody>
@@ -108,7 +114,7 @@
                 <thead><tr><th>@lang('app.employee')</th><th>{{ __('Date') }}</th><th>{{ __('Saved') }}</th><th>{{ __('Before') }}</th></tr></thead>
                 <tbody>
                     @foreach (array_slice($days, 0, $listMax) as $day)
-                        <tr><td>{{ $day['name'] }} <span class="f-11 text-lightest d-block">{{ $day['code'] }}</span></td><td>{{ date('D d M Y', strtotime($day['date'])) }}</td><td><b class="au-c {{ $cls[$day['mark']] ?? 'au-p' }}">{{ $day['mark'] }}</b>@if ($day['state'] === 'absent')<span class="text-red f-12 ml-1">{{ __('attendance taken off') }}</span>@else<span class="ml-1">{{ $day['in'] }}–{{ $day['out'] }}</span>@if (!empty($day['overnight']))<span class="f-11 text-lightest"> {{ __('(next day)') }}</span>@endif @endif</td><td>@if ($day['from'])<span class="au-from">{{ $day['from'] }}</span>@else<span class="text-lightest f-12">{{ __('nothing on record') }}</span>@endif</td></tr>
+                        <tr><td>{{ $day['name'] }} <span class="f-11 text-lightest d-block">{{ $day['code'] }}</span></td><td>{{ date('D d M Y', strtotime($day['date'])) }}</td><td><b class="au-c {{ $cls[$day['mark']] ?? 'au-p' }}">{{ $day['mark'] }}</b>@if ($day['state'] === 'absent')<span class="text-red f-12 ml-1">{{ __('attendance taken off') }}</span>@elseif ($day['state'] === 'leave')<span class="ml-1">{{ __('leave, approved') }}</span>@else<span class="ml-1">{{ $day['in'] }}–{{ $day['out'] }}</span>@if (!empty($day['overnight']))<span class="f-11 text-lightest"> {{ __('(next day)') }}</span>@endif @endif</td><td>@if ($day['from'])<span class="au-from">{{ $day['from'] }}</span>@else<span class="text-lightest f-12">{{ __('nothing on record') }}</span>@endif</td></tr>
                     @endforeach
                 </tbody>
             </table>

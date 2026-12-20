@@ -41,6 +41,7 @@
             @if ($canManage)
                 <div class="mb-2">
                     @include('recruitment.partials.register-button', ['candidate' => $candidate, 'regButtonClass' => 'btn btn-success rounded f-14'])
+                    @includeIf('joiningforms::candidate-button', ['candidate' => $candidate])
                     <a href="{{ route('candidates.edit', $candidate->id) }}" class="btn btn-secondary rounded f-14 openRightModal ml-1"><i class="fa fa-edit mr-1"></i>{{ __('Edit') }}</a>
                     <div class="btn-group ml-1">
                         <button type="button" class="btn btn-secondary rounded f-14 dropdown-toggle" data-toggle="dropdown">{{ __('More') }}</button>

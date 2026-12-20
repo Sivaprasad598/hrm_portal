@@ -83,7 +83,7 @@ class RoleAccess
         'dashboard', 'dashboard.advanced',
         // HR
         'departments.index', 'designations.index', 'employees.index', 'identity.index', 'probation-requests.index', 'attendances.index',
-        'shifts.index', 'holidays.index', 'appreciations.index', 'resignations.index', 'resignation-management.index',
+        'shifts.index', 'shift-requests.index', 'holidays.index', 'appreciations.index', 'resignations.index', 'resignation-management.index',
         'employee-exit.index', 'employee-termination.index',
         // Leave Management
         'leaves.index', 'leave-management.index', 'leave-year-end.index',
@@ -93,7 +93,7 @@ class RoleAccess
         // Biometric: the day-to-day (the technical screens follow manage_biometric_system)
         'biometric.overview', 'biometric.review', 'biometric.exceptions', 'biometric.profile', 'biometric.punch-log', 'biometric.employees', 'biometric.comparison',
         // Assets
-        'assets.index', 'assets.assigned', 'asset-types.index',
+        'assets.index', 'assets.assigned', 'asset-types.index', 'asset-logs.index',
         // Work
         'projects.index', 'contracts.index', 'tasks.index',
         // Settings

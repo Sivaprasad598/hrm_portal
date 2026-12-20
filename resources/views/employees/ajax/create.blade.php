@@ -1332,6 +1332,7 @@ $(document).ready(function () {
     };
     @include('employees.ajax.partials.onboarding-script', ['onboardingMode' => 'create'])
     @include('employees.ajax.partials.recruit-prefill')
+    @includeIf('joiningforms::prefill')
 
     init(RIGHT_MODAL);
 });

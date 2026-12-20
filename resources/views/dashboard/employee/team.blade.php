@@ -38,6 +38,7 @@
         ->orderBy('l.leave_date')->limit(8)->get(['u.name', 'l.leave_date', 'l.status', 'l.duration', 't.type_name']);
 @endphp
 
+@include('shifts::waiting')
 <div class="pd-team mb-1">
     <div class="pd-team-title">{{ __('My Team') }} <span>{{ __(':v1 :v2 to you', ['v1' => count($teamIds), 'v2' => count($teamIds) === 1 ? 'person reports' : 'people report']) }}</span></div>
     <div class="row">

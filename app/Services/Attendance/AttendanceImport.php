@@ -960,9 +960,9 @@ class AttendanceImport
         $rows = [];
         foreach ($days as $day) {
             $key = $day['user_id'];
-            $rows[$key] ??= ['name' => $day['name'], 'code' => $day['code'], 'days' => [], 'totals' => ['P' => 0, 'HD' => 0, 'A' => 0]];
+            $rows[$key] ??= ['name' => $day['name'], 'code' => $day['code'], 'days' => [], 'totals' => ['P' => 0, 'HD' => 0, 'A' => 0, 'L' => 0]];
             $rows[$key]['days'][$day['date']] = $day;
-            $mark = $day['mark'] === 'A' ? 'A' : ($day['mark'] === 'P' ? 'P' : 'HD');
+            $mark = $day['state'] === 'leave' ? 'L' : ($day['mark'] === 'A' ? 'A' : ($day['mark'] === 'P' ? 'P' : 'HD'));
             $rows[$key]['totals'][$mark]++;
         }
 

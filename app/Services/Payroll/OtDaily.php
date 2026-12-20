@@ -134,7 +134,7 @@ class OtDaily
     {
         $days = (int) DB::table('ot_daily')->where('user_id', $userId)->where('date', '<>', $exceptDate)->sum('bank_minutes');
         $ledger = (float) DB::table('ot_ledger')->where('user_id', $userId)
-            ->where(fn ($q) => $q->where('type', OtBank::ADJUSTED)->orWhereNotNull('payslip_id'))
+            ->where(fn ($q) => $q->where('type', OtBank::ADJUSTED)->orWhereNotNull('payslip_id')->orWhereNotNull('leave_id'))
             ->whereIn('type', [OtBank::ADJUSTED, OtBank::COMPENSATED, OtBank::ENCASHED])->sum('hours');
 
         return $days + (int) round($ledger * 60);

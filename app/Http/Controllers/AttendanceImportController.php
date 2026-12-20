@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\AttendanceRegisterExport;
 use App\Exports\AttendanceSheetExport;
 use App\Helper\Reply;
 use App\Services\Attendance\AttendanceImport;
+use App\Services\Attendance\AttendanceRegisterImport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
@@ -54,6 +56,7 @@ class AttendanceImportController extends AccountBaseController
         $this->otherPreview = $preview && !$this->preview ? $preview : null;
         $this->history = $import->history();
         $this->shift = $this->generalShift($import);
+        $this->leaveCodes = array_map(fn ($t) => $t->type_name, app(AttendanceRegisterImport::class)->leaveTypes());   // Arowana format: CL, SL, ...
 
         return view('attendance-import.index', $this->data);
     }
@@ -62,6 +65,15 @@ class AttendanceImportController extends AccountBaseController
     public function download(Request $request, AttendanceImport $import)
     {
         $cycle = $import->period($request->query('period'));
+
+        if ($request->query('format') === 'arowana') {
+            $register = app(AttendanceRegisterImport::class);
+
+            return Excel::download(
+                new AttendanceRegisterExport($register->register($cycle), $cycle->describe(), $register->marks(), $this->generalShift($import)),
+                'arowana-attendance-' . $cycle->start->format('d-M') . '-to-' . $cycle->end->format('d-M-Y') . '.xlsx'
+            );
+        }
 
         return Excel::download(
             new AttendanceSheetExport($import->sheet($cycle), $cycle->describe(), $this->generalShift($import)),
@@ -73,6 +85,15 @@ class AttendanceImportController extends AccountBaseController
     public function sample(Request $request, AttendanceImport $import)
     {
         $cycle = $import->period($request->query('period'));
+
+        if ($request->query('format') === 'arowana') {
+            $register = app(AttendanceRegisterImport::class);
+
+            return Excel::download(
+                new AttendanceRegisterExport($register->registerSample($cycle), $cycle->describe(), $register->marks(), $this->generalShift($import)),
+                'arowana-attendance-sample.xlsx'
+            );
+        }
 
         return Excel::download(
             new AttendanceSheetExport($import->sample($cycle), $cycle->describe(), $this->generalShift($import)),
@@ -97,7 +118,8 @@ class AttendanceImportController extends AccountBaseController
         $cycle = $periods[$request->period];
 
         try {
-            $rows = Excel::toArray(null, $request->file('sheet'))[0] ?? [];
+            $sheets = Excel::toArray(null, $request->file('sheet'));
+            $rows = $sheets[0] ?? [];
         } catch (\Throwable $e) {
             return Reply::error('That file could not be read as a spreadsheet.');
         }
@@ -106,7 +128,24 @@ class AttendanceImportController extends AccountBaseController
             return Reply::error('That sheet has no lines under its headings.');
         }
 
-        $preview = $import->preview($rows, $cycle);
+        // The Arowana format (days across) is known by its headings, and goes to the period its dates are in.
+        $register = app(AttendanceRegisterImport::class);
+
+        if ($this->hasFormulas($sheets)) {
+            $sheets = rescue(fn () => Excel::toArray(new class implements \Maatwebsite\Excel\Concerns\WithCalculatedFormulas {}, $request->file('sheet')), $sheets);
+        }
+
+        if ($register->isRegister($sheets)) {
+            $cycle = $register->periodOf($sheets);
+
+            if (!$cycle) {
+                return Reply::error('The dates in this sheet are not in ' . collect($periods)->map->describe()->implode(' or ') . ', the periods that can be uploaded.');
+            }
+
+            $preview = $register->previewRegister($sheets, $cycle);
+        } else {
+            $preview = $import->preview($rows, $cycle);
+        }
 
         if (!empty($preview['error'])) {
             return Reply::error($preview['error']);
@@ -117,11 +156,11 @@ class AttendanceImportController extends AccountBaseController
         $preview['stored_file'] = \App\Services\Imports\UploadedSheets::keep($request->file('sheet'), 'attendance');
         Session::put(self::SESSION, $preview);
 
-        return Reply::success('Read. Nothing has been written yet.');
+        return Reply::successWithData('Read. Nothing has been written yet.', ['open' => route('attendance-import.index', ['period' => $import->key($cycle)])]);
     }
 
     /** Write what the preview showed (the locks are checked again). */
-    public function apply(AttendanceImport $import)
+    public function apply(AttendanceImport $import, Request $request)
     {
         $preview = Session::get(self::SESSION);
 
@@ -137,8 +176,19 @@ class AttendanceImportController extends AccountBaseController
             return Reply::error('That period can no longer be uploaded. Upload the sheet for the current period.');
         }
 
-        if (($preview['changes'] ?? []) === []) {
+        if (($preview['changes'] ?? []) === [] && ($preview['leaves'] ?? []) === [] && empty($preview['settle']['days'])) {
             return Reply::error('That sheet changes nothing.');
+        }
+
+        if (($preview['layout'] ?? null) === 'register') {
+            $import = app(AttendanceRegisterImport::class);
+
+            // the L days: covered by OT or leave as HR ticked, LOP where nothing is ticked
+            try {
+                $preview = $import->settle($preview, (array) $request->input('settle', []));
+            } catch (\RuntimeException $e) {
+                return Reply::error($e->getMessage());
+            }
         }
 
         $result = $import->apply($preview, $periods[$preview['period']], (int) user()->id, $preview['file'] ?? null);
@@ -146,6 +196,10 @@ class AttendanceImportController extends AccountBaseController
         Session::forget(self::SESSION);
 
         $message = sprintf('%d day(s) added, %d corrected, %d marked absent.', $result['created'], $result['replaced'], $result['removed']);
+
+        if (!empty($result['leaves'])) {
+            $message .= sprintf(' %d leave day(s) added to Leave Requests as approved.', $result['leaves']);
+        }
 
         if ($result['skipped']) {
             $message .= ' ' . count($result['skipped']) . ' left out: ' . implode('; ', array_slice($result['skipped'], 0, 5))
@@ -180,6 +234,22 @@ class AttendanceImportController extends AccountBaseController
         Session::forget(self::SESSION);
 
         return Reply::success('Discarded. Nothing was written.');
+    }
+
+    /** Whether a sheet has formulas (headings such as =C2+1), which are then read by their result. */
+    protected function hasFormulas(array $sheets): bool
+    {
+        foreach ($sheets as $rows) {
+            foreach (array_slice($rows, 0, 10) as $row) {
+                foreach ($row as $cell) {
+                    if (is_string($cell) && str_starts_with($cell, '=')) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     /** The company's default shift (the General Shift), as the sheet and the page describe it. */

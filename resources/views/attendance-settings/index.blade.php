@@ -48,6 +48,11 @@ $manageShiftPermission = user()->permission('manage_employee_shifts');
                             href="{{ route('attendance-settings.index') }}?tab=overtime"  role="tab"
                             aria-controls="nav-ticketTy" aria-selected="true">Overtime
                             </a>
+
+                            <a class="nav-item nav-link f-15 shift-requests"
+                            href="{{ route('attendance-settings.index') }}?tab=shift-requests"  role="tab"
+                            aria-controls="nav-ticketTy" aria-selected="true">{{ __('Shift Requests & Alerts') }}
+                            </a>
                         </div>
                     </nav>
                 </div>

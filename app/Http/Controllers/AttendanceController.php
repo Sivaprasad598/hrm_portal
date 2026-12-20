@@ -1370,7 +1370,7 @@ class AttendanceController extends AccountBaseController
     public function byMember()
     {
         // Someone looking at their own attendance (My Space) sees it titled as theirs
-        $this->pageTitle = (int) request('user_id') === (int) user()->id ? 'My Attendance' : 'modules.attendance.attendanceByMember';
+        $this->pageTitle = (int) (request('user_id') ?: ($this->viewAttendancePermission === 'owned' ? user()->id : 0)) === (int) user()->id ? 'My Attendance' : 'modules.attendance.attendanceByMember';
 
         abort_403(!(in_array($this->viewAttendancePermission, ['all', 'added', 'owned', 'both'])));
 
@@ -1388,6 +1388,8 @@ class AttendanceController extends AccountBaseController
         $now = now();
         $this->year = $now->format('Y');
         $this->month = $now->format('m');
+        // opened on a given month (?month=2026-11, from the shift change history)
+        $this->startAt = preg_match('/^20\d{2}-(0[1-9]|1[0-2])$/', (string) request('month')) ? Carbon::parse(request('month') . '-01') : null;
 
         return view('attendances.by_member', $this->data);
     }

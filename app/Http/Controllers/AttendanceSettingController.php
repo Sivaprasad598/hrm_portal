@@ -116,6 +116,9 @@ class AttendanceSettingController extends AccountBaseController
         case 'overtime':
             $this->view = 'attendance-settings.ajax.overtime';
             break;
+        case 'shift-requests':
+            $this->view = 'shifts::settings';
+            break;
         case 'shift-rotation':
             return $this->shiftRotation();
             break;

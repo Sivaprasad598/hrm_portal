@@ -15,6 +15,8 @@
 
 @if ($hasTeam)
     @include('dashboard.employee.team')
+@else
+    @include('shifts::waiting')
 @endif
 
 <div class="row">

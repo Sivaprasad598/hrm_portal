@@ -251,15 +251,15 @@ $addAttendancePermission = user()->permission('add_attendance');
             });
         }
         // ---- Month carousel: back / forward a month (a year in the whole-year view)
-        var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        var MONTHS = {!! json_encode(array_map(fn ($m) => \Carbon\Carbon::create(2026, $m, 1)->translatedFormat('F'), range(1, 12)), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!};
         var NOW = { m: {{ (int) now(company()->timezone)->month }}, y: {{ (int) now(company()->timezone)->year }} };
 
         function navTitle() {
             var m = $('#month').val(), y = parseInt($('#year').val(), 10);
             var whole = m === 'all';
-            $('#mc-title').text(whole ? 'Year ' + y : MONTHS[parseInt(m, 10) - 1] + ' ' + y);
-            $('#mc-switch').text(whole ? 'Show this month' : 'Show the whole year');
-            $('#mc-next').prop('disabled', whole ? y >= NOW.y : (y > NOW.y || (y === NOW.y && parseInt(m, 10) >= NOW.m)));
+            $('#mc-title').text(whole ? @json(__('Year')) + ' ' + y : MONTHS[parseInt(m, 10) - 1] + ' ' + y);
+            $('#mc-switch').text(whole ? @json(__('Show this month')) : @json(__('Show the whole year')));
+            $('#mc-next').prop('disabled', whole ? y >= NOW.y : (y - NOW.y) * 12 + parseInt(m, 10) - NOW.m >= 12);   // a year ahead: the shifts to come
         }
 
         function setPeriod(m, y) {
@@ -413,7 +413,11 @@ $addAttendancePermission = user()->permission('add_attendance');
             $.ajaxModal(MODAL_LG, url);
         }
 
-        showTable();
+        @if ($startAt)
+            setPeriod({{ (int) $startAt->month }}, {{ (int) $startAt->year }});
+        @else
+            showTable();
+        @endif
     </script>
 
 @endpush

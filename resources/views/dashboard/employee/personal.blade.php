@@ -118,12 +118,14 @@
                                 $status = $openNow ? 'in_progress' : 'clocked_out';
                                 $label = $openNow ? 'In progress' : 'Clocked out';
                             }
+                            $dayShift = rescue(fn () => \App\Services\Attendance\ShiftView::day((int) $me->id, $day['date']));
+                            $coming = $status === 'upcoming' && $dayShift ? ($dayShift['off'] ? __('Week off') : $dayShift['name']) : '';
                             $short = ['Week off (paid)' => 'Week off', 'Holiday (paid)' => 'Holiday', 'Absent (LOP)' => 'Absent', 'Unpaid leave (LOP)' => 'LOP leave'][$label] ?? $label;
                         @endphp
                         <div class="pd-day {{ $tone[$status] ?? ($status === 'in_progress' ? 'ok' : '') }} {{ $day['date'] === $d['today']->toDateString() ? 'today' : '' }}"
-                             title="{{ $date->format('D d M') }}: {{ $label }}{{ !empty($day['note']) ? ' - ' . $day['note'] : '' }}">
+                             title="{{ $date->format('D d M') }}: {{ $coming ?: $label }}{{ $dayShift && !$dayShift['off'] ? ' (' . $dayShift['name'] . ', ' . $dayShift['hours'] . ')' : '' }}{{ !empty($day['note']) ? ' - ' . $day['note'] : '' }}">
                             {{ $date->format('D') }}<b>{{ $date->format('d') }}</b>
-                            <span>{{ $status === 'upcoming' ? '' : $short }}{{ $day['first_in'] ? ' ' . substr($day['first_in'], 11, 5) : '' }}</span>
+                            <span>{{ $status === 'upcoming' ? $coming : $short }}{{ $day['first_in'] ? ' ' . substr($day['first_in'], 11, 5) : '' }}</span>
                         </div>
                     @endforeach
                 </div>

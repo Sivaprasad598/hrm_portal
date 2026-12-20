@@ -38,8 +38,12 @@ class ShiftResolver
     protected array $assignments = [];   // [userId] => list of assignment rows
     protected array $loaded = [];        // [userId] => true
 
+    /** How shifts were before they were edited: [shift id] => versions, oldest first (ShiftHistory). */
+    protected array $versions = [];
+
     public function __construct(protected ?int $companyId = null)
     {
+        $this->versions = ShiftHistory::versions();
         $this->shifts = DB::table('employee_shifts')
             ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
             ->get()->keyBy('id')->all();
@@ -101,7 +105,7 @@ class ShiftResolver
         $this->load($userId);
 
         if (isset($this->roster[$userId][$date])) {
-            return $this->roster[$userId][$date];
+            return $this->asOf($this->roster[$userId][$date], $date);
         }
 
         foreach ($this->assignments[$userId] as $assignment) {
@@ -109,12 +113,36 @@ class ShiftResolver
                 $shift = $this->shifts[$assignment->employee_shift_id] ?? null;
 
                 if ($shift) {
-                    return $this->decorate($shift, 'assignment');
+                    return $this->asOf($this->decorate($shift, 'assignment'), $date);
                 }
             }
         }
 
-        return $this->defaultShift;
+        return $this->defaultShift ? $this->asOf($this->defaultShift, $date) : null;
+    }
+
+    /** The shift as it was on a date: before its last edit, the name, times and working days it had then. */
+    protected function asOf(object $shift, string $date): object
+    {
+        foreach ($this->versions[$shift->id] ?? [] as $version) {
+            if ($version->valid_to >= $date) {
+                $key = $shift->id . '|' . $shift->source . '|v' . $version->id;
+
+                if (!isset($this->decorated[$key])) {
+                    $copy = clone $shift;
+
+                    foreach ($version->data as $field => $value) {
+                        $copy->$field = $value;
+                    }
+
+                    $this->decorated[$key] = $copy;
+                }
+
+                return $this->decorated[$key];
+            }
+        }
+
+        return $shift;
     }
 
     /**

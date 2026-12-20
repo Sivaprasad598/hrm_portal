@@ -63,6 +63,8 @@ class OtBank
             return;
         }
 
+        OtCover::tidy($ids);
+
         $sum = fn ($q, string $expr) => $q->whereIn('user_id', $ids)->groupBy('user_id')
             ->pluck(DB::raw($expr . ' as total'), 'user_id')->map(fn ($v) => (float) $v)->all();
 
@@ -78,10 +80,10 @@ class OtBank
             'end' => $end,
             'daysBefore' => $sum(DB::table('ot_daily')->where('date', '<', $start), 'SUM(bank_minutes)'),
             'ledgerBefore' => $sum(DB::table('ot_ledger')->whereDate('period_start', '<', $start)
-                ->where(fn ($q) => $q->where('type', self::ADJUSTED)->orWhereNotNull('payslip_id'))
+                ->where(fn ($q) => $q->where('type', self::ADJUSTED)->orWhereNotNull('payslip_id')->orWhereNotNull('leave_id'))
                 ->whereIn('type', [self::ADJUSTED, self::COMPENSATED, self::ENCASHED]), 'SUM(hours)'),
             'pastBefore' => $sum(DB::table('ot_past')->where('ref_date', '<', $start), 'SUM(ot_hours - used_hours - encashed_hours)'),
-            'adjusted' => $sum(DB::table('ot_ledger')->where('type', self::ADJUSTED)->whereDate('period_start', '>=', $start), 'SUM(hours)'),
+            'adjusted' => $sum(DB::table('ot_ledger')->where(fn ($q) => self::sinceThen($q, $start)), 'SUM(hours)'),
             'decisions' => $decisionRows,
             'stored' => $stored,
         ];
@@ -151,7 +153,7 @@ class OtBank
         $start = $cycle->start->toDateString();
         $days = (int) DB::table('ot_daily')->where('user_id', $userId)->where('date', '<', $start)->sum('bank_minutes');
         $ledger = (float) DB::table('ot_ledger')->where('user_id', $userId)->whereDate('period_start', '<', $start)
-            ->where(fn ($q) => $q->where('type', self::ADJUSTED)->orWhereNotNull('payslip_id'))
+            ->where(fn ($q) => $q->where('type', self::ADJUSTED)->orWhereNotNull('payslip_id')->orWhereNotNull('leave_id'))
             ->whereIn('type', [self::ADJUSTED, self::COMPENSATED, self::ENCASHED])->sum('hours');
 
         return round(OtPast::net($userId, $start) + $days / 60 + $ledger, 2);
@@ -162,7 +164,7 @@ class OtBank
     {
         $days = (int) DB::table('ot_daily')->where('user_id', $userId)->sum('bank_minutes');
         $ledger = (float) DB::table('ot_ledger')->where('user_id', $userId)
-            ->where(fn ($q) => $q->where('type', self::ADJUSTED)->orWhereNotNull('payslip_id'))
+            ->where(fn ($q) => $q->where('type', self::ADJUSTED)->orWhereNotNull('payslip_id')->orWhereNotNull('leave_id'))
             ->whereIn('type', [self::ADJUSTED, self::COMPENSATED, self::ENCASHED])->sum('hours');
 
         return round(OtPast::net($userId) + $days / 60 + $ledger, 2);
@@ -186,8 +188,15 @@ class OtBank
             return round((float) ($p['adjusted'][$userId] ?? 0), 2);
         }
 
-        return round((float) DB::table('ot_ledger')->where('user_id', $userId)->where('type', self::ADJUSTED)
-            ->whereDate('period_start', '>=', $cycle->start->toDateString())->sum('hours'), 2);
+        return round((float) DB::table('ot_ledger')->where('user_id', $userId)
+            ->where(fn ($q) => self::sinceThen($q, $cycle->start->toDateString()))->sum('hours'), 2);
+    }
+
+    /** Corrections of this period or later, and hours a leave day of a later period already holds (OtCover). */
+    protected static function sinceThen($q, string $start): void
+    {
+        $q->where(fn ($a) => $a->where('type', self::ADJUSTED)->whereDate('period_start', '>=', $start))
+            ->orWhere(fn ($a) => $a->whereNotNull('leave_id')->whereDate('period_start', '>', $start));
     }
 
     /** This period's overtime in bank hours (each kind of hour times its rate). */
@@ -206,6 +215,7 @@ class OtBank
 
         return [
             'comp_days' => (float) $rows->where('type', self::COMPENSATED)->sum('days'),
+            'held_days' => (float) $rows->whereNotNull('leave_id')->sum('days'),   // L days of the attendance sheet (OtCover)
             'comp_hours' => -(float) $rows->where('type', self::COMPENSATED)->sum('hours'),
             'enc_hours' => -(float) $rows->where('type', self::ENCASHED)->sum('hours'),
             'enc_amount' => (float) $rows->where('type', self::ENCASHED)->sum('amount'),
@@ -254,7 +264,7 @@ class OtBank
         return [
             'bf' => $bf, 'earned' => $earned, 'adjusted' => $adjusted, 'available' => $available,
             'lop_days' => $lop, 'day_hours' => $dayHours, 'hourly' => round($hourly, 2),
-            'comp_days' => $d['comp_days'], 'comp_hours' => $d['comp_hours'],
+            'comp_days' => $d['comp_days'], 'comp_hours' => $d['comp_hours'], 'held_days' => $d['held_days'],
             'enc_hours' => $d['enc_hours'], 'enc_amount' => $d['enc_amount'],
             'cf' => round($available - $d['comp_hours'] - $d['enc_hours'], 2),
             'max_comp_days' => floor(min($lop, max(0, $available) / max(0.01, $dayHours)) * 2) / 2,
@@ -293,19 +303,29 @@ class OtBank
             throw new RuntimeException('Only ' . $summary['lop_days'] . ' LOP day(s) to cover this period.');
         }
 
-        $compHours = round($compDays * $summary['day_hours'], 2);
+        // L days settled with OT in the attendance upload stay covered; the rest is decided here
+        $held = DB::table('ot_ledger')->where('user_id', $userId)->whereDate('period_start', $cycle->start->toDateString())
+            ->where('type', self::COMPENSATED)->whereNotNull('leave_id')->selectRaw('coalesce(sum(days), 0) as days, coalesce(-sum(hours), 0) as hours')->first();
+
+        if ($compDays < (float) $held->days) {
+            throw new RuntimeException(self::fmt((float) $held->days) . ' day(s) marked L in the attendance sheet are covered with OT. To undo that, cancel the leave in Leave Requests.');
+        }
+
+        $moreDays = $compDays - (float) $held->days;
+        $moreHours = round($moreDays * $summary['day_hours'], 2);
+        $compHours = round((float) $held->hours + $moreHours, 2);
 
         if ($compHours + $encHours > $summary['available'] + 0.001) {
             throw new RuntimeException(sprintf('That needs %sh but the bank has %sh.', $compHours + $encHours, $summary['available']));
         }
 
-        DB::transaction(function () use ($userId, $companyId, $cycle, $compDays, $compHours, $encHours, $summary, $by) {
+        DB::transaction(function () use ($userId, $companyId, $cycle, $moreDays, $moreHours, $encHours, $summary, $by) {
             DB::table('ot_ledger')->where('user_id', $userId)->whereDate('period_start', $cycle->start->toDateString())
-                ->whereIn('type', [self::COMPENSATED, self::ENCASHED])->whereNull('payslip_id')->delete();
+                ->whereIn('type', [self::COMPENSATED, self::ENCASHED])->whereNull('payslip_id')->whereNull('leave_id')->delete();
 
-            if ($compDays > 0) {
-                $this->write($userId, $companyId, $cycle, self::COMPENSATED, -$compHours, $compDays, null,
-                    sprintf('%s LOP day(s) covered at %sh a day', self::fmt($compDays), self::fmt($summary['day_hours'])), $by);
+            if ($moreDays > 0) {
+                $this->write($userId, $companyId, $cycle, self::COMPENSATED, -$moreHours, $moreDays, null,
+                    sprintf('%s LOP day(s) covered at %sh a day', self::fmt($moreDays), self::fmt($summary['day_hours'])), $by);
             }
 
             $amount = round($encHours * $summary['hourly'], 2);
@@ -378,7 +398,7 @@ class OtBank
         $rules = $this->rules($companyId);
 
         if (!$rules || !($rules->s->ot_compensate ?? true) || ($rules->s->ot_compensate_mode ?? 'manual') !== 'auto'
-            || $summary['comp_days'] > 0 || $summary['enc_hours'] > 0 || $summary['max_comp_days'] <= 0) {
+            || $summary['comp_days'] > ($summary['held_days'] ?? 0) || $summary['enc_hours'] > 0 || $summary['max_comp_days'] <= ($summary['held_days'] ?? 0)) {
             return $summary;
         }
 

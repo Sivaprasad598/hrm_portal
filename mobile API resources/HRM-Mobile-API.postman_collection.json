@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HRM Employee Mobile API (v1)",
-    "description": "Employee mobile app API. Import the environment too, set email and password, then run \"Login\" first: it saves the token for every other request. Leave types saves leave_type_id; Payslips / Assets lists save payslip_id / asset_id; applying for leave saves leave_id. Full documentation: README.md in the same folder.",
+    "description": "Employee mobile app API. Import the environment too, set email and password, then run \"Login\" first: it saves the token for every other request. Leave types saves leave_type_id; Payslips / Assets lists save payslip_id / asset_id; applying for leave saves leave_id; Shift types saves shift_id, asking for a shift saves shift_request_id; Requests waiting for me saves approval_id. Full documentation: README.md in the same folder.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -2123,6 +2123,1039 @@
               ],
               "_postman_previewlanguage": "json",
               "body": "{\n  \"success\": false,\n  \"message\": \"Not found.\",\n  \"errors\": {}\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Shifts",
+      "description": "Shift types, the month with shifts and attendance, and shift change requests.",
+      "item": [
+        {
+          "name": "Shift types",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts"
+              ]
+            },
+            "description": "The shifts an employee can ask for, their usual shift and what a request may be. can_request = false: HR has switched shift requests off, so hide the button. Saves shift_id (the first shift that is not the usual one)."
+          },
+          "response": [
+            {
+              "name": "Types",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"can_request\": true,\n    \"can_approve\": false,\n    \"waiting_for_me\": 0,\n    \"usual_shift_id\": 2,\n    \"request_kinds\": [\n      {\n        \"kind\": \"days\",\n        \"label\": \"Selected days\"\n      },\n      {\n        \"kind\": \"period\",\n        \"label\": \"A period\"\n      },\n      {\n        \"kind\": \"permanent\",\n        \"label\": \"Permanent, from a date\"\n      }\n    ],\n    \"max_days\": 92,\n    \"earliest_date\": \"2026-12-20\",\n    \"shifts\": [\n      {\n        \"id\": 2,\n        \"name\": \"General Shift\",\n        \"code\": \"GS\",\n        \"color\": \"#99C7F1\",\n        \"type\": \"strict\",\n        \"start\": \"09:30\",\n        \"end\": \"18:30\",\n        \"total_hours\": null,\n        \"hours_text\": \"09:30 am – 06:30 pm\",\n        \"ends_next_day\": false,\n        \"working_days\": [\n          \"Monday\",\n          \"Tuesday\",\n          \"Wednesday\",\n          \"Thursday\",\n          \"Friday\",\n          \"Saturday\"\n        ],\n        \"is_usual\": true\n      },\n      {\n        \"id\": 45,\n        \"name\": \"Morning Shift\",\n        \"code\": \"MS\",\n        \"color\": \"#1452F5\",\n        \"type\": \"strict\",\n        \"start\": \"06:30\",\n        \"end\": \"14:30\",\n        \"total_hours\": null,\n        \"hours_text\": \"06:30 am – 02:30 pm\",\n        \"ends_next_day\": false,\n        \"working_days\": [\n          \"Monday\",\n          \"Tuesday\",\n          \"Wednesday\",\n          \"Thursday\",\n          \"Friday\",\n          \"Saturday\"\n        ],\n        \"is_usual\": false\n      }\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const s = r.success && r.data.shifts.find(x => !x.is_usual);",
+                  "if (s) { pm.environment.set('shift_id', s.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Month: shift and attendance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/month?month=12&year=2026",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "month"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "12",
+                  "description": "1-12; default this month"
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "default this year"
+                }
+              ]
+            },
+            "description": "Every day of the month with its shift, holiday, leave, a shift change still waiting (requested_shift) and the attendance. attendance is null for days to come. Without month and year: this month. The example shows a few of the days."
+          },
+          "response": [
+            {
+              "name": "Month (shortened)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"month\": 12,\n    \"year\": 2026,\n    \"can_request\": true,\n    \"summary\": {\n      \"days_counted\": 20,\n      \"days_paid\": 4,\n      \"lop_days\": 16,\n      \"worked_days\": 1,\n      \"week_offs\": 3,\n      \"holidays\": 0,\n      \"paid_leave_days\": 0,\n      \"unpaid_leave_days\": 0,\n      \"absent_days\": 16,\n      \"late_marks\": 0,\n      \"late_half_days\": 0,\n      \"worked_minutes\": 485\n    },\n    \"legend\": [\n      {\n        \"status\": \"present\",\n        \"label\": \"Present\"\n      },\n      {\n        \"status\": \"half_day\",\n        \"label\": \"Half day\"\n      },\n      {\n        \"status\": \"half_day_leave\",\n        \"label\": \"Half day + leave\"\n      },\n      {\n        \"status\": \"week_off\",\n        \"label\": \"Week off (paid)\"\n      },\n      {\n        \"status\": \"holiday\",\n        \"label\": \"Holiday (paid)\"\n      },\n      {\n        \"status\": \"paid_leave\",\n        \"label\": \"Paid leave\"\n      },\n      {\n        \"status\": \"half_leave\",\n        \"label\": \"Half-day leave\"\n      },\n      {\n        \"status\": \"lop_leave\",\n        \"label\": \"Unpaid leave (LOP)\"\n      },\n      {\n        \"status\": \"absent\",\n        \"label\": \"Absent (LOP)\"\n      },\n      {\n        \"status\": \"not_employed\",\n        \"label\": \"Not employed\"\n      },\n      {\n        \"status\": \"upcoming\",\n        \"label\": \"Not yet\"\n      },\n      {\n        \"status\": \"in_progress\",\n        \"label\": \"In progress (today)\"\n      }\n    ],\n    \"days\": [\n      {\n        \"date\": \"2026-12-16\",\n        \"weekday\": \"Wednesday\",\n        \"when\": \"past\",\n        \"shift\": {\n          \"id\": 2,\n          \"name\": \"General Shift\",\n          \"code\": \"GS\",\n          \"color\": \"#99C7F1\",\n          \"type\": \"strict\",\n          \"start\": \"09:30\",\n          \"end\": \"18:30\",\n          \"total_hours\": null,\n          \"hours_text\": \"09:30 am – 06:30 pm\",\n          \"ends_next_day\": false,\n          \"working_days\": [\n            \"Monday\",\n            \"Tuesday\",\n            \"Wednesday\",\n            \"Thursday\",\n            \"Friday\",\n            \"Saturday\"\n          ],\n          \"working_day\": true\n        },\n        \"holiday\": null,\n        \"leaves\": [],\n        \"requested_shift\": null,\n        \"attendance\": {\n          \"status\": \"present\",\n          \"status_label\": \"Present\",\n          \"paid_day\": 1,\n          \"first_in\": \"09:30\",\n          \"last_out\": \"18:35\",\n          \"worked_minutes\": 485,\n          \"late\": false,\n          \"late_note\": null,\n          \"overtime_minutes\": 0,\n          \"note\": null,\n          \"breaks\": {\n            \"count\": 0,\n            \"minutes\": 0\n          }\n        }\n      },\n      {\n        \"date\": \"2026-12-20\",\n        \"weekday\": \"Sunday\",\n        \"when\": \"today\",\n        \"shift\": {\n          \"id\": 2,\n          \"name\": \"General Shift\",\n          \"code\": \"GS\",\n          \"color\": \"#99C7F1\",\n          \"type\": \"strict\",\n          \"start\": \"09:30\",\n          \"end\": \"18:30\",\n          \"total_hours\": null,\n          \"hours_text\": \"09:30 am – 06:30 pm\",\n          \"ends_next_day\": false,\n          \"working_days\": [\n            \"Monday\",\n            \"Tuesday\",\n            \"Wednesday\",\n            \"Thursday\",\n            \"Friday\",\n            \"Saturday\"\n          ],\n          \"working_day\": false\n        },\n        \"holiday\": null,\n        \"leaves\": [],\n        \"requested_shift\": null,\n        \"attendance\": {\n          \"status\": \"week_off\",\n          \"status_label\": \"Week off (paid)\",\n          \"paid_day\": 1,\n          \"first_in\": null,\n          \"last_out\": null,\n          \"worked_minutes\": 0,\n          \"late\": false,\n          \"late_note\": null,\n          \"overtime_minutes\": 0,\n          \"note\": null,\n          \"breaks\": {\n            \"count\": 0,\n            \"minutes\": 0\n          }\n        }\n      },\n      {\n        \"date\": \"2026-12-22\",\n        \"weekday\": \"Tuesday\",\n        \"when\": \"coming\",\n        \"shift\": {\n          \"id\": 45,\n          \"name\": \"Morning Shift\",\n          \"code\": \"MS\",\n          \"color\": \"#1452F5\",\n          \"type\": \"strict\",\n          \"start\": \"06:30\",\n          \"end\": \"14:30\",\n          \"total_hours\": null,\n          \"hours_text\": \"06:30 am – 02:30 pm\",\n          \"ends_next_day\": false,\n          \"working_days\": [\n            \"Monday\",\n            \"Tuesday\",\n            \"Wednesday\",\n            \"Thursday\",\n            \"Friday\",\n            \"Saturday\"\n          ],\n          \"working_day\": true\n        },\n        \"holiday\": null,\n        \"leaves\": [],\n        \"requested_shift\": null,\n        \"attendance\": null\n      },\n      {\n        \"date\": \"2026-12-25\",\n        \"weekday\": \"Friday\",\n        \"when\": \"coming\",\n        \"shift\": {\n          \"id\": 2,\n          \"name\": \"General Shift\",\n          \"code\": \"GS\",\n          \"color\": \"#99C7F1\",\n          \"type\": \"strict\",\n          \"start\": \"09:30\",\n          \"end\": \"18:30\",\n          \"total_hours\": null,\n          \"hours_text\": \"09:30 am – 06:30 pm\",\n          \"ends_next_day\": false,\n          \"working_days\": [\n            \"Monday\",\n            \"Tuesday\",\n            \"Wednesday\",\n            \"Thursday\",\n            \"Friday\",\n            \"Saturday\"\n          ],\n          \"working_day\": true\n        },\n        \"holiday\": \"Christmas\",\n        \"leaves\": [\n          {\n            \"type\": \"Casual\",\n            \"duration\": \"single\",\n            \"half\": null,\n            \"status\": \"approved\",\n            \"reason\": \"Family function\"\n          }\n        ],\n        \"requested_shift\": null,\n        \"attendance\": null\n      }\n    ],\n    \"shift_changes\": [\n      {\n        \"from_date\": \"2026-12-22\",\n        \"to_date\": \"2026-12-23\",\n        \"old_shift\": \"General Shift\",\n        \"new_shift\": \"Morning Shift\",\n        \"how\": \"Shift request\",\n        \"changed_at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ask: selected days",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/requests",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "requests"
+              ]
+            },
+            "description": "Asks for another shift on the days picked. Starts the approval steps set in Attendance Settings; the approvers get a notice. Only today or later, 92 days at most.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"days\",\n  \"dates\": [\n    \"2026-12-28\",\n    \"2026-12-30\"\n  ],\n  \"shift_id\": \"{{shift_id}}\",\n  \"reason\": \"Doctor visit in the morning\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Sent",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Request sent.\",\n  \"data\": {\n    \"id\": 80,\n    \"kind\": \"days\",\n    \"kind_label\": \"Selected days\",\n    \"when\": \"22 Dec, 23 Dec\",\n    \"from_date\": \"2026-12-22\",\n    \"to_date\": \"2026-12-23\",\n    \"dates\": [\n      \"2026-12-22\",\n      \"2026-12-23\"\n    ],\n    \"shift\": {\n      \"id\": 45,\n      \"name\": \"Morning Shift\",\n      \"color\": \"#1452F5\",\n      \"hours_text\": \"06:30 am – 02:30 pm\"\n    },\n    \"current_shift\": \"General Shift\",\n    \"reason\": \"Doctor visit in the morning\",\n    \"status\": \"pending\",\n    \"status_label\": \"Pending with Manager\",\n    \"waiting_with\": \"Manager\",\n    \"reject_reason\": null,\n    \"days_not_changed\": [],\n    \"can_withdraw\": true,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"history\": [\n      {\n        \"action\": \"submitted\",\n        \"step\": \"Manager\",\n        \"by\": \"Employee Name\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "No days picked",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"The dates field is required when kind is days.\",\n  \"errors\": {\n    \"dates\": [\n      \"The dates field is required when kind is days.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "Already waiting for these days",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"You already have a request waiting for 22 Dec, 23 Dec. Withdraw it first to change it.\",\n  \"errors\": []\n}"
+            },
+            {
+              "name": "Switched off by HR",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Shift change requests are switched off.\",\n  \"errors\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.success) { pm.environment.set('shift_request_id', r.data.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask: a period",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/requests",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "requests"
+              ]
+            },
+            "description": "Every day from from_date to to_date. After it the usual shift goes on.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"period\",\n  \"from_date\": \"2027-01-04\",\n  \"to_date\": \"2027-01-08\",\n  \"shift_id\": \"{{shift_id}}\",\n  \"reason\": \"Family reasons\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.success) { pm.environment.set('shift_request_id', r.data.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask: permanent change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/requests",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "requests"
+              ]
+            },
+            "description": "From from_date on, until changed again.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"permanent\",\n  \"from_date\": \"2027-02-01\",\n  \"shift_id\": \"{{shift_id}}\",\n  \"reason\": \"Moved house\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Already on this shift",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"You are already on General Shift then.\",\n  \"errors\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.success) { pm.environment.set('shift_request_id', r.data.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My shift requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/requests",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "description": "pending | approved | rejected | withdrawn",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The employee's own requests, newest first."
+          },
+          "response": [
+            {
+              "name": "List",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"can_request\": true,\n    \"requests\": [\n      {\n        \"id\": 82,\n        \"kind\": \"days\",\n        \"kind_label\": \"Selected days\",\n        \"when\": \"24 Dec 2026\",\n        \"from_date\": \"2026-12-24\",\n        \"to_date\": \"2026-12-24\",\n        \"dates\": [\n          \"2026-12-24\"\n        ],\n        \"shift\": {\n          \"id\": 45,\n          \"name\": \"Morning Shift\",\n          \"color\": \"#1452F5\",\n          \"hours_text\": \"06:30 am – 02:30 pm\"\n        },\n        \"current_shift\": \"General Shift\",\n        \"reason\": null,\n        \"status\": \"rejected\",\n        \"status_label\": \"Rejected\",\n        \"waiting_with\": null,\n        \"reject_reason\": \"Team is short that day\",\n        \"days_not_changed\": [],\n        \"can_withdraw\": false,\n        \"requested_at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"id\": 81,\n        \"kind\": \"permanent\",\n        \"kind_label\": \"Permanent, from a date\",\n        \"when\": \"09 Jan 2027 →\",\n        \"from_date\": \"2027-01-09\",\n        \"to_date\": null,\n        \"dates\": null,\n        \"shift\": {\n          \"id\": 45,\n          \"name\": \"Morning Shift\",\n          \"color\": \"#1452F5\",\n          \"hours_text\": \"06:30 am – 02:30 pm\"\n        },\n        \"current_shift\": \"General Shift\",\n        \"reason\": null,\n        \"status\": \"withdrawn\",\n        \"status_label\": \"Withdrawn\",\n        \"waiting_with\": null,\n        \"reject_reason\": null,\n        \"days_not_changed\": [],\n        \"can_withdraw\": false,\n        \"requested_at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"id\": 80,\n        \"kind\": \"days\",\n        \"kind_label\": \"Selected days\",\n        \"when\": \"22 Dec, 23 Dec\",\n        \"from_date\": \"2026-12-22\",\n        \"to_date\": \"2026-12-23\",\n        \"dates\": [\n          \"2026-12-22\",\n          \"2026-12-23\"\n        ],\n        \"shift\": {\n          \"id\": 45,\n          \"name\": \"Morning Shift\",\n          \"color\": \"#1452F5\",\n          \"hours_text\": \"06:30 am – 02:30 pm\"\n        },\n        \"current_shift\": \"General Shift\",\n        \"reason\": \"Doctor visit in the morning\",\n        \"status\": \"approved\",\n        \"status_label\": \"Approved\",\n        \"waiting_with\": null,\n        \"reject_reason\": null,\n        \"days_not_changed\": [],\n        \"can_withdraw\": false,\n        \"requested_at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"per_page\": 20,\n      \"total\": 3,\n      \"last_page\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Shift request detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/requests/{{shift_request_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "requests",
+                "{{shift_request_id}}"
+              ]
+            },
+            "description": "One request with its approval history."
+          },
+          "response": [
+            {
+              "name": "Approved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"id\": 80,\n    \"kind\": \"days\",\n    \"kind_label\": \"Selected days\",\n    \"when\": \"22 Dec, 23 Dec\",\n    \"from_date\": \"2026-12-22\",\n    \"to_date\": \"2026-12-23\",\n    \"dates\": [\n      \"2026-12-22\",\n      \"2026-12-23\"\n    ],\n    \"shift\": {\n      \"id\": 45,\n      \"name\": \"Morning Shift\",\n      \"color\": \"#1452F5\",\n      \"hours_text\": \"06:30 am – 02:30 pm\"\n    },\n    \"current_shift\": \"General Shift\",\n    \"reason\": \"Doctor visit in the morning\",\n    \"status\": \"approved\",\n    \"status_label\": \"Approved\",\n    \"waiting_with\": null,\n    \"reject_reason\": null,\n    \"days_not_changed\": [],\n    \"can_withdraw\": false,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"history\": [\n      {\n        \"action\": \"submitted\",\n        \"step\": \"Manager\",\n        \"by\": \"Employee Name\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"action\": \"override\",\n        \"step\": \"Manager\",\n        \"by\": \"HR Manager\",\n        \"note\": \"Approved by HR\",\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "Not found",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Not found.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Withdraw a request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/requests/{{shift_request_id}}/withdraw",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "requests",
+                "{{shift_request_id}}",
+                "withdraw"
+              ]
+            },
+            "description": "Only while it is pending (can_withdraw)."
+          },
+          "response": [
+            {
+              "name": "Withdrawn",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Request withdrawn.\",\n  \"data\": {\n    \"id\": 81,\n    \"kind\": \"permanent\",\n    \"kind_label\": \"Permanent, from a date\",\n    \"when\": \"09 Jan 2027 →\",\n    \"from_date\": \"2027-01-09\",\n    \"to_date\": null,\n    \"dates\": null,\n    \"shift\": {\n      \"id\": 45,\n      \"name\": \"Morning Shift\",\n      \"color\": \"#1452F5\",\n      \"hours_text\": \"06:30 am – 02:30 pm\"\n    },\n    \"current_shift\": \"General Shift\",\n    \"reason\": null,\n    \"status\": \"withdrawn\",\n    \"status_label\": \"Withdrawn\",\n    \"waiting_with\": null,\n    \"reject_reason\": null,\n    \"days_not_changed\": [],\n    \"can_withdraw\": false,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"history\": [\n      {\n        \"action\": \"submitted\",\n        \"step\": \"Manager\",\n        \"by\": \"Employee Name\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"action\": \"withdrawn\",\n        \"step\": \"Manager\",\n        \"by\": \"Employee Name\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "No longer pending",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Only a request that is still waiting can be withdrawn.\",\n  \"errors\": []\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Shift approvals (managers, HR)",
+      "description": "Sign in as a manager, division head, CEO or HR. A manager sees their team, HR and admin everybody. Others get 403.",
+      "item": [
+        {
+          "name": "Requests waiting for me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/approvals?status=waiting",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "approvals"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "waiting",
+                  "description": "waiting | pending | approved | rejected | withdrawn | all",
+                  "disabled": false
+                },
+                {
+                  "key": "decided_by_me",
+                  "value": "1",
+                  "description": "Only those I decided",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Name or employee code",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Requests this person has to decide now, earliest date first. Saves approval_id."
+          },
+          "response": [
+            {
+              "name": "Waiting",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"status\": \"waiting\",\n    \"counts\": {\n      \"waiting\": 3,\n      \"pending\": 3,\n      \"approved\": 0,\n      \"rejected\": 0,\n      \"withdrawn\": 0\n    },\n    \"requests\": [\n      {\n        \"id\": 92,\n        \"employee\": {\n          \"id\": 101,\n          \"name\": \"Employee Name\",\n          \"code\": \"EMP001\",\n          \"division\": \"Division\",\n          \"designation\": \"Engineer\",\n          \"photo_url\": null\n        },\n        \"kind\": \"days\",\n        \"kind_label\": \"Selected days\",\n        \"when\": \"23 Dec 2026\",\n        \"from_date\": \"2026-12-23\",\n        \"to_date\": \"2026-12-23\",\n        \"dates\": [\n          \"2026-12-23\"\n        ],\n        \"shift\": {\n          \"id\": 45,\n          \"name\": \"Morning Shift\",\n          \"color\": \"#1452F5\",\n          \"hours_text\": \"06:30 am – 02:30 pm\"\n        },\n        \"current_shift\": \"General Shift\",\n        \"reason\": \"Family work\",\n        \"status\": \"pending\",\n        \"status_label\": \"Pending with Manager\",\n        \"waiting_with\": \"Manager\",\n        \"reject_reason\": null,\n        \"days_not_changed\": [],\n        \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n        \"can_act\": true,\n        \"note_needed_to_approve\": false,\n        \"decided_by\": null,\n        \"decided_at\": null,\n        \"decision_note\": null\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"per_page\": 20,\n      \"total\": 3,\n      \"last_page\": 1\n    }\n  }\n}"
+            },
+            {
+              "name": "Not a manager or HR",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Only managers and HR can see these requests.\",\n  \"errors\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.success && r.data.requests.length) { pm.environment.set('approval_id', r.data.requests[0].id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approved requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/approvals?status=approved",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "approvals"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "approved",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "decided_by_me",
+                  "value": "1",
+                  "description": "Only those I decided",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Name or employee code",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Approved requests of the team (HR: everybody), newest first."
+          },
+          "response": [
+            {
+              "name": "Approved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"status\": \"approved\",\n    \"counts\": {\n      \"waiting\": 0,\n      \"pending\": 0,\n      \"approved\": 2,\n      \"rejected\": 1,\n      \"withdrawn\": 0\n    },\n    \"requests\": [\n      {\n        \"id\": 92,\n        \"employee\": {\n          \"id\": 101,\n          \"name\": \"Employee Name\",\n          \"code\": \"EMP001\",\n          \"division\": \"Division\",\n          \"designation\": \"Engineer\",\n          \"photo_url\": null\n        },\n        \"kind\": \"days\",\n        \"kind_label\": \"Selected days\",\n        \"when\": \"23 Dec 2026\",\n        \"from_date\": \"2026-12-23\",\n        \"to_date\": \"2026-12-23\",\n        \"dates\": [\n          \"2026-12-23\"\n        ],\n        \"shift\": {\n          \"id\": 45,\n          \"name\": \"Morning Shift\",\n          \"color\": \"#1452F5\",\n          \"hours_text\": \"06:30 am – 02:30 pm\"\n        },\n        \"current_shift\": \"General Shift\",\n        \"reason\": \"Family work\",\n        \"status\": \"approved\",\n        \"status_label\": \"Approved\",\n        \"waiting_with\": null,\n        \"reject_reason\": null,\n        \"days_not_changed\": [],\n        \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n        \"can_act\": false,\n        \"note_needed_to_approve\": false,\n        \"decided_by\": \"HR Manager\",\n        \"decided_at\": \"2026-12-20T12:00:00+05:30\",\n        \"decision_note\": null\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"per_page\": 20,\n      \"total\": 2,\n      \"last_page\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "All requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/approvals?status=all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "approvals"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "all",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "decided_by_me",
+                  "value": "1",
+                  "description": "Only those I decided",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Name or employee code",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Every request, newest first."
+          },
+          "response": []
+        },
+        {
+          "name": "Request detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/approvals/{{approval_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "approvals",
+                "{{approval_id}}"
+              ]
+            },
+            "description": "One request with its history."
+          },
+          "response": [
+            {
+              "name": "Detail",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"id\": 92,\n    \"employee\": {\n      \"id\": 101,\n      \"name\": \"Employee Name\",\n      \"code\": \"EMP001\",\n      \"division\": \"Division\",\n      \"designation\": \"Engineer\",\n      \"photo_url\": null\n    },\n    \"kind\": \"days\",\n    \"kind_label\": \"Selected days\",\n    \"when\": \"23 Dec 2026\",\n    \"from_date\": \"2026-12-23\",\n    \"to_date\": \"2026-12-23\",\n    \"dates\": [\n      \"2026-12-23\"\n    ],\n    \"shift\": {\n      \"id\": 45,\n      \"name\": \"Morning Shift\",\n      \"color\": \"#1452F5\",\n      \"hours_text\": \"06:30 am – 02:30 pm\"\n    },\n    \"current_shift\": \"General Shift\",\n    \"reason\": \"Family work\",\n    \"status\": \"approved\",\n    \"status_label\": \"Approved\",\n    \"waiting_with\": null,\n    \"reject_reason\": null,\n    \"days_not_changed\": [],\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"history\": [\n      {\n        \"action\": \"submitted\",\n        \"step\": \"Manager\",\n        \"by\": \"Employee Name\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"action\": \"approved\",\n        \"step\": \"Manager\",\n        \"by\": \"Manager Name\",\n        \"note\": \"Fine with me\",\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"action\": \"approved\",\n        \"step\": \"HR\",\n        \"by\": \"HR Manager\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ],\n    \"can_act\": false,\n    \"note_needed_to_approve\": false,\n    \"decided_by\": \"HR Manager\",\n    \"decided_at\": \"2026-12-20T12:00:00+05:30\",\n    \"decision_note\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/approvals/{{approval_id}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "approvals",
+                "{{approval_id}}",
+                "approve"
+              ]
+            },
+            "description": "note is optional, but needed when note_needed_to_approve is true (HR deciding ahead of the manager). The last approval changes the shift and tells the employee.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Moved to the next step",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Approved. It moved on to the next step.\",\n  \"data\": {\n    \"id\": 92,\n    \"employee\": {\n      \"id\": 101,\n      \"name\": \"Employee Name\",\n      \"code\": \"EMP001\",\n      \"division\": \"Division\",\n      \"designation\": \"Engineer\",\n      \"photo_url\": null\n    },\n    \"kind\": \"days\",\n    \"kind_label\": \"Selected days\",\n    \"when\": \"23 Dec 2026\",\n    \"from_date\": \"2026-12-23\",\n    \"to_date\": \"2026-12-23\",\n    \"dates\": [\n      \"2026-12-23\"\n    ],\n    \"shift\": {\n      \"id\": 45,\n      \"name\": \"Morning Shift\",\n      \"color\": \"#1452F5\",\n      \"hours_text\": \"06:30 am – 02:30 pm\"\n    },\n    \"current_shift\": \"General Shift\",\n    \"reason\": \"Family work\",\n    \"status\": \"pending\",\n    \"status_label\": \"Pending with HR\",\n    \"waiting_with\": \"HR\",\n    \"reject_reason\": null,\n    \"days_not_changed\": [],\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"history\": [\n      {\n        \"action\": \"submitted\",\n        \"step\": \"Manager\",\n        \"by\": \"Employee Name\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"action\": \"approved\",\n        \"step\": \"Manager\",\n        \"by\": \"Manager Name\",\n        \"note\": \"Fine with me\",\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ],\n    \"can_act\": false,\n    \"note_needed_to_approve\": false,\n    \"decided_by\": null,\n    \"decided_at\": null,\n    \"decision_note\": null\n  }\n}"
+            },
+            {
+              "name": "Final approval",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Approved. The shift is changed.\",\n  \"data\": {\n    \"id\": 92,\n    \"employee\": {\n      \"id\": 101,\n      \"name\": \"Employee Name\",\n      \"code\": \"EMP001\",\n      \"division\": \"Division\",\n      \"designation\": \"Engineer\",\n      \"photo_url\": null\n    },\n    \"kind\": \"days\",\n    \"kind_label\": \"Selected days\",\n    \"when\": \"23 Dec 2026\",\n    \"from_date\": \"2026-12-23\",\n    \"to_date\": \"2026-12-23\",\n    \"dates\": [\n      \"2026-12-23\"\n    ],\n    \"shift\": {\n      \"id\": 45,\n      \"name\": \"Morning Shift\",\n      \"color\": \"#1452F5\",\n      \"hours_text\": \"06:30 am – 02:30 pm\"\n    },\n    \"current_shift\": \"General Shift\",\n    \"reason\": \"Family work\",\n    \"status\": \"approved\",\n    \"status_label\": \"Approved\",\n    \"waiting_with\": null,\n    \"reject_reason\": null,\n    \"days_not_changed\": [],\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"history\": [\n      {\n        \"action\": \"submitted\",\n        \"step\": \"Manager\",\n        \"by\": \"Employee Name\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"action\": \"approved\",\n        \"step\": \"Manager\",\n        \"by\": \"Manager Name\",\n        \"note\": \"Fine with me\",\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"action\": \"approved\",\n        \"step\": \"HR\",\n        \"by\": \"HR Manager\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ],\n    \"can_act\": false,\n    \"note_needed_to_approve\": false,\n    \"decided_by\": \"HR Manager\",\n    \"decided_at\": \"2026-12-20T12:00:00+05:30\",\n    \"decision_note\": null\n  }\n}"
+            },
+            {
+              "name": "HR ahead of the manager, no note",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Give a note for approving ahead of the Manager.\",\n  \"errors\": {\n    \"note\": [\n      \"Give a note for approving ahead of the Manager.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "Already decided",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"This request is already approved.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/shifts/approvals/{{approval_id}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "shifts",
+                "approvals",
+                "{{approval_id}}",
+                "reject"
+              ]
+            },
+            "description": "note (the reason) is required; the employee sees it.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Short of people that day\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Rejected",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Request rejected.\",\n  \"data\": {\n    \"id\": 93,\n    \"employee\": {\n      \"id\": 101,\n      \"name\": \"Employee Name\",\n      \"code\": \"EMP001\",\n      \"division\": \"Division\",\n      \"designation\": \"Engineer\",\n      \"photo_url\": null\n    },\n    \"kind\": \"days\",\n    \"kind_label\": \"Selected days\",\n    \"when\": \"24 Dec 2026\",\n    \"from_date\": \"2026-12-24\",\n    \"to_date\": \"2026-12-24\",\n    \"dates\": [\n      \"2026-12-24\"\n    ],\n    \"shift\": {\n      \"id\": 45,\n      \"name\": \"Morning Shift\",\n      \"color\": \"#1452F5\",\n      \"hours_text\": \"06:30 am – 02:30 pm\"\n    },\n    \"current_shift\": \"General Shift\",\n    \"reason\": \"Family work\",\n    \"status\": \"rejected\",\n    \"status_label\": \"Rejected\",\n    \"waiting_with\": null,\n    \"reject_reason\": \"Short of people that day\",\n    \"days_not_changed\": [],\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"history\": [\n      {\n        \"action\": \"submitted\",\n        \"step\": \"Manager\",\n        \"by\": \"Employee Name\",\n        \"note\": null,\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      },\n      {\n        \"action\": \"rejected\",\n        \"step\": \"Manager\",\n        \"by\": \"Manager Name\",\n        \"note\": \"Short of people that day\",\n        \"at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ],\n    \"can_act\": false,\n    \"note_needed_to_approve\": false,\n    \"decided_by\": \"HR Manager\",\n    \"decided_at\": \"2026-12-20T12:00:00+05:30\",\n    \"decision_note\": \"Short of people that day\"\n  }\n}"
+            },
+            {
+              "name": "No reason given",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Give the reason for rejecting it.\",\n  \"errors\": {\n    \"note\": [\n      \"Give the reason for rejecting it.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10. Notifications",
+      "description": "Notices for the app, the same as the bell on the website.",
+      "item": [
+        {
+          "name": "My notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "unread",
+                  "value": "1",
+                  "description": "only unread",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Shift request approved, moved on or rejected (shift_request), not logged in yet (shift_alert), leave added by HR from the attendance sheet (leave_added). title and text are ready to show. shift_request_id opens GET /shifts/requests/{id}. Poll it when the app opens, for the badge use unread_count."
+          },
+          "response": [
+            {
+              "name": "List",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"unread_count\": 1,\n    \"notifications\": [\n      {\n        \"id\": \"2c053d81-e99f-4fc7-b262-c635a9599f11\",\n        \"type\": \"shift_request\",\n        \"title\": \"Your shift change is approved\",\n        \"text\": \"22 Dec, 23 Dec: Morning Shift.\",\n        \"shift_request_id\": 80,\n        \"read\": false,\n        \"created_at\": \"2026-12-20T12:00:00+05:30\",\n        \"shift_request_of\": \"me\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"per_page\": 20,\n      \"total\": 1,\n      \"last_page\": 1\n    }\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.success && r.data.notifications.length) { pm.environment.set('notification_id', r.data.notifications[0].id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark as read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications",
+                "read"
+              ]
+            },
+            "description": "ids: the ones to mark. Without ids, all of them.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    \"{{notification_id}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Marked",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Marked as read.\",\n  \"data\": {\n    \"unread_count\": 1\n  }\n}"
             }
           ]
         }

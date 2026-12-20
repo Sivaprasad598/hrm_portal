@@ -117,6 +117,7 @@ class LeaveObserver
 
     public function updated(Leave $leave)
     {
+        \App\Services\Payroll\OtCover::leaveChanged($leave);   // OT hours that covered this day come back
 
         if (!isRunningInConsoleOrSeeding()) {
             if (user()) {
@@ -197,6 +198,7 @@ class LeaveObserver
 
     public function deleted(Leave $leave)
     {
+        \App\Services\Payroll\OtCover::leaveChanged($leave, true);
         if (user()) {
             self::createEmployeeActivity(user()->id, 'leave-deleted');
             $this->incrementEmployeeLeaveQuota($leave);

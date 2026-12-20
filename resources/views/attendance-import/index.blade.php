@@ -61,6 +61,7 @@
         /* the review register */
         .ai-grid-wrap { overflow: auto; max-height: 62vh; }
         .ai-grid { border-collapse: separate; border-spacing: 0; }
+        html body .ai-grid { overflow: visible !important; }   /* the name and the dates stay while scrolling */
         .ai-grid thead th { position: sticky; top: 0; z-index: 2; background: #f1f1f3; }
         .ai-grid .ai-name { position: sticky; left: 0; background: #fff; z-index: 1; min-width: 170px; }
         .ai-grid thead .ai-name { z-index: 3; background: #f1f1f3; }
@@ -68,13 +69,27 @@
         .ai-grid tbody td { text-align: center; }
         .ai-grid tbody td.ai-name { text-align: left; }
         html body .ai-grid td, html body .ai-grid th { padding: 4px 3px !important; height: auto !important; }
-        html body .ai-grid .ai-name { padding: 4px 10px !important; }
+        html body .ai-grid .ai-name { padding: 4px 10px !important; position: sticky !important; left: 0 !important; }
+        html body .ai-grid tbody .ai-name { z-index: 1; background: #fff !important; }
         .ai-grid .ai-month { border-left: 2px solid #99a5b5 !important; }
         .ai-c { display: inline-block; min-width: 22px; padding: 2px 4px; border-radius: 4px; font-size: 10px; font-weight: 700; line-height: 14px; text-align: center; }
         .ai-c-p { color: #067647; } .ai-c-hd { color: #b54708; } .ai-c-a { color: #d92d20; } .ai-c-o { color: #b54708; }
         .ai-c-w, .ai-c-h, .ai-c-l { color: #98a2b3; font-weight: 600; } .ai-c-none { color: #d0d5dd; }
         .ai-c.ai-changed { color: #fff; }
-        .ai-c-p.ai-changed { background: #12b76a; } .ai-c-hd.ai-changed { background: #f79009; } .ai-c-a.ai-changed { background: #f04438; }
+        .ai-c-p.ai-changed { background: #12b76a; } .ai-c-hd.ai-changed { background: #f79009; } .ai-c-a.ai-changed { background: #f04438; } .ai-c-l.ai-changed { background: #7a5af8; }
+        .ai-format { border: 1px solid #eaecf0; border-radius: 10px; padding: 14px 16px; margin-top: 14px; }
+        .ai-format .ai-marks { margin: 10px 0 12px; }
+        .ai-notes { border: 1px solid #fedf89; background: #fffcf5; border-radius: 10px; padding: 10px 14px; max-height: 200px; overflow: auto; }
+        .ai-checks { border: 1px solid #eaecf0; background: #fcfcfd; border-radius: 10px; padding: 10px 14px; max-height: 260px; overflow: auto; }
+        .ai-checks p, .ai-checks summary { font-size: 12px; color: #475467; margin-bottom: 3px; }
+        .ai-checks summary { cursor: pointer; }
+        html body .ai-grid .ai-n { min-width: 34px; font-weight: 600; text-align: center; }
+        html body .ai-counts .ai-n-cl, html body .ai-grid .ai-n-cl { color: #7030a0 !important; } html body .ai-counts .ai-n-sl, html body .ai-grid .ai-n-sl { color: #c4560f !important; } html body .ai-counts .ai-n-lop, html body .ai-grid .ai-n-lop { color: #d92d20 !important; } html body .ai-counts .ai-n-el, html body .ai-grid .ai-n-el { color: #2e75b6 !important; }
+        html body .ai-grid .ai-n-tl { color: #067647 !important; font-weight: 700; }
+        .ai-counts { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+        .ai-count { border: 1px solid #eaecf0; border-radius: 10px; padding: 2px 10px; font-size: 12px; color: #344054; white-space: nowrap; }
+        .ai-count b { margin-right: 3px; }
+        .ai-count-tl { background: #ecfdf3; border-color: #abefc6; color: #067647; }
         .ai-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; }
         .ai-legend .ai-c { margin-right: 3px; }
     </style>
@@ -151,6 +166,33 @@
                     <div class="card bg-white border-0 b-shadow-4 h-100 ai-step-card">
                         <div class="card-body p-4">
                             <h6><span class="text-lightest mr-1">1.</span> {{ __('Download the sheet and fill it in') }}</h6>
+                            <p class="f-13 text-lightest mb-0">{{ __('Two formats: use either one. The upload knows which it is.') }}</p>
+                            <div class="ai-format">
+                            <p class="f-14 f-w-500 mb-1">{{ __('Arowana format') }}</p>
+                            <p class="f-13 text-lightest mb-0">{{ __('One line per employee, the days across. Leave is added to Leave Requests as approved.') }}</p>
+                            <div class="ai-marks">
+                                <span class="ai-mark"><b class="ai-c ai-c-p ai-changed mr-1">P</b> {{ __('present') }}</span>
+                                <span class="ai-mark"><b class="ai-c ai-c-hd ai-changed mr-1">0.5</b> {{ __('half day') }}</span>
+                                @foreach ($leaveCodes as $code => $typeName)
+                                    <span class="ai-mark"><b class="ai-c ai-c-l ai-changed mr-1">{{ $code }}</b> {{ __($typeName) }}</span>
+                                @endforeach
+                                @if (isset($leaveCodes['LOP']) && !isset($leaveCodes['L']))
+                                    <span class="ai-mark"><b class="ai-c ai-c-l ai-changed mr-1">L</b> {{ __('extra leave: you choose OT, leave or LOP after the upload') }}</span>
+                                @endif
+                                <span class="ai-mark"><b class="ai-c ai-c-a ai-changed mr-1">A</b> {{ __('absent') }}</span>
+                                <span class="ai-mark"><b class="ai-c ai-c-w mr-1">Sun</b> {{ __('day off: left as it is') }}</span>
+                            </div>
+                            <div class="ai-actions">
+                                <a href="{{ route('attendance-import.download', ['period' => $periodKey, 'format' => 'arowana']) }}" class="btn btn-primary" download>
+                                    <i class="fa fa-download mr-2"></i> {{ __('Download Arowana sheet') }}
+                                </a>
+                                <a href="{{ route('attendance-import.sample-download', ['period' => $periodKey, 'format' => 'arowana']) }}" class="btn btn-secondary" download>
+                                    <i class="fa fa-file-excel mr-2"></i> {{ __('Arowana sample') }}
+                                </a>
+                            </div>
+                            </div>
+                            <div class="ai-format">
+                            <p class="f-14 f-w-500 mb-1">{{ __('Day by day format') }}</p>
                             <p class="f-13 text-lightest mb-0">
                                 {{ __('Every employee and every day of the period so far, with what is on record already filled in.') }}
                                 Put a mark against the days you want to set; times are optional.
@@ -162,12 +204,13 @@
                                 <span class="ai-mark"><b class="ai-c ai-c-a ai-changed mr-1">A</b> {{ __('absent') }}</span>
                             </div>
                             <div class="ai-actions">
-                                <a href="{{ route('attendance-import.download', ['period' => $periodKey]) }}" class="btn btn-primary" download>
+                                <a href="{{ route('attendance-import.download', ['period' => $periodKey]) }}" class="btn btn-secondary" download>
                                     <i class="fa fa-download mr-2"></i> Download the sheet
                                 </a>
                                 <a href="{{ route('attendance-import.sample-download', ['period' => $periodKey]) }}" class="btn btn-secondary" download>
                                     <i class="fa fa-file-excel mr-2"></i> Sample sheet
                                 </a>
+                            </div>
                             </div>
                         </div>
                     </div>
@@ -206,6 +249,8 @@
                                         <tr><td><b class="ai-c ai-c-hd ai-changed mr-1">HD1</b> {{ __('no times') }}</td><td>{{ __('half day,') }} <strong>{{ __('morning') }}</strong>: {{ $gs['start'] }}–{{ $gs['half'] }}</td></tr>
                                         <tr><td><b class="ai-c ai-c-hd ai-changed mr-1">HD2</b> {{ __('no times') }}</td><td>{{ __('half day,') }} <strong>{{ __('afternoon') }}</strong>: {{ $gs['half'] }}–{{ $gs['end'] }}</td></tr>
                                         <tr><td><b class="ai-c ai-c-a ai-changed mr-1">A</b></td><td>the day's attendance is taken off</td></tr>
+                                        <tr><td><b class="ai-c ai-c-hd ai-changed mr-1">0.5</b> {{ __('Arowana format') }}</td><td>{{ __('half day,') }} <strong>{{ __('morning') }}</strong>: {{ $gs['start'] }}–{{ $gs['half'] }}</td></tr>
+                                        <tr><td><b class="ai-c ai-c-l ai-changed mr-1">{{ implode(' / ', array_keys($leaveCodes)) }}</b> {{ __('Arowana format') }}</td><td>{{ __('approved leave in Leave Requests; attendance on that day is taken off') }}</td></tr>
                                         <tr><td>{{ __('P, HD1 or HD2 with In / Out') }}</td><td>{{ __('the times you give') }}</td></tr>
                                         <tr><td>{{ __('only In / Out') }}</td><td>{{ __('those times') }}</td></tr>
                                         <tr><td class="text-lightest">{{ __('nothing') }}</td><td class="text-lightest">{{ __('the day is left as it is') }}</td></tr>
@@ -221,6 +266,7 @@
                                 <li>{{ __('Only this pay period and the running one, and only days that have happened.') }}</li>
                                 <li><strong>Once an employee's payroll for the period is generated, their days cannot be changed.</strong>
                                     Revoking the payslip opens them again.</li>
+                                <li>{{ __('Leave follows the balance and the monthly limit of the leave type. A day over them is left out and listed.') }}</li>
                                 <li>{{ __('Saved days show as') }} <b style="color: #1d7044">E</b> {{ __('(Excel upload) on the Attendance Register.') }}</li>
                             </ul>
                         </div>
@@ -231,9 +277,12 @@
             {{-- ----------------------------------------------- step 3: review --}}
             @php
                 $s = $preview['summary'];
-                $writes = $s['new'] + $s['changed'] + ($s['absent'] ?? 0);
+                $writes = $s['new'] + $s['changed'] + ($s['absent'] ?? 0) + ($s['leave'] ?? 0) + ($s['settle'] ?? 0);
                 $grid = $preview['grid'] ?? ['dates' => [], 'rows' => []];
                 $gridRows = array_slice($grid['rows'], 0, 300);
+                // the CL / SL / LOP / 0.5 / TL columns of an Arowana sheet, in its colours
+                $counts = $preview['counts'] ?? null;
+                $countClass = ['CL' => 'ai-n-cl', 'SL' => 'ai-n-sl', 'LOP' => 'ai-n-lop', 'L' => 'ai-n-lop', '0.5' => 'ai-n-lop'];
                 $cellClass = ['P' => 'ai-c-p', 'HD' => 'ai-c-hd', 'A' => 'ai-c-a', 'O' => 'ai-c-o', 'W' => 'ai-c-w', 'H' => 'ai-c-h', 'L' => 'ai-c-l', '' => 'ai-c-none'];
                 $plural = fn ($n, $word) => $n . ' ' . $word . ($n === 1 ? '' : 's');
             @endphp
@@ -272,15 +321,64 @@
                         <div class="ai-tile {{ $s['new'] ? 'good' : 'quiet' }}"><b>{{ $s['new'] }}</b><span>{{ __('days added') }}</span></div>
                         <div class="ai-tile {{ $s['changed'] ? 'good' : 'quiet' }}"><b>{{ $s['changed'] }}</b><span>{{ __('days corrected') }}</span></div>
                         <div class="ai-tile {{ ($s['absent'] ?? 0) ? 'bad' : 'quiet' }}"><b>{{ $s['absent'] ?? 0 }}</b><span>{{ __('marked absent') }}</span></div>
+                        @isset($s['leave'])
+                            <div class="ai-tile {{ $s['leave'] ? 'good' : 'quiet' }}"><b>{{ $s['leave'] }}</b><span>{{ __('leave days, approved') }}</span></div>
+                        @endisset
+                        @if (!empty($s['settle']))
+                            <div class="ai-tile bad"><b>{{ $s['settle'] }}</b><span>{{ __('L days to settle') }}</span></div>
+                        @endif
                         <div class="ai-tile quiet"><b>{{ $s['unchanged'] }}</b><span>{{ __('already as on record') }}</span></div>
                         <div class="ai-tile {{ $s['locked'] ? 'bad' : 'quiet' }}"><b>{{ $s['locked'] }}</b><span>{{ __('locked (payroll generated)') }}</span></div>
                         <div class="ai-tile {{ $s['problems'] ? 'bad' : 'quiet' }}"><b>{{ $s['problems'] }}</b><span>{{ __('lines with a problem') }}</span></div>
                     </div>
 
+                    @isset($preview['checks'])
+                        @php
+                            $k = $preview['checks'];
+                            $dm = fn ($dates) => implode(', ', array_map(fn ($d) => date('d M', strtotime($d)), $dates));
+                            $blankDays = array_sum(array_map(fn ($b) => count($b['dates']), $k['blank']));
+                        @endphp
+                        <div class="ai-checks mt-3">
+                            <p class="f-13 font-weight-bold mb-1">{{ __('Checks on this sheet') }}</p>
+                            @if ($k['missing'])
+                                <p class="bad"><i class="fa fa-exclamation-triangle text-warning mr-2"></i>{{ __('Days of the period without a column: :v1', ['v1' => $dm($k['missing'])]) }}</p>
+                            @else
+                                <p class="ok"><i class="fa fa-check-circle text-success mr-2"></i>{{ __('Every day of the period so far has a column (:v1 days in the period).', ['v1' => $k['days']]) }}</p>
+                            @endif
+                            @if ($k['weekdays'])
+                                <p class="bad"><i class="fa fa-exclamation-triangle text-warning mr-2"></i>{{ __('Day names that do not match the date:') }}
+                                    {{ implode(', ', array_map(fn ($w) => date('d M', strtotime($w['date'])) . ' = ' . date('D', strtotime($w['date'])) . ' (' . $w['written'] . ')', array_slice($k['weekdays'], 0, 31))) }}</p>
+                            @endif
+                            @if ($preview['leaves'] || $preview['leaves_there'])
+                                <p class="ok"><i class="fa fa-check-circle text-success mr-2"></i>{{ __('Leave days: :v1 already in Leave Requests, :v2 to be created by the system as approved.', ['v1' => count($preview['leaves_there']), 'v2' => count($preview['leaves'])]) }}</p>
+                            @endif
+                            @if ($k['not_in_sheet'])
+                                <p class="info"><i class="fa fa-info-circle text-lightest mr-2"></i>{{ __('Employees of this period who are not in the sheet: :v1. Nothing changes for them.', ['v1' => $k['not_in_sheet']]) }}</p>
+                            @endif
+                            @if ($k['blank'])
+                                <details>
+                                    <summary class="bad"><i class="fa fa-exclamation-triangle text-warning mr-2"></i>{{ __('Working days with no mark and nothing on record: :v1. They stay absent unless you fill them in.', ['v1' => $blankDays]) }}</summary>
+                                    @foreach (array_slice($k['blank'], 0, 100) as $b)
+                                        <p class="pl-4">{{ __('Line') }} {{ $b['line'] }} · {{ $b['code'] }} · {{ $b['name'] }}: {{ $dm($b['dates']) }}</p>
+                                    @endforeach
+                                </details>
+                            @endif
+                        </div>
+                    @endisset
+
+                    @if (!empty($preview['notes']))
+                        <div class="ai-notes mt-3">
+                            <p class="f-13 font-weight-bold mb-1" style="color: #b54708"><i class="fa fa-exclamation-triangle mr-1"></i>{{ __('The name in the sheet is not the name on this code. Check the code before saving.') }}</p>
+                            @foreach (array_slice($preview['notes'], 0, 100) as $n)
+                                <p class="f-12 text-dark-grey mb-0">{{ __('Line') }} {{ $n['line'] }} · {{ $n['code'] }}: <strong>{{ $n['name'] }}</strong>, {{ __('in the sheet:') }} {{ $n['sheet'] }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+
                     @if ($preview['problems'])
                         <div class="ai-problems mt-3">
                             <p class="f-13 font-weight-bold text-red mb-1"><i class="fa fa-exclamation-circle mr-1"></i>
-                                {{ $plural(count($preview['problems']), 'line') }} left out. The rest can still be saved; fix these in the sheet and upload again.</p>
+                                {{ __('Left out: :v1. The rest can still be saved; fix these in the sheet and upload again.', ['v1' => count($preview['problems'])]) }}</p>
                             @foreach (array_slice($preview['problems'], 0, 200) as $p)
                                 <p class="f-12 text-dark-grey mb-0">
                                     {{ __('Line') }} {{ $p['line'] }}@if ($p['code']) · {{ $p['code'] }}@endif @if ($p['date']) · {{ $p['date'] }}@endif: {{ $p['message'] }}
@@ -293,6 +391,10 @@
                     @endif
                 </div>
             </div>
+
+            @if (!empty($preview['settle']['days']))
+                @include('attendance-import.settle')
+            @endif
 
             {{-- the upload as the Attendance Register will show it, for everyone it changes --}}
             @if ($gridRows)
@@ -309,6 +411,13 @@
                             <span><b class="ai-c ai-c-l">L</b> {{ __('Leave') }}</span>
                         </div>
                     </div>
+                    @if ($counts)
+                        <div class="px-3 py-2 border-bottom ai-counts">
+                            <span class="f-12 text-dark-grey">{{ __('Leave in the sheet') }}:</span>
+                            @foreach ($counts['columns'] as $m)<span class="ai-count"><b class="{{ $countClass[$m] ?? 'ai-n-el' }}">{{ $m }}</b> {{ $counts['sheet'][$m] ?? 0 }}</span>@endforeach
+                            <span class="ai-count ai-count-tl" title="{{ __('Total leave: all leave days, a half day as 0.5') }}"><b>TL</b> {{ $counts['sheet']['TL'] }}</span>
+                        </div>
+                    @endif
                     <div class="ai-grid-wrap">
                         <table class="table table-bordered table-sm mb-0 f-12 ai-grid">
                             <thead>
@@ -319,7 +428,12 @@
                                         <th class="text-center px-1 {{ $d->day === 1 ? 'ai-month' : '' }}">{{ $d->day }}<br><span class="f-10 text-lightest">{{ $d->format('D')[0] }}</span></th>
                                     @endforeach
                                     <th class="text-right" title="{{ __('Present days') }}">P</th>
-                                    <th class="text-right" title="{{ __('Half days') }}">HD</th>
+                                    @if ($counts)
+                                        @foreach ($counts['columns'] as $m)<th class="text-center ai-n {{ $loop->first ? 'ai-month' : '' }} {{ $countClass[$m] ?? 'ai-n-el' }}" title="{{ $m === '0.5' ? __('Half days') : __('Leave') . ' ' . $m }}">{{ $m }}</th>@endforeach
+                                        <th class="text-center ai-n ai-n-tl" title="{{ __('Total leave: all leave days, a half day as 0.5') }}">TL</th>
+                                    @else
+                                        <th class="text-right" title="{{ __('Half days') }}">HD</th>
+                                    @endif
                                     <th class="text-right" title="{{ __('Working days with no attendance') }}">{{ __('Absent') }}</th>
                                     <th class="text-right" title="{{ __('Days this upload changes') }}">{{ __('Changed') }}</th>
                                 </tr>
@@ -330,9 +444,15 @@
                                         <td class="ai-name text-nowrap">{{ $r['name'] }}<div class="f-10 text-lightest">{{ $r['code'] }}</div></td>
                                         {{-- one cell per day, kept short: a full sheet is thousands of cells and the
                                              live hosting refuses a page much over 1.5 MB (the review screen failed there) --}}
-                                        @foreach ($grid['dates'] as $date)@php [$code, $changed, $tip] = $r['days'][$date]; @endphp<td{!! substr($date, 8, 2) === '01' ? ' class="ai-month"' : '' !!}@if ($tip) title="{{ $tip }}"@endif><b class="ai-c {{ $cellClass[$code] ?? '' }}{{ $changed ? ' ai-changed' : '' }}">{{ $code !== '' ? $code : '·' }}</b></td>@endforeach
+                                        @foreach ($grid['dates'] as $date)@php [$code, $changed, $tip] = $r['days'][$date]; @endphp<td{!! substr($date, 8, 2) === '01' ? ' class="ai-month"' : '' !!}@if ($tip) title="{{ $tip }}"@endif><b class="ai-c {{ $cellClass[$code] ?? 'ai-c-l' }}{{ $changed ? ' ai-changed' : '' }}">{{ $code !== '' ? $code : '·' }}</b></td>@endforeach
                                         <td class="text-right font-weight-bold text-success">{{ $r['totals']['P'] }}</td>
-                                        <td class="text-right">{{ $r['totals']['HD'] ?: '' }}</td>
+                                        @if ($counts)
+                                            @php $n = $counts['people'][$r['code']] ?? []; @endphp
+                                            @foreach ($counts['columns'] as $m)<td class="ai-n {{ $loop->first ? 'ai-month' : '' }} {{ empty($n[$m]) ? 'text-lightest' : ($countClass[$m] ?? 'ai-n-el') }}">{{ $n[$m] ?? 0 }}</td>@endforeach
+                                            <td class="ai-n {{ empty($n['TL']) ? 'text-lightest' : 'ai-n-tl' }}">{{ $n['TL'] ?? 0 }}</td>
+                                        @else
+                                            <td class="text-right">{{ $r['totals']['HD'] ?: '' }}</td>
+                                        @endif
                                         <td class="text-right {{ $r['totals']['absent'] ? 'text-red' : 'text-lightest' }}">{{ $r['totals']['absent'] }}</td>
                                         <td class="text-right font-weight-bold">{{ $r['totals']['changed'] }}</td>
                                     </tr>
@@ -346,7 +466,44 @@
                 </div>
             @endif
 
-            @if (!$preview['changes'])
+            @if (!empty($preview['leaves']))
+                <details class="card bg-white border-0 b-shadow-4 mb-3 ai-details" open>
+                    <summary class="p-3 f-14 font-weight-bold">{{ __('Leave to add, approved: :v1', ['v1' => $plural(count($preview['leaves']), 'day')]) }}</summary>
+                    <div class="table-responsive" style="max-height: 50vh">
+                        <table class="table table-hover mb-0 f-13 ai-table">
+                            <thead><tr><th>{{ __('Line') }}</th><th>@lang('app.employee')</th><th>{{ __('Date') }}</th><th>{{ __('Leave') }}</th><th>{{ __('On record now') }}</th></tr></thead>
+                            <tbody>
+                                @foreach (array_slice($preview['leaves'], 0, 300) as $l)
+                                    <tr><td class="text-lightest">{{ $l['line'] }}</td><td>{{ $l['name'] }} <span class="f-11 text-lightest d-block">{{ $l['code'] }}</span></td><td>{{ date('D d M', strtotime($l['date'])) }}</td><td><b class="ai-c ai-c-l ai-changed">{{ $l['type_code'] }}</b> {{ __($l['type']) }} <span class="f-11 text-lightest">{{ $l['paid'] ? __('paid') : __('unpaid') }}</span></td><td>@if ($l['pending']){{ __('their pending request is approved') }}@elseif ($l['from'])<span class="ai-from">{{ $l['from'] }}</span> <span class="text-red f-12">{{ __('attendance taken off') }}</span>@else<span class="text-lightest">—</span>@endif</td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (count($preview['leaves']) > 300)
+                        <p class="f-12 text-lightest p-3 mb-0 border-top">{{ __('Showing the first 300 of :v1 days; all of them are saved.', ['v1' => count($preview['leaves'])]) }}</p>
+                    @endif
+                </details>
+            @endif
+
+            @if (!empty($preview['leaves_there']))
+                <details class="card bg-white border-0 b-shadow-4 mb-3 ai-details">
+                    <summary class="p-3 f-14 font-weight-bold">{{ __('Leave already in Leave Requests: :v1', ['v1' => $plural(count($preview['leaves_there']), 'day')]) }}</summary>
+                    <div class="table-responsive" style="max-height: 40vh">
+                        <table class="table table-hover mb-0 f-13 ai-table">
+                            <thead><tr><th>{{ __('Line') }}</th><th>@lang('app.employee')</th><th>{{ __('Date') }}</th><th>{{ __('Leave') }}</th></tr></thead>
+                            <tbody>
+                                @foreach (array_slice($preview['leaves_there'], 0, 300) as $l)
+                                    <tr><td class="text-lightest">{{ $l['line'] }}</td><td>{{ $l['name'] }} <span class="f-11 text-lightest d-block">{{ $l['code'] }}</span></td><td>{{ date('D d M', strtotime($l['date'])) }}</td><td><b class="ai-c ai-c-l ai-changed">{{ $l['type_code'] }}</b> {{ __($l['type']) }}</td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            @endif
+
+            @if (!$preview['changes'] && (!empty($preview['leaves']) || !empty($preview['settle']['days'])))
+                {{-- only leave in this sheet: listed above --}}
+            @elseif (!$preview['changes'])
                 <div class="card bg-white border-0 b-shadow-4 mb-3">
                     <div class="card-body p-4 text-center">
                         <i class="fa fa-check-circle text-success f-21 mb-2"></i>
@@ -444,7 +601,7 @@
 
                 $.ajax({ url: '{{ route('attendance-import.preview') }}', type: 'POST', data: data, processData: false, contentType: false })
                     .done(function (r) {
-                        if (r.status === 'success') { PageSwap.reload(); return; }
+                        if (r.status === 'success') { r.open ? PageSwap.open(r.open) : PageSwap.reload(); return; }
                         reset(r.message || 'That sheet could not be read.');
                     })
                     .fail(function (xhr) { reset(fail(xhr)); });
@@ -504,7 +661,7 @@
 
                 $.ajax({ url: '{{ route('attendance-import.preview') }}', type: 'POST', data: data, processData: false, contentType: false })
                     .done(function (r) {
-                        if (r.status === 'success') { PageSwap.reload(); return; }
+                        if (r.status === 'success') { r.open ? PageSwap.open(r.open) : PageSwap.reload(); return; }
                         Swal.fire({ icon: 'error', title: r.message || 'That sheet could not be read.' });
                     })
                     .fail(function (xhr) { Swal.fire({ icon: 'error', title: fail(xhr) }); })
@@ -513,10 +670,15 @@
 
             $('#ai-apply').on('click', function () {
                 var button = $(this);
+                var settle = $('#st-card').length ? window.aiSettle() : {};   // the L days (settle.blade.php)
+                var chosen = Object.keys(settle).map(function (k) { return settle[k]; });
+                var lop = chosen.filter(function (c) { return c === 'lop'; }).length, ot = chosen.filter(function (c) { return c === 'ot'; }).length;
 
                 Swal.fire({
                     title: 'Save this attendance?',
-                    text: 'The days in colour are saved to attendance and show as Excel upload. Anything with payroll generated in the meantime is left out.',
+                    text: 'The days in colour are saved to attendance and show as Excel upload. Anything with payroll generated in the meantime is left out.'
+                        + @json($preview && $preview['problems'] ? ' ' . __('Lines with a problem, left out: :v1.', ['v1' => count($preview['problems'])]) : '')
+                        + (chosen.length ? ' ' + @js(__('L days: OT :v1, leave :v2, LOP :v3.')).replace(':v1', ot).replace(':v2', chosen.length - ot - lop).replace(':v3', lop) : ''),
                     icon: 'question',
                     showCancelButton: true,
                     confirmButtonText: 'Confirm and save',
@@ -525,7 +687,7 @@
                     if (!result.isConfirmed) { return; }
                     button.prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-2"></i>Saving…');
 
-                    $.post('{{ route('attendance-import.apply') }}', { _token: token })
+                    $.post('{{ route('attendance-import.apply') }}', { _token: token, settle: settle })
                         .done(function (r) {
                             Swal.fire({ icon: r.status === 'success' ? 'success' : 'error', title: r.message })
                                 .then(function () { PageSwap.reload(); });

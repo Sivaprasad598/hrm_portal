@@ -181,6 +181,7 @@
                     <x-forms.link-primary :link="route('employees.create')" class="mr-3 openRightModal" icon="plus">
                         @lang('app.addEmployee')
                     </x-forms.link-primary>
+                    @includeIf('joiningforms::send-button')
 
                     {{-- Hidden: employees are added (or imported), not invited by email.
                     <x-forms.button-secondary class="mr-3 invite-member mb-2 mb-lg-0" icon="plus">

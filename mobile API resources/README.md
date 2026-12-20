@@ -10,9 +10,11 @@ API for the employee mobile app. An employee signs in with their e-mail and pass
 - mark breaks;
 - see their attendance as a list over any period, or as a month calendar;
 - see a calendar list of holidays, their leave and events;
-- see their leave balance, apply for leave, and follow their applications.
+- see their leave balance, apply for leave, and follow their applications;
+- see their shifts with the attendance of each day, ask for another shift, and be told when it is decided;
+- managers, division heads and HR: see their team's shift requests and approve or reject them.
 
-Every call works on **the signed-in employee only**. There is no way to read or change another employee's data.
+Every call works on **the signed-in employee only**. There is no way to read or change another employee's data, except the shift requests a manager or HR decides (section 9, Approvals).
 
 Files in this folder:
 
@@ -20,7 +22,7 @@ Files in this folder:
 |---|---|
 | `README.md` | This document |
 | `HRM-Mobile-API.postman_collection.json` | Postman collection: every endpoint, ready to run. Login saves the token for the other calls. |
-| `HRM-Mobile-API.postman_environment.json` | Postman environment: `base_url`, `email`, `password`, plus `new_password` and `reset_code` for the password calls. `token`, `leave_type_id`, `leave_id`, `payslip_id` and `asset_id` are filled in by the requests. |
+| `HRM-Mobile-API.postman_environment.json` | Postman environment: `base_url`, `email`, `password`, plus `new_password` and `reset_code` for the password calls. `token`, `leave_type_id`, `leave_id`, `payslip_id`, `asset_id`, `shift_id`, `shift_request_id`, `approval_id` and `notification_id` are filled in by the requests. |
 
 ---
 
@@ -820,7 +822,331 @@ An application that isn't this employee's answers `404`.
 
 ---
 
-## 9. Quick reference
+## 9. Shifts
+
+### GET `/shifts`: shift types
+The shifts an employee can ask for. `can_request: false` means HR has switched shift requests off: hide the button.
+
+`can_approve: true` means this person decides other people's requests (manager, division head, CEO, HR, admin): show the Approvals screen, with `waiting_for_me` as its badge.
+
+```json
+{
+  "can_request": true,
+  "can_approve": false,
+  "waiting_for_me": 0,
+  "usual_shift_id": 2,
+  "request_kinds": [
+    {
+      "kind": "days",
+      "label": "Selected days"
+    },
+    {
+      "kind": "period",
+      "label": "A period"
+    },
+    {
+      "kind": "permanent",
+      "label": "Permanent, from a date"
+    }
+  ],
+  "max_days": 92,
+  "earliest_date": "2026-12-20",
+  "shifts": [
+    {
+      "id": 2,
+      "name": "General Shift",
+      "code": "GS",
+      "color": "#99C7F1",
+      "type": "strict",
+      "start": "09:30",
+      "end": "18:30",
+      "total_hours": null,
+      "hours_text": "09:30 am – 06:30 pm",
+      "ends_next_day": false,
+      "working_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ],
+      "is_usual": true
+    }
+  ]
+}
+```
+
+`start` and `end` are `null` for a flexible shift, which has `total_hours` instead. `ends_next_day` is `true` for a night shift.
+
+### GET `/shifts/month`: shift and attendance, day by day
+
+| Query | Required | Notes |
+|---|---|---|
+| `month` | no | `1`–`12`; defaults to this month |
+| `year` | no | e.g. `2026`; defaults to this year |
+
+`summary` and `legend` are the same as in `GET /attendance/calendar`. `days` has every day of the month:
+
+```json
+{
+  "date": "2026-12-16",
+  "weekday": "Wednesday",
+  "when": "past",
+  "shift": {
+    "id": 2,
+    "name": "General Shift",
+    "code": "GS",
+    "color": "#99C7F1",
+    "type": "strict",
+    "start": "09:30",
+    "end": "18:30",
+    "total_hours": null,
+    "hours_text": "09:30 am – 06:30 pm",
+    "ends_next_day": false,
+    "working_days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
+    "working_day": true
+  },
+  "holiday": null,
+  "leaves": [],
+  "requested_shift": null,
+  "attendance": {
+    "status": "present",
+    "status_label": "Present",
+    "paid_day": 1,
+    "first_in": "09:30",
+    "last_out": "18:35",
+    "worked_minutes": 485,
+    "late": false,
+    "late_note": null,
+    "overtime_minutes": 0,
+    "note": null,
+    "breaks": {
+      "count": 0,
+      "minutes": 0
+    }
+  }
+}
+```
+
+- `when`: `past`, `today` or `coming`. `attendance` is `null` for coming days.
+- `shift` is `null` before the joining date and after leaving. `working_day: false` is the weekly off of that shift.
+- `attendance.status` has the values of section 6.
+- `requested_shift`: the name of a shift asked for on this day that is still waiting.
+- `shift_changes`: changes of the shift that touch this month, with the old and the new shift.
+
+### POST `/shifts/requests`: ask for another shift
+
+| Field | Required | Notes |
+|---|---|---|
+| `kind` | yes | `days` (selected days), `period` or `permanent` |
+| `shift_id` | yes | From `GET /shifts` |
+| `dates` | for `days` | `["2026-12-28", "2026-12-30"]`; in form data also `2026-12-28,2026-12-30` |
+| `from_date` | for `period`, `permanent` | `YYYY-MM-DD`, today or later |
+| `to_date` | for `period` | `YYYY-MM-DD`, at most 92 days |
+| `reason` | no | Up to 500 characters |
+
+Answers `201` with the request. `422` with a ready-to-show `message` when the employee is already on that shift, a request for these days is waiting, payroll is generated for a day, or shift requests are switched off.
+
+### GET `/shifts/requests`: my requests
+Query: `status` (`pending`, `approved`, `rejected`, `withdrawn`), `page`, `per_page`. Newest first.
+
+### GET `/shifts/requests/{id}`: one request
+
+```json
+{
+  "id": 80,
+  "kind": "days",
+  "kind_label": "Selected days",
+  "when": "22 Dec, 23 Dec",
+  "from_date": "2026-12-22",
+  "to_date": "2026-12-23",
+  "dates": [
+    "2026-12-22",
+    "2026-12-23"
+  ],
+  "shift": {
+    "id": 45,
+    "name": "Morning Shift",
+    "color": "#1452F5",
+    "hours_text": "06:30 am – 02:30 pm"
+  },
+  "current_shift": "General Shift",
+  "reason": "Doctor visit in the morning",
+  "status": "approved",
+  "status_label": "Approved",
+  "waiting_with": null,
+  "reject_reason": null,
+  "days_not_changed": [],
+  "can_withdraw": false,
+  "requested_at": "2026-12-20T12:00:00+05:30",
+  "history": [
+    {
+      "action": "submitted",
+      "step": "Manager",
+      "by": "Employee Name",
+      "note": null,
+      "at": "2026-12-20T12:00:00+05:30"
+    },
+    {
+      "action": "override",
+      "step": "Manager",
+      "by": "HR Manager",
+      "note": "Approved by HR",
+      "at": "2026-12-20T12:00:00+05:30"
+    }
+  ]
+}
+```
+
+- `status_label` is ready to show, e.g. `Pending with Manager`.
+- `days_not_changed`: days left out when it was approved (payroll generated, or rostered as a day off), with the reason.
+
+### POST `/shifts/requests/{id}/withdraw`
+Only while `can_withdraw` is `true`; otherwise `409`.
+
+### Approvals: for managers and HR
+Who sees and decides what follows the person's role, as on the website: a manager or division head their team, HR and admin everybody. Anybody else gets `403`. The steps (manager, then HR) are set in *Attendance Settings*.
+
+### GET `/shifts/approvals`: the requests
+
+| Query | Notes |
+|---|---|
+| `status` | `waiting` (default: mine to decide now), `pending`, `approved`, `rejected`, `withdrawn`, `all` |
+| `decided_by_me` | `1`: only those this person decided |
+| `search` | Name or employee code |
+| `page`, `per_page` | |
+
+`counts` has the number in each state, for the tabs.
+
+```json
+{
+  "status": "waiting",
+  "counts": {
+    "waiting": 3,
+    "pending": 3,
+    "approved": 0,
+    "rejected": 0,
+    "withdrawn": 0
+  },
+  "requests": [
+    {
+      "id": 92,
+      "employee": {
+        "id": 101,
+        "name": "Employee Name",
+        "code": "EMP001",
+        "division": "Division",
+        "designation": "Engineer",
+        "photo_url": null
+      },
+      "kind": "days",
+      "kind_label": "Selected days",
+      "when": "23 Dec 2026",
+      "from_date": "2026-12-23",
+      "to_date": "2026-12-23",
+      "dates": [
+        "2026-12-23"
+      ],
+      "shift": {
+        "id": 45,
+        "name": "Morning Shift",
+        "color": "#1452F5",
+        "hours_text": "06:30 am – 02:30 pm"
+      },
+      "current_shift": "General Shift",
+      "reason": "Family work",
+      "status": "pending",
+      "status_label": "Pending with Manager",
+      "waiting_with": "Manager",
+      "reject_reason": null,
+      "days_not_changed": [],
+      "requested_at": "2026-12-20T12:00:00+05:30",
+      "can_act": true,
+      "note_needed_to_approve": false,
+      "decided_by": null,
+      "decided_at": null,
+      "decision_note": null
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 3,
+    "last_page": 1
+  }
+}
+```
+
+- `can_act: true`: show Approve and Reject.
+- `note_needed_to_approve: true`: HR is deciding ahead of the manager, so a note is required.
+- `decided_by`, `decided_at`, `decision_note` are filled in once it is approved or rejected.
+
+### GET `/shifts/approvals/{id}`: one request
+The same fields, plus `history`.
+
+### POST `/shifts/approvals/{id}/approve`
+`{ "note": "..." }`, optional unless `note_needed_to_approve` is `true`. `message` says whether the shift is changed or the request moved on to the next step.
+
+### POST `/shifts/approvals/{id}/reject`
+`{ "note": "..." }`: the reason is required, and the employee sees it.
+
+Both answer the updated request. `422`: the note is missing. `403`: not yours to decide. `404`: not your team. `409`: already decided or withdrawn; reload the list.
+
+---
+
+## 10. Notifications
+
+### GET `/notifications`
+Query: `unread=1`, `page`, `per_page`. The same notices as the bell on the website, newest first.
+
+```json
+{
+  "unread_count": 1,
+  "notifications": [
+    {
+      "id": "2c053d81-e99f-4fc7-b262-c635a9599f11",
+      "type": "shift_request",
+      "title": "Your shift change is approved",
+      "text": "22 Dec, 23 Dec: Morning Shift.",
+      "shift_request_id": 80,
+      "shift_request_of": "me",
+      "read": false,
+      "created_at": "2026-12-20T12:00:00+05:30"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "last_page": 1
+  }
+}
+```
+
+| type | When |
+|---|---|
+| `shift_request` | A shift request was approved, moved to the next step or rejected. `shift_request_id` opens it. For a manager or HR also: a request waits for their decision. |
+| `shift_alert` | The shift has started and no login is recorded |
+| `leave_added` | HR added approved leave from the attendance sheet |
+
+`shift_request_of`: `me` opens `/shifts/requests/{id}`, `team` opens `/shifts/approvals/{id}`.
+
+There is no push message to the phone yet: ask for this list when the app opens or comes back to the front, and show `unread_count` as the badge.
+
+### POST `/notifications/read`
+`{ "ids": ["…"] }`, or no body to mark all as read. Answers the new `unread_count`.
+
+---
+
+## 11. Quick reference
 
 | Method | Path | Body |
 |---|---|---|
@@ -850,12 +1176,25 @@ An application that isn't this employee's answers `404`.
 | POST | `/leaves` | multipart: leave_type_id, duration, leave_date / from_date + to_date, reason, files[]?, mark_leave_anyway? |
 | GET | `/leaves?status=&year=&page=&per_page=` | |
 | GET | `/leaves/{id}` | |
+| GET | `/shifts` | |
+| GET | `/shifts/month?month=&year=` | |
+| POST | `/shifts/requests` | kind, shift_id, dates / from_date / to_date, reason? |
+| GET | `/shifts/requests?status=&page=&per_page=` | |
+| GET | `/shifts/requests/{id}` | |
+| POST | `/shifts/requests/{id}/withdraw` | |
+| GET | `/shifts/approvals?status=&decided_by_me=&search=&page=&per_page=` | managers, HR |
+| GET | `/shifts/approvals/{id}` | managers, HR |
+| POST | `/shifts/approvals/{id}/approve` | note? |
+| POST | `/shifts/approvals/{id}/reject` | note |
+| GET | `/notifications?unread=&page=&per_page=` | |
+| POST | `/notifications/read` | ids? |
 
 ---
 
-## 10. Notes for the server team
+## 12. Notes for the server team
 - **Forgot-password codes** are kept in the application cache (`CACHE_DRIVER`, `file` by default) for 15 minutes. The code e-mail goes out through the same mail settings as every other HRM e-mail.
-- **Database:** the API needs one new migration, `2026_10_27_100001_attendance_break_logs`. It runs with the other migrations.
+- **Database:** the API needs one new migration, `2026_10_27_100001_attendance_break_logs`. It runs with the other migrations. Shifts need `2026_12_31_100009_shift_tracking_and_requests`.
+- **Cron:** shift alerts and approvals that move on by themselves need the server cron; see `docs/SERVER_CRON.md`.
 - **Login tokens:** stored in `personal_access_tokens` (Laravel Sanctum). HR can revoke a phone's access by disabling the employee's login.
 - **Clock-in photos:** saved under `storage/app/public/attendance-photos/{employee}/{YYYY-MM}/`. The server needs the `public/storage` link (`php artisan storage:link`) for the photo URLs to open.
 - **Address:** the base URL has **no `/public`** in it. The server's `.env` must have `APP_URL` without `/public`, e.g. `https://arowanauk.com/hrm`. Old `/public/...` addresses are redirected.

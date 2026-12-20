@@ -131,6 +131,10 @@
                             {{ $currentClockIn->clock_in_time->timezone(company()->timezone)->translatedFormat(company()->time_format) }}
                         </span>
                     @endif
+                    @php $shiftToday = rescue(fn () => \App\Services\Attendance\ShiftView::day(user()->id, now(company()->timezone)->toDateString())); @endphp
+                    @if ($shiftToday)
+                        <a href="{{ route('attendances.by_member', ['user_id' => user()->id]) }}" class="f-11 font-weight-normal text-lightest">{{ $shiftToday['off'] ? __('Week off') : $shiftToday['name'] . ($shiftToday['hours'] ? ' · ' . $shiftToday['hours'] : '') }}</a>
+                    @endif
                 </p>
 
                 @php
