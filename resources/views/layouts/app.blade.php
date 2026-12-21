@@ -5,9 +5,11 @@
 @include('layouts.swap')
 @else
 <!doctype html>
-<html lang="en">
+{{-- the portal has its own English / Telugu / Hindi: the browser must not translate it on top (it turned names and English pages into Telugu) --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" translate="no" class="notranslate">
 
 <head>
+    <meta name="google" content="notranslate">
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">

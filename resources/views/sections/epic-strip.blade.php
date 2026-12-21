@@ -40,8 +40,9 @@
                 $walk($m->children);
             }
         };
-        // Dashboard and the My Space pages (all an employee's menu holds anyway)
+        // Dashboard and the My Space pages (all an employee's menu holds anyway, but for Tasks)
         $walk(user()->visibleMenus()->filter(fn ($m) => in_array($m->slug, ['dashboard', 'my-space'], true)
+            || ($solo && \App\Services\Access\AssignedModules::onlyTasks($m))
             || \Illuminate\Support\Str::startsWith((string) $m->route, 'dashboard')));
 
         $here = request()->route()?->getName();
@@ -57,6 +58,7 @@
             $active = match (true) {
                 $route === 'leaves.personal' => request()->routeIs('leaves.*'),
                 $route === 'dashboard' => request()->routeIs('dashboard*'),
+                $route === 'tasks.index' => request()->routeIs('tasks.*', 'taskboards.*', 'task-calendar.*', 'task-blockers.*'),
                 isset($query['tab']) => $here === $route && request('tab') === $query['tab'],
                 default => $here === $route,
             };
@@ -66,6 +68,7 @@
                 'my-payslips.index' => 'bi bi-receipt', 'my-interviews.index' => 'bi bi-people',
                 'employees.show:assets' => 'bi bi-laptop', 'employees.show:ot-bank' => 'bi bi-hourglass-split',
                 'project-tracker.my-work' => 'bi bi-kanban', 'employees.show:kpi' => 'bi bi-graph-up-arrow', 'finance.claims.mine' => 'bi bi-wallet2',
+                'tasks.index' => 'bi bi-check2-square', 'my-permissions.index' => 'bi bi-clock',
             ];
             $icon = $byPage[$route . (isset($query['tab']) ? ':' . $query['tab'] : '')] ?? $icons[$m->slug] ?? ($m->icon ?: 'bi bi-circle');
             $shortcuts[] = [$route === 'dashboard' ? 'Dashboard' : $m->name, $url, $icon, $active];

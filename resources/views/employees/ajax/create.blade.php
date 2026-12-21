@@ -465,18 +465,6 @@ $addDepartmentPermission = user()->permission('add_department');
                                 :popover="__('messages.probationEndDate')"/>
                         </div>
                         <div class="col-lg-3 col-md-6">
-                            <x-forms.datepicker fieldId="notice_period_start_date"
-                                :fieldLabel="__('modules.employees.noticePeriodStartDate')"
-                                fieldName="notice_period_start_date" :fieldPlaceholder="__('placeholders.date')"
-                                :popover="__('messages.noticePeriodStartDate')"/>
-                        </div>
-                        <div class="col-lg-3 col-md-6">
-                            <x-forms.datepicker fieldId="notice_period_end_date"
-                                :fieldLabel="__('modules.employees.noticePeriodEndDate')"
-                                fieldName="notice_period_end_date" :fieldPlaceholder="__('placeholders.date')"
-                                :popover="__('messages.noticePeriodEndDate')"/>
-                        </div>
-                        <div class="col-lg-3 col-md-6">
                             <x-forms.select fieldId="employment_type"
                                 :fieldLabel="__('modules.employees.employmentType')"
                                 fieldName="employment_type">
@@ -711,7 +699,7 @@ $(document).ready(function () {
     var dpConfig = { position: 'bl', ...datepickerConfig };
     var dpFields = [
         '#joining_date',
-        '#probation_end_date', '#notice_period_start_date', '#notice_period_end_date',
+        '#probation_end_date',
         '#marriage_anniversary_date', '#internship_end_date', '#contract_end_date',
         '#passport_date_of_issue', '#passport_valid_up_to', '#shift_effective_from'
     ];

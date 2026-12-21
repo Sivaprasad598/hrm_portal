@@ -56,6 +56,7 @@ class ShiftAlerts
         [$first, $anyToday] = $this->firstIn($ids, $resolver, $tz, $today);
         $sent = DB::table('shift_alerts')->whereIn('date', $dates)->get()->keyBy(fn ($r) => $r->user_id . '|' . substr((string) $r->date, 0, 10) . '|' . $r->kind);
         $leave = $this->onLeave($ids, $dates);
+        $permissions = \AppModules\TimePermissions\Services\PermissionTime::forUsers($ids, min($dates), max($dates), $tz);
         $pulled = $this->lastPull($today);
         $hr = null;
 
@@ -87,6 +88,12 @@ class ShiftAlerts
                 }
 
                 $due = $start->copy()->addMinutes((int) $set->late_minutes);
+
+                // on an approved permission now: expected when it ends
+                foreach ($permissions[$id][$date] ?? [] as [$from, $to]) {
+                    $due = $from <= $due->getTimestamp() ? $due->max(Carbon::createFromTimestamp($to, $tz)->addMinutes((int) $set->late_minutes)) : $due;
+                }
+
                 $tell = $set->late_on && $anyToday && !isset($sent["$id|$date|late"]) && !isset($leave[$id][$date]) && !$person->employeeDetail?->attendance_exempt
                     && $this->now->gte($due) && ($pulled === null || $pulled >= $due->getTimestamp()) && $this->now->lt(Carbon::parse($shift->day_end, $tz)) && $this->now->lte($due->copy()->addMinutes(self::LATE_FOR_MINUTES))
                     && !Holiday::where('date', $date)->applicableTo($person->employeeDetail)->exists();

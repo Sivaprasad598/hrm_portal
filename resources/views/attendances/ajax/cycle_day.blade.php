@@ -34,6 +34,7 @@
         <tr><td class="text-dark-grey">{{ __('Clock in / out') }}</td><td class="text-lightest">{{ __('No punches recorded for this day.') }}</td></tr>
     </table>
 
+    @include('timepermissions::day', ['userId' => $employee->id, 'date' => $date->toDateString()])
     @if ($leaves->isNotEmpty())
         <h6 class="f-13 font-weight-600 mb-2">{{ __('Leave') }}</h6>
         <table class="table table-sm table-bordered f-13 mb-0">

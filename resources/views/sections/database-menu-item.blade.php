@@ -283,6 +283,7 @@
             // What is waiting for this person, on the My Team entries
             $waiting = match ($menu->slug) {
                 'team-leaves' => \App\Services\Leaves\LeaveApprovals::waitingFor()->unique(fn ($l) => $l->unique_id ?: 'id' . $l->id)->count(),
+                'team-permissions' => \AppModules\TimePermissions\Services\TimePermissions::waiting()->count(),
                 'attendance-requests' => \App\Services\Attendance\CorrectionApprovals::waitingFor()->count(),
                 default => 0,
             };

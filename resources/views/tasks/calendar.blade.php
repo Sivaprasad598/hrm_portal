@@ -203,6 +203,8 @@
                     @include('tasks.partials.roadblocks-button')
                 @endif
             </div>
+
+            @include('tasks.partials.page-filters')
         </div>
 
         <x-cards.data>

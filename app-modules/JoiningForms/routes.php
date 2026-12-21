@@ -10,6 +10,7 @@ Route::middleware(['web', 'auth'])->prefix('account/joining-forms')->name('joini
     Route::post('/', [JoiningFormController::class, 'store'])->middleware('throttle:20,1,joining-send')->name('store');
     Route::get('{id}', [JoiningFormController::class, 'show'])->whereNumber('id')->name('show');
     Route::get('{id}/files/{file}', [JoiningFormController::class, 'file'])->whereNumber(['id', 'file'])->name('file');
+    Route::post('{id}/email', [JoiningFormController::class, 'email'])->middleware('throttle:20,1,joining-email')->whereNumber('id')->name('email');
     Route::post('{id}/resend', [JoiningFormController::class, 'resend'])->middleware('throttle:20,1,joining-resend')->whereNumber('id')->name('resend');
     Route::post('{id}/cancel', [JoiningFormController::class, 'cancel'])->whereNumber('id')->name('cancel');
     Route::post('{id}/send-back', [JoiningFormController::class, 'sendBack'])->whereNumber('id')->name('send-back');

@@ -87,6 +87,7 @@ class AttendanceDays
         $pre['attendances'] = DB::table('attendances')->whereIn('user_id', $userIds)
             ->whereBetween('clock_in_time', [$from->copy()->subDay()->startOfDay()->utc(), $to->copy()->addDay()->endOfDay()->utc()])
             ->get(['user_id', 'clock_in_time', 'clock_out_time'])->groupBy('user_id')->all();
+        $pre['permissions'] = \AppModules\TimePermissions\Services\PermissionTime::forUsers($userIds, $from->toDateString(), $to->toDateString(), $tz);
 
         foreach (collect($pre['employees'])->groupBy('company_id') as $companyId => $rows) {
             \App\Services\Attendance\ShiftResolver::shared($companyId ?: null)->preload($rows->pluck('user_id')->all());
@@ -131,6 +132,10 @@ class AttendanceDays
         $resolver = \App\Services\Attendance\ShiftResolver::shared($employee?->company_id);
         $holidays = $this->holidays($employee?->company_id, $from, $to, $employee);
         $leaveByDay = $this->leave($userId, $from, $to);
+        // approved permissions (short time off): that time counts as worked
+        $permissions = $this->preloaded('permissions', $userId, $from, $to);
+        $permissions = $permissions === null
+            ? (\AppModules\TimePermissions\Services\PermissionTime::forUsers([$userId], $from->toDateString(), $to->toDateString(), $tz)[$userId] ?? []) : ($permissions ?: []);
         $shiftByDay = [];
 
         foreach ($dateKeys as $key) {
@@ -256,7 +261,14 @@ class AttendanceDays
             $ruleNote = [];
 
             if (!$useRules) {
-                $credit = min(1.0 - $leave['covered'], $this->attendanceCredit($worked[$key] ?? 0, $shift));
+                $seconds = $worked[$key] ?? 0;
+
+                if ($edge && $edge['last'] > $edge['first'] && isset($permissions[$key])) {
+                    [$cameIn, $wentOut] = \AppModules\TimePermissions\Services\PermissionTime::cover($permissions[$key], $edge['first'], $edge['last']);
+                    $seconds += ($edge['first'] - $cameIn) + ($wentOut - $edge['last']);
+                }
+
+                $credit = min(1.0 - $leave['covered'], $this->attendanceCredit($seconds, $shift));
             } elseif ($basis === 'exempt') {
                 // Paid in full; only leave they applied for changes the day.
                 $credit = max(0.0, 1.0 - $leave['covered']);
@@ -270,13 +282,21 @@ class AttendanceDays
 
                 if ($edge) {
                     $workedSeconds = $rules->worked($edge['first'], max($edge['first'], $edge['last']), $shift, $key);
-                    $credit = $rules->dayCredit($edge['first'], max($edge['first'], $edge['last']), $workedSeconds, $shift, $key);
+                    [$cameIn, $wentOut, $countedSeconds] = [$edge['first'], max($edge['first'], $edge['last']), $workedSeconds];
 
-                    if ($credit > 0 && $rules->afterHalfDayMark($edge['first'], $shift, $key)) {
+                    // away on an approved permission at the start or the end of the day: judged as if there
+                    if ($edge['last'] > $edge['first'] && isset($permissions[$key])) {
+                        [$cameIn, $wentOut] = \AppModules\TimePermissions\Services\PermissionTime::cover($permissions[$key], $cameIn, $wentOut);
+                        $countedSeconds = $rules->worked($cameIn, $wentOut, $shift, $key);
+                    }
+
+                    $credit = $rules->dayCredit($cameIn, $wentOut, $countedSeconds, $shift, $key);
+
+                    if ($credit > 0 && $rules->afterHalfDayMark($cameIn, $shift, $key)) {
                         $credit = min($credit, 0.5);
                         $breakdown['late_half_days']++;
                         $ruleNote['late'] = 'after the half-day mark';
-                    } elseif ($credit > 0 && $rules->isLate($edge['first'], $shift, $key)) {
+                    } elseif ($credit > 0 && $rules->isLate($cameIn, $shift, $key)) {
                         $breakdown['late_marks']++;
                         $ruleNote['late'] = 'late';
                     }

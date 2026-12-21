@@ -247,9 +247,11 @@ $recurringTaskPermission = user()->permission('manage_recurring_task');
                         @lang('app.addTask')
                     </x-forms.link-primary>
 
+                    @if ($addTaskPermission == 'all')
                     <x-forms.link-secondary :link="route('tasks.import')" class="mr-3 float-left mb-2 mb-lg-0 mb-md-0 d-none d-lg-block" icon="file-upload">
                         @lang('app.importExcel')
                     </x-forms.link-secondary>
+                    @endif
                 @endif
 
                 @if (!in_array('client', user_roles()) && !in_array($viewPermission, ['added', 'owned', 'both']))
@@ -316,6 +318,8 @@ $recurringTaskPermission = user()->permission('manage_recurring_task');
                     @include('tasks.partials.roadblocks-button')
                 @endif
             </div>
+
+            @include('tasks.partials.page-filters')
         </div>
 
         <!-- Add Task Export Buttons End -->

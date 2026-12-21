@@ -46,6 +46,7 @@ $deleteAttendancePermission = user()->permission('delete_attendance');
                         <p class="mb-0 f-13">{{ __('modules.attendance.shiftLabel') }}: {{ __('modules.attendance.noShiftAssigned') }}</p>
                     @endif
                 </div>
+                @include('timepermissions::day', ['userId' => $attendance->user_id, 'date' => $attendanceDate->format('Y-m-d')])
                 <div class="punch-status">
                     <div class="border rounded p-3 mb-3 bg-light">
                         <h6 class="f-13">@lang('modules.attendance.clock_in')</h6>

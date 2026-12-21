@@ -86,7 +86,7 @@ class RoleAccess
         'shifts.index', 'shift-requests.index', 'holidays.index', 'appreciations.index', 'resignations.index', 'resignation-management.index',
         'employee-exit.index', 'employee-termination.index',
         // Leave Management
-        'leaves.index', 'leave-management.index', 'leave-year-end.index',
+        'leaves.index', 'time-permissions.index', 'leave-management.index', 'leave-year-end.index',
         // Payroll
         'my-payslips.index', 'payslips.index', 'pay-elements.index', 'payroll-run.index', 'payslips.generated',
         'payroll-register.index', 'payroll-dashboard.index', 'income-tax.index', 'statutory-returns.index', 'settlements.index', 'ot-hours.index',

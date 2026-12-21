@@ -140,6 +140,81 @@
         border: 2px solid #fff;
     }
 
+    /* Lanes: the page's own grey behind the board, each column a tinted lane with a white
+       head, white cards on it (the same look as the Applicants board) */
+    body.epic .w-task-board-box .w-task-board-panel .board-panel,
+    body.epic .w-task-board-box .w-task-board-panel .minimized {
+        background: #e9eaf1 !important;
+        border: 1px solid #dfe2ea;
+        border-radius: 12px !important;
+        overflow: hidden;
+    }
+
+    body.epic .w-task-board-box .board-panel .b-p-header {
+        margin: 0 !important;
+        padding: 10px 10px 10px 14px;
+        background: #fff;
+        border-bottom: 1px solid #e4e7ec;
+    }
+
+    body.epic .w-task-board-box .w-task-board-panel .board-panel .b-p-body {
+        padding: 10px 8px 8px;
+    }
+
+    body.epic .w-task-board-box .board-panel .no-task-card {
+        border: 1px dashed #c3c8d4 !important;
+        box-shadow: none !important;
+        background: rgba(255, 255, 255, .55) !important;
+    }
+
+    /* Cards: plain white. The card's own colour is a see-through tint set on the element with
+       !important, so white is laid over it as an image. The code sits above the title. */
+    body.epic .board-panel .task-card,
+    body.epic .gu-mirror.task-card {
+        background-image: linear-gradient(#fff, #fff) !important;
+        margin: 0 2px 10px !important;
+    }
+
+    body.epic .board-panel .task-card .card-body {
+        padding: 10px 12px !important;
+    }
+
+    body.epic .board-panel .task-card .card-body > .d-flex:first-child {
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    body.epic .board-panel .task-card .card-body > .d-flex:first-child > p {
+        order: -1;
+        font-size: 11px !important;
+        font-weight: 500 !important;
+    }
+
+    body.epic .board-panel .task-card .card-body > .d-flex:first-child > a {
+        font-size: 13px !important;
+        line-height: 1.4;
+    }
+
+    body.epic.dark-theme .board-panel .task-card,
+    body.epic.dark-theme .gu-mirror.task-card {
+        background-image: linear-gradient(#111827, #111827) !important;
+    }
+
+    body.epic.dark-theme .w-task-board-box .w-task-board-panel .board-panel,
+    body.epic.dark-theme .w-task-board-box .w-task-board-panel .minimized {
+        background: #1f2937 !important;
+        border-color: #374151;
+    }
+
+    body.epic.dark-theme .w-task-board-box .board-panel .b-p-header {
+        background: #111827;
+        border-color: #374151;
+    }
+
+    body.epic.dark-theme .w-task-board-box .board-panel .no-task-card {
+        background: transparent !important;
+    }
+
     .taskboard-hint {
         font-size: 12px;
     }

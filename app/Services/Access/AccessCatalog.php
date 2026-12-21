@@ -52,6 +52,8 @@ class AccessCatalog
         'salary-revisions' => ['payroll_settings' => 'Prepare revisions (payroll settings)'],
         'leaves-index' => ['view_leave' => 'See', 'add_leave' => 'Apply', 'edit_leave' => 'Edit', 'delete_leave' => 'Delete',
             'approve_or_reject_leaves' => 'Approve / reject', 'add_leave_for_others' => 'Apply for others'],
+        'permission-requests' => ['approve_or_reject_leaves' => 'Approve / reject'],
+        'team-permissions' => ['approve_or_reject_leaves' => 'Approve / reject'],
         'leave-management-index' => ['view_leave' => 'See leave'],
         'leave-year-end-index' => ['manage_leave_setting' => 'Close the leave year'],
         'payroll-run-index' => ['payroll_prepare' => 'Prepare: run payroll, generate payslips'],

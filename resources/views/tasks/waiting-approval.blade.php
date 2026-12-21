@@ -154,6 +154,8 @@ $viewUnassignedTasksPermission = user()->permission('view_unassigned_tasks');
                     @include('tasks.partials.roadblocks-button')
                 @endif
             </div>
+
+            @include('tasks.partials.page-filters')
         </div>
 
         <!-- Add Task Export Buttons End -->

@@ -28,7 +28,8 @@
     </div>
 
     <p class="crm-muted mb-2">
-        {{ __('Sent by :v1 on :v2', ['v1' => $form->sender?->name ?? '--', 'v2' => $when($form->sent_at ?? $form->created_at)]) }}
+        {{ __('Link created by :v1 on :v2', ['v1' => $form->sender?->name ?? '--', 'v2' => $when($form->created_at)]) }}
+        @if ($form->sent_at) · {{ __('Emailed on :v1', ['v1' => $when($form->sent_at)]) }}@elseif ($form->isLive()) · {{ __('Not emailed') }}@endif
         @if ($form->submitted_at) · {{ __('Filled in on :v1', ['v1' => $when($form->submitted_at)]) }}
         @elseif ($form->saved_at) · {{ __('Last saved on :v1, not sent yet', ['v1' => $when($form->saved_at)]) }}@endif
         @if ($form->approved_at) · {{ __('Approved by :v1 on :v2', ['v1' => $form->decider?->name ?? '--', 'v2' => $when($form->approved_at)]) }}@endif
@@ -51,7 +52,7 @@
             <button type="button" class="btn btn-secondary" data-jf-ask="back"><i class="fa fa-undo mr-1"></i>{{ __('Send back') }}</button>
             <button type="button" class="btn btn-secondary" data-jf-ask="reject"><i class="fa fa-times mr-1"></i>{{ __('Reject') }}</button>
         </div>
-        @foreach (['back' => [route('joining-forms.send-back', $form->id), __('What should they correct? They get it by email with a new link.'), __('Send back')],
+        @foreach (['back' => [route('joining-forms.send-back', $form->id), __('What should they correct? They see it on their form, with a new link. You choose whether to email it.'), __('Send back')],
             'reject' => [route('joining-forms.reject', $form->id), __('Reason for rejecting (only HR sees it)'), __('Reject')]] as $key => [$url, $ask, $button])
             <form id="jf-{{ $key }}" class="crm-form mb-3 d-none">
                 @csrf
@@ -63,7 +64,8 @@
     @elseif ($form->isLive() || $state === 'expired' || $state === 'cancelled')
         <div class="crm-actions mb-3">
             @if ($link)<button type="button" class="btn btn-secondary" data-copy-link="{{ $link }}"><i class="fa fa-copy mr-1"></i>{{ __('Copy link') }}</button>@endif
-            <button type="button" class="btn btn-secondary" data-jf-act="{{ route('joining-forms.resend', $form->id) }}" data-ask="{{ __('Send this again with a new link? The old link stops working.') }}"><i class="fa fa-redo mr-1"></i>{{ __('Send again') }}</button>
+            @if ($link)<button type="button" class="btn btn-secondary" data-jf-act="{{ route('joining-forms.email', $form->id) }}" data-result="1" data-ask="{{ __('Email this link to :email?', ['email' => $form->email]) }}"><i class="fa fa-paper-plane mr-1"></i>{{ $form->sent_at ? __('Email again') : __('Email this link') }}</button>@endif
+            <button type="button" class="btn btn-secondary" data-jf-act="{{ route('joining-forms.resend', $form->id) }}" data-result="1" data-ask="{{ __('Make a new link? The old link stops working. Nothing is emailed yet.') }}"><i class="fa fa-redo mr-1"></i>{{ __('New link') }}</button>
             @if ($link)<button type="button" class="btn btn-secondary" data-jf-act="{{ route('joining-forms.cancel', $form->id) }}" data-ask="{{ __('Cancel this link? They can no longer use it.') }}"><i class="fa fa-ban mr-1"></i>{{ __('Cancel link') }}</button>@endif
         </div>
     @endif
@@ -111,22 +113,33 @@
     @endif
 </div>
 @include('recruitplus::form-links.copy-js')
+@include('joiningforms::email-js')
 <script>
     (function () {
         var panel = $('#jf-panel');
         panel.on('click', '[data-copy-link]', function () { recruitCopyLink(this); });
+        panel.on('click', '[data-jf-email]', function () { joiningEmail(this, '#jf-link'); });
+        panel.on('click', '[data-jf-done]', function () { PageSwap.reload(); });
+        // a new link, or an email: the link and how it went, in place of the form
+        var showLink = function (html) {
+            panel.html('<div id="jf-link">' + html + '</div><button type="button" class="btn btn-secondary mt-3" data-jf-done>' + @js(__('Close')) + '</button>');
+        };
         panel.on('click', '[data-jf-ask]', function () {
             var key = this.dataset.jfAsk;
             $('#jf-back').toggleClass('d-none', key !== 'back'); $('#jf-reject').toggleClass('d-none', key !== 'reject');
             $('#jf-note-' + key).trigger('focus');
         });
-        panel.on('click', '[data-jf-send]', function () { crmSubmit(this.dataset.jfSend, this.dataset.url, { button: '#' + this.id }); });
+        panel.on('click', '[data-jf-send]', function () {
+            if (this.dataset.jfSend !== '#jf-back') { crmSubmit(this.dataset.jfSend, this.dataset.url, { button: '#' + this.id }); return; }
+            $.easyAjax({ url: this.dataset.url, container: '#jf-back', type: 'POST', blockUI: true, disableButton: true, buttonSelector: '#' + this.id, data: $('#jf-back').serialize(),
+                success: function (r) { if (r.status === 'success') { showLink(r.html); } } });
+        });
         panel.on('click', '[data-jf-act]', function () {
-            var url = this.dataset.jfAct;
+            var url = this.dataset.jfAct, result = this.dataset.result;
             Swal.fire({ text: this.dataset.ask, icon: 'question', showCancelButton: true, confirmButtonText: @js(__('Yes')), cancelButtonText: @js(__('No')) }).then(function (answer) {
                 if (!answer.isConfirmed) { return; }
                 $.easyAjax({ url: url, container: '#jf-panel', type: 'POST', blockUI: true, data: { _token: '{{ csrf_token() }}' },
-                    success: function (r) { if (r.status === 'success') { PageSwap.reload(); } } });
+                    success: function (r) { if (r.status !== 'success') { return; } if (result) { showLink(r.html); } else { PageSwap.reload(); } } });
             });
         });
     })();

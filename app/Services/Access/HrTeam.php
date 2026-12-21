@@ -6,14 +6,14 @@ use App\Models\SidebarMenu;
 
 /**
  * My Team for HR (asked for 2026-12-20): HR has no team of its own, but every leave and shift change
- * request reaches it, so it gets Team Leaves and Team Shift Requests - not Team Attendance. It opens
+ * request reaches it, so it gets Team Leaves, Team Permissions and Team Shift Requests - not Team Attendance. It opens
  * nothing new (HR already sees everybody's requests) and does not touch who approves what.
  */
 class HrTeam
 {
 
     /** The My Team pages HR gets. They are in its other menus too: opened here with team=1, so only My Team lights up. */
-    private const PAGES = ['leaves.index', 'shift-requests.index'];
+    private const PAGES = ['leaves.index', 'time-permissions.index', 'shift-requests.index'];
 
     /** Whether the signed-in person gets this My Team page as HR. */
     public static function gives(object $menu): bool

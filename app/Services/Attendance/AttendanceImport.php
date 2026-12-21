@@ -156,6 +156,8 @@ class AttendanceImport
             $rows = DB::table('payslips')
                 ->whereIn('user_id', $chunk)
                 ->where('status', 'active')->whereNull('deleted_at')
+                // a draft does not lock: the upload overrides and the draft is made again (ImportOverride)
+                ->where(fn ($q) => $q->whereNull('approval_status')->orWhere('approval_status', '!=', 'draft'))
                 ->where(function ($q) use ($cycle) {
                     // by its dates; a payslip without them, by its period label
                     $q->where(fn ($d) => $d->whereNotNull('period_start')->whereNotNull('period_end')
@@ -174,6 +176,33 @@ class AttendanceImport
         }
 
         return $locks;
+    }
+
+    /** Approved and pending leave, by employee and day. */
+    protected function leaveDays(array $ids, string $from, string $to): array
+    {
+        $out = [];
+
+        foreach (array_chunk($ids, 500) as $chunk) {
+            foreach (DB::table('leaves as l')->join('leave_types as t', 't.id', '=', 'l.leave_type_id')->whereIn('l.user_id', $chunk)
+                ->whereIn('l.status', ['approved', 'pending'])->whereBetween('l.leave_date', [$from, $to])
+                ->get(['l.id', 'l.user_id', 'l.leave_date', 'l.leave_type_id', 'l.duration', 'l.half_day_type', 'l.status', 'l.attendance_import_id', 't.type_name', 't.code']) as $l) {
+                $out[(int) $l->user_id][substr((string) $l->leave_date, 0, 10)][] = $l;
+            }
+        }
+
+        return $out;
+    }
+
+    /** A day whose leave the sheet replaces, as the preview lists it. */
+    public static function replacing(array $leaves, $line, int $userId, string $code, string $name, string $date, string $now, bool $forLeave): array
+    {
+        return ['line' => $line, 'user_id' => $userId, 'code' => $code, 'name' => $name, 'date' => $date,
+            'ids' => array_map(fn ($l) => (int) $l->id, $leaves), 'now' => $now, 'for_leave' => $forLeave,
+            'was' => implode(', ', array_map(fn ($l) => (strtoupper(trim((string) $l->code)) ?: $l->type_name)
+                . ($l->duration === 'half day' ? ' ½' : '') . ($l->status === 'pending' ? ' (' . __('pending') . ')' : '')
+                . (empty($l->attendance_import_id) ? ' (' . __('applied by the employee') . ')' : ''), $leaves)),
+            'by_employee' => (bool) array_filter($leaves, fn ($l) => empty($l->attendance_import_id))];
     }
 
     public static function isLocked(array $locks, int $userId, string $date): bool
@@ -344,7 +373,7 @@ class AttendanceImport
                 $date = $d->toDateString();
                 $day = $record[(int) $e->id][$date] ?? null;
                 $note = match (true) {
-                    self::isLocked($locks, (int) $e->id, $date) => 'Locked: payroll generated',
+                    self::isLocked($locks, (int) $e->id, $date) => 'Locked: payslip approved',
                     $e->joining_date && $date < substr((string) $e->joining_date, 0, 10) => 'Before joining',
                     $e->last_date && $date > substr((string) $e->last_date, 0, 10) => 'After leaving',
                     isset($leaves[(int) $e->id][$date]) => $leaves[(int) $e->id][$date],
@@ -458,6 +487,8 @@ class AttendanceImport
         $record = $this->onRecord($ids, $from, $to);
         $locks = $this->locks($ids, $cycle);
         $seen = [];
+        $onLeave = $this->leaveDays($ids, $from, $to);
+        $result['withdraw'] = [];   // leave on days the sheet marks otherwise: deleted on save
 
         $problem = function (int $line, ?string $code, ?string $date, string $message) use (&$result) {
             $result['problems'][] = ['line' => $line, 'code' => $code, 'date' => $date, 'message' => $message];
@@ -535,6 +566,14 @@ class AttendanceImport
             $current = $record[$userId][$date] ?? null;
             $plan = $this->plan($mark, $in, $out, $current, $userId, (int) $employee->company_id ?: null, $date);
 
+            // P / A over leave (LOP too): the leave goes; a half day keeps a half-day leave (the other half)
+            $replaced = $mark === null ? [] : array_values(array_filter($onLeave[$userId][$date] ?? [],
+                fn ($l) => !in_array($mark, ['HD1', 'HD2'], true) || $l->duration !== 'half day'));
+
+            if ($replaced && !self::isLocked($locks, $userId, $date)) {
+                $result['withdraw'][] = self::replacing($replaced, $line, $userId, (string) $employee->code, $employee->name, $date, $mark, false);
+            }
+
             if ($plan['state'] === 'unchanged' || $plan['state'] === 'blank') {
                 $result['summary'][$plan['state']]++;
                 continue;
@@ -542,7 +581,7 @@ class AttendanceImport
 
             if (self::isLocked($locks, $userId, $date)) {
                 $result['summary']['locked']++;
-                $problem($line, $codeCell, $shownDate, 'payroll for ' . $cycle->describe() . ' is already generated for '
+                $problem($line, $codeCell, $shownDate, 'the payslip for ' . $cycle->describe() . ' is already approved for '
                     . $employee->name . ', so this day cannot be changed');
                 continue;
             }
@@ -764,7 +803,7 @@ class AttendanceImport
     public function apply(array $preview, PayPeriod $cycle, int $by, ?string $file = null): array
     {
         $changes = $preview['changes'] ?? [];
-        $ids = array_values(array_unique(array_map(fn ($c) => (int) $c['user_id'], $changes)));
+        $ids = array_values(array_unique(array_merge(array_map(fn ($c) => (int) $c['user_id'], $changes), array_map(fn ($w) => (int) $w['user_id'], $preview['withdraw'] ?? []))));
         $locks = $this->locks($ids, $cycle);   // payroll may have been generated since the preview
         $to = $this->lastDay($cycle);
         $counts = ['created' => 0, 'replaced' => 0, 'removed' => 0];
@@ -775,13 +814,25 @@ class AttendanceImport
         $locations = [];
         $rules = [];
 
+        // first, the leave on days the sheet marks otherwise (not where a payslip was approved meanwhile)
+        $withdraw = array_values(array_filter($preview['withdraw'] ?? [], function ($w) use ($locks, &$skipped) {
+            if (self::isLocked($locks, (int) $w['user_id'], $w['date'])) {
+                $skipped[] = $w['name'] . ' ' . Carbon::parse($w['date'])->format('d-m-Y') . ': payslip approved meanwhile';
+
+                return false;
+            }
+
+            return true;
+        }));
+        $withdrawn = $withdraw ? ImportOverride::withdraw($withdraw, $file, $by) : 0;
+
         foreach ($changes as $c) {
             $userId = (int) $c['user_id'];
             $date = (string) $c['date'];
             $who = $c['name'] . ' ' . Carbon::parse($date)->format('d-m-Y');
 
             if (self::isLocked($locks, $userId, $date)) {
-                $skipped[] = $who . ': payroll generated meanwhile';
+                $skipped[] = $who . ': payslip approved meanwhile';
                 continue;
             }
 
@@ -918,7 +969,7 @@ class AttendanceImport
 
         ShiftResolver::reset();
 
-        return $counts + ['skipped' => $skipped, 'import_id' => $importId];
+        return $counts + ['skipped' => $skipped, 'import_id' => $importId, 'withdrawn' => $withdrawn];
     }
 
     /**

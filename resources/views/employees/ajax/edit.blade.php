@@ -477,6 +477,12 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                                     :popover="__('messages.probationEndDate')"/>
                         </div>
 
+                        {{-- Only for someone on notice: it starts from a resignation or Exiting Employees --}}
+                        @php
+                            $onNotice = $employee->employeeDetail->employment_status === 'notice_period'
+                                || $employee->employeeDetail->notice_period_start_date || $employee->employeeDetail->notice_period_end_date;
+                        @endphp
+                        @if ($onNotice)
                         <div class="col-lg-3 col-md-6">
                             <x-forms.datepicker fieldId="notice_period_start_date" :fieldLabel="__('modules.employees.noticePeriodStartDate')"
                                 fieldName="notice_period_start_date" :fieldPlaceholder="__('placeholders.date')"
@@ -490,6 +496,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
                                 :fieldValue="$employee->employeeDetail->notice_period_end_date ? Carbon\Carbon::parse($employee->employeeDetail->notice_period_end_date)->format(company()->date_format) : '' "
                                 :popover="__('messages.noticePeriodEndDate')"/>
                         </div>
+                        @endif
                         <div class="col-lg-3 col-md-6">
                             <x-forms.select fieldId="employment_type" :fieldLabel="__('modules.employees.employmentType')"
                                 fieldName="employment_type" :fieldPlaceholder="__('placeholders.date')">
@@ -887,6 +894,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
             ...datepickerConfig
         });
 
+        @if ($onNotice)
         datepicker('#notice_period_start_date', {
             position: 'bl',
             ...datepickerConfig
@@ -896,6 +904,7 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
             position: 'bl',
             ...datepickerConfig
         });
+        @endif
 
         datepicker('#marriage_anniversary_date', {
             position: 'bl',
@@ -1816,8 +1825,10 @@ $probationMonths = (int) (\Illuminate\Support\Facades\DB::table('probation_perio
             h += '<p class="review-section-title"><i class="fa fa-cog mr-2"></i>Other Details</p>';
             h += r('Login Enabled',        radioLabel('login', {enable: 'Yes', disable: 'No'}));
             h += r('Probation End Date',   val('probation_end_date'));
+            @if ($onNotice)
             h += r('Notice Period Start',  val('notice_period_start_date'));
             h += r('Notice Period End',    val('notice_period_end_date'));
+            @endif
             h += r('Employment Type',      selText('employment_type'));
             h += r('Marital Status',       selText('marital_status'));
             h += r('Status',               radioLabel('status', {active: 'Active', deactive: 'Inactive'}));

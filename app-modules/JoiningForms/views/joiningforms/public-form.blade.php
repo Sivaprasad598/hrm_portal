@@ -1,40 +1,7 @@
 {{-- The joining form behind its link (JoiningFormPageController): English, nobody is signed in. Saved as it goes. --}}
-@extends('recruitplus::careers.layout')
+@extends('joiningforms::layout')
 @section('title', 'Joining form')
-@section('description', 'Joining form')
-@section('head')<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
-<style>
-    .wrap { max-width: 940px; }
-    select { width: 100%; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 8px; font: inherit; background: #fff; }
-    select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .steps { display: flex; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; flex-wrap: wrap; }
-    .steps button { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid #e4e7ec; border-radius: 999px; background: #fff; font: inherit; font-size: 14px; color: #475467; cursor: pointer; white-space: nowrap; }
-    .steps button b { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; background: #f2f4f7; font-size: 12.5px; }
-    .steps button[aria-current=step] { border-color: var(--accent); color: #1d2939; font-weight: 600; } .steps button[aria-current=step] b { background: var(--accent); color: #fff; }
-    .steps button.bad { border-color: #fda29b; color: #b42318; } .steps button.bad b { background: #fee4e2; color: #b42318; }
-    .steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-    .step h2 { margin-bottom: 16px; } .step h3 { font-size: 16px; margin: 26px 0 6px; } .step h3 + .muted { margin: 0 0 12px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 16px; align-items: start; }
-    .hint { font-weight: 400; color: #667085; font-size: 13px; margin-top: 4px; } .ok { color: #027a48; font-size: 13.5px; margin-top: 4px; }
-    .req { color: #b42318; }
-    [aria-invalid=true] { border-color: #f04438 !important; }
-    .row { border: 1px solid #eaecf0; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
-    .link { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
-    .docs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .doc { border: 1px solid #eaecf0; border-radius: 10px; padding: 14px; } .doc.bad { border-color: #f04438; }
-    .doc ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: 14px; } .doc li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; } .doc li a { overflow-wrap: anywhere; }
-    .pick { position: relative; overflow: hidden; display: inline-block; margin-top: 8px; padding: 7px 14px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: #fff; }
-    .pick:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; } .pick input { position: absolute; width: 1px; height: 1px; opacity: 0; padding: 0; }
-    .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-    .btn.plain { background: #fff; color: #344054; border: 1px solid #d0d5dd; } .btn:disabled { opacity: .65; }
-    .note { background: #fffaeb; border: 1px solid #fedf89; border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
-    .sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; margin: 0 0 20px; } .sum dt { font-size: 12.5px; color: #667085; } .sum dd { margin: 0; overflow-wrap: anywhere; }
-    .phone { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
-    [hidden] { display: none !important; }
-    @media (max-width: 760px) { .grid3, .sum { grid-template-columns: 1fr 1fr; } .docs { grid-template-columns: 1fr; } }
-    @media (max-width: 760px) { .steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .steps::-webkit-scrollbar { display: none; } }
-    @media (max-width: 480px) { .grid3 { grid-template-columns: 1fr; } .foot .btn { flex: 1; } }
-</style>@endsection
+@section('head')@include('joiningforms::public-form-css')@endsection
 
 @section('content')
     @php
@@ -42,46 +9,61 @@
         $val = fn ($key) => (string) ($data[$key] ?? '');
         $stepKeys = array_keys($steps);
         $codes = $countries->filter(fn ($c) => $c->phonecode)->sortBy('nicename')->unique('phonecode');
+        // How it looks only: the fields and their rules are in FormFields
+        $intro = ['personal' => 'As written on your PAN and Aadhaar.', 'contact' => 'How we reach you, and who to call in an emergency.', 'bank' => 'Your salary is paid into this account.',
+            'work' => 'Optional. Leave it empty if it does not apply to you.', 'documents' => 'PDF, JPG or PNG, up to 5 MB each. Photos from your phone are fine.', 'declare' => 'Look through your answers, then sign and send.'];
+        $groups = ['salutation' => 'Your name', 'date_of_birth' => 'About you', 'pan_number' => 'Identity', 'about_me' => 'In your own words', 'personal_email' => 'How to reach you', 'address' => 'Where you live',
+            'personal_account_number' => 'Salary account', 'pf_account_number' => 'PF and ESI'];
+        $span = ['salutation' => 2, 'first_name' => 4, 'middle_name' => 3, 'last_name' => 3, 'about_me' => 12, 'candidate_signature' => 12]
+            + array_fill_keys(['pan_number', 'aadhar_card_number', 'address', 'permanent_address', 'personal_account_number', 'personal_account_number_confirmation', 'ifsc_code', 'pf_account_number', 'esi_number',
+                'passport_number', 'passport_date_of_issue', 'passport_place_of_issue', 'passport_valid_up_to', 'joining', 'leaving'], 6);
+        $docIcons = ['photo' => 'personal', 'bank_proof' => 'bank', 'experience_letter' => 'work', 'relieving_letter' => 'work'];
     @endphp
-    <div class="card">
+    <div class="hero"><div class="wide-wrap">
+        <small>Employee joining form</small>
         <h1>Welcome, {{ $form->name }}</h1>
-        <p class="muted" style="margin: 0">Please fill in your details and attach your documents. Fields marked <span class="req">*</span> are needed. Your answers are saved as you go: you can close this page and open the link again until {{ $until }}.</p>
+        <p>We are glad you are joining {{ $company->company_name }}. Please fill in your details and attach your documents. Fields marked * are needed.</p>
+        <div class="facts"><span>@include('joiningforms::icon', ['i' => 'save']) Your answers are saved as you go</span><span>@include('joiningforms::icon', ['i' => 'clock']) The link works until {{ $until }}</span></div>
         @if ($form->returned_at && $form->note)<div class="note"><b>HR asked you to correct this:</b><br>{!! nl2br(e($form->note)) !!}</div>@endif
-    </div>
+    </div></div>
 
-    <ol class="steps" aria-label="Steps">
-        @foreach ($steps as $key => [$title])<li><button type="button" data-go="{{ $key }}"><b>{{ $loop->iteration }}</b>{{ $title }}</button></li>@endforeach
-    </ol>
+    <div class="wide-wrap"><div class="cols">
+    <nav class="card side" aria-label="Steps">
+        <div class="prog"><div><span>Needed details</span><span id="jf-percent">0%</span></div><span class="bar"><i id="jf-bar"></i></span></div>
+        <ol class="steps">
+            @foreach ($steps as $key => [$title])<li><button type="button" data-go="{{ $key }}"><span class="dot">@include('joiningforms::icon', ['i' => $key])</span><span><strong>{{ $title }}</strong><em></em></span></button></li>@endforeach
+        </ol>
+    </nav>
 
-    <form id="jf" class="card" novalidate autocomplete="on">
+    <form id="jf" class="card main" novalidate autocomplete="on">
         <div class="errors" role="alert" id="jf-errors" hidden></div>
         @foreach ($steps as $step => [$title, $fields])
             <section class="step" data-step="{{ $step }}" @if (!$loop->first) hidden @endif>
-                <h2 tabindex="-1">{{ $title }}</h2>
+                <div class="step-head"><span class="badge">@include('joiningforms::icon', ['i' => $step])</span><div><h2 tabindex="-1">{{ $title }}</h2><p>{{ $intro[$step] ?? '' }}</p></div></div>
+                <div class="body">
 
                 @if ($step === 'work')
-                    <h3 style="margin-top: 0">Where you have worked</h3>
-                    <p class="muted">Newest first. Leave this out if this is your first job.</p>
+                    <div class="sub gap first"><h3>Where you have worked</h3><p>Newest first. Leave this out if this is your first job.</p></div>
                     <div data-rows="experience"></div>
-                    <button type="button" class="link" data-add="experience">+ Add a company</button>
-                    <h3>Passport</h3>
-                    <p class="muted">Only if you have one.</p>
+                    <button type="button" class="link add" data-add="experience">+ Add a company</button>
+                    <div class="sub gap"><h3>Passport</h3><p>Only if you have one.</p></div>
                 @endif
 
-                @if ($step === 'declare')<div id="jf-summary"></div>@endif
+                @if ($step === 'declare')<div id="jf-summary"></div><div class="sign">@endif
 
-                <div class="grid3">
+                <div class="g">
                     @foreach ($fields as $key => [$label, $type, $required, $opt])
                         @continue($key === 'country_phonecode')
-                        <div class="{{ $type === 'textarea' || $step === 'declare' ? 'wide' : '' }}" data-box="{{ $key }}">
+                        @isset($groups[$key])<div class="sub {{ $loop->first ? 'first' : '' }}"><h3>{{ $groups[$key] }}</h3></div>@endisset
+                        <div class="s{{ $span[$key] ?? 4 }}" data-box="{{ $key }}">
                             <label for="{{ $key }}">{{ $label }}@if ($required || $key === 'marriage_anniversary_date') <span class="req" aria-hidden="true">*</span>@endif</label>
                             @if ($type === 'select')
                                 <select id="{{ $key }}" name="{{ $key }}"><option value="">Choose</option>@foreach ($opt as $v => $text)<option value="{{ $v }}" @selected($val($key) === (string) $v)>{{ $text }}</option>@endforeach</select>
                             @elseif ($type === 'country')
                                 <select id="{{ $key }}" name="{{ $key }}" autocomplete="country-name"><option value="">Choose</option>@foreach ($countries->sortBy('nicename') as $c)<option value="{{ $c->id }}" @selected($val($key) === (string) $c->id)>{{ $c->nicename }}</option>@endforeach</select>
                             @elseif ($type === 'textarea')
-                                @if ($key === 'permanent_address')<label class="check" style="margin-bottom: 6px"><input type="checkbox" id="same-address"><span>Same as communication address</span></label>@endif
                                 <textarea id="{{ $key }}" name="{{ $key }}" rows="3" maxlength="{{ $opt['max'] }}">{{ $val($key) }}</textarea>
+                                @if ($key === 'permanent_address')<label class="check"><input type="checkbox" id="same-address"><span>Same as communication address</span></label>@endif
                             @elseif ($key === 'mobile')
                                 <div class="phone">
                                     <select id="country_phonecode" name="country_phonecode" aria-label="Country code">@foreach ($codes as $c)<option value="{{ $c->phonecode }}" @selected(($val('country_phonecode') ?: '91') === (string) $c->phonecode)>+{{ $c->phonecode }}</option>@endforeach</select>
@@ -100,33 +82,36 @@
                 </div>
 
                 @if ($step === 'contact')
-                    <h3>Emergency contacts <span class="req">*</span></h3>
-                    <p class="muted">Someone we can call if something happens to you at work.</p>
+                    <div class="sub gap"><h3>Emergency contacts <span class="req">*</span></h3><p>Someone we can call if something happens to you at work.</p></div>
                     <div data-rows="contacts"></div>
                     <div class="error" data-error="contacts"></div>
-                    <button type="button" class="link" data-add="contacts">+ Add another person</button>
+                    <button type="button" class="link add" data-add="contacts">+ Add another person</button>
                 @endif
 
                 @if ($step === 'documents')
-                    <p class="muted" style="margin-top: -8px">PDF, JPG or PNG, up to 5 MB each. Photos from your phone are fine.</p>
+                    @foreach (['Needed' => true, 'If you have them' => false] as $heading => $need)
+                    <div class="sub gap {{ $need ? 'first' : '' }}"><h3>{{ $heading }}</h3></div>
                     <div class="docs">
-                        @foreach (FormFields::DOCUMENTS as $kind => [$label, $required, , $hint])
+                        @foreach (array_filter(FormFields::DOCUMENTS, fn ($d) => $d[1] === $need) as $kind => [$label, $required, , $hint])
                             <div class="doc" data-doc="{{ $kind }}">
-                                <b>{{ $label }}</b>@if ($required) <span class="req">*</span>@endif
-                                @if ($hint)<div class="hint" style="margin-top: 0">{{ $hint }}</div>@endif
-                                <ul>@foreach ($files->get($kind, []) as $f)<li data-file="{{ $f->id }}"><a href="{{ route('joining-form.file', [$token, $f->id]) }}" target="_blank" rel="noopener">{{ $f->filename }}</a><button type="button" class="link" data-remove="{{ $f->id }}" aria-label="Remove {{ $f->filename }}">Remove</button></li>@endforeach</ul>
-                                <label class="pick"><span>Choose file</span><input type="file" data-kind="{{ $kind }}" aria-label="{{ $label }}" accept="{{ $kind === 'photo' ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png' }}" @if ($kind !== 'photo') multiple @endif></label>
+                                <div class="doc-top"><span class="dot">@include('joiningforms::icon', ['i' => $docIcons[$kind] ?? 'documents'])</span>
+                                    <div><b>{{ $label }}</b>@if ($required) <span class="req">*</span>@endif
+                                    @if ($hint)<div class="hint">{{ $hint }}</div>@endif</div></div>
+                                <ul>@foreach ($files->get($kind, []) as $f)<li data-file="{{ $f->id }}">@if ($kind === 'photo')<img src="{{ route('joining-form.file', [$token, $f->id]) }}" alt="">@endif<a href="{{ route('joining-form.file', [$token, $f->id]) }}" target="_blank" rel="noopener">{{ $f->filename }}</a><button type="button" class="link" data-remove="{{ $f->id }}" aria-label="Remove {{ $f->filename }}">Remove</button></li>@endforeach</ul>
+                                <label class="pick">@include('joiningforms::icon', ['i' => 'upload'])<span>{{ $kind === 'photo' ? 'Choose a photo' : 'Choose files' }}</span><input type="file" data-kind="{{ $kind }}" aria-label="{{ $label }}" accept="{{ $kind === 'photo' ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png' }}" @if ($kind !== 'photo') multiple @endif></label>
                                 <div class="error" data-error="file_{{ $kind }}" role="status"></div>
                             </div>
                         @endforeach
                     </div>
+                    @endforeach
                 @endif
 
                 @if ($step === 'declare')
                     <label class="check" style="margin-top: 16px"><input type="checkbox" name="consent" id="consent" value="1">
                         <span>The details and documents I have given are true. I agree that {{ $company->company_name }} keeps them to employ and pay me.</span></label>
-                    <div class="error" data-error="consent"></div>
+                    <div class="error" data-error="consent"></div></div>
                 @endif
+                </div>
 
                 <div class="foot">
                     @if ($loop->first)<span></span>@else<button type="button" class="btn plain" data-go="{{ $stepKeys[$loop->index - 1] }}">Back</button>@endif
@@ -137,19 +122,20 @@
             </section>
         @endforeach
     </form>
+    </div></div>
 
     @foreach (['contacts' => FormFields::CONTACT, 'experience' => FormFields::EXPERIENCE] as $list => $columns)
         <template id="row-{{ $list }}">
             <div class="row">
-                <div class="grid3">
+                <div class="row-head"><b>{{ $list === 'contacts' ? 'Person' : 'Company' }}</b><button type="button" class="link" data-drop>Remove</button></div>
+                <div class="g">
                     @foreach ($columns as $key => [$label, $type, $required, $max])
-                        <div><label>{{ $label }}@if ($required) <span class="req" aria-hidden="true">*</span>@endif
-                            @if ($type === 'select')<select data-col="{{ $key }}" style="margin-top: 5px"><option value="">Choose</option>@foreach (FormFields::RELATIONS as $r)<option>{{ $r }}</option>@endforeach</select>
-                            @else<input type="{{ $type }}" data-col="{{ $key }}" maxlength="{{ $max }}" style="margin-top: 5px; font-weight: 400">@endif</label>
+                        <div class="s{{ $span[$key] ?? 4 }}"><label>{{ $label }}@if ($required) <span class="req" aria-hidden="true">*</span>@endif
+                            @if ($type === 'select')<select data-col="{{ $key }}"><option value="">Choose</option>@foreach (FormFields::RELATIONS as $r)<option>{{ $r }}</option>@endforeach</select>
+                            @else<input type="{{ $type }}" data-col="{{ $key }}" maxlength="{{ $max }}">@endif</label>
                             <div class="error"></div></div>
                     @endforeach
                 </div>
-                <button type="button" class="link" data-drop style="margin-top: 10px">Remove</button>
             </div>
         </template>
     @endforeach
@@ -201,7 +187,7 @@
             }, function () { dirty = true; say('Not saved: no connection.'); });
         }
         var timer;
-        function changed() { dirty = true; clearTimeout(timer); timer = setTimeout(save, 4000); }
+        function changed() { progress(); dirty = true; clearTimeout(timer); timer = setTimeout(save, 4000); }
         form.addEventListener('input', function (e) {
             var el = e.target;
             if (el.type === 'file') { return; }
@@ -212,13 +198,35 @@
         });
         window.addEventListener('beforeunload', function (e) { if (!sent && (dirty || uploads)) { e.preventDefault(); e.returnValue = ''; } });
 
+        /* ---- how far: the needed answers that are there (whether they are right is checked on sending) ---- */
+        function needed(step) {
+            var s = $('[data-step=' + step + ']'), all = 0, have = 0, count = function (there) { all++; if (there) { have++; } };
+            $$('[data-box]', s).forEach(function (b) { if (!b.hidden && $('label .req', b)) { count($('#' + b.dataset.box).value.trim()); } });
+            if (step === 'contact') { $$('[data-rows=contacts] > .row [data-col]', s).forEach(function (el) { count(el.value.trim()); }); }
+            $$('.doc', s).forEach(function (d) { if ($('.req', d)) { count($('li', d)); } });
+            return { all: all, left: all - have };
+        }
+        function progress() {
+            var all = 0, left = 0;
+            steps.forEach(function (step) {
+                var n = needed(step), b = $('.steps [data-go=' + step + ']');
+                if (step === 'declare') { $('em', b).textContent = 'Sign and submit'; return; }
+                all += n.all; left += n.left;
+                b.classList.toggle('full', n.all > 0 && !n.left);
+                $('em', b).textContent = !n.all ? 'Optional' : (n.left ? (n.all - n.left) + ' of ' + n.all + ' filled in' : 'Filled in');
+            });
+            var p = all ? Math.floor((all - left) * 100 / all) : 100;
+            $('#jf-percent').textContent = p + '%'; $('#jf-bar').style.width = p + '%';
+            return left;
+        }
+
         /* ---- steps ---- */
         function go(step, quiet) {
             current = step;
             $$('.step').forEach(function (s) { s.hidden = s.dataset.step !== step; });
             $$('.steps button').forEach(function (b) { if (b.dataset.go === step) { b.setAttribute('aria-current', 'step'); b.scrollIntoView({ block: 'nearest', inline: 'center' }); } else { b.removeAttribute('aria-current'); } });
             if (step === 'declare') { summary(); }
-            if (!quiet) { $('.steps').scrollIntoView({ block: 'start' }); $('[data-step=' + step + '] h2').focus({ preventScroll: true }); }
+            if (!quiet) { (window.innerWidth > 960 ? form : $('.side')).scrollIntoView({ block: 'start' }); $('[data-step=' + step + '] h2').focus({ preventScroll: true }); }
         }
         $$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { save(); go(b.dataset.go); }); });
 
@@ -260,7 +268,7 @@
         }
 
         /* ---- small helps ---- */
-        var married = function () { $('[data-box=marriage_anniversary_date]').hidden = $('#marital_status').value !== 'married'; };
+        var married = function () { $('[data-box=marriage_anniversary_date]').hidden = $('#marital_status').value !== 'married'; progress(); };
         $('#marital_status').addEventListener('change', married); married();
         var same = $('#same-address');
         same.addEventListener('change', function () { if (same.checked) { $('#permanent_address').value = $('#address').value; mark($('#permanent_address'), ''); changed(); } });
@@ -295,14 +303,15 @@
             if (kind === 'photo') { ul.textContent = ''; }
             li.dataset.file = d.id; a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = d.name;
             b.type = 'button'; b.className = 'link'; b.dataset.remove = d.id; b.textContent = 'Remove'; b.setAttribute('aria-label', 'Remove ' + d.name);
-            li.append(a, b); ul.append(li);
+            if (kind === 'photo') { var img = document.createElement('img'); img.src = d.url; img.alt = ''; li.append(img); }
+            li.append(a, b); ul.append(li); progress();
         }
         $$('input[type=file]', form).forEach(function (input) {
             input.addEventListener('change', function () {
                 var kind = input.dataset.kind, box = input.closest('.doc'), spot = $('.error', box), text = $('.pick span', box), bad = [];
                 var files = Array.prototype.slice.call(input.files);
                 if (!files.length) { return; }
-                input.disabled = true; uploads++; text.textContent = 'Uploading …'; spot.textContent = ''; box.classList.remove('bad');
+                var was = text.textContent; input.disabled = true; uploads++; text.textContent = 'Uploading …'; spot.textContent = ''; box.classList.remove('bad');
                 files.reduce(function (before, file) {
                     return before.then(function () { return smaller(file); }).then(function (f) {
                         if (f.size > 5 * 1024 * 1024) { bad.push(file.name + ': a file can be at most 5 MB.'); return; }
@@ -310,39 +319,55 @@
                         return post('/files', body).then(function (d) { if (d.id) { listed(kind, d); } else { bad.push(file.name + ': ' + (d.status_code === 413 ? 'this file is too large.' : problem(d))); } },
                             function () { bad.push(file.name + ': no connection, please try again.'); });
                     });
-                }, Promise.resolve()).then(function () { spot.textContent = bad.join(' '); input.value = ''; input.disabled = false; uploads--; text.textContent = 'Choose file'; });
+                }, Promise.resolve()).then(function () { spot.textContent = bad.join(' '); input.value = ''; input.disabled = false; uploads--; text.textContent = was; });
+            });
+            // a file dropped on the card is the same as choosing it
+            var card = input.closest('.doc');
+            ['dragover', 'dragleave', 'drop'].forEach(function (name) {
+                card.addEventListener(name, function (e) {
+                    e.preventDefault(); card.classList.toggle('over', name === 'dragover');
+                    if (name !== 'drop' || input.disabled || !e.dataTransfer.files.length) { return; }
+                    if (!input.multiple && e.dataTransfer.files.length > 1) { $('.error', card).textContent = 'Please drop one photo only.'; return; }
+                    input.files = e.dataTransfer.files; input.dispatchEvent(new Event('change'));
+                });
             });
         });
         form.addEventListener('click', function (e) {
             var b = e.target.closest('[data-remove]');
             if (!b) { return; }
             b.disabled = true;
-            post('/files/' + b.dataset.remove + '/remove').then(function (d) { if (d.ok) { b.closest('li').remove(); } else { b.disabled = false; say(problem(d)); } }, function () { b.disabled = false; });
+            post('/files/' + b.dataset.remove + '/remove').then(function (d) { if (d.ok) { b.closest('li').remove(); progress(); } else { b.disabled = false; say(problem(d)); } }, function () { b.disabled = false; });
         });
 
         /* ---- a look at everything before sending ---- */
         function summary() {
-            var box = $('#jf-summary'); box.textContent = '';
+            var box = $('#jf-summary'), left = progress(), top = document.createElement('div');
+            box.textContent = ''; top.className = left ? 'state miss' : 'state';
+            top.textContent = left ? (left === 1 ? 'One needed answer is still missing. Please add it before you send.' : left + ' needed answers are still missing. Please add them before you send.') : 'Everything needed is filled in. Please read it once more, then sign below.';
+            box.append(top);
             $$('.step').forEach(function (s) {
                 if (s.dataset.step === 'declare') { return; }
-                var dl = document.createElement('dl'), h = document.createElement('h3'), edit = document.createElement('button');
-                dl.className = 'sum'; h.textContent = $('h2', s).textContent + ' '; edit.type = 'button'; edit.className = 'link'; edit.textContent = 'Change'; edit.addEventListener('click', function () { go(s.dataset.step); }); h.append(edit);
-                var put = function (label, value) { var d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = label.replace('*', '').trim(); v.textContent = value || '–'; d.append(t, v); dl.append(d); };
+                var card = document.createElement('div'), head = document.createElement('div'), dl = document.createElement('dl'), h = document.createElement('h3'), tag = document.createElement('span'), edit = document.createElement('button'), n = needed(s.dataset.step);
+                card.className = 'sum-card'; head.className = 'sum-head'; dl.className = 'sum'; h.textContent = $('h2', s).textContent;
+                tag.className = 'tag' + (n.left ? ' miss' : (n.all ? '' : ' opt')); tag.textContent = n.left ? n.left + ' missing' : (n.all ? 'Filled in' : 'Optional');
+                edit.type = 'button'; edit.className = 'link'; edit.textContent = 'Change'; edit.setAttribute('aria-label', 'Change ' + h.textContent); edit.addEventListener('click', function () { go(s.dataset.step); });
+                var put = function (label, value) { var d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = label.replace('*', '').trim(); v.textContent = value || 'Missing'; if (!value) { v.className = 'miss'; } d.append(t, v); dl.append(d); };
                 if (s.dataset.step === 'documents') {
                     $$('.doc', s).forEach(function (d) { var names = $$('li a', d).map(function (a) { return a.textContent; }); if (names.length || $('.req', d)) { put($('b', d).textContent, names.join(', ')); } });
                 } else {
                     $$('[data-box]', s).forEach(function (b) {
                         var el = $('#' + b.dataset.box);
-                        if (b.hidden || b.dataset.box === 'personal_account_number_confirmation') { return; }
-                        var v = el.tagName === 'SELECT' ? (el.value ? el.selectedOptions[0].textContent : '') : (el.type === 'date' && el.value ? el.value.split('-').reverse().join('-') : el.value);
-                        if (v || $('.req', b)) { put($('label', b).textContent, b.dataset.box === 'mobile' && v ? '+' + $('#country_phonecode').value + ' ' + v : v); }
+                        if (b.hidden || (b.dataset.box === 'personal_account_number_confirmation' && el.value)) { return; }
+                        var v = el.tagName === 'SELECT' ? (el.value ? el.selectedOptions[0].textContent : '') : (el.type === 'date' && el.value ? el.value.split('-').reverse().join('-') : el.value.trim());
+                        if (v || $('label .req', b)) { put($('label', b).textContent, b.dataset.box === 'mobile' && v ? '+' + $('#country_phonecode').value + ' ' + v : v); }
                     });
                     $$('[data-rows] > .row', s).forEach(function (r) {
-                        var v = $$('[data-col]', r).map(function (el) { return el.type === 'date' && el.value ? el.value.split('-').reverse().join('-') : el.value; }).filter(Boolean);
-                        if (v.length) { put(r.parentNode.dataset.rows === 'contacts' ? 'Emergency contact' : 'Worked at', v.join(', ')); }
+                        var contact = r.parentNode.dataset.rows === 'contacts', v = $$('[data-col]', r).map(function (el) { return el.type === 'date' && el.value ? el.value.split('-').reverse().join('-') : el.value.trim(); }).filter(Boolean);
+                        if (v.length || contact) { put(contact ? 'Emergency contact' : 'Worked at', v.join(', ')); }
                     });
                 }
-                box.append(h, dl);
+                if (!dl.children.length) { var none = document.createElement('p'); none.textContent = 'Nothing added.'; dl.append(none); }
+                head.append(h, tag, edit); card.append(head, dl); box.append(card);
             });
         }
 
@@ -358,7 +383,7 @@
                 button.disabled = false; button.textContent = 'Send to HR';
             }, function () { say('Not sent: no connection. Please try again.'); button.disabled = false; button.textContent = 'Send to HR'; });
         });
-        go(steps[0], true);
+        progress(); go(steps[0], true);
     })();
     </script>
 @endsection

@@ -3,6 +3,8 @@
 @php
     $fmt = fn ($v) => rtrim(rtrim(number_format((float) $v, 1), '0'), '.');
     $time = fn ($v) => $v ? substr($v, 11, 5) : '—';
+    // permissions (short time off), approved or pending (app-modules/TimePermissions)
+    $permissionDays = \AppModules\TimePermissions\Services\TimePermissions::between(collect($cycleRows)->pluck('employee.id')->all(), $cycleDates->first()->toDateString(), $cycleDates->last()->toDateString());
 @endphp
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
@@ -15,6 +17,7 @@
         @foreach (['present' => 'present', 'half_day' => 'half', 'week_off' => 'dayoff', 'holiday' => 'holiday', 'paid_leave' => 'leave', 'lop_leave' => 'lop', 'absent' => 'absent', 'not_employed' => 'none'] as $key => $dot)
             <span class="mr-3 text-nowrap"><span class="att-dot att-dot--{{ $dot }} mr-1"></span>{{ $statusMeta[$key][0] }}</span>
         @endforeach
+        <span class="mr-3 text-nowrap"><span class="mr-1" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; background: #0f766e"></span>{{ __('Permission') }}</span>
         {{-- where the day's attendance came from (AttendanceSource): the small letter on a day --}}
         <div class="mt-1">
             <span class="mr-2 text-lightest">{{ __('Source:') }}</span>
@@ -70,9 +73,14 @@
                         @php
                             $attendanceId = $attendanceIds[$employee->id][$day['date']] ?? null;
                             $sourceKeys = array_keys($daySources[$employee->id][$day['date']] ?? []);
+                            $dayPermissions = $permissionDays[$employee->id][$day['date']] ?? [];
+                            foreach ($dayPermissions as $dp) {
+                                $tip .= ' · ' . __('Permission') . ' ' . \AppModules\TimePermissions\Services\TimePermissions::hours($dp) . ($dp->status === 'pending' ? ' (' . __('Pending') . ')' : '');
+                            }
                             $tip .= $sourceKeys ? ' · ' . implode(' + ', array_map(fn ($k) => $sourceMeta[$k][0] ?? $k, $sourceKeys)) : '';
                         @endphp
                         <td class="text-center px-1 att-day {{ substr($day['date'], 8, 2) === '01' ? 'cycle-month-start' : '' }}" title="{{ $tip }}{{ $day['status'] !== 'upcoming' ? ' · click for details' : '' }}">
+                            @if ($dayPermissions)<div class="mb-1"><span class="tp-mark" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; background: {{ collect($dayPermissions)->contains('status', 'approved') ? '#0f766e' : '#b54708' }}"></span></div>@endif
                             @if ($day['status'] !== 'upcoming')
                                 {{-- Details first: the attendance popup (edit / delete inside), or the day as counted. --}}
                                 <a href="javascript:;" class="cycle-cell d-block {{ $attendanceId ? 'view-attendance' : 'cycle-day' }}"

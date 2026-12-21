@@ -5,6 +5,7 @@ namespace AppModules\Shifts\Http\Controllers\Mobile;
 use App\Http\Controllers\Api\Mobile\MobileController;
 use App\Notifications\LeaveFromSheetNotice;
 use AppModules\Shifts\Notifications\ShiftNotice;
+use AppModules\TimePermissions\Notifications\PermissionNotice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 class NotificationController extends MobileController
 {
-    private const TYPES = [ShiftNotice::class, LeaveFromSheetNotice::class];
+    private const TYPES = [ShiftNotice::class, LeaveFromSheetNotice::class, PermissionNotice::class];
 
     public function index(Request $request)
     {
@@ -60,6 +61,9 @@ class NotificationController extends MobileController
 
         if ($n->type === LeaveFromSheetNotice::class) {
             [$type, $title, $text, $params] = ['leave_added', 'Leave added and approved: :v1', 'Created by the system from the attendance Excel upload', ['v1' => $data['days'] ?? '']];
+        } elseif ($n->type === PermissionNotice::class) {
+            $params = array_map(fn ($v) => is_scalar($v) ? (string) $v : '', (array) ($data['params'] ?? []));
+            [$type, $title, $text] = ['permission', $data['title'] ?? 'Permission', $data['text'] ?? ''];
         } else {
             $params = array_map(fn ($v) => is_scalar($v) ? (string) $v : '', (array) ($data['params'] ?? []));
             [$type, $title, $text] = [($data['kind'] ?? '') === 'request' ? 'shift_request' : 'shift_alert', $data['title'] ?? 'Shift', $data['text'] ?? ''];
@@ -67,10 +71,11 @@ class NotificationController extends MobileController
 
         return [
             'id' => $n->id,
-            'type' => $type,                                                 // shift_request | shift_alert | leave_added
+            'type' => $type,                                                 // shift_request | shift_alert | leave_added | permission
             'title' => __($title, $params),
             'text' => __($text, $params),
             'shift_request_id' => $type === 'shift_request' && !empty($params['request_id']) ? (int) $params['request_id'] : null,
+            'permission_id' => $type === 'permission' ? (int) ($params['permission_id'] ?? 0) : null,
             'read' => $n->read_at !== null,
             'created_at' => $this->time($n->created_at),
         ];

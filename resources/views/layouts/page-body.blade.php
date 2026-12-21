@@ -18,3 +18,5 @@
 {{-- Assets and Work: "Coming soon" over the page for now --}}
 @include('sections.coming-soon')
 @include('sections.hr-filter-layout')
+{{-- Export: at the right end of the button row --}}
+@include('sections.export-right')

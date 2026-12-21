@@ -195,11 +195,14 @@ class DailyAttendanceReview
             }
         }
 
+        // an approved permission at the start or the end of the day is neither late nor early
+        [$cameIn, $wentOut] = \AppModules\TimePermissions\Services\PermissionTime::coverTimes($userId, $key, $first, $last, $this->tz);
+
         if ($first && $shift && $shift->office_start_time && $shift->late_mark_duration !== null) {
             $lateAfter = Carbon::parse($shift->day_start, $this->tz)->addMinutes((int) $shift->late_mark_duration);
 
             // To the minute, like ImportAttendanceJob::isLateArrival().
-            if ($first->copy()->setTimezone($this->tz)->startOfMinute()->gt($lateAfter)) {
+            if ($cameIn->copy()->setTimezone($this->tz)->startOfMinute()->gt($lateAfter)) {
                 $flags[] = 'late';
             }
         }
@@ -208,7 +211,7 @@ class DailyAttendanceReview
             // The shift's own end - the next morning, for an overnight shift.
             $earlyBefore = Carbon::parse($shift->day_end, $this->tz)->subMinutes((int) ($shift->late_mark_duration ?? 0));
 
-            if ($last->copy()->setTimezone($this->tz)->lt($earlyBefore)) {
+            if ($wentOut->copy()->setTimezone($this->tz)->lt($earlyBefore)) {
                 $flags[] = 'left_early';
             }
         }

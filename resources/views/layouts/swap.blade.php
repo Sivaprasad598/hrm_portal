@@ -7,8 +7,10 @@
 
      Each part mirrors its place in layouts.app. --}}
 <!doctype html>
-<html lang="en">
+{{-- the portal has its own English / Telugu / Hindi: the browser must not translate it on top (it turned names and English pages into Telugu) --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" translate="no" class="notranslate">
 <head>
+    <meta name="google" content="notranslate">
     <meta charset="utf-8">
     <title>{{ is_array(__($pageTitle)) ? $pageTitle : __($pageTitle) }}</title>
 </head>

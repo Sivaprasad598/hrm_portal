@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HRM Employee Mobile API (v1)",
-    "description": "Employee mobile app API. Import the environment too, set email and password, then run \"Login\" first: it saves the token for every other request. Leave types saves leave_type_id; Payslips / Assets lists save payslip_id / asset_id; applying for leave saves leave_id; Shift types saves shift_id, asking for a shift saves shift_request_id; Requests waiting for me saves approval_id. Full documentation: README.md in the same folder.",
+    "description": "Employee mobile app API. Import the environment too, set email and password, then run \"Login\" first: it saves the token for every other request. Leave types saves leave_type_id; Payslips / Assets lists save payslip_id / asset_id; applying for leave saves leave_id; Shift types saves shift_id, asking for a shift saves shift_request_id; Requests waiting for me saves approval_id; asking for a permission saves permission_id. Full documentation: README.md in the same folder.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -3156,6 +3156,445 @@
               ],
               "_postman_previewlanguage": "json",
               "body": "{\n  \"success\": true,\n  \"message\": \"Marked as read.\",\n  \"data\": {\n    \"unread_count\": 1\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11. Permissions (short time off)",
+      "item": [
+        {
+          "name": "My permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-22",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "How many are used and left this month (or the month of date), and my requests."
+          },
+          "response": [
+            {
+              "name": "My permissions",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"limits\": {\n      \"max_minutes_per_month\": 180,\n      \"max_per_month\": 3\n    },\n    \"earliest_date\": \"2026-12-20\",\n    \"usage\": {\n      \"month\": \"2026-12\",\n      \"limit\": 3,\n      \"used\": 1,\n      \"left\": 0,\n      \"used_minutes\": 180,\n      \"left_minutes\": 0,\n      \"pending\": 1,\n      \"taken\": 0,\n      \"taken_minutes\": 0,\n      \"overall_taken\": 0,\n      \"overall_minutes\": 0\n    },\n    \"can_approve\": false,\n    \"waiting_for_me\": 0,\n    \"permissions\": [\n      {\n        \"id\": 103,\n        \"date\": \"2026-12-22\",\n        \"from_time\": \"09:30\",\n        \"to_time\": \"12:30\",\n        \"minutes\": 180,\n        \"time_text\": \"09:30 am – 12:30 pm (3h)\",\n        \"reason\": \"Bank\",\n        \"status\": \"pending\",\n        \"status_label\": \"Pending with HR\",\n        \"decided_by\": null,\n        \"decided_at\": null,\n        \"decision_note\": null,\n        \"can_withdraw\": true,\n        \"requested_at\": \"2026-12-20T12:00:00+05:30\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"per_page\": 20,\n      \"total\": 1,\n      \"last_page\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ask for a permission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions"
+              ]
+            },
+            "description": "3 hours a month in all, in up to 3 permissions, by default. Today or later. HR gets a notice. 422 with the reason when not allowed. Saves permission_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-28\",\n  \"from_time\": \"09:30\",\n  \"to_time\": \"12:30\",\n  \"reason\": \"Bank work\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) { pm.environment.set('permission_id', pm.response.json().data.id); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Sent",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Request sent to HR.\",\n  \"data\": {\n    \"id\": 103,\n    \"date\": \"2026-12-22\",\n    \"from_time\": \"09:30\",\n    \"to_time\": \"12:30\",\n    \"minutes\": 180,\n    \"time_text\": \"09:30 am – 12:30 pm (3h)\",\n    \"reason\": \"Bank\",\n    \"status\": \"pending\",\n    \"status_label\": \"Pending with HR\",\n    \"decided_by\": null,\n    \"decided_at\": null,\n    \"decision_note\": null,\n    \"can_withdraw\": true,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\"\n  }\n}"
+            },
+            {
+              "name": "Not allowed: hours used up",
+              "status": "Unprocessable Content",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"This is longer than the 1h of permission time left for December 2026.\",\n  \"errors\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Permission detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions/{{permission_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions",
+                "{{permission_id}}"
+              ]
+            },
+            "description": "One of my requests."
+          },
+          "response": [
+            {
+              "name": "One request",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"id\": 103,\n    \"date\": \"2026-12-22\",\n    \"from_time\": \"09:30\",\n    \"to_time\": \"12:30\",\n    \"minutes\": 180,\n    \"time_text\": \"09:30 am – 12:30 pm (3h)\",\n    \"reason\": \"Bank\",\n    \"status\": \"pending\",\n    \"status_label\": \"Pending with HR\",\n    \"decided_by\": null,\n    \"decided_at\": null,\n    \"decision_note\": null,\n    \"can_withdraw\": true,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Withdraw a permission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions/{{permission_id}}/withdraw",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions",
+                "{{permission_id}}",
+                "withdraw"
+              ]
+            },
+            "description": "Only while it is pending; otherwise 409."
+          },
+          "response": [
+            {
+              "name": "Withdrawn",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Request withdrawn.\",\n  \"data\": {\n    \"id\": 103,\n    \"date\": \"2026-12-22\",\n    \"from_time\": \"09:30\",\n    \"to_time\": \"12:30\",\n    \"minutes\": 180,\n    \"time_text\": \"09:30 am – 12:30 pm (3h)\",\n    \"reason\": \"Bank\",\n    \"status\": \"withdrawn\",\n    \"status_label\": \"Withdrawn\",\n    \"decided_by\": null,\n    \"decided_at\": null,\n    \"decision_note\": null,\n    \"can_withdraw\": false,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\"\n  }\n}"
+            },
+            {
+              "name": "Already decided",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Only a request that is still waiting can be withdrawn.\",\n  \"errors\": {}\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12. Permission approvals (HR)",
+      "item": [
+        {
+          "name": "Permissions waiting for HR",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions/approvals?status=pending",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions",
+                "approvals"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "HR only, others get 403. Saves permission_approval_id."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rows = ((pm.response.json().data || {}).requests) || [];",
+                  "if (rows.length) { pm.environment.set('permission_approval_id', rows[0].id); }"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Waiting",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"status\": \"pending\",\n    \"counts\": {\n      \"pending\": 1,\n      \"approved\": 4,\n      \"rejected\": 1,\n      \"withdrawn\": 0\n    },\n    \"requests\": [\n      {\n        \"employee\": {\n          \"id\": 4728,\n          \"name\": \"Asha Rao\",\n          \"code\": \"EMP0012\"\n        },\n        \"id\": 103,\n        \"date\": \"2026-12-22\",\n        \"from_time\": \"09:30\",\n        \"to_time\": \"12:30\",\n        \"minutes\": 180,\n        \"time_text\": \"09:30 am – 12:30 pm (3h)\",\n        \"reason\": \"Bank\",\n        \"status\": \"pending\",\n        \"status_label\": \"Pending with HR\",\n        \"decided_by\": null,\n        \"decided_at\": null,\n        \"decision_note\": null,\n        \"can_withdraw\": false,\n        \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n        \"can_act\": true,\n        \"usage\": {\n          \"month\": \"2026-12\",\n          \"limit\": 3,\n          \"used\": 1,\n          \"left\": 0,\n          \"used_minutes\": 180,\n          \"left_minutes\": 0,\n          \"pending\": 1,\n          \"taken\": 0,\n          \"taken_minutes\": 0,\n          \"overall_taken\": 0,\n          \"overall_minutes\": 0\n        }\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"per_page\": 20,\n      \"total\": 1,\n      \"last_page\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Request with usage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions/approvals/{{permission_approval_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions",
+                "approvals",
+                "{{permission_approval_id}}"
+              ]
+            },
+            "description": "The request, how many this month and overall, and earlier ones."
+          },
+          "response": [
+            {
+              "name": "One request",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"employee\": {\n      \"id\": 4728,\n      \"name\": \"Asha Rao\",\n      \"code\": \"EMP0012\"\n    },\n    \"id\": 103,\n    \"date\": \"2026-12-22\",\n    \"from_time\": \"09:30\",\n    \"to_time\": \"12:30\",\n    \"minutes\": 180,\n    \"time_text\": \"09:30 am – 12:30 pm (3h)\",\n    \"reason\": \"Bank\",\n    \"status\": \"pending\",\n    \"status_label\": \"Pending with HR\",\n    \"decided_by\": null,\n    \"decided_at\": null,\n    \"decision_note\": null,\n    \"can_withdraw\": false,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"can_act\": true,\n    \"usage\": {\n      \"month\": \"2026-12\",\n      \"limit\": 3,\n      \"used\": 1,\n      \"left\": 0,\n      \"used_minutes\": 180,\n      \"left_minutes\": 0,\n      \"pending\": 1,\n      \"taken\": 0,\n      \"taken_minutes\": 0,\n      \"overall_taken\": 0,\n      \"overall_minutes\": 0\n    },\n    \"earlier\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Approve permission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions/approvals/{{permission_approval_id}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions",
+                "approvals",
+                "{{permission_approval_id}}",
+                "approve"
+              ]
+            },
+            "description": "note is optional.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Approved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Permission approved.\",\n  \"data\": {\n    \"employee\": {\n      \"id\": 4728,\n      \"name\": \"Asha Rao\",\n      \"code\": \"EMP0012\"\n    },\n    \"id\": 103,\n    \"date\": \"2026-12-22\",\n    \"from_time\": \"09:30\",\n    \"to_time\": \"12:30\",\n    \"minutes\": 180,\n    \"time_text\": \"09:30 am – 12:30 pm (3h)\",\n    \"reason\": \"Bank\",\n    \"status\": \"approved\",\n    \"status_label\": \"Approved\",\n    \"decided_by\": \"HR Executive\",\n    \"decided_at\": \"2026-12-20T14:30:00+05:30\",\n    \"decision_note\": null,\n    \"can_withdraw\": false,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"can_act\": false,\n    \"usage\": {\n      \"month\": \"2026-12\",\n      \"limit\": 3,\n      \"used\": 1,\n      \"left\": 0,\n      \"used_minutes\": 180,\n      \"left_minutes\": 0,\n      \"pending\": 0,\n      \"taken\": 1,\n      \"taken_minutes\": 180,\n      \"overall_taken\": 1,\n      \"overall_minutes\": 180\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject permission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/permissions/approvals/{{permission_approval_id}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "permissions",
+                "approvals",
+                "{{permission_approval_id}}",
+                "reject"
+              ]
+            },
+            "description": "note is needed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Client visit at that time\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Rejected",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Request rejected.\",\n  \"data\": {\n    \"employee\": {\n      \"id\": 4728,\n      \"name\": \"Asha Rao\",\n      \"code\": \"EMP0012\"\n    },\n    \"id\": 103,\n    \"date\": \"2026-12-22\",\n    \"from_time\": \"09:30\",\n    \"to_time\": \"12:30\",\n    \"minutes\": 180,\n    \"time_text\": \"09:30 am – 12:30 pm (3h)\",\n    \"reason\": \"Bank\",\n    \"status\": \"rejected\",\n    \"status_label\": \"Rejected\",\n    \"decided_by\": \"HR Executive\",\n    \"decided_at\": \"2026-12-20T14:30:00+05:30\",\n    \"decision_note\": \"Client visit at that time\",\n    \"can_withdraw\": false,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"can_act\": false,\n    \"usage\": {\n      \"month\": \"2026-12\",\n      \"limit\": 3,\n      \"used\": 0,\n      \"left\": 3,\n      \"used_minutes\": 0,\n      \"left_minutes\": 180,\n      \"pending\": 0,\n      \"taken\": 0,\n      \"taken_minutes\": 0,\n      \"overall_taken\": 0,\n      \"overall_minutes\": 0\n    }\n  }\n}"
             }
           ]
         }

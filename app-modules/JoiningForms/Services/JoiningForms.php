@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 /**
- * Joining forms: send the link, take what the person fills in, hand it to Add Employee once HR approves.
+ * Joining forms: make the link (HR copies it, or has it emailed), take what the person fills in, hand it to Add Employee once HR approves.
  *
  * Emails go the way recruitment emails do (FormLinks::mail): the HR mailbox on Microsoft 365 when that is on, else the
  * portal's own mail. Without either the link can be copied.

@@ -974,13 +974,16 @@ class AttendanceController extends AccountBaseController
             // still counts from the real shift start, so it reads as the true minutes late.
             $allowedClockInTime = $shiftStart->copy()->addMinutes((int) ($this->attendanceSettings->late_mark_duration ?? 0));
 
-            if ($this->startTime->gt($allowedClockInTime)) {
-                $lateSeconds = $shiftStart->diffInSeconds($this->startTime);
+            // time away on an approved permission is neither late nor an early exit
+            [$cameIn, $wentOut] = \AppModules\TimePermissions\Services\PermissionTime::coverTimes((int) $attendance->user_id, $this->attendanceDate->format('Y-m-d'), $this->startTime, $this->endTime ?: null, $this->company->timezone);
+
+            if ($cameIn->gt($allowedClockInTime)) {
+                $lateSeconds = $shiftStart->diffInSeconds($cameIn);
             }
 
             if (!isset($this->notClockedOut) || !$this->notClockedOut) {
-                if ($this->endTime->lt($shiftEnd)) {
-                    $earlyExitSeconds = $this->endTime->diffInSeconds($shiftEnd);
+                if ($wentOut->lt($shiftEnd)) {
+                    $earlyExitSeconds = $wentOut->diffInSeconds($shiftEnd);
                 }
 
                 // Overtime is measured against the actual working span (first clock-in to

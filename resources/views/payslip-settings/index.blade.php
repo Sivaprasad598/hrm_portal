@@ -124,7 +124,7 @@
                                     <p class="f-13 text-dark-grey mb-0">{{ $help }}</p>
                                 </div>
                                 <div class="custom-control custom-switch mt-1">
-                                    <input type="checkbox" class="custom-control-input calc-switch" id="{{ $key }}" data-switch="{{ $key }}" @checked($on)>
+                                    <input type="checkbox" class="custom-control-input calc-switch" id="{{ $key }}" data-switch="{{ $key }}" autocomplete="off" @checked($on)>
                                     <label class="custom-control-label f-14" for="{{ $key }}">{{ $on ? 'On' : 'Off' }}</label>
                                 </div>
                             </div>
@@ -221,7 +221,7 @@
                                 </p>
                             </div>
                             <div class="custom-control custom-switch mt-1">
-                                <input type="checkbox" class="custom-control-input" id="use_biometric_attendance"
+                                <input type="checkbox" class="custom-control-input" id="use_biometric_attendance" autocomplete="off"
                                        @checked($useBiometricAttendance)>
                                 <label class="custom-control-label f-14" for="use_biometric_attendance">
                                     {{ $useBiometricAttendance ? 'On' : 'Off' }}
@@ -660,22 +660,41 @@
             }).join(''));
         }
 
-        $('.calc-switch').on('change', function () {
-            var on = this.checked;
-            $(this).next('label').text(on ? 'On' : 'Off');
+        // Saves a switch. When the server does not save it, the switch goes back and says so.
+        function saveSwitch(box, url, data) {
+            var on = box.checked;
+            var show = function (value) {
+                box.checked = value;
+                $(box).next('label').text(value ? 'On' : 'Off');
+            };
+            var failed = function (text) {
+                show(!on);
+                Swal.fire({ icon: 'error', text: text, customClass: { confirmButton: 'btn btn-primary' }, buttonsStyling: false });
+            };
+
+            show(on);
             $.easyAjax({
-                url: "{{ route('payslip-settings.calculation-switch') }}", type: 'POST', blockUI: true,
-                data: { _token: '{{ csrf_token() }}', switch: $(this).data('switch'), on: on ? 1 : 0 }
+                url: url, type: 'POST', blockUI: true,
+                data: $.extend({ _token: '{{ csrf_token() }}' }, data),
+                success: function (response) {
+                    if (!response || response.status !== 'success') {
+                        failed((response && response.message) || @json(__('Not saved. Refresh the page and try again.')));
+                    }
+                },
+                error: function (xhr) {
+                    failed(@json(__('Not saved (error :v0). Refresh the page and try again.')).replace(':v0', xhr.status));
+                }
             });
+        }
+
+        $('.calc-switch').on('change', function () {
+            saveSwitch(this, "{{ route('payslip-settings.calculation-switch') }}",
+                { switch: $(this).data('switch'), on: this.checked ? 1 : 0 });
         });
 
         $('#use_biometric_attendance').on('change', function () {
-            var on = this.checked;
-            $(this).next('label').text(on ? 'On' : 'Off');
-            $.easyAjax({
-                url: "{{ route('payslip-settings.attendance-source') }}", type: 'POST', blockUI: true,
-                data: { _token: '{{ csrf_token() }}', use_biometric_attendance: on ? 1 : 0 }
-            });
+            saveSwitch(this, "{{ route('payslip-settings.attendance-source') }}",
+                { use_biometric_attendance: this.checked ? 1 : 0 });
         });
 
         var payrollCalculationBaseUrl = "{{ route('legacy.page', 'payslip_inputs') }}";

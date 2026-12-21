@@ -230,9 +230,9 @@ $addTaskPermission = user()->permission('add_tasks');
 @section('content')
 
     <!-- CONTENT WRAPPER START -->
-    <div class="w-task-board-box px-4 py-2 bg-white">
+    <div class="w-task-board-box content-wrapper tk-board-page">
         <!-- Add Task Export Buttons Start -->
-        <div class="d-grid d-lg-flex d-md-flex action-bar my-3">
+        <div class="d-grid d-lg-flex d-md-flex action-bar">
 
             <x-alert type="warning" icon="info" class="d-lg-none">@lang('messages.dragDropScreenInfo')</x-alert>
 
@@ -286,9 +286,11 @@ $addTaskPermission = user()->permission('add_tasks');
                     @include('tasks.partials.roadblocks-button')
                 @endif
             </div>
+
+            @include('tasks.partials.page-filters')
         </div>
 
-        <p class="taskboard-hint text-lightest mb-3">
+        <p class="taskboard-hint text-lightest my-3">
             <i class="fa fa-info-circle mr-1"></i>@lang('modules.tasks.taskboardNote') <a href="{{ route('tasks.index') }}">@lang('app.tasks')</a> @lang('modules.tasks.menu')
         </p>
 
@@ -363,7 +365,7 @@ $addTaskPermission = user()->permission('add_tasks');
                         loadData();
                     } else if ($('#date_filter_on').val() != "start_date") {
                         $('#reset-filters').removeClass('d-none');
-                        showTable();
+                        loadData();
                     } else {
                         $('#reset-filters').addClass('d-none');
                         loadData();
@@ -373,8 +375,8 @@ $addTaskPermission = user()->permission('add_tasks');
         $('#search-text-field').on('keyup', function() {
             if ($('#search-text-field').val() != "") {
                 $('#reset-filters').removeClass('d-none');
-                loadData();
             }
+            loadData();
         });
 
         $('#reset-filters,#reset-filters-2').click(function() {

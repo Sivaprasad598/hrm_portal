@@ -1743,8 +1743,12 @@ class EmployeeController extends AccountBaseController
         $employee->date_of_birth = $request->date_of_birth ? companyToYmd($request->date_of_birth) : null;
         $employee->calendar_view = 'task,events,holiday,tickets,leaves,follow_ups';
         $employee->probation_end_date = $request->probation_end_date ? companyToYmd($request->probation_end_date) : null;
-        $employee->notice_period_start_date = $request->notice_period_start_date ? companyToYmd($request->notice_period_start_date) : null;
-        $employee->notice_period_end_date = $request->notice_period_end_date ? companyToYmd($request->notice_period_end_date) : null;
+        // The form has these only for someone on notice; not sent, they stay as they are.
+        foreach (['notice_period_start_date', 'notice_period_end_date'] as $noticeDate) {
+            if ($request->has($noticeDate)) {
+                $employee->{$noticeDate} = $request->{$noticeDate} ? companyToYmd($request->{$noticeDate}) : null;
+            }
+        }
 
         // The notice period agreed on joining (Notice Period Settings), as the offer letter states it.
         if ($request->has('notice_period_setting_id') && \Illuminate\Support\Facades\Schema::hasColumn('employee_details', 'notice_period_setting_id')) {

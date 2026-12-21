@@ -26,6 +26,9 @@ $overrideMeta = [
 // Credit each status contributes toward the Total column — a Half Day (from
 // attendance, leave, or a calendar override) counts as 0.5 of a day, not a
 // full day, everywhere it can occur.
+// permissions (short time off), approved or pending (app-modules/TimePermissions)
+$permissionMonth = \Carbon\Carbon::create((int) $year, (int) $month, 1);
+$permissionDays = \AppModules\TimePermissions\Services\TimePermissions::between(array_map('intval', array_keys($employeeAttendence)), $permissionMonth->toDateString(), $permissionMonth->copy()->endOfMonth()->toDateString());
 $overrideCredit = ['present' => 1, 'wfh' => 1, 'late' => 1, 'halfday' => 0.5, 'cl-half' => 0.5, 'sl-half' => 0.5, 'lop-half' => 0.5];
 @endphp
 <div class="table-responsive">
@@ -56,6 +59,9 @@ $overrideCredit = ['present' => 1, 'wfh' => 1, 'late' => 1, 'halfday' => 0.5, 'c
                 @foreach ($attendance as $key2 => $day)
                     @if ($key2 + 1 <= count($attendance))
                         <td class="px-1 att-day">
+                            @foreach ($permissionDays[(int) $userId][sprintf('%04d-%02d-%02d', $year, $month, (int) $key2)] ?? [] as $dp)
+                                <span class="d-block" data-toggle="tooltip" data-original-title="{{ __('Permission') }} {{ \AppModules\TimePermissions\Services\TimePermissions::hours($dp) }}{{ $dp->status === 'pending' ? ' (' . __('Pending') . ')' : '' }}"><span class="tp-mark" style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; background: {{ $dp->status === 'approved' ? '#0f766e' : '#b54708' }}"></span></span>
+                            @endforeach
                             @if ($day == 'Leave')
                             <span data-toggle="tooltip" data-html="true"
                             data-original-title="{{ \Illuminate\Support\Str::limit(strip_tags($leaveReasons[$userId][$key2] ?? ''), 50, '...') }}">

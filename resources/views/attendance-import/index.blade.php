@@ -132,12 +132,12 @@
                 <div class="ai-stats">
                     <div class="ai-stat"><b>{{ $employeeCount }}</b><span>{{ __('employees in the period') }}</span></div>
                     <div class="ai-stat"><b class="{{ max(0, $employeeCount - $lockedCount) ? 'text-success' : 'text-lightest' }}">{{ max(0, $employeeCount - $lockedCount) }}</b><span>{{ __('open for upload') }}</span></div>
-                    <div class="ai-stat"><b class="{{ $lockedCount ? 'text-red' : 'text-lightest' }}">{{ $lockedCount }}</b><span>{{ __('payroll generated: days locked') }}</span></div>
+                    <div class="ai-stat"><b class="{{ $lockedCount ? 'text-red' : 'text-lightest' }}">{{ $lockedCount }}</b><span>{{ __('payslip approved: days locked') }}</span></div>
                 </div>
 
                 @if ($allLocked)
                     <div class="alert alert-secondary f-13 mt-3 mb-0">
-                        <i class="fa fa-lock mr-1"></i> Payroll for {{ $cycle->describe() }} is generated for everyone, so its attendance can no longer be changed.
+                        <i class="fa fa-lock mr-1"></i> {{ __('Payslips for :v1 are approved for everyone, so its attendance can no longer be changed.', ['v1' => $cycle->describe()]) }}
                     </div>
                 @endif
             </div>
@@ -264,8 +264,8 @@
                                 <li><strong>{{ __('Employee Code') }}</strong> {{ __('and') }} <strong>{{ __('Date') }}</strong> {{ __('(DD-MM-YYYY) are needed. Name is optional.') }}</li>
                                 <li>{{ __('Times as HH:MM, 24-hour. An Out earlier than In is the next morning (night shift).') }}</li>
                                 <li>{{ __('Only this pay period and the running one, and only days that have happened.') }}</li>
-                                <li><strong>Once an employee's payroll for the period is generated, their days cannot be changed.</strong>
-                                    Revoking the payslip opens them again.</li>
+                                <li><strong>{{ __('An upload overrides what is on record: attendance is replaced or created, leave and LOP on a day marked otherwise are deleted, draft payslips are made again.') }}</strong>
+                                    {{ __('Only an approved or paid payslip locks its days; revoking it opens them again.') }}</li>
                                 <li>{{ __('Leave follows the balance and the monthly limit of the leave type. A day over them is left out and listed.') }}</li>
                                 <li>{{ __('Saved days show as') }} <b style="color: #1d7044">E</b> {{ __('(Excel upload) on the Attendance Register.') }}</li>
                             </ul>
@@ -328,7 +328,7 @@
                             <div class="ai-tile bad"><b>{{ $s['settle'] }}</b><span>{{ __('L days to settle') }}</span></div>
                         @endif
                         <div class="ai-tile quiet"><b>{{ $s['unchanged'] }}</b><span>{{ __('already as on record') }}</span></div>
-                        <div class="ai-tile {{ $s['locked'] ? 'bad' : 'quiet' }}"><b>{{ $s['locked'] }}</b><span>{{ __('locked (payroll generated)') }}</span></div>
+                        <div class="ai-tile {{ $s['locked'] ? 'bad' : 'quiet' }}"><b>{{ $s['locked'] }}</b><span>{{ __('locked (payslip approved)') }}</span></div>
                         <div class="ai-tile {{ $s['problems'] ? 'bad' : 'quiet' }}"><b>{{ $s['problems'] }}</b><span>{{ __('lines with a problem') }}</span></div>
                     </div>
 
@@ -351,6 +351,12 @@
                             @endif
                             @if ($preview['leaves'] || $preview['leaves_there'])
                                 <p class="ok"><i class="fa fa-check-circle text-success mr-2"></i>{{ __('Leave days: :v1 already in Leave Requests, :v2 to be created by the system as approved.', ['v1' => count($preview['leaves_there']), 'v2' => count($preview['leaves'])]) }}</p>
+                            @endif
+                            @if (!empty($preview['withdraw']))
+                                <p class="info"><i class="fa fa-sync-alt text-primary mr-2"></i>{{ __('Leave days deleted, the sheet marks them otherwise: :v1 (listed below).', ['v1' => count($preview['withdraw'])]) }}</p>
+                            @endif
+                            @if (!empty($draftsToRemake))
+                                <p class="info"><i class="fa fa-file-invoice text-primary mr-2"></i>{{ __('Draft payslips made again with the new attendance when you save: :v1.', ['v1' => $draftsToRemake]) }}</p>
                             @endif
                             @if ($k['not_in_sheet'])
                                 <p class="info"><i class="fa fa-info-circle text-lightest mr-2"></i>{{ __('Employees of this period who are not in the sheet: :v1. Nothing changes for them.', ['v1' => $k['not_in_sheet']]) }}</p>
@@ -485,6 +491,22 @@
                 </details>
             @endif
 
+            @if (!empty($preview['withdraw']))
+                <details class="card bg-white border-0 b-shadow-4 mb-3 ai-details">
+                    <summary class="p-3 f-14 font-weight-bold">{{ __('Leave deleted, the sheet marks these days otherwise: :v1', ['v1' => $plural(count($preview['withdraw']), 'day')]) }}</summary>
+                    <div class="table-responsive" style="max-height: 40vh">
+                        <table class="table table-hover mb-0 f-13 ai-table">
+                            <thead><tr><th>{{ __('Line') }}</th><th>@lang('app.employee')</th><th>{{ __('Date') }}</th><th>{{ __('Was') }}</th><th>{{ __('Now') }}</th></tr></thead>
+                            <tbody>
+                                @foreach (array_slice($preview['withdraw'], 0, 300) as $w)
+                                    <tr><td class="text-lightest">{{ $w['line'] }}</td><td>{{ $w['name'] }} <span class="f-11 text-lightest d-block">{{ $w['code'] }}</span></td><td>{{ date('D d M', strtotime($w['date'])) }}</td><td>{{ $w['was'] }}</td><td><b>{{ $w['now'] }}</b></td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            @endif
+
             @if (!empty($preview['leaves_there']))
                 <details class="card bg-white border-0 b-shadow-4 mb-3 ai-details">
                     <summary class="p-3 f-14 font-weight-bold">{{ __('Leave already in Leave Requests: :v1', ['v1' => $plural(count($preview['leaves_there']), 'day')]) }}</summary>
@@ -501,7 +523,7 @@
                 </details>
             @endif
 
-            @if (!$preview['changes'] && (!empty($preview['leaves']) || !empty($preview['settle']['days'])))
+            @if (!$preview['changes'] && (!empty($preview['leaves']) || !empty($preview['settle']['days']) || !empty($preview['withdraw'])))
                 {{-- only leave in this sheet: listed above --}}
             @elseif (!$preview['changes'])
                 <div class="card bg-white border-0 b-shadow-4 mb-3">
@@ -676,7 +698,7 @@
 
                 Swal.fire({
                     title: 'Save this attendance?',
-                    text: 'The days in colour are saved to attendance and show as Excel upload. Anything with payroll generated in the meantime is left out.'
+                    text: 'The days in colour are saved to attendance and show as Excel upload. Anything whose payslip was approved in the meantime is left out. Draft payslips of the people in the sheet are made again with the new attendance.'
                         + @json($preview && $preview['problems'] ? ' ' . __('Lines with a problem, left out: :v1.', ['v1' => count($preview['problems'])]) : '')
                         + (chosen.length ? ' ' + @js(__('L days: OT :v1, leave :v2, LOP :v3.')).replace(':v1', ot).replace(':v2', chosen.length - ot - lop).replace(':v3', lop) : ''),
                     icon: 'question',

@@ -12,7 +12,7 @@ use AppModules\JoiningForms\Services\FormFields;
 use AppModules\JoiningForms\Services\JoiningForms;
 use Illuminate\Http\Request;
 
-/** Employees -> Joining Forms: send the link, check what came in, send it back, reject it or go on to Add Employee. */
+/** Employees -> Joining Forms: make the link (emailed only when asked), check what came in, send it back, reject it or go on to Add Employee. */
 class JoiningFormController extends AccountBaseController
 {
     public function __construct()
@@ -72,9 +72,8 @@ class JoiningFormController extends AccountBaseController
         }
 
         $form = $forms->create(company()->id, $email, $request->name, trim((string) $request->message), user()->id, $this->candidate($request->candidate_id));
-        $forms->send($form);
 
-        return Reply::dataOnly(['status' => 'success', 'html' => view('joiningforms::result', ['form' => $form, 'url' => $forms->url($form)])->render()]);
+        return $this->link($form, $forms);
     }
 
     public function show($id, JoiningForms $forms)
@@ -94,6 +93,21 @@ class JoiningFormController extends AccountBaseController
         return JoiningForm::findOrFail($id)->files()->findOrFail($file)->respond();
     }
 
+    /** HR said yes: the link that is there is emailed. */
+    public function email($id, JoiningForms $forms)
+    {
+        $form = JoiningForm::findOrFail($id);
+
+        if (!$form->isLive()) {
+            return Reply::error('This link has ended. Make a new link first.');
+        }
+
+        $forms->send($form);
+
+        return $this->link($form, $forms);
+    }
+
+    /** A new link in place of the old one; emailed only when HR says so. */
     public function resend($id, JoiningForms $forms)
     {
         $form = JoiningForm::findOrFail($id);
@@ -104,7 +118,7 @@ class JoiningFormController extends AccountBaseController
 
         $forms->renew($form);
 
-        return $this->sent($form, $forms, 'Sent again with a new link. The old link no longer works.');
+        return $this->link($form, $forms);
     }
 
     public function cancel($id)
@@ -134,7 +148,7 @@ class JoiningFormController extends AccountBaseController
         $form->fill(['submitted_at' => null, 'returned_at' => now(), 'note' => trim($request->note), 'decided_by' => user()->id]);
         $forms->renew($form);
 
-        return $this->sent($form, $forms, 'Sent back with your note.');
+        return $this->link($form, $forms);
     }
 
     public function reject(Request $request, $id)
@@ -165,12 +179,10 @@ class JoiningFormController extends AccountBaseController
         return Reply::success('Deleted.');
     }
 
-    private function sent(JoiningForm $form, JoiningForms $forms, string $message)
+    /** The link to copy, and the question whether to email it. */
+    private function link(JoiningForm $form, JoiningForms $forms)
     {
-        $problem = $forms->send($form);
-
-        // not emailed: the new link is there all the same, to be copied
-        return $problem ? Reply::success(__('A new link was made, but not emailed: :error', ['error' => __m($problem)])) : Reply::success($message);
+        return Reply::dataOnly(['status' => 'success', 'html' => view('joiningforms::result', ['form' => $form, 'url' => $forms->url($form)])->render()]);
     }
 
     private function candidate($id): ?Candidate

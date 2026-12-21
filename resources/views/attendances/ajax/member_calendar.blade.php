@@ -15,13 +15,18 @@
     $shiftDays = \AppModules\Shifts\Services\ShiftMonth::build((int) $userId, $start->format('Y-m'))['days'];
     $mayAsk = (int) $userId === (int) user()->id && \AppModules\Shifts\Services\ShiftSettings::employeesMayAsk();
     $shiftToday = \App\Services\Attendance\ShiftView::day((int) $userId, $today);
+    // Permissions (short time off), pending or approved (app-modules/TimePermissions)
+    $permissionDays = \AppModules\TimePermissions\Services\TimePermissions::between([(int) $userId], $start->toDateString(), $start->copy()->endOfMonth()->toDateString())[(int) $userId] ?? [];
     $clock = fn ($t) => \Carbon\Carbon::parse($t)->translatedFormat(company()->time_format);
 @endphp
 
 <div class="mc-shiftbar">
     <div><span class="text-lightest">{{ __('Shift today') }}:</span>
         @if (!$shiftToday)<b>{{ __('No shift assigned') }}</b>@elseif ($shiftToday['off'])<b>{{ __('Week off') }}</b>@else<b>{{ $shiftToday['name'] }}</b> · {{ $shiftToday['hours'] }}@endif</div>
-    @if ($mayAsk)<a href="{{ route('my-shifts.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-exchange-alt mr-1"></i>{{ __('Request shift change') }}</a>@endif
+    <div class="d-flex flex-wrap" style="gap: 8px">
+        @if ((int) $userId === (int) user()->id)<a href="{{ route('my-permissions.create') }}" class="btn btn-secondary rounded f-14 openRightModal"><i class="fa fa-user-clock mr-1"></i>{{ __('Apply for permission') }}</a>@endif
+        @if ($mayAsk)<a href="{{ route('my-shifts.create') }}" class="btn btn-primary rounded f-14 openRightModal"><i class="fa fa-exchange-alt mr-1"></i>{{ __('Request shift change') }}</a>@endif
+    </div>
 </div>
 
 <div class="mc-legend">
@@ -29,6 +34,7 @@
         <span><i class="mc-dot mc-{{ $tone[$key] }}"></i>{{ __($statusMeta[$key][0]) }}</span>
     @endforeach
     <span><i class="mc-dot mc-late"></i>{{ __('Late') }}</span>
+    <span><i class="fa fa-user-clock" style="color: #0f766e"></i>{{ __('Permission') }}</span>
     @if ($lop > 0)
         <span class="ml-auto text-red f-w-500">{{ __('LOP so far: :v1 day(s)', ['v1' => rtrim(rtrim(number_format($lop, 1), '0'), '.')]) }}</span>
     @endif
@@ -67,14 +73,16 @@
             $attendanceId = $attendanceIds[$date] ?? null;
             $opens = $status !== 'upcoming';
             $dayLeaves = $sd['leaves'];
+            $dayPermissions = $permissionDays[$date] ?? [];
+            $permissionText = implode(', ', array_map(fn ($p) => __('Permission') . ' ' . \AppModules\TimePermissions\Services\TimePermissions::hours($p) . ($p->status === 'pending' ? ' · ' . __('Pending') : ''), $dayPermissions));
             $worked = $hm((int) ($day['worked_minutes'] ?? 0) * 60 ?: (int) $day['seconds']);
         @endphp
         <a href="{{ $ask ? route('my-shifts.create', ['date' => $date]) : 'javascript:;' }}"
            class="mc-day mc-{{ $colour }} {{ $isToday ? 'mc-today' : '' }} {{ $opens ? ($attendanceId ? 'view-attendance' : 'cycle-day') : ($ask ? 'openRightModal' : 'mc-static') }}"
            @if ($attendanceId) data-attendance-id="{{ $attendanceId }}" @elseif ($opens) data-user-id="{{ $userId }}" data-date="{{ $date }}" @endif
-           title="{{ \Carbon\Carbon::parse($date)->format('D d M') }}: {{ $label }}{{ $onShift ? ' (' . $shift['name'] . ', ' . $shift['hours'] . ')' : '' }}{{ !empty($day['note']) ? ' - ' . $day['note'] : '' }}">
+           title="{{ \Carbon\Carbon::parse($date)->format('D d M') }}: {{ $label }}{{ $onShift ? ' (' . $shift['name'] . ', ' . $shift['hours'] . ')' : '' }}{{ !empty($day['note']) ? ' - ' . $day['note'] : '' }}{{ $permissionText ? ' - ' . $permissionText : '' }}">
             <div class="mc-top">
-                <span class="mc-num">{{ (int) substr($date, 8, 2) }}</span>
+                <span class="mc-num">{{ (int) substr($date, 8, 2) }}@if ($dayPermissions)<i class="fa fa-user-clock mc-short ml-1" style="color: #0f766e; font-size: 10px"></i>@endif</span>
                 @if (isset($day['late']))
                     <span class="mc-chip mc-chip-late">{{ $day['late'] === 'late' ? __('Late') : __('Late') . ' ½' }}</span>
                 @endif
@@ -98,6 +106,9 @@
                     {{ \AppModules\Shifts\Services\ShiftMonth::leaveText($leave) }}
                 </div>
                 @if ($leave->reason)<div class="mc-why">{{ __('Reason') }}: {{ $leave->reason }}</div>@endif
+            @endforeach
+            @foreach ($dayPermissions as $dp)
+                <div class="mc-leave {{ $dp->status === 'pending' ? 'mc-leave-pending' : 'mc-permission' }}"><i class="fa fa-user-clock mr-1"></i>{{ \AppModules\TimePermissions\Services\TimePermissions::hours($dp) }}{{ $dp->status === 'pending' ? ' · ' . __('Pending') : '' }}</div>
             @endforeach
             @if ($sd['asked'])<div class="mc-leave mc-leave-pending" title="{{ __('Asked for: :v1', ['v1' => $sd['asked']]) }}">→ {{ $sd['asked'] }}</div>@endif
         </a>
@@ -127,6 +138,7 @@
     .mc-sub { color: #667085; font-size: 11px; }
     .mc-day .mc-leave { margin-top: 3px; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eef4ff; color: #3538cd; display: inline-block; }
     .mc-day .mc-leave-pending { background: #fffaeb; color: #b54708; }
+    .mc-day .mc-permission { background: #ccfbf1; color: #0f766e; }
     .mc-chip { font-size: 10px; padding: 0 6px; border-radius: 10px; font-weight: 600; }
     .mc-chip-late { background: #fef0c7; color: #b54708; }
     .mc-today { outline: 2px solid #1d82f5; outline-offset: -2px; }

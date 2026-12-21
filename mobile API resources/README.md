@@ -11,10 +11,12 @@ API for the employee mobile app. An employee signs in with their e-mail and pass
 - see their attendance as a list over any period, or as a month calendar;
 - see a calendar list of holidays, their leave and events;
 - see their leave balance, apply for leave, and follow their applications;
+- ask for a permission (short time off within a day) and follow it;
 - see their shifts with the attendance of each day, ask for another shift, and be told when it is decided;
-- managers, division heads and HR: see their team's shift requests and approve or reject them.
+- managers, division heads and HR: see their team's shift requests and approve or reject them;
+- HR: see the permission requests and approve or reject them.
 
-Every call works on **the signed-in employee only**. There is no way to read or change another employee's data, except the shift requests a manager or HR decides (section 9, Approvals).
+Every call works on **the signed-in employee only**. There is no way to read or change another employee's data, except the shift requests a manager or HR decides (section 9, Approvals) and the permission requests HR decides (section 11).
 
 Files in this folder:
 
@@ -22,7 +24,7 @@ Files in this folder:
 |---|---|
 | `README.md` | This document |
 | `HRM-Mobile-API.postman_collection.json` | Postman collection: every endpoint, ready to run. Login saves the token for the other calls. |
-| `HRM-Mobile-API.postman_environment.json` | Postman environment: `base_url`, `email`, `password`, plus `new_password` and `reset_code` for the password calls. `token`, `leave_type_id`, `leave_id`, `payslip_id`, `asset_id`, `shift_id`, `shift_request_id`, `approval_id` and `notification_id` are filled in by the requests. |
+| `HRM-Mobile-API.postman_environment.json` | Postman environment: `base_url`, `email`, `password`, plus `new_password` and `reset_code` for the password calls. `token`, `leave_type_id`, `leave_id`, `payslip_id`, `asset_id`, `shift_id`, `shift_request_id`, `approval_id`, `permission_id`, `permission_approval_id` and `notification_id` are filled in by the requests. |
 
 ---
 
@@ -669,6 +671,7 @@ One day in full, for the day-detail screen. `date` is `YYYY-MM-DD`.
   - `web`: the website;
   - `hr_or_device`: marked by HR, or brought in from the biometric device.
 - Sessions from the biometric device have no photo or location (`null`).
+- `day.permissions` (also on every calendar day): the permissions of that day, approved or pending: `[{ "id": 71, "from_time": "09:30", "to_time": "12:30", "minutes": 180, "status": "approved" }]`, or `[]`. An approved one costs no pay and no leave.
 - A date in the wrong format answers `404`.
 
 ---
@@ -1136,6 +1139,7 @@ Query: `unread=1`, `page`, `per_page`. The same notices as the bell on the websi
 | `shift_request` | A shift request was approved, moved to the next step or rejected. `shift_request_id` opens it. For a manager or HR also: a request waits for their decision. |
 | `shift_alert` | The shift has started and no login is recorded |
 | `leave_added` | HR added approved leave from the attendance sheet |
+| `permission` | A permission was approved or rejected, or HR added one. `permission_id` opens it. For HR also: a new request waits. |
 
 `shift_request_of`: `me` opens `/shifts/requests/{id}`, `team` opens `/shifts/approvals/{id}`.
 
@@ -1146,7 +1150,163 @@ There is no push message to the phone yet: ask for this list when the app opens 
 
 ---
 
-## 11. Quick reference
+## 11. Permissions (short time off)
+
+A permission is a few hours off within one working day. By default 3 hours in a calendar month, all permissions together, split over 3 at most: one of 3 hours, or three of 1 hour. HR can change both on the website. Pending and approved ones count, rejected and withdrawn ones do not. No salary and no leave is deducted. HR approves.
+
+### GET `/permissions`: how many are left, and my requests
+Query: `date=YYYY-MM-DD` (the month `usage` is about, this month by default), `status` (`pending`, `approved`, `rejected`, `withdrawn`), `page`, `per_page`.
+
+```json
+{
+  "limits": {
+    "max_minutes_per_month": 180,
+    "max_per_month": 3
+  },
+  "earliest_date": "2026-12-20",
+  "usage": {
+    "month": "2026-12",
+    "limit": 3,
+    "used": 1,
+    "left": 0,
+    "used_minutes": 180,
+    "left_minutes": 0,
+    "pending": 1,
+    "taken": 0,
+    "taken_minutes": 0,
+    "overall_taken": 0,
+    "overall_minutes": 0
+  },
+  "can_approve": false,
+  "waiting_for_me": 0,
+  "permissions": [
+    {
+      "id": 103,
+      "date": "2026-12-22",
+      "from_time": "09:30",
+      "to_time": "12:30",
+      "minutes": 180,
+      "time_text": "09:30 am – 12:30 pm (3h)",
+      "reason": "Bank",
+      "status": "pending",
+      "status_label": "Pending with HR",
+      "decided_by": null,
+      "decided_at": null,
+      "decision_note": null,
+      "can_withdraw": true,
+      "requested_at": "2026-12-20T12:00:00+05:30"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "last_page": 1
+  }
+}
+```
+
+- `usage.used` and `used_minutes` count pending and approved ones of the month. `left` (how many) and `left_minutes` (how long together) are what can still be asked for; both are 0 once either is used up.
+- `taken`, `overall_taken` and their minutes count approved ones only.
+- `can_approve`: show the Approvals screen (HR only). `waiting_for_me`: the number for its badge.
+
+### POST `/permissions`: ask for a permission
+
+| Field | Notes |
+|---|---|
+| `date` | `YYYY-MM-DD`, today or later |
+| `from_time`, `to_time` | `HH:MM`, 24 hours |
+| `reason` | required, 500 characters at most |
+
+`201` with the request. HR gets a notice. `422` with the reason in `message` when it is not allowed: longer than what is left of the month's hours, the month's number is used up, a past date, or it clashes with something else on that day.
+
+```json
+{
+  "success": true,
+  "message": "Request sent to HR.",
+  "data": {
+    "id": 103,
+    "date": "2026-12-22",
+    "from_time": "09:30",
+    "to_time": "12:30",
+    "minutes": 180,
+    "time_text": "09:30 am – 12:30 pm (3h)",
+    "reason": "Bank",
+    "status": "pending",
+    "status_label": "Pending with HR",
+    "decided_by": null,
+    "decided_at": null,
+    "decision_note": null,
+    "can_withdraw": true,
+    "requested_at": "2026-12-20T12:00:00+05:30"
+  }
+}
+```
+
+### GET `/permissions/{id}`: one request
+The same fields as above.
+
+### POST `/permissions/{id}/withdraw`
+Only while `can_withdraw` is `true`; otherwise `409`.
+
+### Approvals: for HR
+Anybody else gets `403` on the list and `404` on a single request.
+
+### GET `/permissions/approvals`: the requests
+Query: `status` (`pending` by default, `approved`, `rejected`, `withdrawn`, `all`), `search` (name or code), `page`, `per_page`. Answers `status`, `counts` (per status), `requests` and `pagination`.
+
+### GET `/permissions/approvals/{id}`: one request
+With how many the employee had in that month and overall (`usage`), and up to 20 earlier ones (`earlier`).
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "employee": {
+      "id": 4728,
+      "name": "Asha Rao",
+      "code": "EMP0012"
+    },
+    "id": 103,
+    "date": "2026-12-22",
+    "from_time": "09:30",
+    "to_time": "12:30",
+    "minutes": 180,
+    "time_text": "09:30 am – 12:30 pm (3h)",
+    "reason": "Bank",
+    "status": "pending",
+    "status_label": "Pending with HR",
+    "decided_by": null,
+    "decided_at": null,
+    "decision_note": null,
+    "can_withdraw": false,
+    "requested_at": "2026-12-20T12:00:00+05:30",
+    "can_act": true,
+    "usage": {
+      "month": "2026-12",
+      "limit": 3,
+      "used": 1,
+      "left": 0,
+      "used_minutes": 180,
+      "left_minutes": 0,
+      "pending": 1,
+      "taken": 0,
+      "taken_minutes": 0,
+      "overall_taken": 0,
+      "overall_minutes": 0
+    },
+    "earlier": []
+  }
+}
+```
+
+### POST `/permissions/approvals/{id}/approve` and `/reject`
+Body: `{ "note": "…" }`, needed to reject. `422`: the note is missing. `403`: your own request, somebody else decides it. `409`: already decided or withdrawn, or no longer allowed; reload the list.
+
+---
+
+## 12. Quick reference
 
 | Method | Path | Body |
 |---|---|---|
@@ -1186,14 +1346,22 @@ There is no push message to the phone yet: ask for this list when the app opens 
 | GET | `/shifts/approvals/{id}` | managers, HR |
 | POST | `/shifts/approvals/{id}/approve` | note? |
 | POST | `/shifts/approvals/{id}/reject` | note |
+| GET | `/permissions?date=&status=&page=&per_page=` | |
+| POST | `/permissions` | date, from_time, to_time, reason |
+| GET | `/permissions/{id}` | |
+| POST | `/permissions/{id}/withdraw` | |
+| GET | `/permissions/approvals?status=&search=&page=&per_page=` | HR |
+| GET | `/permissions/approvals/{id}` | HR |
+| POST | `/permissions/approvals/{id}/approve` | note? |
+| POST | `/permissions/approvals/{id}/reject` | note |
 | GET | `/notifications?unread=&page=&per_page=` | |
 | POST | `/notifications/read` | ids? |
 
 ---
 
-## 12. Notes for the server team
+## 13. Notes for the server team
 - **Forgot-password codes** are kept in the application cache (`CACHE_DRIVER`, `file` by default) for 15 minutes. The code e-mail goes out through the same mail settings as every other HRM e-mail.
-- **Database:** the API needs one new migration, `2026_10_27_100001_attendance_break_logs`. It runs with the other migrations. Shifts need `2026_12_31_100009_shift_tracking_and_requests`.
+- **Database:** the API needs one new migration, `2026_10_27_100001_attendance_break_logs`. It runs with the other migrations. Shifts need `2026_12_31_100009_shift_tracking_and_requests`, permissions `2026_12_31_100016_time_permissions`.
 - **Cron:** shift alerts and approvals that move on by themselves need the server cron; see `docs/SERVER_CRON.md`.
 - **Login tokens:** stored in `personal_access_tokens` (Laravel Sanctum). HR can revoke a phone's access by disabling the employee's login.
 - **Clock-in photos:** saved under `storage/app/public/attendance-photos/{employee}/{YYYY-MM}/`. The server needs the `public/storage` link (`php artisan storage:link`) for the photo URLs to open.

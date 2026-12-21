@@ -27,7 +27,7 @@ class JoiningForm extends BaseModel
     /** status => [label, badge colour] */
     public const STATUSES = [
         'submitted' => ['To check', 'warning'],
-        'not_sent' => ['Not emailed', 'danger'],
+        'not_sent' => ['Link ready', 'secondary'],
         'sent' => ['Sent', 'info'],
         'opened' => ['Filling in', 'primary'],
         'returned' => ['Sent back', 'primary'],

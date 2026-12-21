@@ -19,4 +19,8 @@
     @foreach ($legend as [$key, $label])
         <span class="att-legend__item"><span class="att-dot att-dot--{{ $key }}"></span>{{ $label }}</span>
     @endforeach
+    @if (empty($only))
+        {{-- short time off (app-modules/TimePermissions): a square, beside the day's status --}}
+        <span class="att-legend__item"><span style="display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; background: #0f766e"></span> {{ __('Permission') }}</span>
+    @endif
 </div>

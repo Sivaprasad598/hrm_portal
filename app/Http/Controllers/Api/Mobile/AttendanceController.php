@@ -576,6 +576,8 @@ class AttendanceController extends MobileController
             'holiday' => $status === 'holiday' ? ($day['note'] ?? 'Holiday') : null,
             'note' => $status === 'holiday' ? null : ($day['note'] ?? null),
             'leaves' => $leaves,
+            'permissions' => collect(\AppModules\TimePermissions\Services\TimePermissions::onDay((int) $this->me()->id, $day['date']))->map(fn ($p) => ['id' => (int) $p->id, 'from_time' => substr((string) $p->start_at, 11, 5),
+                'to_time' => substr((string) $p->end_at, 11, 5), 'minutes' => (int) $p->minutes, 'status' => $p->status])->all(),
             'breaks' => [
                 'count' => $breaks->count(),
                 'minutes' => (int) $breaks->sum(fn ($b) => $b->ended_at ? intdiv($b->ended_at->diffInSeconds($b->started_at, true), 60) : 0),

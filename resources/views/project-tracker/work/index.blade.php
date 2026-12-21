@@ -27,6 +27,10 @@
         </div>
     </form>
 
+    @if (in_array(user()->permission('add_tasks'), ['all', 'added'], true))
+        <a href="{{ route('tasks.create', ['default_assign' => user()->id]) }}" class="btn btn-primary rounded f-14 openRightModal" data-redirect-url="{{ route('project-tracker.my-work') }}"><i class="fa fa-plus mr-1"></i>@lang('app.addTask')</a>
+    @endif
+
     {{-- My day and week --}}
     @php
         $t = $today;

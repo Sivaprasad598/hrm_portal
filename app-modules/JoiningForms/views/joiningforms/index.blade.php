@@ -30,7 +30,7 @@
 
     <div class="crm-card rc-list-card">
         <div class="table-responsive"><table class="crm-table">
-            <thead><tr><th>{{ __('Name') }}</th><th>{{ __('Status') }}</th><th>{{ __('Sent') }}</th><th>{{ __('Filled in') }}</th><th>{{ __('Documents') }}</th><th></th></tr></thead>
+            <thead><tr><th>{{ __('Name') }}</th><th>{{ __('Status') }}</th><th>{{ __('Link created') }}</th><th>{{ __('Filled in') }}</th><th>{{ __('Documents') }}</th><th></th></tr></thead>
             <tbody>
                 @forelse ($rows as $r)
                     @php $state = $r->status(); [$label, $colour] = JoiningForm::STATUSES[$state]; $link = route('joining-forms.show', $r->id); @endphp
@@ -39,7 +39,7 @@
                         <td><span class="badge badge-{{ $colour }}">{{ __t($label) }}</span>
                             @if ($r->isLive())<div class="crm-muted">{{ __('Works until :v1', ['v1' => $r->expires_at->tz($tz)->format($fmt)]) }}</div>
                             @elseif (in_array($state, ['approved', 'rejected'], true) && $r->decider)<div class="crm-muted">{{ $r->decider->name }}</div>@endif</td>
-                        <td class="text-nowrap">{{ ($r->sent_at ?? $r->created_at)->tz($tz)->format($fmt) }}<div class="crm-muted">{{ $r->sender?->name }}</div></td>
+                        <td class="text-nowrap">{{ $r->created_at->tz($tz)->format($fmt) }}<div class="crm-muted">{{ $r->sender?->name }}</div>@if ($r->sent_at)<div class="crm-muted">{{ __('Emailed on :v1', ['v1' => $r->sent_at->tz($tz)->format($fmt)]) }}</div>@endif</td>
                         <td class="text-nowrap">{{ $r->submitted_at ? $r->submitted_at->tz($tz)->format($fmt . ' h:i A') : '--' }}</td>
                         <td>{{ $r->files_count ?: '--' }}</td>
                         <td class="text-right text-nowrap">
@@ -47,7 +47,7 @@
                             <a href="{{ $link }}" class="btn {{ $state === 'submitted' ? 'btn-primary' : 'btn-secondary' }} btn-sm openRightModal" data-no-bar>{{ $state === 'submitted' ? __('Check') : __('View') }}</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="6"><x-cards.no-record icon="user-plus" message="{{ $total || request('search') ? __('Nothing matches these filters.') : __('No joining forms yet. Send one to a new employee.') }}" /></td></tr>
+                    <tr><td colspan="6"><x-cards.no-record icon="user-plus" message="{{ $total || request('search') ? __('Nothing matches these filters.') : __('No joining forms yet. Create a link for a new employee.') }}" /></td></tr>
                 @endforelse
             </tbody>
         </table></div>

@@ -119,6 +119,9 @@ class AttendanceSettingController extends AccountBaseController
         case 'shift-requests':
             $this->view = 'shifts::settings';
             break;
+        case 'permissions':
+            $this->view = 'timepermissions::settings-tab';
+            break;
         case 'shift-rotation':
             return $this->shiftRotation();
             break;

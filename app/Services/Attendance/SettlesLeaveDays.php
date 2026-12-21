@@ -64,7 +64,7 @@ trait SettlesLeaveDays
                 $same[] = ['line' => $line, 'code' => (string) $employee->code, 'name' => $employee->name, 'date' => $date,
                     'type_code' => isset($covered[(int) $there->id]) ? 'OT' : strtoupper(trim((string) $there->code)), 'type' => $there->type_name];
             } elseif (self::isLocked($locks, $userId, $date)) {
-                $refuse('payroll for ' . $cycle->describe() . ' is already generated for ' . $employee->name);
+                $refuse('the payslip for ' . $cycle->describe() . ' is already approved for ' . $employee->name);
             } elseif ($there) {
                 $refuse($there->type_name . ' leave (' . $there->status . ($there->duration === 'half day' ? ', half day' : '')
                     . ') is already on this day: approve, change or cancel it in Leave Requests first');

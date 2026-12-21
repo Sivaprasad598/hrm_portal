@@ -53,6 +53,10 @@ class AttendanceImportController extends AccountBaseController
         $this->lockedCount = count($locks);
         $preview = Session::get(self::SESSION);
         $this->preview = $preview && ($preview['period'] ?? null) === $key ? $preview : null;
+        // draft payslips of the people in the sheet: made again when it is saved
+        $this->draftsToRemake = $this->preview ? \App\Services\Attendance\ImportOverride::drafts(array_merge(array_column($this->preview['changes'] ?? [], 'user_id'),
+            array_column($this->preview['leaves'] ?? [], 'user_id'), array_column($this->preview['withdraw'] ?? [], 'user_id'),
+            array_column(array_values($this->preview['settle']['days'] ?? []), 'user_id')), $cycle)->count() : 0;
         $this->otherPreview = $preview && !$this->preview ? $preview : null;
         $this->history = $import->history();
         $this->shift = $this->generalShift($import);
@@ -176,7 +180,7 @@ class AttendanceImportController extends AccountBaseController
             return Reply::error('That period can no longer be uploaded. Upload the sheet for the current period.');
         }
 
-        if (($preview['changes'] ?? []) === [] && ($preview['leaves'] ?? []) === [] && empty($preview['settle']['days'])) {
+        if (($preview['changes'] ?? []) === [] && ($preview['leaves'] ?? []) === [] && empty($preview['settle']['days']) && empty($preview['withdraw'])) {
             return Reply::error('That sheet changes nothing.');
         }
 
@@ -191,7 +195,8 @@ class AttendanceImportController extends AccountBaseController
             }
         }
 
-        $result = $import->apply($preview, $periods[$preview['period']], (int) user()->id, $preview['file'] ?? null);
+        $cycle = $periods[$preview['period']];
+        $result = $import->apply($preview, $cycle, (int) user()->id, $preview['file'] ?? null);
         \App\Services\Imports\UploadedSheets::attach('attendance_imports', $result['import_id'] ?? null, $preview['stored_file'] ?? null);
         Session::forget(self::SESSION);
 
@@ -199,6 +204,28 @@ class AttendanceImportController extends AccountBaseController
 
         if (!empty($result['leaves'])) {
             $message .= sprintf(' %d leave day(s) added to Leave Requests as approved.', $result['leaves']);
+        }
+
+        if (!empty($result['withdrawn'])) {
+            $message .= sprintf(' %d leave day(s) deleted: the sheet marks those days otherwise.', $result['withdrawn']);
+        }
+
+        // The upload overrides: the draft payslips of the people it changed are made again with the new count
+        $people = array_merge(array_column($preview['changes'] ?? [], 'user_id'), array_column($preview['leaves'] ?? [], 'user_id'),
+            array_column($preview['withdraw'] ?? [], 'user_id'), array_column(array_values($preview['settle']['days'] ?? []), 'user_id'));
+
+        if ($people && \App\Services\Attendance\ImportOverride::drafts($people, $cycle)->isNotEmpty()) {
+            if (\App\Services\Access\PayrollAccess::can('revoke')) {
+                @set_time_limit(600);
+                $drafts = \App\Services\Attendance\ImportOverride::remakeDrafts($people, $cycle, (int) user()->id);
+                $message .= sprintf(' %d draft payslip(s) made again with the new attendance.', $drafts['remade']);
+
+                if ($drafts['failed']) {
+                    $message .= ' Not made again (still the old figures): ' . implode('; ', array_slice($drafts['failed'], 0, 3)) . (count($drafts['failed']) > 3 ? '; ...' : '') . '.';
+                }
+            } else {
+                $message .= ' Their draft payslips still have the old figures: someone allowed to revoke payslips has to make them again on Payroll Run.';
+            }
         }
 
         if ($result['skipped']) {
