@@ -633,15 +633,17 @@ class AttendanceRegisterImport extends AttendanceImport
                 }
 
                 if ((float) $type->monthly_limit > 0) {
-                    $monthKey = $key . '|' . substr($date, 0, 7);
+                    // the month is the salary period (21st to 20th), not the calendar month
+                    $salaryPeriod = PayPeriod::containing(Carbon::parse($date));
+                    $monthKey = $key . '|' . $salaryPeriod->start->toDateString();
                     $month[$monthKey] ??= (float) DB::table('leaves')->where('user_id', $userId)->where('leave_type_id', $type->id)
                         ->whereIn('status', ['approved', 'pending'])->where('id', '!=', $pending ?? 0)->whereNotIn('id', $gone ?: [0])
-                        ->whereBetween('leave_date', [Carbon::parse($date)->startOfMonth()->toDateString(), Carbon::parse($date)->endOfMonth()->toDateString()])
+                        ->whereBetween('leave_date', [$salaryPeriod->start->toDateString() . ' 00:00:00', $salaryPeriod->end->toDateString() . ' 23:59:59'])
                         ->selectRaw("coalesce(sum(case when duration = 'half day' then 0.5 else 1 end), 0) as n")->value('n');
 
                     if ($month[$monthKey] + 1 > (float) $type->monthly_limit) {
                         $refuse('only ' . (float) $type->monthly_limit . ' day(s) of ' . $type->type_name . ' leave a month, already used in '
-                            . Carbon::parse($date)->format('M Y') . ' by ' . $employee->name);
+                            . $salaryPeriod->describe() . ' by ' . $employee->name);
                         continue;
                     }
 
