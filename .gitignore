@@ -70,5 +70,5 @@ development_resourses/*
 # Local-only files (never commit)
 /config/database.php
 /*.sql
-# Server upload package kept in git (everything else in development_resourses stays ignored)
-!development_resourses/arowanaone-upload-2026-12-23-v13.zip
+# Only the latest server upload package is kept in git (everything else in development_resourses stays ignored)
+!development_resourses/arowanaone-upload-2026-12-23-v14.zip

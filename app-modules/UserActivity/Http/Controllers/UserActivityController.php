@@ -81,6 +81,7 @@ class UserActivityController extends ShiftsBaseController
         $module = in_array($request->module, $this->modules, true) ? $request->module : null;
         $this->module = $module;
 
+        $this->metrics = $this->metrics($person, $tz);
         $base = $this->filtered($request, $from, $to, $tz);
 
         if ($module) {
@@ -197,6 +198,68 @@ class UserActivityController extends ShiftsBaseController
                 $ids = DB::table('user_activity_texts')->where('text', 'like', '%' . $search . '%')->limit(5000)->pluck('id')->all() ?: [0];
                 $q->where(fn ($w) => $w->whereIn('l.page_id', $ids)->orWhereIn('l.detail_id', $ids));
             });
+    }
+
+    /**
+     * The tiles above the table: time in the portal today and this month (everyone, or the person picked),
+     * people on, average a day, the busiest person today. Same active-time rule as the table.
+     */
+    private function metrics(?int $person, string $tz): array
+    {
+        $now = Carbon::now($tz);
+        $key = 'ua_metrics_' . company()->id . '_' . ($person ?: 'all') . '_' . $now->format('YmdHi');
+
+        return cache()->remember($key, 60, function () use ($person, $tz, $now) {
+            $rows = $this->activeTime($now->copy()->startOfMonth(), $now->copy()->endOfDay(), $person, $tz);
+            $today = $now->toDateString();
+            $todayRows = $rows->where('day', $today);
+            $top = $todayRows->sortByDesc('seconds')->first();
+            $min = fn ($s) => (int) round($s / 60);
+            $personDays = $rows->where('seconds', '>', 0)->count();
+
+            return [
+                'today' => $min($todayRows->sum('seconds')),
+                'month' => $min($rows->sum('seconds')),
+                'people_today' => $todayRows->pluck('user_id')->unique()->count(),
+                'people_month' => $rows->pluck('user_id')->unique()->count(),
+                'days_month' => $rows->pluck('day')->unique()->count(),
+                'average' => $personDays ? $min($rows->sum('seconds') / $personDays) : 0,
+                'top' => $top ? ['name' => DB::table('users')->where('id', $top->user_id)->value('name'), 'minutes' => $min($top->seconds)] : null,
+                'month_label' => $now->translatedFormat('F Y'),
+            ];
+        });
+    }
+
+    /** Active seconds per person and day between two moments, worked out in the database (one row per person-day). */
+    private function activeTime(Carbon $start, Carbon $end, ?int $person, string $tz)
+    {
+        $offset = $start->format('P');
+        $idle = self::IDLE_MINUTES * 60;
+        $where = 'company_id = ? and user_id is not null and at >= ? and at <= ?' . ($person ? ' and user_id = ?' : '');
+        $bind = array_merge([company()->id, $start->copy()->utc()->toDateTimeString(), $end->copy()->utc()->toDateTimeString()], $person ? [$person] : []);
+
+        try {
+            return collect(DB::select("select user_id, day, sum(case when gap <= $idle then gap else 0 end) as seconds from (
+                    select user_id, date(convert_tz(at, '+00:00', '$offset')) as day,
+                        timestampdiff(second, lag(at) over (partition by user_id, date(convert_tz(at, '+00:00', '$offset')) order by at, id), at) as gap
+                    from user_activity_logs where $where) t group by user_id, day",
+                $bind));
+        } catch (\Throwable $e) {
+            // a database without window functions: walk the rows one by one (memory stays flat)
+            $out = [];
+            $prev = [];
+
+            foreach (DB::table('user_activity_logs')->whereRaw($where, $bind)->orderBy('user_id')->orderBy('at')->select('user_id', 'at')->cursor() as $r) {
+                $at = Carbon::parse($r->at, 'UTC')->timezone($tz);
+                $k = $r->user_id . '|' . $at->toDateString();
+                $out[$k] ??= (object) ['user_id' => $r->user_id, 'day' => $at->toDateString(), 'seconds' => 0];
+                $gap = isset($prev[$k]) ? $at->timestamp - $prev[$k] : null;
+                $out[$k]->seconds += $gap !== null && $gap <= $idle ? $gap : 0;
+                $prev = [$k => $at->timestamp];
+            }
+
+            return collect(array_values($out));
+        }
     }
 
     /** One line per person and day: first and last action, active time, counts, devices. */

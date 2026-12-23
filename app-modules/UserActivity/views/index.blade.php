@@ -28,6 +28,11 @@
     .ua-day dd { margin: 0; color: #101828; }
     .ua-num { font-variant-numeric: tabular-nums; }
     .ua-detail { max-width: 420px; word-break: break-word; }
+    .ua-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0; }
+    .ua-metric { background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ua-metric span { font-size: 12.5px; color: #667085; font-weight: 500; }
+    .ua-metric b { font-size: 22px; font-weight: 700; color: #101828; line-height: 1.3; }
+    .ua-metric small { font-size: 12px; color: #667085; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 <div class="content-wrapper" data-swap-links>
     <form method="GET" action="{{ route('user-activity.index') }}" id="user-activity-filter" class="bg-white rounded b-shadow-4 p-3 mb-3">
@@ -50,6 +55,23 @@
     </form>
 
     <a href="{{ route('user-activity.settings') }}" class="btn btn-secondary rounded f-14 openRightModal"><i class="fa fa-cog mr-1"></i>{{ __('Settings') }}</a>
+
+    {{-- simple metrics: time in the portal today and this month (everyone, or the person picked) --}}
+    <div class="ua-metrics">
+        <div class="ua-metric"><span>{{ __('Time today') }}</span><b class="ua-num">{{ $hm($metrics['today']) }}</b>
+            <small>{{ $person ? __('In the portal today') : __('People on today: :v1', ['v1' => $metrics['people_today']]) }}</small></div>
+        <div class="ua-metric"><span>{{ __('Time this month') }}</span><b class="ua-num">{{ $hm($metrics['month']) }}</b>
+            <small>{{ $metrics['month_label'] }}</small></div>
+        @if ($person)
+            <div class="ua-metric"><span>{{ __('Days active this month') }}</span><b class="ua-num">{{ $metrics['days_month'] }}</b>
+                <small>{{ __('Days with any activity') }}</small></div>
+        @else
+            <div class="ua-metric"><span>{{ __('People on this month') }}</span><b class="ua-num">{{ $metrics['people_month'] }}</b>
+                <small>{{ __('Signed in at least once') }}</small></div>
+        @endif
+        <div class="ua-metric"><span>{{ __('Average a day') }}</span><b class="ua-num">{{ $hm($metrics['average']) }}</b>
+            <small>{{ $person ? __('On days active this month') : ($metrics['top'] ? __('Most today: :v1 (:v2)', ['v1' => $metrics['top']['name'], 'v2' => $hm($metrics['top']['minutes'])]) : __('Per person, on days active')) }}</small></div>
+    </div>
 
     <div class="crm-chips">
         <a href="{{ $to_([]) }}" class="crm-chip {{ $show ? '' : 'is-active' }}">{{ __('All') }} <b>{{ number_format($total) }}</b></a>

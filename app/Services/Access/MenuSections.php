@@ -42,7 +42,7 @@ class MenuSections
         'finance' => 'finance',
         'tickets-index' => 'workspace', 'events-index' => 'workspace', 'messages-index' => 'workspace', 'notices-index' => 'workspace',
         'client-notes-index' => 'workspace', 'knowledgebase-index' => 'workspace',
-        'reports' => 'admin', 'settings' => 'admin',
+        'reports' => 'admin', 'user-activity' => 'admin', 'settings' => 'admin',
     ];
 
     private const FALLBACK = 'workspace';
