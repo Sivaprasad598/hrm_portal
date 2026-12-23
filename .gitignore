@@ -66,3 +66,7 @@ development_resourses/
 
 # session change log: local only (change-log/README.md)
 /change-log/
+
+# Local-only files (never commit)
+/config/database.php
+/*.sql
