@@ -105,7 +105,32 @@ plus the `PageSwap.open / reload / submit` helpers), `sections/page-swap.blade.p
 7. **Phone width**: the filter fields wrap below 992 px; tables sit in `.table-responsive`;
    boards scroll inside their own area; nothing scrolls the whole page sideways.
 
-## 6. Before a page is done
+## 6. User activity (standard for every new page, action and filter)
+
+Everything a signed-in person does is recorded for HR -> User Activity (`app-modules/UserActivity`):
+sign-in / sign-out / failed sign-in, every page opened or reloaded, every button / link / tab / menu
+clicked, list filters and searches, side panels, saves, deletes, downloads and exports, and the
+mobile app's calls - with the time, module, page, device and IP. It is automatic (a middleware on the
+`web` and `api` groups plus a click tracker added to full pages), so a new page gets it by following
+these rules:
+
+1. **Routes** sit in the `web` group (pages) or the mobile `api/mobile/v1` group, and **have a name**
+   (`thing.index`, `thing.store` ...). The name is what the log shows as the page.
+2. **A new page has a `sidebar_menus` entry** (or is reached from one, `thing.show` next to
+   `thing.index`), so the log knows its module. A **new app-module** also gets a line in
+   `UserActivityController::MODULES` (`'NewModule' => 'Module name'`).
+3. **Saves are POST / PUT / PATCH, deletes are DELETE** (or a POST route named `...destroy` /
+   `...delete`), never a GET - a GET is logged as looking at a page.
+4. **Downloads and exports** answer with a file (`Content-Disposition: attachment`), so the log
+   keeps the file name.
+5. **Filters are GET parameters** (section 2.6), so the address in the log shows what was filtered.
+6. **Buttons and links have visible text, or a `title` / `aria-label`** (icon-only buttons too), so a
+   click is logged as "Button: Approve", not "Button: --". Never put data people type into a button's text.
+7. Nothing else to add: no logging calls in controllers or page scripts.
+
+Only Super Admin and Admin open User Activity.
+
+## 7. Before a page is done
 
 - [ ] Open it from the sidebar, then click its in-page links and filters: the sidebar
       does not flicker and the browser console shows no errors.
@@ -113,3 +138,5 @@ plus the `PageSwap.open / reload / submit` helpers), `sections/page-swap.blade.p
 - [ ] Save something in its side panel: the page updates in place.
 - [ ] Back / Forward and a refresh (F5) still land on the right page.
 - [ ] At phone width the page is usable with no sideways scroll.
+- [ ] HR -> User Activity (pick yourself, today) shows the page opened, its clicks, filters, saves,
+      deletes and downloads, under the right module, with no "Button: --" lines.
