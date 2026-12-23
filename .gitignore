@@ -56,7 +56,7 @@ BIOMETRIC_DB_CHANGES.md
 hrm_portal.sql
 
 # Database / upload backups hold personal data
-development_resourses/
+development_resourses/*
 
 # Epic HR template package (licensed source, used only to copy styles from)
 /theme-src/
@@ -70,3 +70,5 @@ development_resourses/
 # Local-only files (never commit)
 /config/database.php
 /*.sql
+# Server upload package kept in git (everything else in development_resourses stays ignored)
+!development_resourses/arowanaone-upload-2026-12-23-v13.zip
