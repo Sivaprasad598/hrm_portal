@@ -52,6 +52,11 @@ class SmtpSettingController extends AccountBaseController
             $data['mail_encryption'] = null;
         }
 
+        // The saved client secret is never shown: an empty box keeps it
+        if (!$request->filled('ms_client_secret')) {
+            unset($data['ms_client_secret']);
+        }
+
         $smtp->update($data);
         $response = $smtp->verifySmtp();
         session(['smtp_setting' => $smtp]);

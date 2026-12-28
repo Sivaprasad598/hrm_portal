@@ -74,7 +74,12 @@ class CustomConfigProvider extends ServiceProvider
             $driver = ($setting->mail_driver != 'mail') ? $setting->mail_driver : 'sendmail';
 
             // Decrypt the password to be used
-            $password = Crypt::decryptString($setting->mail_password);
+            $password = $setting->mail_password ? Crypt::decryptString($setting->mail_password) : null;
+
+            // Microsoft 365 with OAuth 2.0 (no password): its details come from the same row
+            if ($driver === \App\Services\Mail\Microsoft365Mail::DRIVER) {
+                \App\Services\Mail\Microsoft365Mail::configure($setting);
+            }
 
             Config::set('mail.default', $driver);
             Config::set('mail.mailers.smtp.host', $setting->mail_host);

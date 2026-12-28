@@ -50,11 +50,22 @@ class SmtpSetting extends BaseModel
     protected $appends = ['set_smtp_message'];
 
     protected $casts = [
-        'mail_password' => 'encrypted'
+        'mail_password' => 'encrypted',
+        'ms_client_secret' => 'encrypted',
     ];
+
+    protected $hidden = ['ms_client_secret'];
 
     public function verifySmtp()
     {
+        // Microsoft 365 with OAuth 2.0: sign in and open the connection, nothing is sent
+        if ($this->mail_driver === \App\Services\Mail\Microsoft365Mail::DRIVER) {
+            $response = \App\Services\Mail\Microsoft365Mail::verify($this);
+            $this->verified = $response['success'] ? 1 : 0;
+            $this->save();
+
+            return $response;
+        }
 
         if ($this->mail_driver !== 'smtp') {
             return [

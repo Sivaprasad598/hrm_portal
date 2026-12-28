@@ -31,6 +31,11 @@
                 @endif
 
             @endif
+            @if ($smtpSetting->mail_driver == 'microsoft')
+                <x-alert :type="$smtpSetting->verified ? 'success' : 'danger'" icon="info-circle">
+                    {{ $smtpSetting->verified ? __('messages.smtpSuccess') : __('messages.smtpError') }}
+                </x-alert>
+            @endif
         </div>
     </div>
 
@@ -71,6 +76,9 @@
                 </x-forms.radio>
                 <x-forms.radio fieldId="mail_driver-smtp" fieldLabel="SMTP" fieldValue="smtp" fieldName="mail_driver"
                                :checked="($smtpSetting->mail_driver == 'smtp') ? 'checked' : ''">
+                </x-forms.radio>
+                <x-forms.radio fieldId="mail_driver-microsoft" :fieldLabel="__('Microsoft 365 (OAuth 2.0)')" fieldValue="microsoft" fieldName="mail_driver"
+                               :checked="($smtpSetting->mail_driver == 'microsoft') ? 'checked' : ''">
                 </x-forms.radio>
             </div>
 
@@ -115,7 +123,7 @@
                           fieldId="mail_username" :fieldValue="$smtpSetting->mail_username"/>
         </div>
 
-        <div class="col-lg-6 col-md-6 smtp_div">
+        <div class="col-lg-6 col-md-6 smtp_div password_div">
             <x-forms.label class="mt-3" fieldId="mail_password"
                            :fieldLabel="__('modules.emailSettings.mailPassword')"/>
             <x-forms.input-group>
@@ -129,6 +137,34 @@
                             class="fa fa-eye"></i></button>
                 </x-slot>
             </x-forms.input-group>
+        </div>
+
+        {{-- Microsoft 365 with OAuth 2.0 (client credentials): no password, the app registered in Microsoft Entra signs in --}}
+        <div class="col-lg-12 ms_div">
+            <x-alert type="info" icon="info-circle">
+                {{ __('Microsoft 365 signs in with the app your admin registered in Microsoft Entra (tenant ID, client ID, client secret). No mailbox password is needed. Username is the mailbox the emails go from.') }}
+            </x-alert>
+        </div>
+        <div class="col-lg-6 col-md-6 ms_div">
+            <x-forms.text class="mr-0 mr-lg-2 mr-md-2 field" :fieldLabel="__('Tenant ID')" fieldRequired="true"
+                          fieldPlaceholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" fieldName="ms_tenant_id" fieldId="ms_tenant_id"
+                          :fieldValue="$smtpSetting->ms_tenant_id"/>
+        </div>
+        <div class="col-lg-6 col-md-6 ms_div">
+            <x-forms.text class="mr-0 mr-lg-2 mr-md-2 field" :fieldLabel="__('Client ID')" fieldRequired="true"
+                          fieldPlaceholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" fieldName="ms_client_id" fieldId="ms_client_id"
+                          :fieldValue="$smtpSetting->ms_client_id"/>
+        </div>
+        <div class="col-lg-6 col-md-6 ms_div">
+            <x-forms.label class="mt-3" fieldId="ms_client_secret" :fieldLabel="__('Client secret')" fieldRequired="true"/>
+            <input type="password" name="ms_client_secret" id="ms_client_secret" value="" autocomplete="new-password"
+                   placeholder="{{ $smtpSetting->ms_client_secret ? __('Saved. Leave empty to keep it.') : __('Client secret') }}"
+                   class="form-control height-35 f-14 field"/>
+        </div>
+        <div class="col-lg-6 col-md-6 ms_div">
+            <x-forms.text class="mr-0 mr-lg-2 mr-md-2 field" :fieldLabel="__('OAuth scope')" fieldRequired="true"
+                          fieldPlaceholder="https://outlook.office365.com/.default" fieldName="mail_oauth_scope" fieldId="mail_oauth_scope"
+                          :fieldValue="$smtpSetting->mail_oauth_scope"/>
         </div>
         @if (isArowanaSaas())
             <div class="col-lg-6 col-md-6 smtp_div">
@@ -192,11 +228,13 @@
     $('body').on('click', 'input[name=mail_driver]', function () {
         const driver = $(this).val();
         if (driver === 'mail') {
-            $('.smtp_div,#alert').hide();
+            $('.smtp_div,#alert,.ms_div').hide();
             $('.mail_div').show();
         } else {
             $('.smtp_div,#alert').show();
             $('.mail_div').hide();
+            $('.ms_div').toggle(driver === 'microsoft');
+            $('.password_div').toggle(driver !== 'microsoft');
         }
     });
 
@@ -270,5 +308,10 @@
     $('.smtp_div').hide();
     @else
     $('.mail_div').hide();
+    @endif
+    @if ($smtpSetting->mail_driver == 'microsoft')
+    $('.password_div').hide();
+    @else
+    $('.ms_div').hide();
     @endif
 </script>

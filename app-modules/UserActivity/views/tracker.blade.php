@@ -35,6 +35,8 @@
             text = lab ? words(lab.innerText).slice(0, 80) : '';
             text = (el.checked ? '\u2611 ' : '\u2610 ') + (text || el.name || '');
         }
+        // a bare close (x) of a side panel or pop-up has no words: call it Close
+        if (!text && (el.matches('[data-dismiss],.close,.close-task-detail,.btn-close') || /close/i.test(el.id || ''))) { text = 'Close'; }
         if (!text) { var i = el.querySelector('i[class*="fa-"]'); text = i ? '(' + (i.className.match(/fa-[a-z0-9-]+/g) || []).filter(function (c) { return c !== 'fa-fw'; }).pop() + ')' : (el.id || el.name || ''); }
         var type = el.matches('[role=tab],.nav-link') ? 'Tab' : el.matches('.dropdown-item') ? 'Menu' : el.matches('a') ? 'Link'
             : el.matches('input[type=checkbox],input[type=radio]') ? 'Tick' : 'Button';
