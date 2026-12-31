@@ -111,14 +111,21 @@ if (!function_exists('words_three')) {
 if (!function_exists('amount_in_words')) {
     function amount_in_words($amount)
     {
-        $n = (int) round((float) $amount);
-    
-        if ($n === 0) {
+        // Rupees and paise in full (asked 2026-12-30: amounts are not rounded)
+        $paiseTotal = (int) round(abs((float) $amount) * 100);
+        $n = intdiv($paiseTotal, 100);
+        $paise = $paiseTotal % 100;
+        $paiseText = $paise ? ' and ' . words_two($paise) . ' Paise' : '';
+
+        if ($n === 0 && $paise === 0) {
             return 'Zero Rupees only';
         }
-    
-        $prefix = $n < 0 ? 'Minus ' : '';
-        $n      = abs($n);
+
+        if ($n === 0) {
+            return ((float) $amount < 0 ? 'Minus ' : '') . words_two($paise) . ' Paise only';
+        }
+
+        $prefix = (float) $amount < 0 ? 'Minus ' : '';
         $parts  = [];
     
         $crore = intdiv($n, 10000000);
@@ -141,6 +148,6 @@ if (!function_exists('amount_in_words')) {
             $parts[] = words_three($n);
         }
     
-        return $prefix . implode(' ', $parts) . ' Rupees only';
+        return $prefix . implode(' ', $parts) . ' Rupees' . $paiseText . ' only';
     }
 }

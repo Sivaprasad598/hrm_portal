@@ -28,8 +28,20 @@ class TenderMobileController extends MobileController
             'portal_url' => $t->portal_url, 'next_action' => $t->next_action, 'next_action_date' => $t->next_action_date];
     }
 
+    /** Sales marked Coming soon: the tender endpoints answer 403 like the web pages. */
+    protected function soon(): ?\Illuminate\Http\JsonResponse
+    {
+        $module = \App\Services\Access\ComingSoon::blocks('crm.tenders.index');
+
+        return $module ? $this->fail($module . ' is coming soon.', 403) : null;
+    }
+
     public function index()
     {
+        if ($fail = $this->soon()) {
+            return $fail;
+        }
+
         if (!TenderAccess::canSee()) {
             return $this->fail('Tenders are not switched on for you.', 403);
         }
@@ -43,6 +55,10 @@ class TenderMobileController extends MobileController
 
     public function approvals()
     {
+        if ($fail = $this->soon()) {
+            return $fail;
+        }
+
         $rows = Approvals::waitingFor($this->me())->where('kind', 'tender_go');
         $items = [];
 
@@ -59,6 +75,12 @@ class TenderMobileController extends MobileController
 
     public function decide(Request $request, int $tender)
     {
+        if ($fail = $this->soon()) {
+            return $fail;
+        }
+
+        $request->validate(['decision' => 'required|in:approve,reject', 'comment' => 'nullable|string|max:2000']);
+
         $t = Tenders::find($tender);
         $row = $t ? Approvals::latest('tender_go', 'tender', $tender)->first(fn ($r) => Approvals::canDecide($r)) : null;
 

@@ -122,16 +122,32 @@
             year.value = date ? date.getFullYear() : '';
             if (!date) { shown.value = ''; }
             clear.classList.toggle('d-none', !date);
+            // a date is in now: the "pick the date" message from an earlier Save goes
+            if (date) {
+                shown.classList.remove('is-invalid');
+                shown.closest('.input-group').classList.remove('is-invalid');
+                var err = document.getElementById('reported_duty_date-error');
+                if (err) { err.remove(); }
+            }
             $(day).trigger('change');
         }
 
+        // Any day can be picked, past ones included (people often join before HR keys them in).
+        // On a full page load this script runs before main.js brings the calendar in, so the
+        // calendar is made once the page has loaded; opened inside the portal it is there already.
         var saved = day.value && month.value && year.value ? new Date(+year.value, MONTHS.indexOf(month.value), +day.value) : null;
-        var picker = (typeof datepicker === 'function') ? datepicker('#reported_duty_date', {
-            position: 'bl',
-            ...datepickerConfig,
-            dateSelected: saved || undefined,
-            onSelect: function (instance, date) { setDate(date || null); }
-        }) : null;
+        var picker = null;
+        function makePicker() {
+            if (picker || typeof datepicker !== 'function' || !document.body.contains(shown)) { return; }
+            picker = datepicker('#reported_duty_date', {
+                position: 'bl',
+                ...datepickerConfig,
+                dateSelected: saved || undefined,
+                onSelect: function (instance, date) { setDate(date || null); }
+            });
+        }
+        makePicker();
+        if (!picker) { document.addEventListener('DOMContentLoaded', makePicker); }
 
         // the joining date from step 1, in the company's date format
         document.getElementById('fd-same-as-joining').addEventListener('click', function () {

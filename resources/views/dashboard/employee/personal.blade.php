@@ -73,7 +73,18 @@
         <a href="{{ $d['payslip'] ? route('my-payslips.show', $d['payslip']['id']) : route('my-payslips.index') }}" class="pd-card">
             <div class="pd-label">{{ __('Last payslip') }} <i class="bi bi-receipt"></i></div>
             @if ($d['payslip'])
-                <div class="pd-big">{{ $money($d['payslip']['net']) }}</div>
+                {{-- Hidden until the eye is pressed, so the amount is not on show to people nearby --}}
+                <div class="pd-big d-flex align-items-center">
+                    <span class="pd-pay-mask">{{ company()->currency->currency_symbol }} ••••••</span>
+                    <span class="pd-pay-amount d-none">{{ $money($d['payslip']['net']) }}</span>
+                    <button type="button" class="pd-pay-eye btn btn-link p-0 ml-2 text-dark-grey f-16" title="{{ __('Show amount') }}"
+                            data-show="{{ __('Show amount') }}" data-hide="{{ __('Hide amount') }}"
+                            onclick="event.preventDefault(); event.stopPropagation();
+                                var c = this.closest('.pd-card'), shown = c.querySelector('.pd-pay-mask').classList.toggle('d-none');
+                                c.querySelector('.pd-pay-amount').classList.toggle('d-none', !shown);
+                                this.querySelector('i').className = shown ? 'bi bi-eye-slash' : 'bi bi-eye';
+                                this.title = shown ? this.dataset.hide : this.dataset.show;"><i class="bi bi-eye"></i></button>
+                </div>
                 <div class="pd-sub">{{ __(':v1 · net pay', ['v1' => $d['payslip']['month']]) }}</div>
             @else
                 <div class="pd-muted">{{ __('No payslip issued yet') }}</div>

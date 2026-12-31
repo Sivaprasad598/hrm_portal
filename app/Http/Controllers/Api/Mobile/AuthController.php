@@ -70,12 +70,15 @@ class AuthController extends MobileController
 
         RateLimiter::clear($key);
 
-        $token = $user->createToken(trim((string) $request->device_name) ?: 'mobile-app')->plainTextToken;
+        $expires = now()->addHours(self::tokenHours());
+        $token = $user->createToken(trim((string) $request->device_name) ?: 'mobile-app', ['*'], $expires)->plainTextToken;
         auth()->setUser($user);
 
         return $this->ok([
             'token' => $token,
             'token_type' => 'Bearer',
+            'expires_at' => $expires->toIso8601String(),
+            'expires_in' => self::tokenHours() * 3600,
             'employee' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -84,6 +87,37 @@ class AuthController extends MobileController
                 'photo_url' => $user->image_url,
             ],
         ], 'Logged in.');
+    }
+
+    /** Hours an app login lasts (config/mobile.php, MOBILE_TOKEN_HOURS; at least 1). */
+    public static function tokenHours(): int
+    {
+        return max(1, (int) config('mobile.token_hours', 24));
+    }
+
+    /**
+     * A new token for one that still works (2026-12-31): the old one stops at once, the new one
+     * lasts token_hours from now. An expired token gets 401 before this runs - log in again.
+     */
+    public function refresh(Request $request)
+    {
+        $user = $request->user();
+        $old = $user->currentAccessToken();
+        $expires = now()->addHours(self::tokenHours());
+        $token = $user->createToken($old?->name ?: 'mobile-app', ['*'], $expires)->plainTextToken;
+
+        if ($old instanceof \Laravel\Sanctum\PersonalAccessToken) {
+            \Illuminate\Support\Facades\DB::table('mobile_device_tokens')->where('personal_access_token_id', $old->id)
+                ->update(['personal_access_token_id' => (int) strtok($token, '|')]);
+            $old->delete();
+        }
+
+        return $this->ok([
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'expires_at' => $expires->toIso8601String(),
+            'expires_in' => self::tokenHours() * 3600,
+        ], 'Token refreshed.');
     }
 
     public function logout(Request $request)

@@ -133,6 +133,7 @@
                 <select name="action_type" class="form-control select-picker" id="quick-action-type" disabled>
                     <option value="">@lang('app.selectAction')</option>
                     <option value="change-status">@lang('modules.tasks.changeStatus')</option>
+                    @if (\AppModules\EmailLog\Http\Controllers\EmailLogController::allowed(user()->id))<option value="send-email">{{ __('Send email / alert') }}</option>@endif
                     <option value="delete">@lang('app.delete')</option>
                 </select>
             </div>
@@ -379,4 +380,7 @@
             })
         };
     </script>
+    @if (\AppModules\EmailLog\Http\Controllers\EmailLogController::allowed(user()->id))
+        @include('emaillog::partials.bulk-send', ['table' => '#clients-table', 'param' => 'clients'])
+    @endif
 @endpush

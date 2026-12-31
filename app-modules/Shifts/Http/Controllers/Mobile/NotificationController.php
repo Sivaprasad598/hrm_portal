@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Mobile\MobileController;
 use App\Notifications\LeaveFromSheetNotice;
 use AppModules\Shifts\Notifications\ShiftNotice;
 use AppModules\TimePermissions\Notifications\PermissionNotice;
+use AppModules\EmailLog\Notifications\PortalAlert;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 class NotificationController extends MobileController
 {
-    private const TYPES = [ShiftNotice::class, LeaveFromSheetNotice::class, PermissionNotice::class];
+    private const TYPES = [ShiftNotice::class, LeaveFromSheetNotice::class, PermissionNotice::class, PortalAlert::class];
 
     public function index(Request $request)
     {
@@ -59,6 +60,13 @@ class NotificationController extends MobileController
     {
         $data = (array) $n->data;
 
+        // an alert written by HR / admin (Email Log): its own words, not translated
+        if ($n->type === PortalAlert::class) {
+            return ['id' => $n->id, 'type' => 'alert', 'title' => (string) ($data['title'] ?? 'Alert'),
+                'text' => (string) ($data['text'] ?? '') . (!empty($data['by_name']) ? "\n— " . $data['by_name'] : ''),
+                'shift_request_id' => null, 'permission_id' => null, 'read' => $n->read_at !== null, 'created_at' => $this->time($n->created_at)];
+        }
+
         if ($n->type === LeaveFromSheetNotice::class) {
             [$type, $title, $text, $params] = ['leave_added', 'Leave added and approved: :v1', 'Created by the system from the attendance Excel upload', ['v1' => $data['days'] ?? '']];
         } elseif ($n->type === PermissionNotice::class) {
@@ -71,7 +79,7 @@ class NotificationController extends MobileController
 
         return [
             'id' => $n->id,
-            'type' => $type,                                                 // shift_request | shift_alert | leave_added | permission
+            'type' => $type,                                                 // shift_request | shift_alert | leave_added | permission | alert
             'title' => __($title, $params),
             'text' => __($text, $params),
             'shift_request_id' => $type === 'shift_request' && !empty($params['request_id']) ? (int) $params['request_id'] : null,

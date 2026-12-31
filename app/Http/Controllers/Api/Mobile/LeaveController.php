@@ -82,7 +82,7 @@ class LeaveController extends MobileController
     public function index(Request $request)
     {
         $request->validate([
-            'status' => 'nullable|in:pending,approved,rejected',
+            'status' => 'nullable|in:pending,approved,rejected,withdrawn',
             'year' => 'nullable|integer|min:2000|max:2100',
             'page' => 'nullable|integer|min:1',
             'per_page' => 'nullable|integer|min:1|max:100',
@@ -108,6 +108,7 @@ class LeaveController extends MobileController
                 'pending' => $applications->where('status', 'pending')->count(),
                 'approved' => $applications->where('status', 'approved')->count(),
                 'rejected' => $applications->where('status', 'rejected')->count(),
+                'withdrawn' => $applications->where('status', 'withdrawn')->count(),
             ],
             'page' => $page,
             'per_page' => $perPage,
@@ -267,6 +268,25 @@ class LeaveController extends MobileController
 
     // ------------------------------------------------------------------ helpers
 
+    /** A team member's leave balance (My Team in the app, 2026-12-31): the same figures as GET /leaves/types. */
+    public function balanceFor(User $member): array
+    {
+        $user = User::withoutGlobalScope(ActiveScope::class)->with('roles', 'employeeDetail', 'employee')->findOrFail($member->id);
+        $quotas = $this->allowedQuotas($user);
+        LeaveHelper::enrichQuotasForDisplay($quotas, $user, company());
+
+        return $quotas->map(fn (EmployeeLeaveQuota $quota) => [
+            'id' => $quota->leaveType->id,
+            'name' => $quota->leaveType->type_name,
+            'code' => $quota->leaveType->code ?? null,
+            'color' => $quota->leaveType->color,
+            'unlimited' => $quota->leaveType->isUnlimited(),
+            'allowed' => (float) $quota->no_of_leaves,
+            'used' => (float) $quota->leaves_used,
+            'remaining' => $quota->leaveType->isUnlimited() ? null : (float) ($quota->quotaDisplay['breakdown']['total_remaining'] ?? $quota->leaves_remaining),
+        ])->values()->all();
+    }
+
     private function employee(): User
     {
         return User::withoutGlobalScope(ActiveScope::class)->with('roles', 'employeeDetail', 'employee')->findOrFail($this->me()->id);
@@ -336,6 +356,12 @@ class LeaveController extends MobileController
         $statuses = $group->pluck('status')->unique();
         // Days of one application move together; if HR decided them one by one, the open ones lead.
         $status = $statuses->count() === 1 ? $statuses->first() : ($statuses->contains('pending') ? 'pending' : ($statuses->contains('approved') ? 'approved' : 'rejected'));
+        $days = $this->days($group->whereIn('status', $status === 'rejected' ? ['rejected'] : ['pending', 'approved']));
+        // withdrawn by the employee (POST /leaves/{id}/withdraw): stored as rejected with this reason
+        if ($status === 'rejected' && str_starts_with((string) $group->firstWhere('status', 'rejected')?->reject_reason, LeaveWithdrawController::REASON)) {
+            $status = 'withdrawn';
+        }
+
         $waitingAt = $status === 'pending' && $first->approval_step && $first->approval_step !== LeaveApprovals::DONE ? $first->approval_step : null;
 
         $out = [
@@ -346,7 +372,7 @@ class LeaveController extends MobileController
             'half_day_type' => $first->half_day_type,        // first_half | second_half | null
             'from_date' => Carbon::parse($first->leave_date)->toDateString(),
             'to_date' => Carbon::parse($group->last()->leave_date)->toDateString(),
-            'days' => $this->days($group->whereIn('status', $status === 'rejected' ? ['rejected'] : ['pending', 'approved'])),
+            'days' => $days,
             'paid' => (bool) $first->paid,
             'reason' => $first->reason,
             'status' => $status,

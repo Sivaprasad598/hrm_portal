@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "HRM Employee Mobile API (v1)",
-    "description": "Employee mobile app API. Import the environment too, set email and password, then run \"Login\" first: it saves the token for every other request. Leave types saves leave_type_id; Payslips / Assets lists save payslip_id / asset_id; applying for leave saves leave_id; Shift types saves shift_id, asking for a shift saves shift_request_id; Requests waiting for me saves approval_id; asking for a permission saves permission_id. Full documentation: README.md in the same folder.",
+    "description": "Employee mobile app API. Import the environment too, set email and password, then run \"Login\" first: it saves the token for every other request. Leave types saves leave_type_id; Payslips / Assets lists save payslip_id / asset_id; applying for leave saves leave_id; Shift types saves shift_id, asking for a shift saves shift_request_id; Requests waiting for me saves approval_id; asking for a permission saves permission_id. Full documentation: README.md in the same folder. Phase 1 (2026-12-31): Ask for a correction saves correction_id; Team leave / Approvals waiting for me save team_leave_id; set lead_id and tender_id by hand for the Sales calls. Phase 2: My team saves member_id; Team attendance corrections saves team_correction_id. Phase 3: Save this device saves device_id; My interviews saves interview_id. Token (2026-12-31): a login lasts 24 hours; \"Refresh token\" swaps it for a new one. Resignation: \"Send my resignation\" saves resignation_id; for HR, \"Resignations\" saves hr_resignation_id and \"Notice periods\" notice_period_id.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -44,7 +44,7 @@
                 "login"
               ]
             },
-            "description": "Sign in with e-mail and password. Saves the token for every other request.\n\n401 wrong e-mail/password, 403 account cannot use the app (deactivated, login disabled, past last working day, not an employee), 429 after 5 wrong tries (1 minute).",
+            "description": "Sign in with e-mail and password. Saves the token for every other request. The token lasts 24 hours (expires_at, expires_in); refresh it before then with \"Refresh token\", or log in again after a 401.\n\n401 wrong e-mail/password, 403 account cannot use the app (deactivated, login disabled, past last working day, not an employee), 429 after 5 wrong tries (1 minute).",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -84,7 +84,7 @@
                 }
               ],
               "_postman_previewlanguage": "json",
-              "body": "{\n  \"success\": true,\n  \"message\": \"Logged in.\",\n  \"data\": {\n    \"token\": \"12|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n    \"token_type\": \"Bearer\",\n    \"employee\": {\n      \"id\": 4919,\n      \"name\": \"Test Employee (Payroll)\",\n      \"email\": \"employee@company.com\",\n      \"employee_id\": \"TEST001\",\n      \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Logged in.\",\n  \"data\": {\n    \"token\": \"12|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": \"2027-01-01T09:30:00+00:00\",\n    \"expires_in\": 86400,\n    \"employee\": {\n      \"id\": 4919,\n      \"name\": \"Test Employee (Payroll)\",\n      \"email\": \"employee@company.com\",\n      \"employee_id\": \"TEST001\",\n      \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n    }\n  }\n}"
             },
             {
               "name": "Wrong password",
@@ -468,6 +468,73 @@
                 "type": "text/javascript",
                 "exec": [
                   "if (pm.response.code === 200) { pm.environment.set('password', pm.environment.get('new_password')); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Swaps a token that still works for a new one lasting 24 hours from now; the old one stops at once. Saves the new token. An expired token answers 401: log in again."
+          },
+          "response": [
+            {
+              "name": "Refreshed",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Token refreshed.\",\n  \"data\": {\n    \"token\": \"13|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n    \"token_type\": \"Bearer\",\n    \"expires_at\": \"2027-01-01T02:55:29+00:00\",\n    \"expires_in\": 86400\n  }\n}"
+            },
+            {
+              "name": "Token expired",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Please log in again.\",\n  \"errors\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.success && r.data && r.data.token) {",
+                  "  pm.environment.set('token', r.data.token);",
+                  "  pm.collectionVariables.set('token', r.data.token);",
+                  "}",
+                  "pm.test('refreshed', () => pm.expect(r.success).to.be.true);"
                 ]
               }
             }
@@ -2125,6 +2192,58 @@
               "body": "{\n  \"success\": false,\n  \"message\": \"Not found.\",\n  \"errors\": {}\n}"
             }
           ]
+        },
+        {
+          "name": "Withdraw a pending leave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/leaves/{{leave_id}}/withdraw",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "leaves",
+                "{{leave_id}}",
+                "withdraw"
+              ]
+            },
+            "description": "Takes back an application while it is pending: its pending days become withdrawn and the approval steps stop. 409 when nothing is pending, 404 when not mine.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"note\": \"Plans changed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Withdraw a pending leave",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Leave withdrawn (1 day).\",\n    \"data\": {\n        \"id\": 1059,\n        \"withdrawn_days\": 1,\n        \"dates\": [\n            \"2027-01-20\"\n        ]\n    }\n}"
+            }
+          ]
         }
       ]
     },
@@ -3078,7 +3197,7 @@
                 }
               ]
             },
-            "description": "Shift request approved, moved on or rejected (shift_request), not logged in yet (shift_alert), leave added by HR from the attendance sheet (leave_added). title and text are ready to show. shift_request_id opens GET /shifts/requests/{id}. Poll it when the app opens, for the badge use unread_count."
+            "description": "Shift request approved, moved on or rejected (shift_request), not logged in yet (shift_alert), leave added by HR from the attendance sheet (leave_added), an alert sent by HR or an admin (alert). title and text are ready to show. shift_request_id opens GET /shifts/requests/{id}. Poll it when the app opens, for the badge use unread_count."
           },
           "response": [
             {
@@ -3595,6 +3714,2658 @@
               ],
               "_postman_previewlanguage": "json",
               "body": "{\n  \"success\": true,\n  \"message\": \"Request rejected.\",\n  \"data\": {\n    \"employee\": {\n      \"id\": 4728,\n      \"name\": \"Asha Rao\",\n      \"code\": \"EMP0012\"\n    },\n    \"id\": 103,\n    \"date\": \"2026-12-22\",\n    \"from_time\": \"09:30\",\n    \"to_time\": \"12:30\",\n    \"minutes\": 180,\n    \"time_text\": \"09:30 am – 12:30 pm (3h)\",\n    \"reason\": \"Bank\",\n    \"status\": \"rejected\",\n    \"status_label\": \"Rejected\",\n    \"decided_by\": \"HR Executive\",\n    \"decided_at\": \"2026-12-20T14:30:00+05:30\",\n    \"decision_note\": \"Client visit at that time\",\n    \"can_withdraw\": false,\n    \"requested_at\": \"2026-12-20T12:00:00+05:30\",\n    \"can_act\": false,\n    \"usage\": {\n      \"month\": \"2026-12\",\n      \"limit\": 3,\n      \"used\": 0,\n      \"left\": 3,\n      \"used_minutes\": 0,\n      \"left_minutes\": 180,\n      \"pending\": 0,\n      \"taken\": 0,\n      \"taken_minutes\": 0,\n      \"overall_taken\": 0,\n      \"overall_minutes\": 0\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "13. Home screen and approvals inbox",
+      "item": [
+        {
+          "name": "Home screen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            },
+            "description": "Everything the home screen shows: today, this month (to yesterday; today is not counted until it is over), leave balance and requests, last payslip, overtime balance, holidays, celebrations, assets, approvals waiting."
+          },
+          "response": [
+            {
+              "name": "Home screen",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"date\": \"2026-12-31\",\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\",\n            \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n        },\n        \"today\": {\n            \"shift\": {\n                \"name\": \"General Shift\",\n                \"type\": \"strict\",\n                \"start\": \"09:30\",\n                \"end\": \"18:30\",\n                \"working_day\": true\n            },\n            \"clocked_in\": false,\n            \"on_break\": false,\n            \"worked_minutes\": 0,\n            \"clock_status\": {\n                \"state\": \"not_clocked_in\",\n                \"message\": \"Not clocked in today\",\n                \"show_clock_in_button\": true,\n                \"show_clock_out_button\": false,\n                \"clock_in\": null,\n                \"clock_out\": null,\n                \"biometric_synced_at\": \"2026-12-31T12:42:31+05:30\"\n            },\n            \"requirements\": {\n                \"photo\": \"off\",\n                \"location\": \"mandatory\"\n            },\n            \"can_clock_in\": true\n        },\n        \"this_month\": {\n            \"counted_until\": \"2026-12-30\",\n            \"days_counted\": 10,\n            \"days_paid\": 9.5,\n            \"lop_days\": 0.5,\n            \"late_marks\": 1,\n            \"period_start\": \"2026-12-21\",\n            \"period_end\": \"2027-01-20\",\n            \"note\": \"Today is not counted until it is over.\"\n        },\n        \"leave_balance\": [\n            {\n                \"name\": \"Sick\",\n                \"code\": \"SL\",\n                \"remaining\": 8,\n                \"allowed\": 8,\n                \"color\": \"#DB1313\"\n            }\n        ],\n        \"leave_requests\": [\n            {\n                \"id\": 1059,\n                \"type\": \"Sick\",\n                \"date\": \"2027-01-20\",\n                \"half_day\": false,\n                \"status\": \"withdrawn\",\n                \"waiting_with\": null\n            },\n            {\n                \"id\": 1058,\n                \"type\": \"Sick\",\n                \"date\": \"2027-01-13\",\n                \"half_day\": false,\n                \"status\": \"pending\",\n                \"waiting_with\": \"Manager\"\n            },\n            {\n                \"id\": 1057,\n                \"type\": \"Sick\",\n                \"date\": \"2027-01-12\",\n                \"half_day\": false,\n                \"status\": \"pending\",\n                \"waiting_with\": \"Manager\"\n            }\n        ],\n        \"last_payslip\": null,\n        \"overtime_balance_hours\": 102.92,\n        \"upcoming_holidays\": [],\n        \"celebrations\": [\n            {\n                \"name\": \"Ravi Kumar\",\n                \"what\": \"Birthday\",\n                \"type\": \"birthday\",\n                \"date\": \"2027-01-01\",\n                \"in_days\": 1,\n                \"is_me\": false\n            },\n            {\n                \"name\": \"Latha P\",\n                \"what\": \"5 years at work\",\n                \"type\": \"work_anniversary\",\n                \"date\": \"2027-01-01\",\n                \"in_days\": 1,\n                \"is_me\": false\n            }\n        ],\n        \"assets_held\": 0,\n        \"approvals_waiting\": {\n            \"leaves\": 0,\n            \"attendance_corrections\": 0,\n            \"shift_requests\": 0,\n            \"permissions\": 0,\n            \"total\": 0\n        }\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Approvals waiting for me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/approvals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "approvals"
+              ]
+            },
+            "description": "Managers / HR: leave, attendance corrections, shift requests and (HR) permissions waiting for my decision, with counts. Each item has an \"open\" endpoint. Saves the first leave id as team_leave_id."
+          },
+          "response": [
+            {
+              "name": "Approvals waiting for me",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"counts\": {\n            \"leaves\": 1,\n            \"attendance_corrections\": 0,\n            \"shift_requests\": 0,\n            \"permissions\": 0,\n            \"total\": 1\n        },\n        \"items\": [\n            {\n                \"kind\": \"leave\",\n                \"id\": 1057,\n                \"employee\": {\n                    \"id\": 4919,\n                    \"name\": \"Test Employee\",\n                    \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n                },\n                \"title\": \"Sick · 2 days\",\n                \"date\": \"2027-01-12\",\n                \"to_date\": \"2027-01-13\",\n                \"step\": \"Manager\",\n                \"open\": \"GET /team/leaves/1057\"\n            }\n        ]\n    }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const l = (r.data && r.data.items || []).find(i => i.kind === 'leave');",
+                  "if (l) pm.environment.set('team_leave_id', l.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "14. Attendance corrections",
+      "item": [
+        {
+          "name": "Ask for a correction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/corrections",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "corrections"
+              ]
+            },
+            "description": "A forgotten or wrong punch: the right times for a day (today or up to 62 days back). clock_out earlier than clock_in = next day. Goes to the reporting manager, then HR. 409 if a pending one exists for the day. Saves correction_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"date\": \"2026-12-28\",\n    \"clock_in\": \"09:30\",\n    \"clock_out\": \"18:30\",\n    \"work_from_type\": \"office\",\n    \"other_location\": \"\",\n    \"reason\": \"Forgot to clock out\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Ask for a correction",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Correction request sent.\",\n    \"data\": {\n        \"id\": 12,\n        \"date\": \"2026-12-28\",\n        \"clock_in\": \"09:30\",\n        \"clock_out\": \"18:30\",\n        \"clock_out_next_day\": false,\n        \"work_from\": \"office\",\n        \"other_location\": null,\n        \"reason\": \"Forgot to clock out\",\n        \"status\": \"pending\",\n        \"status_label\": \"Pending with reporting manager\",\n        \"waiting_with\": \"Reporting manager\",\n        \"reject_reason\": null,\n        \"applied_at\": \"2026-12-31T05:11:57+05:30\",\n        \"history\": [\n            {\n                \"step\": \"Reporting manager\",\n                \"action\": \"submitted\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:11:57+05:30\"\n            }\n        ]\n    }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.data && r.data.id) pm.environment.set('correction_id', r.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My corrections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/corrections",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "corrections"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "description": "pending | approved | rejected | withdrawn",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "My requests, newest day first, with counts per status."
+          },
+          "response": [
+            {
+              "name": "My corrections",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"requests\": [\n            {\n                \"id\": 12,\n                \"date\": \"2026-12-28\",\n                \"clock_in\": \"09:30\",\n                \"clock_out\": \"18:30\",\n                \"clock_out_next_day\": false,\n                \"work_from\": \"office\",\n                \"other_location\": null,\n                \"reason\": \"Forgot to clock out\",\n                \"status\": \"pending\",\n                \"status_label\": \"Pending with reporting manager\",\n                \"waiting_with\": \"Reporting manager\",\n                \"reject_reason\": null,\n                \"applied_at\": \"2026-12-31T05:11:57+05:30\"\n            }\n        ],\n        \"counts\": {\n            \"pending\": 1,\n            \"approved\": 3,\n            \"rejected\": 1,\n            \"withdrawn\": 0\n        },\n        \"page\": 1,\n        \"per_page\": 1,\n        \"total\": 1,\n        \"last_page\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "One correction",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/corrections/{{correction_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "corrections",
+                "{{correction_id}}"
+              ]
+            },
+            "description": "With the approval history."
+          },
+          "response": [
+            {
+              "name": "One correction",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Correction request sent.\",\n    \"data\": {\n        \"id\": 12,\n        \"date\": \"2026-12-28\",\n        \"clock_in\": \"09:30\",\n        \"clock_out\": \"18:30\",\n        \"clock_out_next_day\": false,\n        \"work_from\": \"office\",\n        \"other_location\": null,\n        \"reason\": \"Forgot to clock out\",\n        \"status\": \"pending\",\n        \"status_label\": \"Pending with reporting manager\",\n        \"waiting_with\": \"Reporting manager\",\n        \"reject_reason\": null,\n        \"applied_at\": \"2026-12-31T05:11:57+05:30\",\n        \"history\": [\n            {\n                \"step\": \"Reporting manager\",\n                \"action\": \"submitted\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:11:57+05:30\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Withdraw a correction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/attendance/corrections/{{correction_id}}/withdraw",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "attendance",
+                "corrections",
+                "{{correction_id}}",
+                "withdraw"
+              ]
+            },
+            "description": "Only while pending; 409 otherwise."
+          },
+          "response": [
+            {
+              "name": "Withdraw a correction",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Correction request withdrawn.\",\n    \"data\": {\n        \"id\": 12,\n        \"date\": \"2026-12-28\",\n        \"clock_in\": \"09:30\",\n        \"clock_out\": \"18:30\",\n        \"clock_out_next_day\": false,\n        \"work_from\": \"office\",\n        \"other_location\": null,\n        \"reason\": \"Forgot to clock out\",\n        \"status\": \"withdrawn\",\n        \"status_label\": \"Withdrawn\",\n        \"waiting_with\": null,\n        \"reject_reason\": null,\n        \"applied_at\": \"2026-12-31T05:11:57+05:30\",\n        \"history\": [\n            {\n                \"step\": \"Reporting manager\",\n                \"action\": \"submitted\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:11:57+05:30\"\n            },\n            {\n                \"step\": \"Reporting manager\",\n                \"action\": \"withdrawn\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:11:57+05:30\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "15. Team leave (managers, HR)",
+      "item": [
+        {
+          "name": "Team leave",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/leaves?status=pending",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "leaves"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "description": "pending | approved | rejected | withdrawn | all",
+                  "disabled": false
+                },
+                {
+                  "key": "waiting_for_me",
+                  "value": "1",
+                  "description": "Only those waiting for my decision",
+                  "disabled": true
+                },
+                {
+                  "key": "user_id",
+                  "value": "",
+                  "description": "One employee",
+                  "disabled": true
+                },
+                {
+                  "key": "from",
+                  "value": "",
+                  "description": "YYYY-MM-DD, default 60 days back",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "description": "YYYY-MM-DD, default 120 days ahead",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Name or employee ID",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "My team's leave applications (HR: everyone). 403 for anyone without a team. Saves the first application id as team_leave_id."
+          },
+          "response": [
+            {
+              "name": "Team leave",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"status\": \"pending\",\n        \"from\": \"2026-11-01\",\n        \"to\": \"2027-04-30\",\n        \"counts\": {\n            \"pending\": 1,\n            \"approved\": 0,\n            \"rejected\": 0,\n            \"withdrawn\": 1\n        },\n        \"waiting_for_me\": 1,\n        \"applications\": [\n            {\n                \"id\": 1057,\n                \"unique_id\": \"MH4VvNWNkK6LLOa0\",\n                \"employee\": {\n                    \"id\": 4919,\n                    \"name\": \"Test Employee\",\n                    \"employee_id\": \"TEST001\",\n                    \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n                },\n                \"leave_type\": {\n                    \"id\": 2,\n                    \"name\": \"Sick\",\n                    \"color\": \"#DB1313\"\n                },\n                \"duration\": \"multiple\",\n                \"half_day_type\": null,\n                \"from_date\": \"2027-01-12\",\n                \"to_date\": \"2027-01-13\",\n                \"days\": 2,\n                \"paid\": true,\n                \"reason\": \"Fever\",\n                \"status\": \"pending\",\n                \"status_label\": \"Pending with manager\",\n                \"waiting_with\": \"Manager\",\n                \"can_decide\": true,\n                \"note_needed_to_approve\": false,\n                \"reject_reason\": null,\n                \"approve_note\": null,\n                \"applied_at\": \"2026-12-31T05:11:56+05:30\",\n                \"files_count\": 0\n            }\n        ],\n        \"page\": 1,\n        \"per_page\": 20,\n        \"total\": 1,\n        \"last_page\": 1\n    }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const a = r.data && r.data.applications || [];",
+                  "if (a.length) pm.environment.set('team_leave_id', a[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "One team application",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/leaves/{{team_leave_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "leaves",
+                "{{team_leave_id}}"
+              ]
+            },
+            "description": "Days, balance, approval history, documents. 404 outside my team."
+          },
+          "response": [
+            {
+              "name": "One team application",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"id\": 1057,\n        \"unique_id\": \"MH4VvNWNkK6LLOa0\",\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\",\n            \"employee_id\": \"TEST001\",\n            \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n        },\n        \"leave_type\": {\n            \"id\": 2,\n            \"name\": \"Sick\",\n            \"color\": \"#DB1313\"\n        },\n        \"duration\": \"multiple\",\n        \"half_day_type\": null,\n        \"from_date\": \"2027-01-12\",\n        \"to_date\": \"2027-01-13\",\n        \"days\": 2,\n        \"paid\": true,\n        \"reason\": \"Fever\",\n        \"status\": \"pending\",\n        \"status_label\": \"Pending with manager\",\n        \"waiting_with\": \"Manager\",\n        \"can_decide\": true,\n        \"note_needed_to_approve\": false,\n        \"reject_reason\": null,\n        \"approve_note\": null,\n        \"applied_at\": \"2026-12-31T05:11:56+05:30\",\n        \"files_count\": 0,\n        \"dates\": [\n            {\n                \"id\": 1057,\n                \"date\": \"2027-01-12\",\n                \"status\": \"pending\",\n                \"half_day_type\": null\n            },\n            {\n                \"id\": 1058,\n                \"date\": \"2027-01-13\",\n                \"status\": \"pending\",\n                \"half_day_type\": null\n            }\n        ],\n        \"balance\": {\n            \"allowed\": 8,\n            \"remaining\": 8,\n            \"unlimited\": false\n        },\n        \"history\": [\n            {\n                \"step\": \"Manager\",\n                \"action\": \"submitted\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:11:56+05:30\"\n            }\n        ],\n        \"files\": []\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/leaves/{{team_leave_id}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "leaves",
+                "{{team_leave_id}}",
+                "approve"
+              ]
+            },
+            "description": "Approve my step: the last step approves the leave (outcome approved), an earlier one moves it on (outcome advanced). note is needed when note_needed_to_approve is true (HR before an earlier step).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Approve",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Approved. It now goes to the HR.\",\n    \"data\": {\n        \"id\": 1057,\n        \"unique_id\": \"MH4VvNWNkK6LLOa0\",\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\",\n            \"employee_id\": \"TEST001\",\n            \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n        },\n        \"leave_type\": {\n            \"id\": 2,\n            \"name\": \"Sick\",\n            \"color\": \"#DB1313\"\n        },\n        \"duration\": \"multiple\",\n        \"half_day_type\": null,\n        \"from_date\": \"2027-01-12\",\n        \"to_date\": \"2027-01-13\",\n        \"days\": 2,\n        \"paid\": true,\n        \"reason\": \"Fever\",\n        \"status\": \"pending\",\n        \"status_label\": \"Pending with HR\",\n        \"waiting_with\": \"HR\",\n        \"can_decide\": false,\n        \"note_needed_to_approve\": false,\n        \"reject_reason\": null,\n        \"approve_note\": null,\n        \"applied_at\": \"2026-12-31T05:11:56+05:30\",\n        \"files_count\": 0,\n        \"dates\": [\n            {\n                \"id\": 1057,\n                \"date\": \"2027-01-12\",\n                \"status\": \"pending\",\n                \"half_day_type\": null\n            },\n            {\n                \"id\": 1058,\n                \"date\": \"2027-01-13\",\n                \"status\": \"pending\",\n                \"half_day_type\": null\n            }\n        ],\n        \"balance\": {\n            \"allowed\": 8,\n            \"remaining\": 8,\n            \"unlimited\": false\n        },\n        \"history\": [\n            {\n                \"step\": \"Manager\",\n                \"action\": \"submitted\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:11:56+05:30\"\n            },\n            {\n                \"step\": \"Manager\",\n                \"action\": \"approved\",\n                \"by\": \"Test Manager\",\n                \"note\": \"Get well soon\",\n                \"at\": \"2026-12-31T05:11:57+05:30\"\n            }\n        ],\n        \"files\": [],\n        \"outcome\": \"advanced\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/leaves/{{team_leave_id}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "leaves",
+                "{{team_leave_id}}",
+                "reject"
+              ]
+            },
+            "description": "reason is required. Rejects the whole application.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reason\": \"Project deadline\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Reject",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Leave rejected.\",\n    \"data\": {\n        \"id\": 1060,\n        \"unique_id\": \"aEZUnFIztMU4ai2t\",\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\",\n            \"employee_id\": \"TEST001\",\n            \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n        },\n        \"leave_type\": {\n            \"id\": 2,\n            \"name\": \"Sick\",\n            \"color\": \"#DB1313\"\n        },\n        \"duration\": \"single\",\n        \"half_day_type\": null,\n        \"from_date\": \"2027-01-22\",\n        \"to_date\": \"2027-01-22\",\n        \"days\": 1,\n        \"paid\": true,\n        \"reason\": \"Rest\",\n        \"status\": \"rejected\",\n        \"status_label\": \"Rejected\",\n        \"waiting_with\": null,\n        \"can_decide\": false,\n        \"note_needed_to_approve\": false,\n        \"reject_reason\": \"Project deadline\",\n        \"approve_note\": null,\n        \"applied_at\": \"2026-12-31T05:11:57+05:30\",\n        \"files_count\": 0,\n        \"dates\": [\n            {\n                \"id\": 1060,\n                \"date\": \"2027-01-22\",\n                \"status\": \"rejected\",\n                \"half_day_type\": null\n            }\n        ],\n        \"balance\": {\n            \"allowed\": 8,\n            \"remaining\": 8,\n            \"unlimited\": false\n        },\n        \"history\": [\n            {\n                \"step\": \"Manager\",\n                \"action\": \"submitted\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:11:57+05:30\"\n            },\n            {\n                \"step\": \"Manager\",\n                \"action\": \"rejected\",\n                \"by\": \"Test Manager\",\n                \"note\": \"Project deadline\",\n                \"at\": \"2026-12-31T05:11:57+05:30\"\n            }\n        ],\n        \"files\": [],\n        \"outcome\": \"rejected\"\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "16. Sales in the field (CRM)",
+      "item": [
+        {
+          "name": "My day",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/my-day",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "my-day"
+              ]
+            },
+            "description": "Follow-ups overdue / today, meetings, waiting, upcoming. 403 \"Sales is coming soon.\" while Sales is marked Coming soon."
+          },
+          "response": []
+        },
+        {
+          "name": "Form lists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/options",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "options"
+              ]
+            },
+            "description": "Service lines, sources, activity types, outcomes, ratings, can_add."
+          },
+          "response": []
+        },
+        {
+          "name": "My leads",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/leads",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "leads"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "all",
+                  "description": "all = closed ones too",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Company, number or name",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Leads I own, am SDR on or were handed to me. Open ones unless status=all. 30 a page."
+          },
+          "response": []
+        },
+        {
+          "name": "One lead",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/leads/{{lead_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "leads",
+                "{{lead_id}}"
+              ]
+            },
+            "description": "With the last 20 activities and can_edit."
+          },
+          "response": []
+        },
+        {
+          "name": "Quick add a lead",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/leads",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "leads"
+              ]
+            },
+            "description": "Owner = me; follow-up the next working day unless given. 201; a blocked duplicate answers 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"company_name\": \"Acme Infra\",\n    \"contact_name\": \"Ravi Kumar\",\n    \"mobile\": \"9876500000\",\n    \"email\": \"\",\n    \"service_line\": \"\",\n    \"source\": \"\",\n    \"city\": \"Visakhapatnam\",\n    \"description\": \"\",\n    \"latitude\": \"\",\n    \"longitude\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Log a call / visit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/leads/{{lead_id}}/activities",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "leads",
+                "{{lead_id}}",
+                "activities"
+              ]
+            },
+            "description": "An open lead needs next_action and next_action_date. latitude / longitude add a map link.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"type\": \"call\",\n    \"summary\": \"Spoke about the survey\",\n    \"outcome\": \"\",\n    \"next_action\": \"Send quote\",\n    \"next_action_date\": \"2027-01-05\",\n    \"latitude\": \"\",\n    \"longitude\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Move the follow-up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/leads/{{lead_id}}/snooze",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "leads",
+                "{{lead_id}}",
+                "snooze"
+              ]
+            },
+            "description": "date: YYYY-MM-DD, not in the past; default the next working day.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"date\": \"2027-01-05\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My tenders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/tenders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "tenders"
+              ]
+            },
+            "description": "Open tenders where I am the bid owner or creator, by deadline."
+          },
+          "response": []
+        },
+        {
+          "name": "Go/No-Go waiting for me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/tenders/approvals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "tenders",
+                "approvals"
+              ]
+            },
+            "description": "Tender Go/No-Go approvals waiting for my decision."
+          },
+          "response": []
+        },
+        {
+          "name": "Decide Go/No-Go",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/crm/tenders/{{tender_id}}/decide",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm",
+                "tenders",
+                "{{tender_id}}",
+                "decide"
+              ]
+            },
+            "description": "decision: approve or reject (required, anything else is 422). comment is required for reject.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"decision\": \"approve\",\n    \"comment\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "17. My Team (managers, HR)",
+      "item": [
+        {
+          "name": "My team",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "not_in",
+                  "description": "clocked_in | clocked_out | on_leave | half_day_leave | not_in | week_off | holiday | late",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Name or employee ID",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "50",
+                  "description": "max 200",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The people I look after (HR: everybody) with where each stands today. 403 for anyone without a team. Saves the first id as member_id."
+          },
+          "response": [
+            {
+              "name": "My team",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"date\": \"2026-12-31\",\n        \"counts\": {\n            \"clocked_in\": 0,\n            \"clocked_out\": 0,\n            \"on_leave\": 0,\n            \"half_day_leave\": 0,\n            \"not_in\": 1,\n            \"week_off\": 0,\n            \"holiday\": 0,\n            \"late\": 0\n        },\n        \"states\": [\n            {\n                \"state\": \"clocked_in\",\n                \"label\": \"In\"\n            },\n            {\n                \"state\": \"clocked_out\",\n                \"label\": \"Clocked out\"\n            },\n            {\n                \"state\": \"on_leave\",\n                \"label\": \"On leave\"\n            },\n            {\n                \"state\": \"half_day_leave\",\n                \"label\": \"Half-day leave\"\n            },\n            {\n                \"state\": \"not_in\",\n                \"label\": \"Not in yet\"\n            },\n            {\n                \"state\": \"week_off\",\n                \"label\": \"Week off\"\n            },\n            {\n                \"state\": \"holiday\",\n                \"label\": \"Holiday\"\n            }\n        ],\n        \"members\": [\n            {\n                \"id\": 4919,\n                \"name\": \"Test Employee\",\n                \"employee_id\": \"TEST001\",\n                \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\",\n                \"designation\": \"CAD Engineer\",\n                \"division\": \"IT Department\",\n                \"mobile\": \"9876543210\",\n                \"email\": \"employee@company.com\",\n                \"reports_to_me\": true,\n                \"today\": {\n                    \"state\": \"not_in\",\n                    \"label\": \"Not in yet\",\n                    \"first_in\": null,\n                    \"last_out\": null,\n                    \"worked_minutes\": 0,\n                    \"late\": false,\n                    \"shift\": \"General Shift\",\n                    \"shift_hours\": \"09:30–18:30\",\n                    \"leave\": null\n                }\n            }\n        ],\n        \"page\": 1,\n        \"per_page\": 50,\n        \"total\": 1,\n        \"last_page\": 1\n    }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const m = r.data && r.data.members || [];",
+                  "if (m.length) pm.environment.set('member_id', m[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Who is in today",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/attendance/today",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "attendance",
+                "today"
+              ],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "clocked_in",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Same as My team, ordered by today's state, with counts."
+          },
+          "response": [
+            {
+              "name": "Who is in today",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"date\": \"2026-12-31\",\n        \"counts\": {\n            \"clocked_in\": 0,\n            \"clocked_out\": 0,\n            \"on_leave\": 0,\n            \"half_day_leave\": 0,\n            \"not_in\": 1,\n            \"week_off\": 0,\n            \"holiday\": 0,\n            \"late\": 0\n        },\n        \"states\": [\n            {\n                \"state\": \"clocked_in\",\n                \"label\": \"In\"\n            },\n            {\n                \"state\": \"clocked_out\",\n                \"label\": \"Clocked out\"\n            },\n            {\n                \"state\": \"on_leave\",\n                \"label\": \"On leave\"\n            },\n            {\n                \"state\": \"half_day_leave\",\n                \"label\": \"Half-day leave\"\n            },\n            {\n                \"state\": \"not_in\",\n                \"label\": \"Not in yet\"\n            },\n            {\n                \"state\": \"week_off\",\n                \"label\": \"Week off\"\n            },\n            {\n                \"state\": \"holiday\",\n                \"label\": \"Holiday\"\n            }\n        ],\n        \"members\": [\n            {\n                \"id\": 4919,\n                \"name\": \"Test Employee\",\n                \"employee_id\": \"TEST001\",\n                \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\",\n                \"designation\": \"CAD Engineer\",\n                \"division\": \"IT Department\",\n                \"mobile\": \"9876543210\",\n                \"email\": \"employee@company.com\",\n                \"reports_to_me\": true,\n                \"today\": {\n                    \"state\": \"not_in\",\n                    \"label\": \"Not in yet\",\n                    \"first_in\": null,\n                    \"last_out\": null,\n                    \"worked_minutes\": 0,\n                    \"late\": false,\n                    \"shift\": \"General Shift\",\n                    \"shift_hours\": \"09:30–18:30\",\n                    \"leave\": null\n                }\n            }\n        ],\n        \"page\": 1,\n        \"per_page\": 50,\n        \"total\": 1,\n        \"last_page\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "One member",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "members",
+                "{{member_id}}"
+              ]
+            },
+            "description": "Details, today, this pay period so far (to yesterday), leave balance, upcoming leave, what is waiting."
+          },
+          "response": [
+            {
+              "name": "One member",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\",\n            \"employee_id\": \"TEST001\",\n            \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\",\n            \"designation\": \"CAD Engineer\",\n            \"division\": \"IT Department\",\n            \"mobile\": \"9876543210\",\n            \"email\": \"employee@company.com\",\n            \"reports_to_me\": true\n        },\n        \"today\": {\n            \"state\": \"not_in\",\n            \"label\": \"Not in yet\",\n            \"first_in\": null,\n            \"last_out\": null,\n            \"worked_minutes\": 0,\n            \"late\": false,\n            \"shift\": \"General Shift\",\n            \"shift_hours\": \"09:30–18:30\",\n            \"leave\": null\n        },\n        \"this_month\": {\n            \"counted_until\": \"2026-12-30\",\n            \"days_counted\": 10,\n            \"days_paid\": 2.5,\n            \"lop_days\": 7.5,\n            \"paid_leave_days\": 0,\n            \"absent_days\": 7.5,\n            \"late_marks\": 0,\n            \"period_start\": \"2026-12-21\",\n            \"period_end\": \"2027-01-20\",\n            \"note\": \"Today is not counted until it is over.\"\n        },\n        \"leave_balance\": [\n            {\n                \"id\": 2,\n                \"name\": \"Sick\",\n                \"code\": \"SL\",\n                \"color\": \"#DB1313\",\n                \"unlimited\": false,\n                \"allowed\": 8,\n                \"used\": 0,\n                \"remaining\": 8\n            },\n            {\n                \"id\": 4,\n                \"name\": \"LOP\",\n                \"code\": \"LOP\",\n                \"color\": \"#e53e3e\",\n                \"unlimited\": true,\n                \"allowed\": 0,\n                \"used\": 0,\n                \"remaining\": null\n            }\n        ],\n        \"upcoming_leave\": [],\n        \"waiting\": {\n            \"leaves\": 0,\n            \"attendance_corrections\": 0\n        },\n        \"links\": {\n            \"attendance\": \"GET /team/members/4919/attendance\",\n            \"leaves\": \"GET /team/leaves?status=all&user_id=4919\",\n            \"attendance_corrections\": \"GET /team/attendance-corrections?status=all&user_id=4919\"\n        }\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Member month calendar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/members/{{member_id}}/attendance/calendar?month=12&year=2026",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "members",
+                "{{member_id}}",
+                "attendance",
+                "calendar"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "12",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "As GET /attendance/calendar, for the member (example shortened to 2 days)."
+          },
+          "response": [
+            {
+              "name": "Member month calendar",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\"\n        },\n        \"month\": 12,\n        \"year\": 2026,\n        \"summary\": {\n            \"days_counted\": 31,\n            \"days_paid\": 5.5,\n            \"lop_days\": 25.5,\n            \"worked_days\": 0.5,\n            \"week_offs\": 4,\n            \"holidays\": 1,\n            \"paid_leave_days\": 0,\n            \"unpaid_leave_days\": 0,\n            \"absent_days\": 25.5,\n            \"late_marks\": 0,\n            \"late_half_days\": 1,\n            \"worked_minutes\": 283\n        },\n        \"legend\": [\n            {\n                \"status\": \"present\",\n                \"label\": \"Present\"\n            },\n            {\n                \"status\": \"half_day\",\n                \"label\": \"Half day\"\n            },\n            {\n                \"status\": \"half_day_leave\",\n                \"label\": \"Half day + leave\"\n            },\n            {\n                \"status\": \"week_off\",\n                \"label\": \"Week off (paid)\"\n            },\n            {\n                \"status\": \"holiday\",\n                \"label\": \"Holiday (paid)\"\n            },\n            {\n                \"status\": \"paid_leave\",\n                \"label\": \"Paid leave\"\n            },\n            {\n                \"status\": \"half_leave\",\n                \"label\": \"Half-day leave\"\n            },\n            {\n                \"status\": \"lop_leave\",\n                \"label\": \"Unpaid leave (LOP)\"\n            },\n            {\n                \"status\": \"absent\",\n                \"label\": \"Absent (LOP)\"\n            },\n            {\n                \"status\": \"not_employed\",\n                \"label\": \"Not employed\"\n            },\n            {\n                \"status\": \"upcoming\",\n                \"label\": \"Not yet\"\n            },\n            {\n                \"status\": \"in_progress\",\n                \"label\": \"In progress (today)\"\n            }\n        ],\n        \"days\": [\n            {\n                \"date\": \"2026-12-01\",\n                \"weekday\": \"Tuesday\",\n                \"status\": \"absent\",\n                \"status_label\": \"Absent (LOP)\",\n                \"paid_day\": 0,\n                \"shift\": \"General Shift\",\n                \"shift_hours\": \"09:30–18:30\",\n                \"first_in\": null,\n                \"last_out\": null,\n                \"worked_minutes\": 0,\n                \"late\": false,\n                \"late_note\": null,\n                \"overtime_minutes\": 0,\n                \"holiday\": null,\n                \"note\": null,\n                \"leaves\": [],\n                \"permissions\": [],\n                \"breaks\": {\n                    \"count\": 0,\n                    \"minutes\": 0\n                }\n            },\n            {\n                \"date\": \"2026-12-02\",\n                \"weekday\": \"Wednesday\",\n                \"status\": \"absent\",\n                \"status_label\": \"Absent (LOP)\",\n                \"paid_day\": 0,\n                \"shift\": \"General Shift\",\n                \"shift_hours\": \"09:30–18:30\",\n                \"first_in\": null,\n                \"last_out\": null,\n                \"worked_minutes\": 0,\n                \"late\": false,\n                \"late_note\": null,\n                \"overtime_minutes\": 0,\n                \"holiday\": null,\n                \"note\": null,\n                \"leaves\": [],\n                \"permissions\": [],\n                \"breaks\": {\n                    \"count\": 0,\n                    \"minutes\": 0\n                }\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Member attendance list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/members/{{member_id}}/attendance?from=2026-12-01&to=2026-12-10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "members",
+                "{{member_id}}",
+                "attendance"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-10",
+                  "description": "",
+                  "disabled": false
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "As GET /attendance, for the member."
+          },
+          "response": []
+        },
+        {
+          "name": "Member day",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/members/{{member_id}}/attendance/day/2026-12-29",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "members",
+                "{{member_id}}",
+                "attendance",
+                "day",
+                "2026-12-29"
+              ]
+            },
+            "description": "As GET /attendance/day/{date}, for the member: punches with photo and place, breaks."
+          },
+          "response": [
+            {
+              "name": "Member day",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\"\n        },\n        \"day\": {\n            \"date\": \"2026-12-29\",\n            \"weekday\": \"Tuesday\",\n            \"status\": \"absent\",\n            \"status_label\": \"Absent (LOP)\",\n            \"paid_day\": 0,\n            \"shift\": \"General Shift\",\n            \"shift_hours\": \"09:30–18:30\",\n            \"first_in\": null,\n            \"last_out\": null,\n            \"worked_minutes\": 0,\n            \"late\": false,\n            \"late_note\": null,\n            \"overtime_minutes\": 0,\n            \"holiday\": null,\n            \"note\": null,\n            \"leaves\": [],\n            \"permissions\": [],\n            \"breaks\": {\n                \"count\": 0,\n                \"minutes\": 0\n            }\n        },\n        \"sessions\": [],\n        \"breaks\": []\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Team attendance corrections",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/attendance-corrections?status=pending",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "attendance-corrections"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "description": "pending | approved | rejected | withdrawn | all",
+                  "disabled": false
+                },
+                {
+                  "key": "waiting_for_me",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "user_id",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "My team's correction requests (last 120 days). Saves the first id as team_correction_id."
+          },
+          "response": [
+            {
+              "name": "Team attendance corrections",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"status\": \"pending\",\n        \"counts\": {\n            \"pending\": 1,\n            \"approved\": 3,\n            \"rejected\": 1,\n            \"withdrawn\": 0\n        },\n        \"waiting_for_me\": 1,\n        \"requests\": [\n            {\n                \"employee\": {\n                    \"id\": 4919,\n                    \"name\": \"Test Employee\",\n                    \"employee_id\": \"TEST001\",\n                    \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n                },\n                \"id\": 16,\n                \"date\": \"2026-12-29\",\n                \"clock_in\": \"09:15\",\n                \"clock_out\": \"18:45\",\n                \"clock_out_next_day\": false,\n                \"work_from\": \"office\",\n                \"other_location\": null,\n                \"reason\": \"Biometric missed me\",\n                \"status\": \"pending\",\n                \"status_label\": \"Pending with reporting manager\",\n                \"waiting_with\": \"Reporting manager\",\n                \"reject_reason\": null,\n                \"applied_at\": \"2026-12-31T05:22:27+05:30\",\n                \"can_decide\": true,\n                \"deciding_ahead\": false\n            }\n        ],\n        \"page\": 1,\n        \"per_page\": 20,\n        \"total\": 1,\n        \"last_page\": 1\n    }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const a = r.data && r.data.requests || [];",
+                  "if (a.length) pm.environment.set('team_correction_id', a[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "One team correction",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/attendance-corrections/{{team_correction_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "attendance-corrections",
+                "{{team_correction_id}}"
+              ]
+            },
+            "description": "With the history and how the day stands now (day_now)."
+          },
+          "response": [
+            {
+              "name": "One team correction",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\",\n            \"employee_id\": \"TEST001\",\n            \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n        },\n        \"id\": 16,\n        \"date\": \"2026-12-29\",\n        \"clock_in\": \"09:15\",\n        \"clock_out\": \"18:45\",\n        \"clock_out_next_day\": false,\n        \"work_from\": \"office\",\n        \"other_location\": null,\n        \"reason\": \"Biometric missed me\",\n        \"status\": \"pending\",\n        \"status_label\": \"Pending with reporting manager\",\n        \"waiting_with\": \"Reporting manager\",\n        \"reject_reason\": null,\n        \"applied_at\": \"2026-12-31T05:22:27+05:30\",\n        \"can_decide\": true,\n        \"deciding_ahead\": false,\n        \"history\": [\n            {\n                \"step\": \"Reporting manager\",\n                \"action\": \"submitted\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:22:28+05:30\"\n            }\n        ],\n        \"day_now\": {\n            \"status\": \"absent\",\n            \"shift\": \"General Shift\",\n            \"shift_hours\": \"09:30–18:30\",\n            \"first_in\": null,\n            \"last_out\": null,\n            \"worked_minutes\": 0\n        }\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Approve correction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/attendance-corrections/{{team_correction_id}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "attendance-corrections",
+                "{{team_correction_id}}",
+                "approve"
+              ]
+            },
+            "description": "Manager: moves it to HR (outcome advanced). Last step: writes the attendance (outcome approved).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Approve correction",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Approved. It now goes to HR.\",\n    \"data\": {\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\",\n            \"employee_id\": \"TEST001\",\n            \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n        },\n        \"id\": 17,\n        \"date\": \"2026-12-26\",\n        \"clock_in\": \"09:30\",\n        \"clock_out\": \"18:30\",\n        \"clock_out_next_day\": false,\n        \"work_from\": \"home\",\n        \"other_location\": null,\n        \"reason\": \"WFH not marked\",\n        \"status\": \"pending\",\n        \"status_label\": \"Pending with HR\",\n        \"waiting_with\": \"HR\",\n        \"reject_reason\": null,\n        \"applied_at\": \"2026-12-31T05:22:28+05:30\",\n        \"can_decide\": false,\n        \"deciding_ahead\": false,\n        \"history\": [\n            {\n                \"step\": \"Reporting manager\",\n                \"action\": \"submitted\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:22:28+05:30\"\n            },\n            {\n                \"step\": \"Reporting manager\",\n                \"action\": \"approved\",\n                \"by\": \"Test Manager\",\n                \"note\": \"ok\",\n                \"at\": \"2026-12-31T05:22:28+05:30\"\n            }\n        ],\n        \"day_now\": {\n            \"status\": \"absent\",\n            \"shift\": \"General Shift\",\n            \"shift_hours\": \"09:30–18:30\",\n            \"first_in\": null,\n            \"last_out\": null,\n            \"worked_minutes\": 0\n        },\n        \"outcome\": \"advanced\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject correction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/team/attendance-corrections/{{team_correction_id}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "team",
+                "attendance-corrections",
+                "{{team_correction_id}}",
+                "reject"
+              ]
+            },
+            "description": "reason is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reason\": \"No proof of attendance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Reject correction",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Correction rejected.\",\n    \"data\": {\n        \"employee\": {\n            \"id\": 4919,\n            \"name\": \"Test Employee\",\n            \"employee_id\": \"TEST001\",\n            \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\"\n        },\n        \"id\": 18,\n        \"date\": \"2026-12-25\",\n        \"clock_in\": \"10:00\",\n        \"clock_out\": null,\n        \"clock_out_next_day\": false,\n        \"work_from\": \"office\",\n        \"other_location\": null,\n        \"reason\": \"x\",\n        \"status\": \"rejected\",\n        \"status_label\": \"Rejected\",\n        \"waiting_with\": null,\n        \"reject_reason\": \"No proof\",\n        \"applied_at\": \"2026-12-31T05:22:28+05:30\",\n        \"can_decide\": false,\n        \"deciding_ahead\": false,\n        \"history\": [\n            {\n                \"step\": \"Reporting manager\",\n                \"action\": \"submitted\",\n                \"by\": \"Test Employee\",\n                \"note\": null,\n                \"at\": \"2026-12-31T05:22:28+05:30\"\n            },\n            {\n                \"step\": \"Reporting manager\",\n                \"action\": \"rejected\",\n                \"by\": \"Test Manager\",\n                \"note\": \"No proof\",\n                \"at\": \"2026-12-31T05:22:28+05:30\"\n            }\n        ],\n        \"day_now\": {\n            \"status\": \"holiday\",\n            \"shift\": \"General Shift\",\n            \"shift_hours\": \"09:30–18:30\",\n            \"first_in\": null,\n            \"last_out\": null,\n            \"worked_minutes\": 0\n        },\n        \"outcome\": \"rejected\"\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "18. My overtime and celebrations",
+      "item": [
+        {
+          "name": "My overtime",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/overtime",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "overtime"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "12",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "OT bank balance, the salary month day by day, and what was used. Default the current salary month."
+          },
+          "response": [
+            {
+              "name": "My overtime",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"enabled\": true,\n        \"balance_hours\": 102.92,\n        \"balance_days\": 12.87,\n        \"day_hours\": 8,\n        \"period\": {\n            \"label\": \"January - 2027\",\n            \"start\": \"2026-12-21\",\n            \"end\": \"2027-01-20\"\n        },\n        \"period_totals\": {\n            \"ot_hours\": 0,\n            \"bank_hours\": 0,\n            \"days_with_ot\": 0\n        },\n        \"days\": [],\n        \"movements\": [\n            {\n                \"period\": \"October - 2026\",\n                \"type\": \"encashed\",\n                \"label\": \"OT encashed\",\n                \"hours\": -20,\n                \"days\": null,\n                \"amount\": 2500,\n                \"payslip_number\": null,\n                \"counted\": false,\n                \"note\": \"20h x 125.00\",\n                \"at\": \"2026-10-24T15:01:59+05:30\"\n            },\n            {\n                \"period\": \"October - 2026\",\n                \"type\": \"compensated\",\n                \"label\": \"Used to cover loss of pay\",\n                \"hours\": -16,\n                \"days\": 2,\n                \"amount\": null,\n                \"payslip_number\": null,\n                \"counted\": false,\n                \"note\": \"2 LOP day(s) covered at 8h a day\",\n                \"at\": \"2026-10-24T15:01:59+05:30\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Celebrations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/celebrations?days=7",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "celebrations"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7",
+                  "description": "1 to 31",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Birthdays and work anniversaries from today (names are examples)."
+          },
+          "response": [
+            {
+              "name": "Celebrations",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"from\": \"2026-12-31\",\n        \"to\": \"2027-01-13\",\n        \"today\": [],\n        \"upcoming\": [\n            {\n                \"id\": 5100,\n                \"name\": \"Ravi Kumar\",\n                \"photo_url\": \"https://example.com/img/gravatar.png\",\n                \"division\": \"DRONE\",\n                \"is_me\": false,\n                \"type\": \"birthday\",\n                \"what\": \"Birthday\",\n                \"years\": null,\n                \"date\": \"2027-01-01\",\n                \"in_days\": 1\n            },\n            {\n                \"id\": 5101,\n                \"name\": \"Latha P\",\n                \"photo_url\": \"https://example.com/img/gravatar.png\",\n                \"division\": \"DRONE\",\n                \"is_me\": false,\n                \"type\": \"birthday\",\n                \"what\": \"Birthday\",\n                \"years\": null,\n                \"date\": \"2027-01-01\",\n                \"in_days\": 1\n            },\n            {\n                \"id\": 5102,\n                \"name\": \"Anil Varma\",\n                \"photo_url\": \"https://example.com/img/gravatar.png\",\n                \"division\": \"CYCLONE\",\n                \"is_me\": false,\n                \"type\": \"birthday\",\n                \"what\": \"Birthday\",\n                \"years\": null,\n                \"date\": \"2027-01-01\",\n                \"in_days\": 1\n            }\n        ]\n    }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "19. Form 16, devices, my interviews",
+      "item": [
+        {
+          "name": "Form 16 years",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/form-16",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "form-16"
+              ]
+            },
+            "description": "Financial years with an issued payslip."
+          },
+          "response": [
+            {
+              "name": "Form 16 years",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"current_year\": \"2026-27\",\n        \"years\": [\n            {\n                \"financial_year\": \"2026-27\",\n                \"label\": \"April 2026 – March 2027\",\n                \"payslips\": 1,\n                \"in_progress\": true,\n                \"download\": \"GET /form-16/download?financial_year=2026-27\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Download Form 16",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/form-16/download?financial_year=2026-27",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "form-16",
+                "download"
+              ],
+              "query": [
+                {
+                  "key": "financial_year",
+                  "value": "2026-27",
+                  "description": "",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "PDF, as My Payslips -> Form 16. 404 when no payslip was issued that year."
+          },
+          "response": []
+        },
+        {
+          "name": "Save this device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/devices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "devices"
+              ]
+            },
+            "description": "After sign-in and when the push token changes. 201 new, 200 known. Saves device_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"token\": \"FCM-TOKEN-FROM-THE-PHONE-0000000000\",\n    \"platform\": \"android\",\n    \"device_name\": \"Pixel 8\",\n    \"app_version\": \"1.4.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Save this device",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Device saved.\",\n    \"data\": {\n        \"id\": 1,\n        \"platform\": \"android\",\n        \"device_name\": \"Pixel 8\",\n        \"app_version\": \"1.4.0\",\n        \"this_device\": true,\n        \"last_seen_at\": \"2026-12-31T05:27:11+05:30\",\n        \"added_at\": \"2026-12-31T05:27:11+05:30\"\n    }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.data && r.data.id) pm.environment.set('device_id', r.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My devices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/devices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "devices"
+              ]
+            },
+            "description": "Saved devices; this_device marks the one of this sign-in."
+          },
+          "response": [
+            {
+              "name": "My devices",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": [\n        {\n            \"id\": 1,\n            \"platform\": \"android\",\n            \"device_name\": null,\n            \"app_version\": \"1.4.1\",\n            \"this_device\": true,\n            \"last_seen_at\": \"2026-12-31T05:27:11+05:30\",\n            \"added_at\": \"2026-12-31T05:27:11+05:30\"\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remove a device",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/devices/{{device_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "devices",
+                "{{device_id}}"
+              ]
+            },
+            "description": "Before signing out."
+          },
+          "response": []
+        },
+        {
+          "name": "My interviews",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/interviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "interviews"
+              ]
+            },
+            "description": "Interview rounds I sit on: to do (scorecard due), upcoming, done. Saves the first to-do id as interview_id."
+          },
+          "response": [
+            {
+              "name": "My interviews",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"to_do\": [\n            {\n                \"id\": 9,\n                \"round\": \"Technical\",\n                \"test_round\": false,\n                \"candidate_name\": \"Test Candidate\",\n                \"position\": \"Gis Engineer\",\n                \"mode\": \"video\",\n                \"mode_label\": \"Video call\",\n                \"starts_at\": \"2026-12-31T02:27:12+05:30\",\n                \"ends_at\": \"2026-12-31T03:12:12+05:30\",\n                \"duration_minutes\": 45,\n                \"location\": null,\n                \"meeting_link\": \"https://meet.example.com/abc\",\n                \"status\": \"scheduled\",\n                \"status_label\": \"Scheduled\",\n                \"result\": null,\n                \"result_label\": null,\n                \"my_scorecard_given\": false\n            }\n        ],\n        \"upcoming\": [\n            {\n                \"id\": 10,\n                \"round\": \"HR round\",\n                \"test_round\": false,\n                \"candidate_name\": \"Test Candidate\",\n                \"position\": \"Gis Engineer\",\n                \"mode\": \"in_person\",\n                \"mode_label\": \"In person\",\n                \"starts_at\": \"2027-01-02T05:27:12+05:30\",\n                \"ends_at\": \"2027-01-02T05:57:12+05:30\",\n                \"duration_minutes\": 30,\n                \"location\": \"Vizag office\",\n                \"meeting_link\": null,\n                \"status\": \"scheduled\",\n                \"status_label\": \"Scheduled\",\n                \"result\": null,\n                \"result_label\": null,\n                \"my_scorecard_given\": false\n            }\n        ],\n        \"done\": []\n    }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const a = (r.data && (r.data.to_do.length ? r.data.to_do : r.data.upcoming)) || [];",
+                  "if (a.length) pm.environment.set('interview_id', a[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "One interview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/interviews/{{interview_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "interviews",
+                "{{interview_id}}"
+              ]
+            },
+            "description": "Candidate, questions, my scorecard, the others' (after mine)."
+          },
+          "response": [
+            {
+              "name": "One interview",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"OK\",\n    \"data\": {\n        \"id\": 9,\n        \"round\": \"Technical\",\n        \"test_round\": false,\n        \"candidate_name\": \"Test Candidate\",\n        \"position\": \"Gis Engineer\",\n        \"mode\": \"video\",\n        \"mode_label\": \"Video call\",\n        \"starts_at\": \"2026-12-31T02:27:12+05:30\",\n        \"ends_at\": \"2026-12-31T03:12:12+05:30\",\n        \"duration_minutes\": 45,\n        \"location\": null,\n        \"meeting_link\": \"https://meet.example.com/abc\",\n        \"status\": \"scheduled\",\n        \"status_label\": \"Scheduled\",\n        \"result\": null,\n        \"result_label\": null,\n        \"my_scorecard_given\": false,\n        \"notes\": null,\n        \"interviewers\": [\n            {\n                \"id\": 4987,\n                \"name\": \"Test HR\",\n                \"scorecard_given\": false\n            },\n            {\n                \"id\": 4988,\n                \"name\": \"Test Manager\",\n                \"scorecard_given\": false\n            }\n        ],\n        \"candidate\": {\n            \"name\": \"Test Candidate\",\n            \"current_designation\": \"GIS Analyst\",\n            \"current_company\": \"Acme\",\n            \"total_experience\": 3,\n            \"qualification\": null,\n            \"skills\": null,\n            \"resume\": {\n                \"name\": \"Test_Candidate_CV.pdf\",\n                \"download\": \"GET /interviews/9/resume/download\"\n            }\n        },\n        \"questions\": [\n            \"Technical knowledge\",\n            \"Communication\",\n            \"Relevant experience\",\n            \"Attitude and culture fit\"\n        ],\n        \"can_give_scorecard\": true,\n        \"my_scorecard\": null,\n        \"scorecards\": null,\n        \"recommendations\": [\n            {\n                \"value\": \"hire\",\n                \"label\": \"Hire\"\n            },\n            {\n                \"value\": \"maybe\",\n                \"label\": \"Maybe\"\n            },\n            {\n                \"value\": \"no_hire\",\n                \"label\": \"No hire\"\n            }\n        ],\n        \"is_panel_member\": true\n    }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Give my scorecard",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/interviews/{{interview_id}}/feedback",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "interviews",
+                "{{interview_id}}",
+                "feedback"
+              ]
+            },
+            "description": "ratings in the order of questions (1-5, optional), overall 1-5, recommendation hire | maybe | no_hire, comments.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ratings\": [\n        5,\n        4,\n        3,\n        4\n    ],\n    \"overall\": 4,\n    \"recommendation\": \"hire\",\n    \"comments\": \"Strong basics, good attitude\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Give my scorecard",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n    \"success\": true,\n    \"message\": \"Thank you - your scorecard is saved.\",\n    \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Candidate resume",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/interviews/{{interview_id}}/resume/download",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "interviews",
+                "{{interview_id}}",
+                "resume",
+                "download"
+              ]
+            },
+            "description": "The candidate's résumé file, for the panel."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "20. Resignation",
+      "description": "My resignation: send it, change or withdraw it while HR has not decided, and message HR. Same steps as the website's Resignation page. \"Send my resignation\" saves resignation_id.",
+      "item": [
+        {
+          "name": "My resignations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/resignation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "resignation"
+              ]
+            },
+            "description": "My resignations with their messages. can_submit: show the Resign button only when true. status: pending, rejected, notice_period (approved, last working day not passed), completed."
+          },
+          "response": [
+            {
+              "name": "No resignation yet",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"employment_status\": \"confirmed\",\n    \"can_submit\": true,\n    \"open_id\": null,\n    \"resignations\": []\n  }\n}"
+            },
+            {
+              "name": "Approved, in notice period",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"employment_status\": \"notice_period\",\n    \"can_submit\": false,\n    \"open_id\": 46,\n    \"resignations\": [\n      {\n        \"id\": 46,\n        \"status\": \"notice_period\",\n        \"resignation_date\": \"2026-12-31\",\n        \"reason\": \"Moving to Hyderabad\",\n        \"notice_served\": \"yes\",\n        \"remarks\": null,\n        \"notice_period\": \"Short Term Notice period (31 Days)\",\n        \"notice_start_date\": \"2026-12-31\",\n        \"last_working_date\": \"2027-01-31\",\n        \"hr_remarks\": null,\n        \"reviewed_by\": \"Test HR\",\n        \"reviewed_at\": \"2026-12-31T02:55:30+00:00\",\n        \"submitted_at\": \"2026-12-31T02:55:29+00:00\",\n        \"can_edit\": false,\n        \"messages\": [\n          {\n            \"from\": \"employee\",\n            \"name\": \"You\",\n            \"message\": \"Can my last day be the 31st?\",\n            \"at\": \"2026-12-31T02:55:29+00:00\"\n          },\n          {\n            \"from\": \"admin\",\n            \"name\": \"Test HR\",\n            \"message\": \"Yes, we can discuss.\",\n            \"at\": \"2026-12-31T02:55:29+00:00\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Send my resignation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/resignation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "resignation"
+              ]
+            },
+            "description": "resignation_date (YYYY-MM-DD), reason (up to 255), notice_served (yes / no, optional), remarks (optional, up to 1000). HR is told by e-mail. 409 when one is already pending or approved.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "resignation_date",
+                  "value": "2026-12-31",
+                  "type": "text",
+                  "description": "YYYY-MM-DD"
+                },
+                {
+                  "key": "reason",
+                  "value": "Moving to another city",
+                  "type": "text",
+                  "description": "Up to 255 characters"
+                },
+                {
+                  "key": "notice_served",
+                  "value": "yes",
+                  "type": "text",
+                  "description": "yes / no, optional"
+                },
+                {
+                  "key": "remarks",
+                  "value": "Happy to hand over my work.",
+                  "type": "text",
+                  "description": "Optional, up to 1000"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Sent",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Your resignation has been submitted successfully. HR will review it shortly.\",\n  \"data\": {\n    \"id\": 46,\n    \"status\": \"pending\",\n    \"resignation_date\": \"2026-12-31\",\n    \"reason\": \"Moving to another city\",\n    \"notice_served\": \"yes\",\n    \"remarks\": \"Happy to hand over my work.\",\n    \"notice_period\": null,\n    \"notice_start_date\": null,\n    \"last_working_date\": null,\n    \"hr_remarks\": null,\n    \"reviewed_by\": null,\n    \"reviewed_at\": null,\n    \"submitted_at\": \"2026-12-31T02:55:29+00:00\",\n    \"can_edit\": true,\n    \"messages\": []\n  }\n}"
+            },
+            {
+              "name": "Already one pending",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"You already have a resignation request pending HR review.\",\n  \"errors\": []\n}"
+            },
+            {
+              "name": "Date format",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"The resignation date does not match the format Y-m-d.\",\n  \"errors\": {\n    \"resignation_date\": [\n      \"The resignation date does not match the format Y-m-d.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.success && r.data && r.data.id) pm.environment.set('resignation_id', r.data.id);",
+                  "pm.test('sent', () => pm.expect(pm.response.code).to.eql(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "One resignation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/resignation/{{resignation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "resignation",
+                "{{resignation_id}}"
+              ]
+            },
+            "description": "One of my resignations with its messages. 404 if not mine."
+          },
+          "response": [
+            {
+              "name": "Found (shape)",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Your resignation request has been updated.\",\n  \"data\": {\n    \"id\": 46,\n    \"status\": \"pending\",\n    \"resignation_date\": \"2026-12-31\",\n    \"reason\": \"Moving to Hyderabad\",\n    \"notice_served\": \"yes\",\n    \"remarks\": null,\n    \"notice_period\": null,\n    \"notice_start_date\": null,\n    \"last_working_date\": null,\n    \"hr_remarks\": null,\n    \"reviewed_by\": null,\n    \"reviewed_at\": null,\n    \"submitted_at\": \"2026-12-31T02:55:29+00:00\",\n    \"can_edit\": true,\n    \"messages\": []\n  }\n}"
+            },
+            {
+              "name": "Not mine",
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Resignation not found.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Change my resignation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/resignation/{{resignation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "resignation",
+                "{{resignation_id}}"
+              ]
+            },
+            "description": "Send all the fields again. Only while pending; otherwise 409.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "resignation_date",
+                  "value": "2026-12-31",
+                  "type": "text",
+                  "description": "YYYY-MM-DD"
+                },
+                {
+                  "key": "reason",
+                  "value": "Moving to Hyderabad",
+                  "type": "text",
+                  "description": ""
+                },
+                {
+                  "key": "notice_served",
+                  "value": "yes",
+                  "type": "text",
+                  "description": "yes / no, optional"
+                },
+                {
+                  "key": "remarks",
+                  "value": "",
+                  "type": "text",
+                  "description": "Optional"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Changed",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Your resignation request has been updated.\",\n  \"data\": {\n    \"id\": 46,\n    \"status\": \"pending\",\n    \"resignation_date\": \"2026-12-31\",\n    \"reason\": \"Moving to Hyderabad\",\n    \"notice_served\": \"yes\",\n    \"remarks\": null,\n    \"notice_period\": null,\n    \"notice_start_date\": null,\n    \"last_working_date\": null,\n    \"hr_remarks\": null,\n    \"reviewed_by\": null,\n    \"reviewed_at\": null,\n    \"submitted_at\": \"2026-12-31T02:55:29+00:00\",\n    \"can_edit\": true,\n    \"messages\": []\n  }\n}"
+            },
+            {
+              "name": "Already decided",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"This resignation has already been reviewed by HR and can no longer be edited.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Message HR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/resignation/{{resignation_id}}/reply",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "resignation",
+                "{{resignation_id}}",
+                "reply"
+              ]
+            },
+            "description": "message (required, up to 2000). HR is told by e-mail. Answers the resignation with all its messages.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "message",
+                  "value": "Can my last day be the 31st?",
+                  "type": "text",
+                  "description": ""
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Sent",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Your message has been sent to HR.\",\n  \"data\": {\n    \"id\": 46,\n    \"status\": \"pending\",\n    \"resignation_date\": \"2026-12-31\",\n    \"reason\": \"Moving to Hyderabad\",\n    \"notice_served\": \"yes\",\n    \"remarks\": null,\n    \"notice_period\": null,\n    \"notice_start_date\": null,\n    \"last_working_date\": null,\n    \"hr_remarks\": null,\n    \"reviewed_by\": null,\n    \"reviewed_at\": null,\n    \"submitted_at\": \"2026-12-31T02:55:29+00:00\",\n    \"can_edit\": true,\n    \"messages\": [\n      {\n        \"from\": \"employee\",\n        \"name\": \"You\",\n        \"message\": \"Can my last day be the 31st?\",\n        \"at\": \"2026-12-31T02:55:29+00:00\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Withdraw my resignation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/resignation/{{resignation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "resignation",
+                "{{resignation_id}}"
+              ]
+            },
+            "description": "Only while pending; it is removed, as on the website. 409 once HR has decided."
+          },
+          "response": [
+            {
+              "name": "Withdrawn",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Your resignation request has been withdrawn.\",\n  \"data\": null\n}"
+            },
+            {
+              "name": "Already decided",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"This resignation has already been reviewed by HR and can no longer be withdrawn.\",\n  \"errors\": []\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "21. Resignations (HR)",
+      "description": "For people who may approve resignations on the website (edit employees = All); GET /me says so in access.approves_resignations. Everybody else gets 403. Approve, reject and reply are the website's own steps (exit, checklist, notice period, e-mails). \"Resignations\" saves hr_resignation_id, \"Notice periods\" saves notice_period_id.",
+      "item": [
+        {
+          "name": "Resignations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/hr/resignations?status=pending&search=&page=1&per_page=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "hr",
+                "resignations"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "description": "pending / notice_period / rejected / completed / all",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Name or employee ID",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "Up to 100",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The company's resignations. status: pending (default), notice_period, rejected, completed, all. search: name or employee ID. 20 a page. counts per status."
+          },
+          "response": [
+            {
+              "name": "Pending",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"status\": \"pending\",\n    \"counts\": {\n      \"pending\": 1,\n      \"notice_period\": 0,\n      \"rejected\": 0,\n      \"completed\": 0\n    },\n    \"resignations\": [\n      {\n        \"employee\": {\n          \"id\": 4919,\n          \"name\": \"Test Employee\",\n          \"employee_id\": \"TEST001\",\n          \"designation\": \"CAD Engineer\",\n          \"division\": \"IT Department\",\n          \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\",\n          \"joining_date\": \"2024-10-29\"\n        },\n        \"id\": 46,\n        \"status\": \"pending\",\n        \"resignation_date\": \"2026-12-31\",\n        \"reason\": \"Moving to Hyderabad\",\n        \"notice_served\": \"yes\",\n        \"remarks\": null,\n        \"notice_period\": null,\n        \"notice_start_date\": null,\n        \"last_working_date\": null,\n        \"hr_remarks\": null,\n        \"reviewed_by\": null,\n        \"reviewed_at\": null,\n        \"submitted_at\": \"2026-12-31T02:55:29+00:00\",\n        \"can_edit\": true,\n        \"messages\": []\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"per_page\": 20,\n      \"total\": 1,\n      \"last_page\": 1\n    }\n  }\n}"
+            },
+            {
+              "name": "Not HR",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"Resignations are for HR.\",\n  \"errors\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.success && r.data.resignations.length) pm.environment.set('hr_resignation_id', r.data.resignations[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Notice periods",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/hr/resignations/notice-periods",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "hr",
+                "resignations",
+                "notice-periods"
+              ]
+            },
+            "description": "The company's notice periods, to choose one when approving."
+          },
+          "response": [
+            {
+              "name": "Notice periods",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"notice_periods\": [\n      {\n        \"id\": 2,\n        \"months\": 2,\n        \"label\": \"Actual Notice Period (60 Days)\"\n      },\n      {\n        \"id\": 6,\n        \"months\": 0,\n        \"label\": \"Immediate (0 Days)\"\n      },\n      {\n        \"id\": 3,\n        \"months\": 1,\n        \"label\": \"Short Term Notice period (30 Days)\"\n      },\n      {\n        \"id\": 7,\n        \"months\": 3,\n        \"label\": \"Standard Notice Period (90 Days)\"\n      }\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "if (r.success && r.data.notice_periods.length) pm.environment.set('notice_period_id', r.data.notice_periods[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "One resignation (HR)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/hr/resignations/{{hr_resignation_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "hr",
+                "resignations",
+                "{{hr_resignation_id}}"
+              ]
+            },
+            "description": "With its messages, can_decide and, while pending, notice_periods."
+          },
+          "response": [
+            {
+              "name": "Pending",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"OK\",\n  \"data\": {\n    \"employee\": {\n      \"id\": 4919,\n      \"name\": \"Test Employee\",\n      \"employee_id\": \"TEST001\",\n      \"designation\": \"CAD Engineer\",\n      \"division\": \"IT Department\",\n      \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\",\n      \"joining_date\": \"2024-10-29\"\n    },\n    \"id\": 46,\n    \"status\": \"pending\",\n    \"resignation_date\": \"2026-12-31\",\n    \"reason\": \"Moving to Hyderabad\",\n    \"notice_served\": \"yes\",\n    \"remarks\": null,\n    \"notice_period\": null,\n    \"notice_start_date\": null,\n    \"last_working_date\": null,\n    \"hr_remarks\": null,\n    \"reviewed_by\": null,\n    \"reviewed_at\": null,\n    \"submitted_at\": \"2026-12-31T02:55:29+00:00\",\n    \"can_edit\": true,\n    \"messages\": [\n      {\n        \"from\": \"employee\",\n        \"name\": \"Test Employee\",\n        \"message\": \"Can my last day be the 31st?\",\n        \"at\": \"2026-12-31T02:55:29+00:00\"\n      }\n    ],\n    \"can_decide\": true,\n    \"notice_periods\": [\n      {\n        \"id\": 2,\n        \"months\": 2,\n        \"label\": \"Actual Notice Period (60 Days)\"\n      },\n      {\n        \"id\": 6,\n        \"months\": 0,\n        \"label\": \"Immediate (0 Days)\"\n      },\n      {\n        \"id\": 3,\n        \"months\": 1,\n        \"label\": \"Short Term Notice period (30 Days)\"\n      },\n      {\n        \"id\": 7,\n        \"months\": 3,\n        \"label\": \"Standard Notice Period (90 Days)\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/hr/resignations/{{hr_resignation_id}}/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "hr",
+                "resignations",
+                "{{hr_resignation_id}}",
+                "approve"
+              ]
+            },
+            "description": "notice_period_id (required). The notice starts today; the last working day is set, the exit with its checklist is started and the employee moves to notice period. 409 if already decided or another exit is running.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "notice_period_id",
+                  "value": "{{notice_period_id}}",
+                  "type": "text",
+                  "description": "From Notice periods"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Approved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Resignation approved. The employee has been moved to notice period.\",\n  \"data\": {\n    \"employee\": {\n      \"id\": 4919,\n      \"name\": \"Test Employee\",\n      \"employee_id\": \"TEST001\",\n      \"designation\": \"CAD Engineer\",\n      \"division\": \"IT Department\",\n      \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\",\n      \"joining_date\": \"2024-10-29\"\n    },\n    \"id\": 46,\n    \"status\": \"notice_period\",\n    \"resignation_date\": \"2026-12-31\",\n    \"reason\": \"Moving to Hyderabad\",\n    \"notice_served\": \"yes\",\n    \"remarks\": null,\n    \"notice_period\": \"Short Term Notice period (31 Days)\",\n    \"notice_start_date\": \"2026-12-31\",\n    \"last_working_date\": \"2027-01-31\",\n    \"hr_remarks\": null,\n    \"reviewed_by\": \"Test HR\",\n    \"reviewed_at\": \"2026-12-31T02:55:30+00:00\",\n    \"submitted_at\": \"2026-12-31T02:55:29+00:00\",\n    \"can_edit\": false,\n    \"messages\": [\n      {\n        \"from\": \"employee\",\n        \"name\": \"Test Employee\",\n        \"message\": \"Can my last day be the 31st?\",\n        \"at\": \"2026-12-31T02:55:29+00:00\"\n      },\n      {\n        \"from\": \"admin\",\n        \"name\": \"Test HR\",\n        \"message\": \"Yes, we can discuss.\",\n        \"at\": \"2026-12-31T02:55:29+00:00\"\n      }\n    ],\n    \"can_decide\": false\n  }\n}"
+            },
+            {
+              "name": "Notice period missing",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"The notice period id field is required.\",\n  \"errors\": {\n    \"notice_period_id\": [\n      \"The notice period id field is required.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "Already decided",
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"This resignation has already been reviewed.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/hr/resignations/{{hr_resignation_id}}/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "hr",
+                "resignations",
+                "{{hr_resignation_id}}",
+                "reject"
+              ]
+            },
+            "description": "reason (required, up to 1000). The employee stays confirmed and is told by e-mail. 409 if already decided.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "reason",
+                  "value": "Please talk to your manager first.",
+                  "type": "text",
+                  "description": "Required"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Rejected",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Resignation rejected.\",\n  \"data\": {\n    \"employee\": {\n      \"id\": 4919,\n      \"name\": \"Test Employee\",\n      \"employee_id\": \"TEST001\",\n      \"designation\": \"CAD Engineer\",\n      \"division\": \"IT Department\",\n      \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\",\n      \"joining_date\": \"2024-10-29\"\n    },\n    \"id\": 47,\n    \"status\": \"rejected\",\n    \"resignation_date\": \"2026-12-31\",\n    \"reason\": \"Second try\",\n    \"notice_served\": null,\n    \"remarks\": null,\n    \"notice_period\": null,\n    \"notice_start_date\": null,\n    \"last_working_date\": null,\n    \"hr_remarks\": \"Please talk to your manager first.\",\n    \"reviewed_by\": \"Test HR\",\n    \"reviewed_at\": \"2026-12-31T02:55:30+00:00\",\n    \"submitted_at\": \"2026-12-31T02:55:30+00:00\",\n    \"can_edit\": false,\n    \"messages\": [],\n    \"can_decide\": false\n  }\n}"
+            },
+            {
+              "name": "Reason missing",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": false,\n  \"message\": \"The reason field is required.\",\n  \"errors\": {\n    \"reason\": [\n      \"The reason field is required.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reply to the employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/hr/resignations/{{hr_resignation_id}}/reply",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "hr",
+                "resignations",
+                "{{hr_resignation_id}}",
+                "reply"
+              ]
+            },
+            "description": "message (required, up to 2000). The employee is told by e-mail.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "message",
+                  "value": "Yes, we can discuss.",
+                  "type": "text",
+                  "description": ""
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Sent",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Reply sent successfully.\",\n  \"data\": {\n    \"employee\": {\n      \"id\": 4919,\n      \"name\": \"Test Employee\",\n      \"employee_id\": \"TEST001\",\n      \"designation\": \"CAD Engineer\",\n      \"division\": \"IT Department\",\n      \"photo_url\": \"https://your-hrm-domain/img/gravatar.png\",\n      \"joining_date\": \"2024-10-29\"\n    },\n    \"id\": 46,\n    \"status\": \"pending\",\n    \"resignation_date\": \"2026-12-31\",\n    \"reason\": \"Moving to Hyderabad\",\n    \"notice_served\": \"yes\",\n    \"remarks\": null,\n    \"notice_period\": null,\n    \"notice_start_date\": null,\n    \"last_working_date\": null,\n    \"hr_remarks\": null,\n    \"reviewed_by\": null,\n    \"reviewed_at\": null,\n    \"submitted_at\": \"2026-12-31T02:55:29+00:00\",\n    \"can_edit\": true,\n    \"messages\": [\n      {\n        \"from\": \"employee\",\n        \"name\": \"Test Employee\",\n        \"message\": \"Can my last day be the 31st?\",\n        \"at\": \"2026-12-31T02:55:29+00:00\"\n      },\n      {\n        \"from\": \"admin\",\n        \"name\": \"Test HR\",\n        \"message\": \"Yes, we can discuss.\",\n        \"at\": \"2026-12-31T02:55:29+00:00\"\n      }\n    ],\n    \"can_decide\": true\n  }\n}"
             }
           ]
         }

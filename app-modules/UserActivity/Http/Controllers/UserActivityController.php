@@ -404,7 +404,7 @@ class UserActivityController extends ShiftsBaseController
     /** app-modules/<Name> => module */
     private const MODULES = ['Crm' => 'CRM', 'WhatsappLeads' => 'CRM', 'Finance' => 'Finance', 'Clients' => 'Clients', 'WorkSchedule' => 'Work',
         'OwnTasks' => 'Work', 'RecruitPlus' => 'Recruitment', 'JoiningForms' => 'HR', 'Shifts' => 'HR', 'TimePermissions' => 'Leave Management',
-        'AssetLogs' => 'Assets', 'BoardDashboard' => 'Dashboard', 'ArowanaAssist' => 'Dashboard', 'UserActivity' => 'HR', 'Language' => 'Settings'];
+        'AssetLogs' => 'Assets', 'BoardDashboard' => 'Dashboard', 'ArowanaAssist' => 'Dashboard', 'UserActivity' => 'HR', 'EmailLog' => 'Email Log', 'Language' => 'Settings'];
 
     /** words in a controller's name => module, first match wins */
     private const WORDS = ['Setting' => 'Settings', 'TwoFa' => 'Settings', 'Profile' => 'Settings', 'CustomModule' => 'Settings', 'UserPermission' => 'Settings',

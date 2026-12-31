@@ -23,6 +23,14 @@ class MobileApiEmployee
             return response()->json(['success' => false, 'message' => 'This account cannot use the app.', 'errors' => (object) []], 403);
         }
 
+        // App logins last config('mobile.token_hours') (2026-12-31). A token from before that
+        // has no end date: it gets one now, so its owner logs in again within a day.
+        $token = $user->currentAccessToken();
+
+        if ($token instanceof \Laravel\Sanctum\PersonalAccessToken && !$token->expires_at) {
+            $token->forceFill(['expires_at' => now()->addHours(\App\Http\Controllers\Api\Mobile\AuthController::tokenHours())])->save();
+        }
+
         return $next($request);
     }
 

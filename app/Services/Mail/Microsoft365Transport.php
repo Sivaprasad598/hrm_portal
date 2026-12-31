@@ -20,6 +20,18 @@ class Microsoft365Transport extends EsmtpTransport
         $this->setAuthenticators([new XOAuth2Authenticator()]);
     }
 
+    /** A refusal is passed on as the event "mail.failed" (message, plain-words reason) for the Email Log, then thrown as before. */
+    public function send(\Symfony\Component\Mime\RawMessage $message, ?\Symfony\Component\Mailer\Envelope $envelope = null): ?\Symfony\Component\Mailer\SentMessage
+    {
+        try {
+            return parent::send($message, $envelope);
+        } catch (\Throwable $e) {
+            rescue(fn () => event('mail.failed', [$message, Microsoft365Mail::explain($e->getMessage())]), null, false);
+
+            throw $e;
+        }
+    }
+
     public function start(): void
     {
         $this->setPassword(Microsoft365Mail::token($this->config['tenant'], $this->config['client'], $this->config['secret'], $this->config['scope']));

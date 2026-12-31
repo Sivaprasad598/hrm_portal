@@ -209,6 +209,7 @@
                                 <option value="set-statutory">{{ __('Set PF / ESI / PT, paid by…') }}</option>
                             @endif
                         @endif
+                        @if (\AppModules\EmailLog\Http\Controllers\EmailLogController::allowed(user()->id))<option value="send-email">{{ __('Send email / alert') }}</option>@endif
                         <option value="delete">@lang('app.delete')</option>
                     </select>
                 </div>
@@ -770,4 +771,7 @@
             $.ajaxModal(MODAL_LG, url);
         });
     </script>
+    @if (\AppModules\EmailLog\Http\Controllers\EmailLogController::allowed(user()->id))
+        @include('emaillog::partials.bulk-send', ['table' => '#employees-table', 'param' => 'people'])
+    @endif
 @endpush

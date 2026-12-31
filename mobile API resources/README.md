@@ -13,10 +13,19 @@ API for the employee mobile app. An employee signs in with their e-mail and pass
 - see their leave balance, apply for leave, and follow their applications;
 - ask for a permission (short time off within a day) and follow it;
 - see their shifts with the attendance of each day, ask for another shift, and be told when it is decided;
-- managers, division heads and HR: see their team's shift requests and approve or reject them;
-- HR: see the permission requests and approve or reject them.
+- withdraw a leave application while it is pending;
+- ask for an attendance correction (a forgotten or wrong punch) and follow it;
+- see a home screen summary in one call;
+- see their overtime (OT bank) and colleagues' birthdays and work anniversaries;
+- download their Form 16;
+- register the phone for push notifications;
+- interview panel members: see their interviews, the candidate's résumé, and give their scorecard;
+- managers, division heads and HR: see their team, who is in today and each member's attendance; see their team's leave, attendance corrections and shift requests and approve or reject them, with one inbox of everything waiting;
+- resign, change or withdraw the resignation while HR has not decided, and message HR about it;
+- HR: see the permission requests and the resignations, and approve or reject them;
+- sales people: their day, leads and tender Go/No-Go decisions (while Sales is not marked Coming soon).
 
-Every call works on **the signed-in employee only**. There is no way to read or change another employee's data, except the shift requests a manager or HR decides (section 9, Approvals) and the permission requests HR decides (section 11).
+Every call works on **the signed-in employee only**. There is no way to read or change another employee's data, except what a manager or HR looks after: My Team (section 16), team leave (section 15), the approvals inbox (section 13), shift requests (section 9, Approvals), permission requests (section 11) and, for HR, resignations (section 22).
 
 Files in this folder:
 
@@ -24,7 +33,7 @@ Files in this folder:
 |---|---|
 | `README.md` | This document |
 | `HRM-Mobile-API.postman_collection.json` | Postman collection: every endpoint, ready to run. Login saves the token for the other calls. |
-| `HRM-Mobile-API.postman_environment.json` | Postman environment: `base_url`, `email`, `password`, plus `new_password` and `reset_code` for the password calls. `token`, `leave_type_id`, `leave_id`, `payslip_id`, `asset_id`, `shift_id`, `shift_request_id`, `approval_id`, `permission_id`, `permission_approval_id` and `notification_id` are filled in by the requests. |
+| `HRM-Mobile-API.postman_environment.json` | Postman environment: `base_url`, `email`, `password`, plus `new_password` and `reset_code` for the password calls. `token`, `leave_type_id`, `leave_id`, `payslip_id`, `asset_id`, `shift_id`, `shift_request_id`, `approval_id`, `permission_id`, `permission_approval_id`, `notification_id`, `correction_id`, `team_leave_id`, `member_id`, `team_correction_id`, `device_id`, `interview_id`, `resignation_id`, `hr_resignation_id` and `notice_period_id` are filled in by the requests; set `lead_id` and `tender_id` by hand for the Sales calls. |
 
 ---
 
@@ -62,7 +71,7 @@ Use `multipart/form-data` for clock-in and clock-out, because they carry a photo
 | HTTP status | Meaning | What the app should do |
 |---|---|---|
 | 200 / 201 | Done (201 = something was created) | |
-| 401 | Not signed in, wrong password, or the token was revoked | Send the user to the login screen |
+| 401 | Not signed in, wrong password, or the token has expired (after 24 hours) or was revoked | Send the user to the login screen |
 | 403 | This account cannot use the app (deactivated, login disabled, or not an employee) | Show `message` and log out |
 | 404 | Not found, or not this employee's | Show `message` |
 | 409 | Not possible right now, e.g. already clocked in, or no break running | Show `message`, then refresh `GET /attendance/today` |
@@ -97,14 +106,18 @@ Use `multipart/form-data` for clock-in and clock-out, because they carry a photo
   "data": {
     "token": "12|b8qaYqERoVG1z9KYeE4nc82EJGQ1VOTkDmBplO8d278d9ff1",
     "token_type": "Bearer",
+    "expires_at": "2027-01-01T09:30:00+00:00",
+    "expires_in": 86400,
     "employee": { "id": 4919, "name": "Test Employee", "email": "test.employee@company.com", "employee_id": "TEST001", "photo_url": "https://…/img/gravatar.png" }
   }
 }
 ```
 
 - Save `token` securely: Android Keystore or iOS Keychain. Send it as `Authorization: Bearer <token>`.
-- The token does not expire on its own. It stops working:
-  - on logout;
+- The token lasts **24 hours** (`expires_at`, in UTC; `expires_in` in seconds). After that every call answers `401` *"Please log in again."* and the app shows the login screen. To keep the employee signed in, call `POST /auth/refresh` before `expires_at` (for example when the app opens and less than a few hours are left).
+- Tokens from before this change (no end date) get one on their next call: 24 hours from then.
+- It also stops working:
+  - on logout or refresh (the old token);
   - if HR deactivates the employee or disables their login. The next call then answers `403`.
 - **5 wrong passwords** for the same e-mail from the same network lock sign-in for a minute (`429`).
 - Wrong e-mail or password answers `401`, *"The e-mail or password is not correct."*
@@ -112,6 +125,13 @@ Use `multipart/form-data` for clock-in and clock-out, because they carry a photo
 
 ### POST `/auth/logout`
 Ends this device's token. No body.
+
+### POST `/auth/refresh`
+Swaps a token that still works for a new one that lasts 24 hours from now. No body. The old token stops at once; save the new one. An expired token answers `401`: log in again.
+
+```json
+{ "success": true, "message": "Token refreshed.", "data": { "token": "13|Xk…", "token_type": "Bearer", "expires_at": "2027-01-01T09:30:00+00:00", "expires_in": 86400 } }
+```
 
 ### Forgot password
 
@@ -205,6 +225,20 @@ A forgotten password is reset with a **6-digit code sent by e-mail**, typed into
   | `appreciation` | Appreciation |
 
   Any other module comes with its own lower-case name as the key, for example `projects`, `tasks` or `contracts`. HR and admin accounts get more modules than a plain employee.
+- `access`: what to show for this person's role:
+
+  ```json
+  "access": {
+    "my_team": true, "is_hr": false, "can_apply_leave": true, "approves_permissions": false, "approves_resignations": false,
+    "approvals_waiting": { "leaves": 1, "attendance_corrections": 0, "shift_requests": 0, "permissions": 0, "resignations": 0, "total": 1 }
+  }
+  ```
+
+  - `my_team`: show the team screens (My Team, Team leave, the approvals inbox). True for managers, division heads, anyone in a leave approval step, and HR.
+  - `is_hr`: HR (sees everyone in Team leave).
+  - `approves_permissions`: show Permission approvals (section 11).
+  - `approves_resignations`: show Resignations for HR (section 22).
+  - `approvals_waiting`: badge counts, as in `GET /approvals`.
 
 ### POST `/me` (multipart/form-data): update my profile
 
@@ -778,7 +812,7 @@ The same checks as the website apply:
 
 | Query | Required | Notes |
 |---|---|---|
-| `status` | no | `pending`, `approved` or `rejected` |
+| `status` | no | `pending`, `approved`, `rejected` or `withdrawn` |
 | `year` | no | Leave dates in this year |
 | `page`, `per_page` | no | Default `1` and `20`; `per_page` max 100 |
 
@@ -807,7 +841,7 @@ One entry per application, however many days it covers, newest first:
 }
 ```
 
-- `status` is the application's status. If HR decided its days separately, a pending day makes the whole application `pending`.
+- `status` is the application's status: `pending`, `approved`, `rejected` or `withdrawn` (the employee took it back). If HR decided its days separately, a pending day makes the whole application `pending`.
 - `status_label` is ready to show:
   - `Pending with reporting manager`, `Pending with department head` or `Pending with HR`;
   - `Approved`;
@@ -822,6 +856,15 @@ Takes any leave id of the application. The answer has the same fields as the lis
 - `files`: `[{ "name", "url", "size" }]`.
 
 An application that isn't this employee's answers `404`.
+
+### POST `/leaves/{id}/withdraw`: take back a pending application
+Body: `{ "note": "…" }`, optional. Takes any leave id of the application. Its pending days are closed (status `withdrawn`), the approval steps stop, and a `withdrawn` line goes in the history. Days already decided stay as they are.
+
+```json
+{ "success": true, "message": "Leave withdrawn (1 day).", "data": { "id": 1052, "withdrawn_days": 1, "dates": ["2027-01-20"] } }
+```
+
+`409`: nothing pending (already approved, rejected or withdrawn). `404`: not this employee's.
 
 ---
 
@@ -1140,6 +1183,7 @@ Query: `unread=1`, `page`, `per_page`. The same notices as the bell on the websi
 | `shift_alert` | The shift has started and no login is recorded |
 | `leave_added` | HR added approved leave from the attendance sheet |
 | `permission` | A permission was approved or rejected, or HR added one. `permission_id` opens it. For HR also: a new request waits. |
+| `alert` | HR or an admin sent an alert from Admin -> Email Log ("Send as: Alert"). `title` and `text` are their own words (the sender is on the last line of `text`). |
 
 `shift_request_of`: `me` opens `/shifts/requests/{id}`, `team` opens `/shifts/approvals/{id}`.
 
@@ -1306,12 +1350,606 @@ Body: `{ "note": "…" }`, needed to reject. `422`: the note is missing. `403`: 
 
 ---
 
-## 12. Quick reference
+## 12. Home screen
+
+### GET `/dashboard`
+Everything the app's home screen shows, in one call.
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "date": "2026-12-31",
+    "employee": { "id": 4919, "name": "Test Employee", "photo_url": "https://…/img/gravatar.png" },
+    "today": {
+      "shift": { "name": "General Shift", "type": "strict", "start": "09:30", "end": "18:30", "working_day": true },
+      "clocked_in": false, "on_break": false, "worked_minutes": 0,
+      "clock_status": { "state": "not_clocked_in", "message": "Not clocked in today", "show_clock_in_button": true, "show_clock_out_button": false, "clock_in": null, "clock_out": null, "biometric_synced_at": "2026-12-31T12:42:31+05:30" },
+      "requirements": { "photo": "off", "location": "mandatory" },
+      "can_clock_in": true
+    },
+    "this_month": {
+      "counted_until": "2026-12-30", "days_counted": 10, "days_paid": 9.5, "lop_days": 0.5, "late_marks": 1,
+      "period_start": "2026-12-21", "period_end": "2027-01-20",
+      "note": "Today is not counted until it is over."
+    },
+    "leave_balance": [ { "name": "Sick", "code": "SL", "remaining": 8, "allowed": 8, "color": "#DB1313" } ],
+    "leave_requests": [
+      { "id": 1052, "type": "Sick", "date": "2027-01-20", "half_day": false, "status": "withdrawn", "waiting_with": null },
+      { "id": 1050, "type": "Sick", "date": "2027-01-12", "half_day": false, "status": "pending", "waiting_with": "Manager" }
+    ],
+    "last_payslip": { "id": 65, "month": "November 2026", "net_pay": 26920 },
+    "overtime_balance_hours": 12.5,
+    "upcoming_holidays": [ { "name": "Sankranti", "date": "2027-01-14" } ],
+    "celebrations": [
+      { "name": "Ravi Kumar", "what": "Birthday", "type": "birthday", "date": "2027-01-01", "in_days": 1, "is_me": false },
+      { "name": "Latha P", "what": "5 years at work", "type": "work_anniversary", "date": "2027-01-01", "in_days": 1, "is_me": false }
+    ],
+    "assets_held": 0,
+    "approvals_waiting": { "leaves": 0, "attendance_corrections": 0, "shift_requests": 0, "permissions": 0, "resignations": 0, "total": 0 }
+  }
+}
+```
+
+- `today` is the same as `GET /attendance/today` (section 6).
+- `this_month` runs from the start of the pay period to **yesterday**. Today is left out until it is over, so a half-done day never shows as loss of pay.
+- `last_payslip`, `overtime_balance_hours`: `null` when there is none, or when the module is off.
+- `celebrations`: birthdays and work anniversaries coming up. `is_me` marks the employee's own (the name then says `You`).
+- `approvals_waiting`: for managers and HR; see section 13.
+
+---
+
+## 13. Approvals inbox (managers, HR)
+
+### GET `/approvals`
+One list of everything waiting for this person to decide, oldest date first, with counts. A plain employee gets zeros and an empty list.
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "counts": { "leaves": 1, "attendance_corrections": 0, "shift_requests": 0, "permissions": 0, "resignations": 0, "total": 1 },
+    "items": [
+      {
+        "kind": "leave", "id": 1050,
+        "employee": { "id": 4919, "name": "Test Employee", "photo_url": "https://…/img/gravatar.png" },
+        "title": "Sick · 2 days", "date": "2027-01-12", "to_date": "2027-01-13", "step": "Manager",
+        "open": "GET /team/leaves/1050"
+      }
+    ]
+  }
+}
+```
+
+| `kind` | Open with | Decide with |
+|---|---|---|
+| `leave` | `GET /team/leaves/{id}` | section 15 |
+| `attendance_correction` | `GET /team/attendance-corrections/{id}` | section 16 |
+| `shift_request` | `GET /shifts/approvals/{id}` | section 9 |
+| `permission` (HR) | `GET /permissions/approvals/{id}` | section 11 |
+| `resignation` (HR) | `GET /hr/resignations/{id}` | section 22 |
+
+The same `counts` come in `GET /me` (`access.approvals_waiting`) and `GET /dashboard`, for a badge.
+
+---
+
+## 14. Attendance corrections (regularisation)
+
+A forgotten or wrong punch: the employee asks for the right times for a day. It goes through the same steps as on the website (reporting manager, then HR). When it is approved, the day's attendance is set to these times.
+
+### POST `/attendance/corrections`
+
+| Field | Required | Notes |
+|---|---|---|
+| `date` | yes | `YYYY-MM-DD`, today or up to 62 days back |
+| `clock_in` | yes | `HH:MM`, 24 hours, local time |
+| `clock_out` | no | `HH:MM`. Earlier than `clock_in` means the next day (night shift) |
+| `work_from_type` | no | `office` (default), `home` or `other` |
+| `other_location` | with `other` | Where they worked, up to 150 characters |
+| `reason` | yes | Up to 1000 characters |
+
+Answers `201` with the request (as `GET /attendance/corrections/{id}`):
+
+```json
+{
+  "success": true,
+  "message": "Correction request sent.",
+  "data": {
+    "id": 9, "date": "2026-12-28", "clock_in": "09:30", "clock_out": "18:30", "clock_out_next_day": false,
+    "work_from": "office", "other_location": null, "reason": "Forgot to clock out",
+    "status": "pending", "status_label": "Pending with reporting manager", "waiting_with": "Reporting manager",
+    "reject_reason": null, "applied_at": "2026-12-31T05:11:03+05:30",
+    "history": [ { "step": "Reporting manager", "action": "submitted", "by": "Test Employee", "note": null, "at": "2026-12-31T05:11:03+05:30" } ]
+  }
+}
+```
+
+`422`: a field is wrong, the day is in the future or too far back, or the times are still to come. `409`: a pending request for that day exists already; withdraw it first.
+
+### GET `/attendance/corrections`: my requests
+Query: `status` (`pending`, `approved`, `rejected`, `withdrawn`), `page`, `per_page` (default 20, max 100). Answers `requests` (newest day first, without `history`), `counts` per status, `page`, `per_page`, `total`, `last_page`.
+
+### GET `/attendance/corrections/{id}`: one request
+With `history`, the approval trail. Somebody else's request answers `404`.
+
+### POST `/attendance/corrections/{id}/withdraw`
+Only while pending. Answers the request with `status` `withdrawn`. `409`: already decided or withdrawn.
+
+`status` is one of `pending`, `approved`, `rejected`, `withdrawn`.
+
+---
+
+## 15. Team leave (managers, HR)
+
+For reporting managers, division heads, anyone in a leave approval step, and HR. Anybody else gets `403` (`Team leave is for managers and HR.`). `GET /me` → `access.my_team` says whether to show the screen.
+
+Who is in the list: a manager sees the people who report to them (and their teams); HR, and people who can see or approve all leave, see everyone. Nobody sees their own leave here.
+
+### GET `/team/leaves`
+
+| Query | Notes |
+|---|---|
+| `status` | `pending` (default), `approved`, `rejected`, `withdrawn` or `all` |
+| `waiting_for_me` | `1`: only the applications waiting for my decision (any date) |
+| `user_id` | One employee |
+| `from`, `to` | Leave dates; default 60 days back to 120 days ahead |
+| `search` | Name or employee ID |
+| `page`, `per_page` | Default `1` and `20`; max 100 |
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "status": "pending", "from": "2026-11-01", "to": "2027-04-30",
+    "counts": { "pending": 1, "approved": 0, "rejected": 0, "withdrawn": 0 },
+    "waiting_for_me": 1,
+    "applications": [
+      {
+        "id": 1050, "unique_id": "PaAVjumWP8cKSBTA",
+        "employee": { "id": 4919, "name": "Test Employee", "employee_id": "TEST001", "photo_url": "https://…/img/gravatar.png" },
+        "leave_type": { "id": 2, "name": "Sick", "color": "#DB1313" },
+        "duration": "multiple", "half_day_type": null, "from_date": "2027-01-12", "to_date": "2027-01-13", "days": 2, "paid": true,
+        "reason": "Fever",
+        "status": "pending", "status_label": "Pending with manager", "waiting_with": "Manager",
+        "can_decide": true, "note_needed_to_approve": false,
+        "reject_reason": null, "approve_note": null, "applied_at": "2026-12-31T05:11:03+05:30", "files_count": 0
+      }
+    ],
+    "page": 1, "per_page": 20, "total": 1, "last_page": 1
+  }
+}
+```
+
+- `can_decide`: show the Approve / Reject buttons.
+- `note_needed_to_approve`: HR deciding before an earlier step (for example the manager): a `note` is needed to approve.
+- `waiting_for_me` (the number) is for a badge.
+
+### GET `/team/leaves/{id}`: one application
+The same fields, plus `dates` (each day with its status), `balance` (`allowed`, `remaining`, `unlimited` for that leave type), `history` (the approval trail) and `files` (`name`, `url`, `size`). An application outside this person's team answers `404`.
+
+### POST `/team/leaves/{id}/approve`
+Body: `{ "note": "…" }`, optional (needed when `note_needed_to_approve` is true).
+
+- Last step: the leave is approved, the employee is told, and the balance changes, as on the website. Message `Leave approved.`, `outcome` `approved`.
+- Earlier step: it moves on. Message `Approved. It now goes to the HR.`, `outcome` `advanced`, `waiting_with` the next step.
+
+The answer is the application as in `GET /team/leaves/{id}`, plus `outcome`.
+
+### POST `/team/leaves/{id}/reject`
+Body: `{ "reason": "…" }`, **required**. The whole application is rejected, `outcome` `rejected`.
+
+Errors for both: `403` own leave, or it is waiting for somebody else (the message says who); `409` nothing pending any more (reload); `422` the reason or note is missing, or a document the leave type needs has not come in yet.
+
+---
+
+## 16. My Team (managers, HR)
+
+For reporting managers, division heads, managers and CEOs in the leave chain, and HR. Anybody else gets `403` (`My Team is for managers and HR.`); `GET /me` → `access.my_team` says whether to show it.
+
+Who is in the team: the people who report to this person, the division they head, and those whose leave comes to them. HR, and people who see all attendance, see everybody. Never themselves; only active employees. A member outside the team answers `404`.
+
+### GET `/team/members`: my team
+Query: `state` (one of the states below, or `late`), `search` (name or employee ID), `page`, `per_page` (default 50, max 200). Sorted by name.
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "date": "2026-12-31",
+    "counts": { "clocked_in": 0, "clocked_out": 0, "on_leave": 0, "half_day_leave": 0, "not_in": 1, "week_off": 0, "holiday": 0, "late": 0 },
+    "states": [ { "state": "clocked_in", "label": "In" }, { "state": "clocked_out", "label": "Clocked out" }, "…" ],
+    "members": [
+      {
+        "id": 4919, "name": "Test Employee", "employee_id": "TEST001", "photo_url": "https://…/img/gravatar.png",
+        "designation": "CAD Engineer", "division": "IT Department", "mobile": "9876543210", "email": "employee@company.com",
+        "reports_to_me": true,
+        "today": {
+          "state": "clocked_out", "label": "Clocked out", "first_in": "10:41", "last_out": "18:36", "worked_minutes": 461,
+          "late": true, "shift": "General Shift", "shift_hours": "09:30–18:30", "leave": null
+        }
+      }
+    ],
+    "page": 1, "per_page": 50, "total": 1, "last_page": 1
+  }
+}
+```
+
+| `today.state` | Meaning |
+|---|---|
+| `clocked_in` | In now (an open punch today) |
+| `clocked_out` | Came in today and clocked out |
+| `on_leave` | Approved leave today (`leave.type`) |
+| `half_day_leave` | Approved half-day leave (`leave.half`: `first_half` / `second_half`) |
+| `not_in` | No punch yet on a working day |
+| `week_off` / `holiday` | Not a working day |
+
+`late` is the late mark of today's first punch. Times are local `HH:MM`.
+
+### GET `/team/attendance/today`: who is in today
+The same answer as `/team/members`, ordered by state (in, clocked out, on leave, …, then name). Use `state` to show one group.
+
+### GET `/team/members/{id}`: one member
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "employee": { "id": 4919, "name": "Test Employee", "employee_id": "TEST001", "…": "as in the list" },
+    "today": { "state": "not_in", "label": "Not in yet", "…": "as in the list" },
+    "this_month": {
+      "counted_until": "2026-12-30", "days_counted": 10, "days_paid": 9.5, "lop_days": 0.5,
+      "paid_leave_days": 0, "absent_days": 0.5, "late_marks": 1,
+      "period_start": "2026-12-21", "period_end": "2027-01-20", "note": "Today is not counted until it is over."
+    },
+    "leave_balance": [ { "id": 2, "name": "Sick", "code": "SL", "color": "#DB1313", "unlimited": false, "allowed": 8, "used": 0, "remaining": 8 } ],
+    "upcoming_leave": [ { "id": 1050, "date": "2027-01-12", "type": "Sick", "half_day": null, "status": "pending" } ],
+    "waiting": { "leaves": 1, "attendance_corrections": 0 },
+    "links": {
+      "attendance": "GET /team/members/4919/attendance",
+      "leaves": "GET /team/leaves?status=all&user_id=4919",
+      "attendance_corrections": "GET /team/attendance-corrections?status=all&user_id=4919"
+    }
+  }
+}
+```
+
+`this_month` runs from the start of the pay period to yesterday (`counted_until` is `null` on the first day of the period). `upcoming_leave`: approved and pending days in the next 60 days.
+
+### A member's attendance
+The employee's own attendance screens (section 6), read for the member. Each answer starts with `employee` (`id`, `name`); the rest is exactly as in section 6.
+
+| Call | Same as |
+|---|---|
+| GET `/team/members/{id}/attendance/calendar?month=&year=` | `GET /attendance/calendar` |
+| GET `/team/members/{id}/attendance?from=&to=&status=` | `GET /attendance` |
+| GET `/team/members/{id}/attendance/day/{YYYY-MM-DD}` | `GET /attendance/day/{date}` (punches with photo and place, breaks) |
+
+### Attendance corrections of my team
+
+#### GET `/team/attendance-corrections`
+Query: `status` (`pending` by default, `approved`, `rejected`, `withdrawn`, `all`), `waiting_for_me` (`1`: only those waiting for my decision), `user_id`, `search`, `page`, `per_page`. Covers the last 120 days (all dates with `waiting_for_me`). Answers `status`, `counts`, `waiting_for_me` (a number, for a badge), `requests`, `page`, `per_page`, `total`, `last_page`. Each request is as in section 14, plus `employee` (`id`, `name`, `employee_id`, `photo_url`), `can_decide` and `deciding_ahead` (HR deciding before the reporting manager).
+
+#### GET `/team/attendance-corrections/{id}`
+With `history`, and `day_now`: how the day stands now, before the correction (`status`, `shift`, `shift_hours`, `first_in`, `last_out`, `worked_minutes`).
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "employee": { "id": 4919, "name": "Test Employee", "employee_id": "TEST001", "photo_url": "https://…/img/gravatar.png" },
+    "id": 13, "date": "2026-12-29", "clock_in": "09:15", "clock_out": "18:45", "clock_out_next_day": false,
+    "work_from": "office", "other_location": null, "reason": "Biometric missed me",
+    "status": "pending", "status_label": "Pending with reporting manager", "waiting_with": "Reporting manager",
+    "reject_reason": null, "applied_at": "2026-12-31T05:20:41+05:30",
+    "can_decide": true, "deciding_ahead": false,
+    "history": [ { "step": "Reporting manager", "action": "submitted", "by": "Test Employee", "note": null, "at": "2026-12-31T05:20:41+05:30" } ],
+    "day_now": { "status": "absent", "shift": "General Shift", "shift_hours": "09:30–18:30", "first_in": null, "last_out": null, "worked_minutes": 0 }
+  }
+}
+```
+
+#### POST `/team/attendance-corrections/{id}/approve`
+Body: `{ "note": "…" }`, optional.
+- Reporting manager, with HR after them: it moves on. Message `Approved. It now goes to HR.`, `outcome` `advanced`.
+- Last step (HR, or HR deciding ahead): the day's attendance gets the asked times, as on the website, and the employee is told. Message `Correction approved. The attendance is updated.`, `outcome` `approved`.
+
+#### POST `/team/attendance-corrections/{id}/reject`
+Body: `{ "reason": "…" }`, **required**. `outcome` `rejected`; the employee is told.
+
+Errors for both: `403` it is waiting for somebody else (the message says who), `409` already decided or withdrawn (reload), `422` the reason is missing.
+
+---
+
+## 17. My overtime (OT bank)
+
+### GET `/overtime`
+Query: `month`, `year`: a salary month (January = 21 Dec – 20 Jan); default the current one. The same figures as Payroll → OT Hours, for the signed-in employee.
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "enabled": true,
+    "balance_hours": 102.92, "balance_days": 12.87, "day_hours": 8,
+    "period": { "label": "January - 2027", "start": "2026-12-21", "end": "2027-01-20" },
+    "period_totals": { "ot_hours": 1.5, "bank_hours": 1.5, "days_with_ot": 2 },
+    "days": [
+      { "date": "2026-12-29", "day_type": "weekday", "first_in": "08:59", "last_out": "18:32", "worked_minutes": 513, "ot_minutes": 33, "rate": 1, "bank_hours": 0.55, "note": null }
+    ],
+    "movements": [
+      { "period": "October - 2026", "type": "encashed", "label": "OT encashed", "hours": -20, "days": null, "amount": 2500, "payslip_number": null, "counted": false, "note": "20h x 125.00", "at": "2026-10-24T15:01:59+05:30" },
+      { "period": "October - 2026", "type": "compensated", "label": "Used to cover loss of pay", "hours": -16, "days": 2, "amount": null, "payslip_number": null, "counted": false, "note": "2 LOP day(s) covered at 8h a day", "at": "2026-10-24T15:01:59+05:30" }
+    ]
+  }
+}
+```
+
+- Bank hours are overtime × its rate (a week-off hour at 1.5× is 1.5 bank hours). `balance_days` = `balance_hours` / `day_hours`.
+- `day_type`: `weekday`, `weekend` or `holiday`.
+- `movements`: the last 24 uses and corrections, newest first. `type`: `compensated` (covered loss of pay), `encashed` (paid out), `adjusted` (corrected by HR). `counted`: already taken off the balance (once the payslip is issued; HR corrections at once).
+- When the company does not track overtime: `{ "enabled": false }` with the message `Overtime is not tracked for your company.`
+
+---
+
+## 18. Celebrations
+
+### GET `/celebrations`
+Query: `days` (1–31, default 7). Colleagues' birthdays and work anniversaries from today on.
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "from": "2026-12-31", "to": "2027-01-13",
+    "today": [],
+    "upcoming": [
+      { "id": 5101, "name": "Ravi Kumar", "photo_url": "https://…/avatar.png", "division": "Scan to CAD", "is_me": false,
+        "type": "birthday", "what": "Birthday", "years": null, "date": "2027-01-01", "in_days": 1 },
+      { "id": 5102, "name": "Latha P", "photo_url": "https://…/avatar.png", "division": "BIM", "is_me": false,
+        "type": "work_anniversary", "what": "5 years at work", "years": 5, "date": "2027-01-01", "in_days": 1 }
+    ]
+  }
+}
+```
+
+No birth year or age is given. `is_me` marks the employee's own.
+
+---
+
+## 19. Form 16
+
+### GET `/form-16`: the years I can download
+The financial years (April – March) in which this employee has an issued payslip.
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "current_year": "2026-27",
+    "years": [
+      { "financial_year": "2026-27", "label": "April 2026 – March 2027", "payslips": 8, "in_progress": true, "download": "GET /form-16/download?financial_year=2026-27" }
+    ]
+  }
+}
+```
+
+`in_progress`: the year is still running, so the certificate shows the figures so far.
+
+### GET `/form-16/download?financial_year=2026-27`
+The PDF, the same as My Payslips → Form 16 on the website (`form-16-<name>-<year>.pdf`). `financial_year` defaults to the current one. `404`: no payslip has been issued for that year yet. Always the signed-in employee's own.
+
+---
+
+## 20. Push notifications: device tokens
+
+The app saves the phone's push token (Firebase) after sign-in, and removes it on sign-out. Nothing is pushed yet; the tokens are kept ready for push notifications.
+
+### POST `/devices`
+
+| Field | Required | Notes |
+|---|---|---|
+| `token` | yes | The push token |
+| `platform` | yes | `android`, `ios` or `web` |
+| `device_name` | no | For example `Pixel 8` |
+| `app_version` | no | For example `1.4.0` |
+
+`201` `Device saved.` for a new token, `200` `Device updated.` for a known one. Call it after every sign-in, and when the token changes. A token belongs to one person: the same phone signing in as somebody else moves it to them.
+
+```json
+{ "success": true, "message": "Device saved.", "data": { "id": 1, "platform": "android", "device_name": "Pixel 8", "app_version": "1.4.0", "this_device": true, "last_seen_at": "2026-12-31T05:27:11+05:30", "added_at": "2026-12-31T05:27:11+05:30" } }
+```
+
+### GET `/devices`
+My saved devices, last seen first. `this_device`: saved with the sign-in making this call.
+
+### DELETE `/devices/{id}`
+Before signing out. `404`: not one of mine.
+
+---
+
+## 21. My interviews (interview panel)
+
+For employees on a recruitment interview panel. Scheduling, marks and results stay on the website.
+
+### GET `/interviews`
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "to_do": [
+      {
+        "id": 9, "round": "Technical", "test_round": false, "candidate_name": "Test Candidate", "position": "Gis Engineer",
+        "mode": "video", "mode_label": "Video call",
+        "starts_at": "2026-12-31T02:27:12+05:30", "ends_at": "2026-12-31T03:12:12+05:30", "duration_minutes": 45,
+        "location": null, "meeting_link": "https://meet.example.com/abc",
+        "status": "scheduled", "status_label": "Scheduled", "result": null, "result_label": null, "my_scorecard_given": false
+      }
+    ],
+    "upcoming": [ "…" ],
+    "done": [ "…" ]
+  }
+}
+```
+
+- `to_do`: interviews that have taken place and still wait for my scorecard (or, for a test round, the marks).
+- `upcoming`: scheduled, still ahead.
+- `done`: the rest, newest first (up to 50).
+
+### GET `/interviews/{id}`
+The same fields, plus:
+- `notes`, and `interviewers` (`id`, `name`, `scorecard_given`);
+- `candidate`: `name`, `current_designation`, `current_company`, `total_experience`, `qualification`, `skills`, and `resume` (`name`, `download`), or `null`;
+- `questions`: the scorecard questions, in order;
+- `can_give_scorecard`, `my_scorecard`;
+- `scorecards`: the others' scorecards, only once I have given mine (`null` before);
+- `recommendations`: `hire`, `maybe`, `no_hire` with labels.
+
+Somebody not on the panel (and without Recruitment access) gets `404`.
+
+### POST `/interviews/{id}/feedback`: give my scorecard
+
+```json
+{ "ratings": [5, 4, 3, 4], "overall": 4, "recommendation": "hire", "comments": "Strong GIS basics, good attitude" }
+```
+
+- `ratings`: 1–5 per question, in the order of `questions`; optional.
+- `overall`: 1–5, required.
+- `recommendation`: `hire`, `maybe` or `no_hire`, required.
+- `comments`: at least 5 characters, required.
+
+`201` `Thank you - your scorecard is saved.` The first scorecard marks the interview completed. Once the last one is in, the round's score and next step follow, as on the website.
+
+Errors:
+- `403`: not on the panel.
+- `409`: already given.
+- `422`: the interview has not taken place yet, it is a test round, or a field is missing.
+
+### GET `/interviews/{id}/resume/download`
+The candidate's résumé file, for the panel.
+
+---
+
+## 22. Resignation
+
+The same steps as the website's *Resignation* page. The employee sends a resignation. HR is told by e-mail, as on the website. While HR has not decided, the employee can change it or withdraw it, and both sides can send messages. Only one live resignation at a time (pending, or approved and in notice).
+
+`status` is one of `pending`, `rejected`, `notice_period` (approved, the last working day has not passed) or `completed` (approved, the last working day has passed).
+
+### GET `/resignation`: my resignations
+
+```json
+{
+  "success": true,
+  "message": "OK",
+  "data": {
+    "employment_status": "notice_period",
+    "can_submit": false,
+    "open_id": 46,
+    "resignations": [
+      {
+        "id": 46, "status": "notice_period", "resignation_date": "2026-12-31",
+        "reason": "Moving to Hyderabad", "notice_served": "yes", "remarks": null,
+        "notice_period": "Short Term Notice period (31 Days)", "notice_start_date": "2026-12-31", "last_working_date": "2027-01-31",
+        "hr_remarks": null, "reviewed_by": "Test HR", "reviewed_at": "2026-12-31T02:55:30+00:00",
+        "submitted_at": "2026-12-31T02:55:29+00:00", "can_edit": false,
+        "messages": [
+          { "from": "employee", "name": "You", "message": "Can my last day be the 31st?", "at": "2026-12-31T02:55:29+00:00" },
+          { "from": "admin", "name": "Test HR", "message": "Yes, we can discuss.", "at": "2026-12-31T02:55:29+00:00" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- `can_submit`: show the *Resign* button only when `true`.
+- `notice_period`, `notice_start_date`: set when HR approves. The notice runs from the approval day for the period HR chose.
+- `hr_remarks`: HR's reason when rejected.
+
+### POST `/resignation`: send my resignation
+
+| Field | Required | Notes |
+|---|---|---|
+| `resignation_date` | yes | `YYYY-MM-DD` |
+| `reason` | yes | up to 255 characters |
+| `notice_served` | no | `yes` or `no`: will the employee serve the notice period |
+| `remarks` | no | up to 1000 characters |
+
+`201` *"Your resignation has been submitted successfully. HR will review it shortly."* with the resignation. `409` when one is already pending or approved.
+
+### GET `/resignation/{id}`: one resignation
+Same fields as in the list, with its messages.
+
+### PUT `/resignation/{id}`: change it
+Same fields as POST (send them all). Only while `pending`; otherwise `409`.
+
+### DELETE `/resignation/{id}`: withdraw it
+Only while `pending`; otherwise `409`. It is removed, as on the website.
+
+### POST `/resignation/{id}/reply`: message HR
+`message` (required, up to 2000). `201`, with the resignation and all its messages. HR is told by e-mail.
+
+### For HR: the resignations of the company
+
+For people who may approve resignations on the website (*edit employees* = All). `GET /me` says so in `access.approves_resignations`. Everybody else gets `403` *"Resignations are for HR."* Pending ones also appear in the approvals inbox (section 13).
+
+#### GET `/hr/resignations?status=pending&search=&page=&per_page=`
+`status`: `pending` (default), `notice_period`, `rejected`, `completed` or `all`. `search`: name or employee ID. 20 a page (`per_page` up to 100). Each row has `employee` (`id`, `name`, `employee_id`, `designation`, `division`, `photo_url`, `joining_date`) and the fields above (no messages); `counts` gives the number for each status.
+
+#### GET `/hr/resignations/{id}`
+One resignation with its messages, plus `can_decide` and, while pending, the `notice_periods` to choose from.
+
+#### GET `/hr/resignations/notice-periods`
+The company's notice periods: `[{ "id": 3, "months": 1, "label": "Short Term Notice period (30 Days)" }, …]`.
+
+#### POST `/hr/resignations/{id}/approve`
+`notice_period_id` (required, from the list). Exactly the website's approval: the notice starts today, the last working day is set, the exit with its checklist is started, the employee moves to notice period, and the employee and HR get the e-mails. `409` if already decided, or if the employee already has an approved resignation or an exit in progress.
+
+#### POST `/hr/resignations/{id}/reject`
+`reason` (required, up to 1000). The employee stays confirmed and is told by e-mail. `409` if already decided.
+
+#### POST `/hr/resignations/{id}/reply`
+`message` (required, up to 2000). The employee is told by e-mail.
+
+---
+
+## 23. Sales in the field (CRM)
+
+For sales people with lead access (Settings → Access). While Sales is marked **Coming soon**, every call here answers `403` with `Sales is coming soon.`; without lead access, `403` `Leads are not switched on for you.` (tenders: `Tenders are not switched on for you.`).
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/crm/my-day` | Today: `counts`, `waiting`, `overdue`, `today` (follow-ups), `meetings`, `upcoming` |
+| GET | `/crm/options` | Lists for the forms: `service_lines`, `sources`, `activity_types`, `outcomes`, `ratings`, plus `can_add` |
+| GET | `/crm/leads?status=all&search=&page=` | My leads (owner, SDR or handed to me), open ones unless `status=all`, 30 a page |
+| GET | `/crm/leads/{id}` | One lead with its last 20 `activities` and `can_edit` |
+| POST | `/crm/leads` | Quick add: `company_name`, `contact_name`, `mobile` / `phone` / `email`, `title?`, `service_line?`, `source?`, `city?`, `description?`, `latitude?`, `longitude?`, `next_action?`, `next_action_date?` (default the next working day). `201`; a likely duplicate is added with a warning in the message, a blocked one answers `422` |
+| POST | `/crm/leads/{id}/activities` | Log a call / visit: `type` (default `call`), `summary`, `outcome?`, `next_action`, `next_action_date` (needed for an open lead), `latitude?`, `longitude?` (a map link is added to the summary) |
+| POST | `/crm/leads/{id}/snooze` | Move the follow-up: `date` (`YYYY-MM-DD`, default the next working day, not in the past) |
+| GET | `/crm/tenders` | My open tenders (bid owner or creator), by deadline |
+| GET | `/crm/tenders/approvals` | Go/No-Go decisions waiting for me |
+| POST | `/crm/tenders/{id}/decide` | `decision`: `approve` or `reject` (required); `comment` (required for `reject`, a No-Go). `422` for any other `decision` |
+
+---
+
+## 24. Quick reference
 
 | Method | Path | Body |
 |---|---|---|
 | POST | `/auth/login` | email, password, device_name? |
 | POST | `/auth/logout` | |
+| POST | `/auth/refresh` | |
 | POST | `/auth/forgot-password` | email |
 | POST | `/auth/verify-reset-code` | email, code |
 | POST | `/auth/reset-password` | email, code, password, password_confirmation |
@@ -1331,11 +1969,16 @@ Body: `{ "note": "…" }`, needed to reject. `422`: the note is missing. `403`: 
 | POST | `/attendance/breaks/end` | latitude?, longitude? |
 | GET | `/attendance/calendar?month=&year=` | |
 | GET | `/attendance/day/{YYYY-MM-DD}` | |
+| POST | `/attendance/corrections` | date, clock_in, clock_out?, work_from_type?, other_location?, reason |
+| GET | `/attendance/corrections?status=&page=&per_page=` | |
+| GET | `/attendance/corrections/{id}` | |
+| POST | `/attendance/corrections/{id}/withdraw` | |
 | GET | `/calendar?month=&year=` or `?from=&to=`, `&types=` | |
 | GET | `/leaves/types` | |
 | POST | `/leaves` | multipart: leave_type_id, duration, leave_date / from_date + to_date, reason, files[]?, mark_leave_anyway? |
 | GET | `/leaves?status=&year=&page=&per_page=` | |
 | GET | `/leaves/{id}` | |
+| POST | `/leaves/{id}/withdraw` | note? |
 | GET | `/shifts` | |
 | GET | `/shifts/month?month=&year=` | |
 | POST | `/shifts/requests` | kind, shift_id, dates / from_date / to_date, reason? |
@@ -1356,14 +1999,64 @@ Body: `{ "note": "…" }`, needed to reject. `422`: the note is missing. `403`: 
 | POST | `/permissions/approvals/{id}/reject` | note |
 | GET | `/notifications?unread=&page=&per_page=` | |
 | POST | `/notifications/read` | ids? |
+| GET | `/dashboard` | |
+| GET | `/overtime?month=&year=` | |
+| GET | `/celebrations?days=` | |
+| GET | `/form-16` | |
+| GET | `/form-16/download?financial_year=` | → PDF |
+| GET | `/devices` | |
+| POST | `/devices` | token, platform, device_name?, app_version? |
+| DELETE | `/devices/{id}` | |
+| GET | `/interviews` | panel members |
+| GET | `/interviews/{id}` | panel members |
+| POST | `/interviews/{id}/feedback` | ratings[]?, overall, recommendation, comments |
+| GET | `/interviews/{id}/resume/download` | → file |
+| GET | `/team/members?state=&search=&page=&per_page=` | managers, HR |
+| GET | `/team/attendance/today?state=&search=` | managers, HR |
+| GET | `/team/members/{id}` | managers, HR |
+| GET | `/team/members/{id}/attendance/calendar?month=&year=` | managers, HR |
+| GET | `/team/members/{id}/attendance?from=&to=&status=` | managers, HR |
+| GET | `/team/members/{id}/attendance/day/{YYYY-MM-DD}` | managers, HR |
+| GET | `/team/attendance-corrections?status=&waiting_for_me=&user_id=&search=&page=&per_page=` | managers, HR |
+| GET | `/team/attendance-corrections/{id}` | managers, HR |
+| POST | `/team/attendance-corrections/{id}/approve` | note? |
+| POST | `/team/attendance-corrections/{id}/reject` | reason |
+| GET | `/approvals` | managers, HR |
+| GET | `/team/leaves?status=&waiting_for_me=&user_id=&from=&to=&search=&page=&per_page=` | managers, HR |
+| GET | `/team/leaves/{id}` | managers, HR |
+| POST | `/team/leaves/{id}/approve` | note? |
+| POST | `/team/leaves/{id}/reject` | reason |
+| GET | `/resignation` | |
+| POST | `/resignation` | resignation_date, reason, notice_served?, remarks? |
+| GET | `/resignation/{id}` | |
+| PUT | `/resignation/{id}` | resignation_date, reason, notice_served?, remarks? |
+| DELETE | `/resignation/{id}` | |
+| POST | `/resignation/{id}/reply` | message |
+| GET | `/hr/resignations?status=&search=&page=&per_page=` | HR |
+| GET | `/hr/resignations/notice-periods` | HR |
+| GET | `/hr/resignations/{id}` | HR |
+| POST | `/hr/resignations/{id}/approve` | notice_period_id |
+| POST | `/hr/resignations/{id}/reject` | reason |
+| POST | `/hr/resignations/{id}/reply` | message |
+| GET | `/crm/my-day` | sales |
+| GET | `/crm/options` | sales |
+| GET | `/crm/leads?status=&search=&page=` | sales |
+| GET | `/crm/leads/{id}` | sales |
+| POST | `/crm/leads` | company_name, contact_name, mobile / phone / email, … |
+| POST | `/crm/leads/{id}/activities` | type, summary, outcome?, next_action, next_action_date, latitude?, longitude? |
+| POST | `/crm/leads/{id}/snooze` | date? |
+| GET | `/crm/tenders` | sales |
+| GET | `/crm/tenders/approvals` | sales |
+| POST | `/crm/tenders/{id}/decide` | decision (approve / reject), comment |
 
 ---
 
-## 13. Notes for the server team
+## 25. Notes for the server team
 - **Forgot-password codes** are kept in the application cache (`CACHE_DRIVER`, `file` by default) for 15 minutes. The code e-mail goes out through the same mail settings as every other HRM e-mail.
 - **Database:** the API needs one new migration, `2026_10_27_100001_attendance_break_logs`. It runs with the other migrations. Shifts need `2026_12_31_100009_shift_tracking_and_requests`, permissions `2026_12_31_100016_time_permissions`.
+- **Mobile app additions (2026-12-31):** one new migration, `2026_12_31_100026_mobile_device_tokens` (push tokens; it runs with the others), and one new config file, `config/mobile.php` (login length; upload it with the code). Push sending (Firebase) is not built yet; only rows whose `personal_access_token_id` still exists in `personal_access_tokens` belong to a signed-in phone.
 - **Cron:** shift alerts and approvals that move on by themselves need the server cron; see `docs/SERVER_CRON.md`.
-- **Login tokens:** stored in `personal_access_tokens` (Laravel Sanctum). HR can revoke a phone's access by disabling the employee's login.
+- **Login tokens:** stored in `personal_access_tokens` (Laravel Sanctum). An app login lasts **24 hours**; set `MOBILE_TOKEN_HOURS` in `.env` for another length (in hours, then `php artisan config:clear`). Other tokens are not touched. HR can revoke a phone's access by disabling the employee's login.
 - **Clock-in photos:** saved under `storage/app/public/attendance-photos/{employee}/{YYYY-MM}/`. The server needs the `public/storage` link (`php artisan storage:link`) for the photo URLs to open.
 - **Address:** the base URL has **no `/public`** in it. The server's `.env` must have `APP_URL` without `/public`, e.g. `https://arowanauk.com/hrm`. Old `/public/...` addresses are redirected.
 - **Clock-in rules:** app clock-ins use the same photo/location settings as the website clock-in (*Attendance Settings*). They count in attendance and payroll like any other punch.

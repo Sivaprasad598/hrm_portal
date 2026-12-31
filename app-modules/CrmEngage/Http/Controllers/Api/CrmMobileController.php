@@ -26,6 +26,10 @@ class CrmMobileController extends MobileController
 {
     protected function guard(): ?\Illuminate\Http\JsonResponse
     {
+        if ($soon = \App\Services\Access\ComingSoon::blocks('crm.leads.index')) {
+            return $this->fail($soon . ' is coming soon.', 403);
+        }
+
         return LeadAccess::canSeeLeads() ? null : $this->fail('Leads are not switched on for you.', 403);
     }
 

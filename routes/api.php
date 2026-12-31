@@ -33,6 +33,7 @@ Route::prefix('mobile/v1')->middleware('mobile.api')->namespace('App\Http\Contro
 
     Route::middleware(['auth:sanctum', 'mobile.employee'])->group(function () {
         Route::post('auth/logout', 'AuthController@logout');
+        Route::post('auth/refresh', 'AuthController@refresh');
         Route::post('auth/change-password', 'AuthController@changePassword');
         Route::get('me', 'ProfileController@show');
         Route::post('me', 'ProfileController@update');   // POST: it can carry a photo
@@ -59,6 +60,59 @@ Route::prefix('mobile/v1')->middleware('mobile.api')->namespace('App\Http\Contro
         Route::get('leaves', 'LeaveController@index');
         Route::post('leaves', 'LeaveController@store');
         Route::get('leaves/{leave}', 'LeaveController@show')->whereNumber('leave');
+
+        // Phase 1 (2026-12-31): withdraw, attendance corrections, home screen, team leave, approvals
+        Route::post('leaves/{leave}/withdraw', 'LeaveWithdrawController@withdraw')->whereNumber('leave');
+
+        Route::get('attendance/corrections', 'AttendanceCorrectionController@index');
+        Route::post('attendance/corrections', 'AttendanceCorrectionController@store');
+        Route::get('attendance/corrections/{id}', 'AttendanceCorrectionController@show')->whereNumber('id');
+        Route::post('attendance/corrections/{id}/withdraw', 'AttendanceCorrectionController@withdraw')->whereNumber('id');
+
+        Route::get('dashboard', 'DashboardController@index');
+        Route::get('approvals', 'ApprovalsController@index');
+
+        Route::get('team/leaves', 'TeamLeaveController@index');
+        Route::get('team/leaves/{leave}', 'TeamLeaveController@show')->whereNumber('leave');
+        Route::post('team/leaves/{leave}/approve', 'TeamLeaveController@approve')->whereNumber('leave');
+        Route::post('team/leaves/{leave}/reject', 'TeamLeaveController@reject')->whereNumber('leave');
+        // Phase 2 (2026-12-31): my team, team attendance, correction approvals, my overtime, celebrations
+        Route::get('team/members', 'TeamController@members');
+        Route::get('team/members/{user}', 'TeamController@member')->whereNumber('user');
+        Route::get('team/attendance/today', 'TeamController@today');
+        Route::get('team/members/{user}/attendance', 'TeamMemberAttendanceController@memberIndex')->whereNumber('user');
+        Route::get('team/members/{user}/attendance/calendar', 'TeamMemberAttendanceController@memberCalendar')->whereNumber('user');
+        Route::get('team/members/{user}/attendance/day/{date}', 'TeamMemberAttendanceController@memberDay')->whereNumber('user');
+        Route::get('team/attendance-corrections', 'TeamCorrectionController@index');
+        Route::get('team/attendance-corrections/{id}', 'TeamCorrectionController@show')->whereNumber('id');
+        Route::post('team/attendance-corrections/{id}/approve', 'TeamCorrectionController@approve')->whereNumber('id');
+        Route::post('team/attendance-corrections/{id}/reject', 'TeamCorrectionController@reject')->whereNumber('id');
+        Route::get('overtime', 'OvertimeController@index');
+        Route::get('celebrations', 'CelebrationsController@index');
+        // Phase 3 (2026-12-31): Form 16, push tokens, my interviews
+        Route::get('form-16', 'FormSixteenController@index');
+        Route::get('form-16/download', 'FormSixteenController@download');
+        Route::get('devices', 'DeviceController@index');
+        Route::post('devices', 'DeviceController@store');
+        Route::delete('devices/{id}', 'DeviceController@destroy')->whereNumber('id');
+        Route::get('interviews', 'InterviewController@index');
+        Route::get('interviews/{id}', 'InterviewController@show')->whereNumber('id');
+        Route::post('interviews/{id}/feedback', 'InterviewController@feedback')->whereNumber('id');
+        Route::get('interviews/{id}/resume/download', 'InterviewController@resume')->whereNumber('id');
+
+        // Resignation (2026-12-31): my own, and HR's decision
+        Route::get('resignation', 'ResignationController@index');
+        Route::post('resignation', 'ResignationController@store');
+        Route::get('resignation/{id}', 'ResignationController@show')->whereNumber('id');
+        Route::put('resignation/{id}', 'ResignationController@update')->whereNumber('id');
+        Route::delete('resignation/{id}', 'ResignationController@destroy')->whereNumber('id');
+        Route::post('resignation/{id}/reply', 'ResignationController@reply')->whereNumber('id');
+        Route::get('hr/resignations', 'ResignationReviewController@index');
+        Route::get('hr/resignations/notice-periods', 'ResignationReviewController@noticePeriods');
+        Route::get('hr/resignations/{id}', 'ResignationReviewController@show')->whereNumber('id');
+        Route::post('hr/resignations/{id}/approve', 'ResignationReviewController@approve')->whereNumber('id');
+        Route::post('hr/resignations/{id}/reject', 'ResignationReviewController@reject')->whereNumber('id');
+        Route::post('hr/resignations/{id}/reply', 'ResignationReviewController@reply')->whereNumber('id');
     });
 });
 

@@ -145,7 +145,28 @@ class ProfileController extends MobileController
                 'working_day' => ShiftResolver::worksOn($shift, $today),
             ] : null,
             'modules' => $this->modules(),
+            'access' => $this->access(),
         ], $message);
+    }
+
+    /**
+     * Which parts of the app to show this person (2026-12-31): My Team for those people report to,
+     * the HR approvals for HR, and how many things wait for them to decide.
+     */
+    private function access(): array
+    {
+        $leaveTeam = rescue(fn () => \App\Services\Leaves\LeaveApprovals::isApprover() || \App\Services\Leaves\LeaveApprovals::teamUserIds(), false, false);
+        $correctionTeam = rescue(fn () => (bool) \App\Services\Attendance\CorrectionApprovals::teamUserIds(), false, false);
+        $isHr = rescue(fn () => \App\Services\Attendance\CorrectionApprovals::isHr() || user()->permission('view_leave') === 'all', false, false);
+
+        return [
+            'my_team' => (bool) ($leaveTeam || $correctionTeam || $isHr),
+            'is_hr' => (bool) $isHr,
+            'can_apply_leave' => in_array(user()->permission('add_leave'), ['all', 'added'], true),
+            'approves_permissions' => (bool) rescue(fn () => \AppModules\TimePermissions\Services\TimePermissions::isHr(), false, false),
+            'approves_resignations' => ApprovalsController::decidesResignations(),
+            'approvals_waiting' => ApprovalsController::counts(),
+        ];
     }
 
     /**

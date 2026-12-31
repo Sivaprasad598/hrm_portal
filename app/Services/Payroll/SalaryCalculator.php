@@ -46,7 +46,7 @@ class SalaryCalculator
                 'ca_low' => 800, 'ca_basis' => 'basic', 'lta_pct' => 10, 'cea_threshold' => 15000, 'cea_low' => 1200,
                 'cea_high' => 2400, 'pt' => 200, 'esi_threshold' => 21000, 'esi_pct' => 0.75,
                 'esi_employer_pct' => 3.25, 'pf_pct' => 12, 'pf_employer_pct' => 12, 'pf_wage_ceiling' => 25000,
-                'prorate_statutory' => 1, 'round_net' => 1, 'pt_slabs' => null];
+                'prorate_statutory' => 1, 'round_net' => 0, 'pt_slabs' => null];
     }
 
     public function settings(): object
@@ -81,9 +81,12 @@ class SalaryCalculator
         $caOn = ($s->ca_basis ?? 'basic') === 'gross' ? $gross : $basic;
         $ca = $caOn > (float) $s->ca_threshold ? (float) $s->ca_high : (float) $s->ca_low;
 
-        // Leave Travel Allowance, rounded up to the rupee; Children Education
-        // Allowance by slab on Basic.
-        $lta = isset($s->lta_pct) ? ceil(round($basic * (float) $s->lta_pct / 100, 6)) : 0.0;
+        // Leave Travel Allowance: to the paisa, or rounded up to the rupee when
+        // rupee rounding is on (asked 2026-12-30: amounts shown in full, not
+        // rounded up); Children Education Allowance by slab on Basic.
+        $lta = isset($s->lta_pct)
+            ? ($round ? ceil(round($basic * (float) $s->lta_pct / 100, 6)) : round($basic * (float) $s->lta_pct / 100, 2))
+            : 0.0;
         $cea = isset($s->cea_threshold)
             ? ($basic < (float) $s->cea_threshold ? (float) ($s->cea_low ?? 0) : (float) ($s->cea_high ?? 0))
             : 0.0;
