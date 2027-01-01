@@ -91,6 +91,15 @@ class Holiday extends BaseModel
             });
         }
 
+        // branch-wise holidays (2026-12-31): blank = every branch; otherwise only the branches ticked
+        if (\App\Services\Attendance\BranchCalendar::holidaysHaveBranches()) {
+            $branch = $employee->branch_id ?? null;
+            $query->where(function ($q) use ($branch) {
+                $q->whereNull('branch_id_json')->orWhere('branch_id_json', '')->orWhere('branch_id_json', '[]')->orWhere('branch_id_json', 'null')
+                    ->when($branch, fn ($sub) => $sub->orWhereJsonContains('branch_id_json', (string) $branch)->orWhereJsonContains('branch_id_json', (int) $branch));
+            });
+        }
+
         return $query;
     }
 

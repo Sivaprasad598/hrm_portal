@@ -28,7 +28,17 @@ class HolidayListener
      */
     public function handle(HolidayEvent $event)
     {
-        Notification::send($event->notifyUser, new NewHoliday($event->holiday));
+        $notify = $event->notifyUser;
+
+        // a holiday for some branches only goes to the people in those branches (Holidays > Branches)
+        $branches = $event->holiday->branch_id_json ?? null;
+
+        if ($branches && !in_array(trim((string) $branches), ['[]', 'null'], true) && class_exists(\App\Services\Attendance\BranchCalendar::class)) {
+            $date = substr((string) $event->holiday->date, 0, 10);
+            $notify = collect($notify)->filter(fn ($u) => \App\Services\Attendance\BranchCalendar::holidayCovers($branches, (int) $u->id, $date))->values();
+        }
+
+        Notification::send($notify, new NewHoliday($event->holiday));
     }
 
 }

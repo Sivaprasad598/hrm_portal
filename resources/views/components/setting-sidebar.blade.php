@@ -41,6 +41,12 @@
                  tab. --}}
             {{-- Shifts are a tab of Attendance Settings: no separate "Shift Settings" entry. --}}
 
+            {{-- Each branch's default shift and week offs (app-modules/BranchAttendance). --}}
+            @if (\Illuminate\Support\Facades\Route::has('branch-attendance.index'))
+                <x-setting-menu-item :active="$activeMenu" menu="branch_attendance"
+                                     :href="route('branch-attendance.index')" :text="__('Branch Attendance')"/>
+            @endif
+
         @endif
 
         {{-- The device connection and the nightly run: technical (Roles & Permissions -> Attendance -> Biometric: Technical). --}}

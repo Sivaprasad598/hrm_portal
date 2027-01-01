@@ -18,7 +18,7 @@
                             <x-forms.select fieldId="location" :fieldLabel="__('app.location')" fieldName="location"
                                             search="true">
                                 @foreach ($location as $locations)
-                                    <option @if ($locations->id == $user->employeeDetail->company_address_id) selected
+                                    <option @if ($locations->id == (($branchOfficeId ?? null) ?: $user->employeeDetail->company_address_id)) selected
                                             @endif value="{{ $locations->id }}">
                                         {{ $locations->location }}</option>
                                 @endforeach

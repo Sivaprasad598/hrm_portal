@@ -7,6 +7,7 @@ use App\Models\Attendance;
 use App\Models\AttendanceBreakLog;
 use App\Models\BiometricException;
 use App\Models\IappAttendanceLink;
+use App\Services\Attendance\BranchCalendar;
 use App\Services\Attendance\ClockInCapture;
 use App\Services\Attendance\ShiftResolver;
 use App\Services\Iapp\Sync\AttendanceSync;
@@ -52,7 +53,7 @@ class AttendanceController extends MobileController
         $sessions = $this->sessionsOn($today->toDateString());
         $open = $this->openSession();
         $break = AttendanceBreakLog::running($user->id);
-        $requirements = (new ClockInCapture())->requirements();
+        $requirements = (new ClockInCapture())->requirements($user->id);
 
         return $this->ok([
             'date' => $today->toDateString(),
@@ -70,6 +71,7 @@ class AttendanceController extends MobileController
             ],
             'can_clock_in' => $this->settings()->employee_clock_in_out === 'yes',
             'office_radius_m' => $this->settings()->radius_check === 'yes' ? (int) $this->settings()->radius : null,
+            'branch' => $this->branchInfo(),
             'offices' => $this->offices(),
             'clock_status' => $this->clockStatus(),
         ]);
@@ -119,7 +121,7 @@ class AttendanceController extends MobileController
         $attendance->latitude = $where['latitude'];
         $attendance->longitude = $where['longitude'];
         $attendance->clock_in_photo = $photo;
-        $attendance->photo_requirement = $capture->requirements()['photo'];
+        $attendance->photo_requirement = $capture->requirements($this->me()->id)['photo'];
         $attendance->clock_in_place = $this->placeText($request, $capture, $request->input('work_from_type', 'office'), $request->working_from);
         $attendance->added_by = $user->id;
         $attendance->save();
@@ -159,7 +161,7 @@ class AttendanceController extends MobileController
             $attendance->clock_out_latitude = $where['latitude'];
             $attendance->clock_out_longitude = $where['longitude'];
             $attendance->clock_out_photo = $photo;
-            $attendance->clock_out_photo_requirement = $capture->requirements()['photo'];
+            $attendance->clock_out_photo_requirement = $capture->requirements($this->me()->id)['photo'];
             $attendance->clock_out_place = $this->placeText($request, $capture, $request->input('work_from_type', 'office'), $request->working_from);
             $attendance->save();
 
@@ -342,8 +344,32 @@ class AttendanceController extends MobileController
     private function settings(): object
     {
         // Read each time: a controller object can outlive one request.
-        return DB::table('attendance_settings')->where('company_id', $this->me()->company_id)->first()
+        $settings = DB::table('attendance_settings')->where('company_id', $this->me()->company_id)->first()
             ?? DB::table('attendance_settings')->first();
+
+        // The branch's own clock-in rules (photo, location, radius, office) laid over the company's.
+        return BranchCalendar::withClockRules($settings, $this->me()->id);
+    }
+
+    /** The person's branch today and what it decides, for the app's screens. */
+    private function branchInfo(): ?array
+    {
+        $date = now($this->tz())->toDateString();
+        $branchId = BranchCalendar::branchOn($this->me()->id, $date);
+
+        if (!$branchId) {
+            return null;
+        }
+
+        $rule = BranchCalendar::weekRuleOn($this->me()->id, $date);
+        $office = BranchCalendar::clockRules($this->me()->id)['office_id'];
+
+        return [
+            'id' => $branchId,
+            'name' => DB::table('branches')->where('id', $branchId)->value('branch_name'),
+            'week_offs' => $rule ? BranchCalendar::describe($rule) : null,
+            'office_id' => $office,
+        ];
     }
 
 
@@ -410,7 +436,7 @@ class AttendanceController extends MobileController
     private function officeFor(Request $request): ?object
     {
         $companyId = $this->me()->company_id;
-        $id = $this->officeId($request) ?: (int) DB::table('employee_details')->where('user_id', $this->me()->id)->value('company_address_id');
+        $id = $this->officeId($request) ?: BranchCalendar::officeIdFor($this->me()->id, $companyId);
         $office = $id ? DB::table('company_addresses')->where('company_id', $companyId)->where('id', $id)->first() : null;
 
         return $office ?: DB::table('company_addresses')->where('company_id', $companyId)->where('is_default', 1)->first();
@@ -448,7 +474,7 @@ class AttendanceController extends MobileController
     private function capture(Request $request, string $action): array
     {
         $capture = new ClockInCapture();
-        $rules = $capture->requirements();
+        $rules = $capture->requirements($this->me()->id);
         $dataUrl = $request->photo_base64;
 
         if ($request->hasFile('photo')) {

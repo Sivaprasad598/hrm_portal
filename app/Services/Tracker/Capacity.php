@@ -3,6 +3,7 @@
 namespace App\Services\Tracker;
 
 use App\Models\ProjectTrackerSetting;
+use App\Services\Attendance\BranchCalendar;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Collection;
@@ -132,7 +133,7 @@ class Capacity
         $rows = DB::table('employee_shift_schedules as s')
             ->join('employee_shifts as sh', 'sh.id', '=', 's.employee_shift_id')
             ->whereIn('s.user_id', $userIds)->whereBetween('s.date', [$from->toDateString(), $to->toDateString()])
-            ->get(['s.user_id', 's.date', 'sh.office_start_time', 'sh.office_end_time', 'sh.shift_type', 'sh.office_open_days']);
+            ->get(['s.user_id', 's.date', 'sh.id as shift_id', 'sh.office_start_time', 'sh.office_end_time', 'sh.shift_type', 'sh.office_open_days']);
         $rosterEnd = DB::table('employee_shift_schedules')->whereIn('user_id', $userIds)
             ->groupBy('user_id')->selectRaw('user_id, max(date) as last')->pluck('last', 'user_id');
 
@@ -142,8 +143,10 @@ class Capacity
         foreach ($rows as $r) {
             $open = $openDaysOf[$r->office_open_days] ??= array_map('intval', json_decode((string) $r->office_open_days, true) ?: [1, 2, 3, 4, 5, 6]);
             $date = substr($r->date, 0, 10);
+            // the branch's week offs where it has them (Settings > Branch Attendance), else the shift's days
+            $rule = BranchCalendar::keepsOwnWeek((object) ['id' => $r->shift_id]) ? null : BranchCalendar::weekRuleOn((int) $r->user_id, $date);
             $working[$r->user_id][$date] = ($r->office_start_time !== $r->office_end_time || $r->shift_type === 'flexible')
-                && in_array(Carbon::parse($date)->dayOfWeekIso, $open, true);
+                && ($rule !== null ? !BranchCalendar::isOff($rule, $date) : in_array(Carbon::parse($date)->dayOfWeekIso, $open, true));
         }
 
         // past the roster: the default shift's working days (1 = Monday ... 7 = Sunday)
@@ -160,7 +163,8 @@ class Capacity
                     $working[$uid][$date] = false;   // within the roster and not on it: off
                     continue;
                 }
-                $working[$uid][$date] = in_array(Carbon::parse($date)->dayOfWeekIso, $openDays, true);
+                $rule = BranchCalendar::weekRuleOn((int) $uid, $date);
+                $working[$uid][$date] = $rule !== null ? !BranchCalendar::isOff($rule, $date) : in_array(Carbon::parse($date)->dayOfWeekIso, $openDays, true);
             }
         }
 
@@ -173,7 +177,7 @@ class Capacity
         $off = [];
         $people = DB::table('employee_details')->whereIn('user_id', $userIds)->get(['user_id', 'department_id', 'designation_id'])->keyBy('user_id');
         $holidays = DB::table('holidays')->whereBetween('date', [$from->toDateString(), $to->toDateString()])
-            ->get(['date', 'department_id_json', 'designation_id_json']);
+            ->get(array_merge(['date', 'department_id_json', 'designation_id_json'], BranchCalendar::holidaysHaveBranches() ? ['branch_id_json'] : []));
 
         foreach ($holidays as $h) {
             $depts = array_map('intval', json_decode((string) $h->department_id_json, true) ?: []);
@@ -182,7 +186,8 @@ class Capacity
             foreach ($userIds as $uid) {
                 $p = $people[$uid] ?? null;
                 $applies = (!$depts || ($p && in_array((int) $p->department_id, $depts, true)))
-                    && (!$desigs || ($p && in_array((int) $p->designation_id, $desigs, true)));
+                    && (!$desigs || ($p && in_array((int) $p->designation_id, $desigs, true)))
+                    && BranchCalendar::holidayCovers($h->branch_id_json ?? null, (int) $uid, substr($h->date, 0, 10));
 
                 if ($applies) {
                     $off[$uid][substr($h->date, 0, 10)] = 1;

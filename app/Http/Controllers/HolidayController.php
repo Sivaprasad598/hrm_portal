@@ -60,6 +60,14 @@ class HolidayController extends AccountBaseController
                         $q->orWhere('employment_type_json', 'like', '%"' . $user->employeeDetails->employment_type . '"%')
                             ->orWhereNull('employment_type_json');
                     });
+                    // branch-wise holidays (2026-12-31): blank = every branch
+                    if (\App\Services\Attendance\BranchCalendar::holidaysHaveBranches()) {
+                        $branch = $user->employeeDetails->branch_id ?? null;
+                        $query->where(function ($q) use ($branch) {
+                            $q->whereNull('branch_id_json')->orWhere('branch_id_json', '')->orWhere('branch_id_json', '[]')
+                                ->when($branch, fn ($s) => $s->orWhere('branch_id_json', 'like', '%"' . (int) $branch . '"%'));
+                        });
+                    }
 
                     // Additional condition for 'both'
                     if ($this->viewPermission == 'both') {

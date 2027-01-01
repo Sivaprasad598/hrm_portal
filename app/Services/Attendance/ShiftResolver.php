@@ -69,6 +69,7 @@ class ShiftResolver
     public static function reset(): void
     {
         self::$instances = [];
+        BranchCalendar::reset();
     }
 
     /** Forget cached roster rows (after an assignment or roster change). */
@@ -87,12 +88,28 @@ class ShiftResolver
      * The shift for an employee on a date, with ->source (roster | assignment
      * | default), ->day_start / ->day_end (local 'Y-m-d H:i:s', the shift's own
      * hours on that date) and ->overnight.
+     *
+     * Branch-wise (2026-12-31): where the person's branch sets week offs from
+     * that date, the shift carries them as ->week_rule and worksOn() uses them
+     * instead of the shift's own working days - except on a day HR put on the
+     * roster by hand, and for a shift that keeps its own week (BranchCalendar).
      */
     public function shiftOn(int $userId, string $date): ?object
     {
         $shift = $this->baseShiftOn($userId, $date);
 
-        return $shift ? $this->withHours($shift, $date) : null;
+        if (!$shift) {
+            return null;
+        }
+
+        $copy = $this->withHours($shift, $date);
+
+        if (($shift->source ?? '') !== 'roster' && !BranchCalendar::keepsOwnWeek($shift)
+            && ($rule = BranchCalendar::weekRuleOn($userId, $date)) !== null) {
+            $copy->week_rule = $rule;
+        }
+
+        return $copy;
     }
 
     /**
@@ -116,6 +133,11 @@ class ShiftResolver
                     return $this->asOf($this->decorate($shift, 'assignment'), $date);
                 }
             }
+        }
+
+        // the branch's default shift, from its start date (Settings > Branch Attendance)
+        if (($branchShift = BranchCalendar::defaultShiftId($userId, $date)) && isset($this->shifts[$branchShift])) {
+            return $this->asOf($this->decorate($this->shifts[$branchShift], 'branch'), $date);
         }
 
         return $this->defaultShift ? $this->asOf($this->defaultShift, $date) : null;
@@ -217,6 +239,11 @@ class ShiftResolver
 
         if (self::isDayOff($shift)) {
             return false;
+        }
+
+        // the branch's week offs for that date (set by shiftOn())
+        if (isset($shift->week_rule) && is_array($shift->week_rule)) {
+            return !BranchCalendar::isOff($shift->week_rule, $date);
         }
 
         $json = (string) ($shift->office_open_days ?? '');

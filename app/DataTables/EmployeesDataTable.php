@@ -504,6 +504,9 @@ class EmployeesDataTable extends BaseDataTable
         }
 
 
+        // an HR person limited to some branches sees only those (Settings > Branch Attendance > HR branch access)
+        \App\Services\Attendance\BranchScope::limit($users, 'users.id');
+
         return $users->groupBy('users.id');
     }
 

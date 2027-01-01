@@ -747,7 +747,9 @@ trait EmployeeDashboard
 
         $this->shiftAssigned = $this->attendanceSettings;
 
-        $this->attendanceSettings = attendance_setting();
+        // the branch's own clock-in rules and office (Settings > Branch Attendance) over the company's
+        $this->attendanceSettings = \App\Services\Attendance\BranchCalendar::withClockRules(attendance_setting(), $this->user->id);
+        $this->branchOfficeId = $this->attendanceSettings->branch_office_id;
         $this->location = CompanyAddress::all();
         // What the modal must ask for: a photograph, a place, or neither.
         $this->captureRules = (new \App\Services\Attendance\ClockInCapture())->requirements();
@@ -836,8 +838,8 @@ trait EmployeeDashboard
                 }
             }
 
-            // Check user by location
-            if (attendance_setting()->radius_check == 'yes') {
+            // Check user by location (the branch's own radius rule where it has one)
+            if (\App\Services\Attendance\BranchCalendar::withClockRules(attendance_setting(), $this->user->id)->radius_check == 'yes') {
                 $checkRadius = $this->isWithinRadius($request, $this->user);
 
                 if (attendance_setting()->auto_clock_in_location !== 'home') {
@@ -927,7 +929,7 @@ trait EmployeeDashboard
             }
         }
 
-        if ($request->clockOutWorkFromType !== 'home' && $this->attendanceSettings->radius_check == 'yes') {
+        if ($request->clockOutWorkFromType !== 'home' && \App\Services\Attendance\BranchCalendar::withClockRules($this->attendanceSettings, $this->user->id)->radius_check == 'yes') {
             $checkRadius = $this->isWithinRadius($request, $this->user);
 
             if (!$checkRadius) {
@@ -1045,7 +1047,7 @@ trait EmployeeDashboard
      */
     private function isWithinRadius($request, $user)
     {
-        $radius = attendance_setting()->radius;
+        $radius = \App\Services\Attendance\BranchCalendar::withClockRules(attendance_setting(), $user->id)->radius;
         $currentLatitude = $request->currentLatitude ?: session('current_latitude');
         $currentLongitude = $request->currentLongitude ?: session('current_longitude');
 
@@ -1053,6 +1055,11 @@ trait EmployeeDashboard
 
         if ($locationId) {
             $location = CompanyAddress::where('company_id', $user->company_id)->find($locationId);
+        }
+
+        // the branch office (Settings > Branch Attendance) before the person's own address
+        if (empty($location) && ($branchOffice = \App\Services\Attendance\BranchCalendar::clockRules($user->id)['office_id'])) {
+            $location = CompanyAddress::find($branchOffice);
         }
 
         if (empty($location)) {

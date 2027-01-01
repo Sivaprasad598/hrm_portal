@@ -80,7 +80,16 @@ class AttemptToAuthenticate
         }
 
         if($authUser->company){
+            // the branch's own radius rule and office (Settings > Branch Attendance) over the company's
             $attendanceSetting = $authUser->company->attendanceSetting;
+
+            try {
+                if ($attendanceSetting) {
+                    $attendanceSetting = \App\Services\Attendance\BranchCalendar::withClockRules($attendanceSetting, $authUser->id);
+                }
+            } catch (\Throwable $e) {
+                report($e);   // never stop a sign-in over the branch rules
+            }
             $checkAutoClockinConditions = $this->checkAutoClockinConditions($authUser);
 
             if ($attendanceSetting->auto_clock_in == 'yes' && $checkAutoClockinConditions) {
@@ -129,7 +138,9 @@ class AttemptToAuthenticate
 
         $user = User::with('employeeDetail')->where('email', $request->email)->first();
 
-        if ($user->employeeDetail && $user->employeeDetail->company_address_id) {
+        if (!empty($attendanceSetting->branch_office_id) && ($branchOffice = CompanyAddress::find($attendanceSetting->branch_office_id))) {
+            $location = $branchOffice;
+        } elseif ($user->employeeDetail && $user->employeeDetail->company_address_id) {
             $location = CompanyAddress::findOrFail($user->employeeDetail->company_address_id);
         } else {
             $location = CompanyAddress::where('is_default', 1)->where('company_id',$user->company_id)->first();

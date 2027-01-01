@@ -29,9 +29,18 @@ class ClockInCapture
      *
      * @return array{photo: string, location: string}
      */
-    public function requirements(): array
+    public function requirements(?int $userId = null): array
     {
-        $settings = DB::table('attendance_settings')->first(['clock_in_photo', 'clock_in_location']);
+        $settings = DB::table('attendance_settings')->first(['clock_in_photo', 'clock_in_location', 'radius_check', 'radius']);
+
+        // A branch can have its own rules (Settings > Branch Attendance); the signed-in person's branch by default.
+        $userId ??= auth()->id();
+
+        if ($userId && BranchCalendar::ready()) {
+            $rules = BranchCalendar::clockRules((int) $userId, $settings);
+
+            return ['photo' => $rules['photo'], 'location' => $rules['location']];
+        }
 
         return [
             'photo' => $settings->clock_in_photo ?? 'off',

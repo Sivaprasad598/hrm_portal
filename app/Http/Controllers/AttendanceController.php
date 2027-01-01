@@ -356,6 +356,13 @@ class AttendanceController extends AccountBaseController
             $employees = $employees->where('employee_details.added_by', user()->id);
         }
 
+        // the Branch filter, and an HR person limited to some branches sees only those (Settings > Branch Attendance)
+        if (is_numeric($request->branch)) {
+            $employees = $employees->where('employee_details.branch_id', (int) $request->branch);
+        }
+
+        \App\Services\Attendance\BranchScope::limit($employees, 'users.id');
+
         $employees = $this->gridPage($employees->orderBy('users.name'), $request);
         $user = user();
         $this->holidays = Holiday::whereRaw('MONTH(holidays.date) = ?', [$request->month])->whereRaw('YEAR(holidays.date) = ?', [$request->year])->get();
@@ -3159,8 +3166,8 @@ class AttendanceController extends AccountBaseController
         $qrClockIn = false;
         $currentLatitude = $currentLongitude = null;
 
-        // Check user by location
-        if (attendance_setting()->radius_check == 'yes') {
+        // Check user by location (the branch's own radius rule where it has one)
+        if (\App\Services\Attendance\BranchCalendar::withClockRules(attendance_setting(), $user->id)->radius_check == 'yes') {
             $checkRadius = $this->isWithinRadius($request, $user);
             if (!$checkRadius) {
                 return ['type' => 'error', 'message' => __('messages.notAnValidLocation'), 'qrClockIn' => $qrClockIn];

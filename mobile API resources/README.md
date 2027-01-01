@@ -180,6 +180,7 @@ A forgotten password is reset with a **6-digit code sent by e-mail**, typed into
     "division": "Scan to CAD Department",
     "sub_division": "CAD",
     "reporting_manager": { "id": 4577, "name": "A S V N Murthy" },
+    "branch": { "id": 14, "name": "Visakhapatnam", "week_offs": "Sunday" },
     "employment_type": "full_time",
     "date_of_joining": "2025-01-01",
     "probation_end_date": null,
@@ -425,6 +426,7 @@ The shift's clock-in window is **not** applied. The app may clock in at any hour
     "requirements": { "photo": "optional", "location": "optional" },
     "can_clock_in": true,
     "office_radius_m": null,
+    "branch": { "id": 14, "name": "Visakhapatnam", "week_offs": "Sunday", "office_id": null },
     "offices": [ { "id": 1, "name": "Visakhapatnam, Andhra Pradesh 530007", "is_default": true, "latitude": 17.7462, "longitude": 83.2631 } ],
     "clock_status": {
       "state": "clocked_in",
@@ -442,9 +444,10 @@ The shift's clock-in window is **not** applied. The app may clock in at any hour
 - `clock_status`: see [below](#clock_status-where-the-employee-stands-right-now).
 - `can_clock_in: false`: HR has turned off self clock-in. Hide the **Clock in** button.
 - `office_radius_m`: the allowed distance from the office in metres, or `null` when the distance is not checked.
+- `branch`: the employee's branch today, or `null` when they have no branch. `week_offs` is the branch's week offs in words (for example "Saturday, Sunday" or "Saturday (2nd, 4th), Sunday"), `null` when the shift's own working days apply. `office_id` is the branch office the distance is measured from (`null` = the employee's own office).
 - `offices`: the company's offices, for an optional "where are you" picker. Send the chosen `id` as `location_id`.
 
-- **`requirements`** comes from *Admin → Settings → Attendance Settings*, for photo and location separately:
+- **`requirements`** comes from *Admin → Settings → Attendance Settings*, or from the employee's branch when HR set its own rules in *Settings → Branch Attendance* (the same goes for `office_radius_m`), for photo and location separately:
   - `off`: don't ask;
   - `optional`: ask, but allow skipping;
   - `mandatory`: clock-in and clock-out are refused without it.

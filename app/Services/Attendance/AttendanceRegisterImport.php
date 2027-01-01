@@ -200,6 +200,12 @@ class AttendanceRegisterImport extends AttendanceImport
             return ['off', null];
         }
 
+        // "2nd Sat", "4th Saturday", "1st Sat off": an alternate-Saturday week off, as branch registers write it
+        if (preg_match('/^[1-5]\s*(st|nd|rd|th)\s*([a-z]+)(\s*off)?$/i', $text, $m)
+            && in_array(mb_strtolower($m[2]), ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], true)) {
+            return ['off', null];
+        }
+
         return [$this->mark($value) ?: 'bad', null];
     }
 
@@ -556,6 +562,7 @@ class AttendanceRegisterImport extends AttendanceImport
         $types = LeaveType::whereIn('id', array_unique(array_map(fn ($w) => (int) $w['type']->id, $wanted)))->get()->keyBy('id');
         $left = [];
         $month = [];
+        $sickPlanned = [];   // probation Sick leave planned in this upload, by person and pay month
 
         foreach ($wanted as $w) {
             [$employee, $date, $line, $type] = [$w['employee'], $w['date'], $w['line'], $types[(int) $w['type']->id] ?? null];
@@ -617,6 +624,23 @@ class AttendanceRegisterImport extends AttendanceImport
                 continue;
             }
 
+            // In probation, Sick leave only up to the branch's limit a pay month (0.5 = a half day; Settings > Branch
+            // Attendance). A day beyond it stays unpaid; with half a day left the leave is a half day.
+            $half = false;
+            $sickKey = $userId . '|sick|' . PayPeriod::containing(Carbon::parse($date))->start->toDateString();
+            $sickLeft = BranchCalendar::probationSickLeft($userId, $type, $date, $sickPlanned[$sickKey] ?? 0, array_merge($gone, $pending ? [$pending] : []));
+
+            if ($sickLeft !== null) {
+                if ($sickLeft < 0.5) {
+                    $refuse($employee->name . ' is in probation: only ' . rtrim(rtrim(number_format((float) BranchCalendar::probationSickLimit($userId, $date), 1), '0'), '.')
+                        . ' day of ' . $type->type_name . ' leave a month, already used in ' . PayPeriod::containing(Carbon::parse($date))->describe() . ' (the day stays unpaid)');
+                    continue;
+                }
+
+                $half = $sickLeft < 1;
+                $sickPlanned[$sickKey] = ($sickPlanned[$sickKey] ?? 0) + ($half ? 0.5 : 1);
+            }
+
             if ($type->over_utilization === 'not_allowed' && !$type->isUnlimited()) {
                 $key = $userId . '|' . $type->id;
 
@@ -627,7 +651,7 @@ class AttendanceRegisterImport extends AttendanceImport
                         ->where('status', 'approved')->selectRaw("coalesce(sum(case when duration = 'half day' then 0.5 else 1 end), 0) as n")->value('n') : 0.0;
                 }
 
-                if ($left[$key] < 1) {
+                if ($left[$key] < ($half ? 0.5 : 1)) {
                     $refuse('no ' . $type->type_name . ' leave left for ' . $employee->name . ' (mark it LOP, or correct the balance)');
                     continue;
                 }
@@ -650,13 +674,13 @@ class AttendanceRegisterImport extends AttendanceImport
                     $month[$monthKey]++;
                 }
 
-                $left[$key]--;
+                $left[$key] -= $half ? 0.5 : 1;
             }
 
             $current = $w['current'];
             $plan[] = ['line' => $line, 'user_id' => $userId, 'company_id' => (int) $employee->company_id, 'code' => (string) $employee->code,
                 'name' => $employee->name, 'date' => $date, 'type_id' => (int) $type->id, 'type_code' => strtoupper(trim($w['type']->code)),
-                'type' => $type->type_name, 'paid' => (int) $type->paid, 'pending' => $pending,
+                'type' => $type->type_name . ($half ? ' (half day, probation)' : ''), 'paid' => (int) $type->paid, 'pending' => $pending, 'half' => $half,
                 'from' => $current ? $this->markOf($current) . ' ' . $current['in'] . '–' . ($current['out'] ?? 'no clock-out') : null];
         }
 
@@ -833,10 +857,11 @@ class AttendanceRegisterImport extends AttendanceImport
             if ($l['pending']) {
                 $id = (int) $l['pending'];
                 $group = DB::table('leaves')->where('id', $id)->value('unique_id');
-                DB::table('leaves')->where('id', $id)->update($approved);
+                DB::table('leaves')->where('id', $id)->update($approved + (!empty($l['half']) ? ['duration' => 'half day', 'half_day_type' => 'first_half'] : []));
             } else {
                 $id = DB::table('leaves')->insertGetId($approved + ['company_id' => $l['company_id'], 'user_id' => $l['user_id'],
-                    'leave_type_id' => $l['type_id'], 'unique_id' => $group, 'duration' => 'single', 'leave_date' => $l['date'],
+                    'leave_type_id' => $l['type_id'], 'unique_id' => $group, 'duration' => !empty($l['half']) ? 'half day' : 'single',
+                    'half_day_type' => !empty($l['half']) ? 'first_half' : null, 'leave_date' => $l['date'],
                     'paid' => $l['paid'], 'added_by' => $by, 'reason' => $this->settledAs($l) . $note, 'created_at' => now()]);
             }
 
@@ -984,20 +1009,55 @@ class AttendanceRegisterImport extends AttendanceImport
         return $dates;
     }
 
-    /** @return array<string, bool> the period's holidays */
+    /** @return array<string, object[]> the period's holidays by date, with who each is for */
     protected function holidays(PayPeriod $cycle): array
     {
-        return DB::table('holidays')->whereBetween('date', [$cycle->start->toDateString(), $cycle->end->toDateString()])->pluck('date')
-            ->mapWithKeys(fn ($d) => [substr((string) $d, 0, 10) => true])->all();
+        $out = [];
+        $columns = ['date', 'department_id_json', 'designation_id_json', 'employment_type_json'];
+
+        foreach (DB::table('holidays')->whereBetween('date', [$cycle->start->toDateString(), $cycle->end->toDateString()])
+            ->get(BranchCalendar::holidaysHaveBranches() ? array_merge($columns, ['branch_id_json']) : $columns) as $h) {
+            $out[substr((string) $h->date, 0, 10)][] = $h;
+        }
+
+        return $out;
     }
 
-    /** "Sun" on a weekly off, "H" on a holiday, null on a working day. */
+    /** @var array<int, object> division, designation and employment type by employee, for the holiday limits */
+    protected array $holidayPeople = [];
+
+    /**
+     * "Sun" on a weekly off, "H" on a holiday, null on a working day. A holiday counts only for the people it is
+     * for (divisions, designations, employment types and branches), as payroll counts it (AttendanceDays).
+     */
     protected function offMark(object $employee, string $date, array $holidays): ?string
     {
         if (!ShiftResolver::worksOn(ShiftResolver::shared((int) $employee->company_id ?: null)->shiftOn((int) $employee->id, $date), $date)) {
             return Carbon::parse($date)->format('D');
         }
 
-        return isset($holidays[$date]) ? 'H' : null;
+        $userId = (int) $employee->id;
+
+        foreach ($holidays[$date] ?? [] as $holiday) {
+            $person = $this->holidayPeople[$userId] ??= DB::table('employee_details')->where('user_id', $userId)
+                ->first(['department_id', 'designation_id', 'employment_type']) ?? (object) [];
+            $for = true;
+
+            foreach (['department_id_json' => 'department_id', 'designation_id_json' => 'designation_id', 'employment_type_json' => 'employment_type'] as $column => $field) {
+                $limit = $holiday->{$column} ?? null;
+                $list = ($limit !== null && $limit !== '' && $limit !== 'null') ? json_decode((string) $limit, true) : null;
+
+                if (is_array($list) && $list !== [] && !in_array((string) ($person->{$field} ?? ''), array_map('strval', $list), true)) {
+                    $for = false;
+                    break;
+                }
+            }
+
+            if ($for && BranchCalendar::holidayCovers($holiday->branch_id_json ?? null, $userId, $date)) {
+                return 'H';
+            }
+        }
+
+        return null;
     }
 }

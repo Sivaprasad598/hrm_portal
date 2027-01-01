@@ -177,7 +177,10 @@ class EmployeeDefaults
      */
     public static function applyDefaultShift(int $userId, ?int $by = null): void
     {
-        $shiftId = (int) DB::table('attendance_settings')->value('default_employee_shift');
+        // the branch's default shift (Settings > Branch Attendance) before the company's
+        \App\Services\Attendance\BranchCalendar::reset();
+        $shiftId = \App\Services\Attendance\BranchCalendar::defaultShiftId($userId, Carbon::today()->toDateString())
+            ?: (int) DB::table('attendance_settings')->value('default_employee_shift');
 
         if (!$shiftId || DB::table('employee_shift_assignments')->where('user_id', $userId)->exists()) {
             return;

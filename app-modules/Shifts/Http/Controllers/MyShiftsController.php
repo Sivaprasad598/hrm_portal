@@ -25,6 +25,13 @@ class MyShiftsController extends ShiftsBaseController
         $open = $usual ? array_map('intval', json_decode((string) $usual->office_open_days, true) ?: []) : [];
         $this->offWeekdays = $open ? array_values(array_diff(range(0, 6), array_map(fn ($d) => $d % 7, $open))) : [];
 
+        // the branch's week offs (every-week days) where it has them (Settings > Branch Attendance)
+        $rule = \App\Services\Attendance\BranchCalendar::keepsOwnWeek($usual) ? null : \App\Services\Attendance\BranchCalendar::weekRuleOn((int) user()->id, $this->today);
+
+        if ($rule !== null) {
+            $this->offWeekdays = array_values(array_map(fn ($d) => (int) $d % 7, array_keys(array_filter($rule, fn ($v) => $v === 'all'))));
+        }
+
         return $this->panel('shifts::request-form', 'Request shift change');
     }
 

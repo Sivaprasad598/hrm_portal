@@ -63,6 +63,9 @@ class HolidayDataTable extends BaseDataTable
             ->addColumn('employment_type', fn ($row) => $this->audience(
                 $row->employment_type_json, fn ($ids) => collect($ids)->map(fn ($t) => __('modules.employees.' . $t))->all(),
                 count(self::EMPLOYMENT_TYPES), 'All types'))
+            // branch-wise holidays (Holidays > Branches): blank = every branch
+            ->addColumn('branch', fn ($row) => $this->audience(
+                $row->branch_id_json ?? null, fn ($ids) => $this->branchNames($ids), $this->totals()['branches'], __('All branches')))
             ->addColumn('action', function ($row) {
 
                 $actions = '<div class="task_view">
@@ -98,7 +101,7 @@ class HolidayDataTable extends BaseDataTable
             ->setRowId(fn($row) => 'row-' . $row->id)
             ->orderColumn('holiday_date', 'date $1')
             ->orderColumn('day', 'day_name $1')
-            ->rawColumns(['check', 'action', 'employment_type','department','designation']);
+            ->rawColumns(['check', 'action', 'employment_type','department','designation', 'branch']);
     }
 
     /**
@@ -116,7 +119,17 @@ class HolidayDataTable extends BaseDataTable
         return $this->audienceTotals ??= [
             'departments' => \App\Models\Team::count(),
             'designations' => \App\Models\Designation::count(),
+            'branches' => DB::table('branches')->count(),
         ];
+    }
+
+    private ?array $branchList = null;
+
+    private function branchNames(array $ids): array
+    {
+        $this->branchList ??= DB::table('branches')->pluck('branch_name', 'id')->all();
+
+        return collect($ids)->map(fn ($id) => $this->branchList[(int) $id] ?? null)->filter()->values()->all();
     }
 
     private function audience($json, callable $names, int $total, string $allLabel): string
@@ -148,6 +161,13 @@ class HolidayDataTable extends BaseDataTable
 
         if (!is_null(request()->month)) {
             $holidays->where(DB::raw('Month(holidays.date)'), request()->month);
+        }
+
+        // holidays that apply in one branch: its own and the ones for every branch
+        if (is_numeric(request()->branch) && \App\Services\Attendance\BranchCalendar::holidaysHaveBranches()) {
+            $branch = (int) request()->branch;
+            $holidays->where(fn ($q) => $q->whereNull('holidays.branch_id_json')->orWhereIn('holidays.branch_id_json', ['', '[]', 'null'])
+                ->orWhere('holidays.branch_id_json', 'like', '%"' . $branch . '"%'));
         }
 
         if (request()->searchText != '') {
@@ -256,6 +276,7 @@ class HolidayDataTable extends BaseDataTable
             __('app.department') => ['data' => 'department', 'name' => 'department', 'title' => __('app.department')],
              __('app.designation') => ['data' => 'designation', 'name' => 'designation', 'title' => __('app.designation')],
              __('modules.employees.employmentType') => ['data' => 'employment_type', 'name' => 'employment_type', 'title' => __('modules.employees.employmentType')],
+            __('Branches') => ['data' => 'branch', 'name' => 'branch', 'title' => __('Branches'), 'orderable' => false, 'searchable' => false],
 
             Column::computed('action', __('app.action'))
                 ->exportable(false)

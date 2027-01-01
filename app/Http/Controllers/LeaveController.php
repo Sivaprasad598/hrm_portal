@@ -436,6 +436,11 @@ class LeaveController extends AccountBaseController
             return Reply::error(__('messages.noLeaveApplyForSelectedDate'));
         }
 
+        // In probation, Sick leave only up to the branch's limit (Settings -> Branch Attendance), whoever applies.
+        if ($sickRefusal = \App\Services\Attendance\BranchCalendar::probationSickRefusal((int) $request->user_id, $leaveType, $multiDates, $duration === 'half day')) {
+            return Reply::error($sickRefusal);
+        }
+
         // The leave type's rules (Leave Settings -> Leave type -> Rules) for
         // one's own leave: notice, how far back, most days, the document.
         if (!self::access()['forOthers']) {
@@ -1124,6 +1129,12 @@ class LeaveController extends AccountBaseController
         // Approval steps (manager -> department head -> HR): an earlier step
         // moves the leave on; the last step approves it as below.
         $chainLeave = $request->type == 'single' ? Leave::find($request->leaveId) : Leave::where('unique_id', $request->leaveId)->first();
+
+        // an HR person limited to some branches acts only on those people's leaves (or their own team's)
+        if ($chainLeave && !\App\Services\Attendance\BranchScope::covers((int) $chainLeave->user_id)
+            && (int) EmployeeDetails::where('user_id', $chainLeave->user_id)->value('reporting_to') !== (int) user()->id) {
+            return Reply::error(__('This person is not in your branches.'));
+        }
 
         if ($chainLeave && $chainLeave->approval_step && $chainLeave->approval_step !== \App\Services\Leaves\LeaveApprovals::DONE
             && in_array($request->action, ['approved', 'rejected'], true)) {

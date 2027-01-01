@@ -495,6 +495,15 @@ class LeaveHelper
 
     public static function resolveWorkingDay(User $user, Carbon $date): bool
     {
+        // branch-wise (2026-12-31): the same answer as payroll and the daily review - the roster, the
+        // employee's own shift, the branch's default shift and week offs, then the company default
+        if (\App\Services\Attendance\BranchCalendar::ready()) {
+            $key = $date->format('Y-m-d');
+
+            return \App\Services\Attendance\ShiftResolver::worksOn(
+                \App\Services\Attendance\ShiftResolver::shared($user->company_id ? (int) $user->company_id : null)->shiftOn((int) $user->id, $key), $key);
+        }
+
         $schedule = EmployeeShiftSchedule::where('user_id', $user->id)
             ->whereDate('date', $date->format('Y-m-d'))
             ->first();

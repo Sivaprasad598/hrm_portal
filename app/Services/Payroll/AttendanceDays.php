@@ -130,7 +130,7 @@ class AttendanceDays
         // whether the day is worked (its working days), how long counts as a
         // full day, and which hours belong to the day for an overnight shift.
         $resolver = \App\Services\Attendance\ShiftResolver::shared($employee?->company_id);
-        $holidays = $this->holidays($employee?->company_id, $from, $to, $employee);
+        $holidays = $this->holidays($employee?->company_id, $from, $to, $employee, $userId);
         $leaveByDay = $this->leave($userId, $from, $to);
         // approved permissions (short time off): that time counts as worked
         $permissions = $this->preloaded('permissions', $userId, $from, $to);
@@ -454,14 +454,15 @@ class AttendanceDays
         self::$leaveTypes = null;
     }
 
-    protected function holidays(?int $companyId, Carbon $from, Carbon $to, ?object $employee = null): array
+    protected function holidays(?int $companyId, Carbon $from, Carbon $to, ?object $employee = null, ?int $userId = null): array
     {
         // Read once for every employee: the payroll run asks for each of them.
         $key = (int) $companyId . '|' . $from->toDateString() . '|' . $to->toDateString();
         $rows = self::$holidayRows[$key] ??= DB::table('holidays')
             ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
-            ->get(['date', 'occassion', 'department_id_json', 'designation_id_json', 'employment_type_json']);
+            ->get(array_merge(['date', 'occassion', 'department_id_json', 'designation_id_json', 'employment_type_json'],
+                \App\Services\Attendance\BranchCalendar::holidaysHaveBranches() ? ['branch_id_json'] : []));
 
         $this->holidayNames = [];
 
@@ -470,6 +471,10 @@ class AttendanceDays
             // types is a paid holiday only for those people; a blank field means
             // everyone. The same rule as the holiday calendar (Holiday model).
             if ($employee && !$this->holidayAppliesTo($row, $employee)) {
+                continue;
+            }
+            // a holiday for some branches only: the branch the person was in that day (BranchCalendar)
+            if ($userId && !\App\Services\Attendance\BranchCalendar::holidayCovers($row->branch_id_json ?? null, $userId, substr((string) $row->date, 0, 10))) {
                 continue;
             }
             $this->holidayNames[substr((string) $row->date, 0, 10)] = $row->occassion;

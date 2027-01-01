@@ -19,6 +19,11 @@
                     </div>
 
                     <div class="col-lg-6">
+                        {{-- branch-wise holidays (app-modules/BranchAttendance) --}}
+                        @includeIf('branchattendance::holiday-branches', ['holiday' => $holiday])
+                    </div>
+
+                    <div class="col-lg-6">
                         <x-forms.label class="my-3" fieldId="employee_department" :fieldLabel="__('app.department')">
                         </x-forms.label>
                         <x-forms.input-group>

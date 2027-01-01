@@ -171,6 +171,9 @@ class AttendanceRegularisationDataTable extends BaseDataTable
             $model = $model->whereYear('attendance_regularisations.date', $request->year);
         }
 
+        // an HR person limited to some branches sees only those (Settings > Branch Attendance > HR branch access)
+        \App\Services\Attendance\BranchScope::limit($model, 'attendance_regularisations.user_id');
+
         return $model;
     }
 

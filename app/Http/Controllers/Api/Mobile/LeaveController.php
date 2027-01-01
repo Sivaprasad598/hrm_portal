@@ -194,6 +194,11 @@ class LeaveController extends MobileController
         $days = $halfDay ? 0.5 * $dates->count() : (float) $dates->count();
         $files = $request->file('files', []);
 
+        // In probation, Sick leave only up to the branch's limit (0.5 = one half day a month).
+        if ($sickRefusal = \App\Services\Attendance\BranchCalendar::probationSickRefusal((int) $employee->id, $leaveType, $dates, $halfDay)) {
+            return $this->fail($sickRefusal, 422);
+        }
+
         if ($refusal = LeaveRules::refusal($leaveType, $dates->all(), $days, count($files) > 0, now($company->timezone)->startOfDay())) {
             return $this->fail($refusal, 422);
         }

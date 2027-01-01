@@ -39,6 +39,22 @@
         </div>
         <!-- YEAR END -->
 
+        @php $holidayBranches = \Illuminate\Support\Facades\Schema::hasColumn('holidays', 'branch_id_json') ? \Illuminate\Support\Facades\DB::table('branches')->where('status', 1)->orderBy('branch_name')->get(['id', 'branch_name']) : collect(); @endphp
+        @if ($holidayBranches->isNotEmpty())
+            <!-- BRANCH (branch-wise holidays) -->
+            <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
+                <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Branch') }}</p>
+                <div class="select-status">
+                    <select class="form-control select-picker" name="branch" id="holiday-branch" data-size="8">
+                        <option value="">{{ __('All') }}</option>
+                        @foreach ($holidayBranches as $b)
+                            <option value="{{ $b->id }}">{{ $b->branch_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+        @endif
+
         <!-- SEARCH BY TASK START -->
         <div class="task-search d-flex  py-1 px-lg-3 px-0 border-right-grey align-items-center">
             <form class="w-100 mr-1 mr-lg-0 mr-md-1 ml-md-1 ml-0 ml-lg-0">
@@ -130,11 +146,14 @@
             data['month'] = month;
             data['year'] = year;
             data['searchText'] = searchText;
+            data['branch'] = $('#holiday-branch').val() || '';
         });
 
         const showTable = () => {
             window.LaravelDataTables["holiday-table"].draw(true);
         }
+
+        $('#holiday-branch').on('change', function () { $('#reset-filters').removeClass('d-none'); showTable(); });
 
         $('#month, #year').on('change keyup',
             function () {
@@ -163,6 +182,7 @@
             $('#filter-form')[0].reset();
             $('#month').val('{{ $currentMonth }}');
             $('#year').val('{{ $currentYear }}');
+            $('#holiday-branch').val('');
             $('.filter-box .select-picker').selectpicker("refresh");
             $('#reset-filters').addClass('d-none');
             showTable();

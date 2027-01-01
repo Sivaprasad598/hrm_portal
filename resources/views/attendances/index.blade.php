@@ -46,6 +46,20 @@
                     </select>
                 </div>
             </div>
+            @php $attendanceBranches = \Illuminate\Support\Facades\DB::table('branches')->where('status', 1)->orderBy('branch_name')->get(['id', 'branch_name']); @endphp
+            @if ($attendanceBranches->count() > 1)
+                <div class="select-box d-flex py-2 px-lg-2 px-md-2 px-0 border-right-grey border-right-grey-sm-0">
+                    <p class="mb-0 pr-2 f-14 text-dark-grey d-flex align-items-center">{{ __('Branch') }}</p>
+                    <div class="select-status">
+                        <select class="form-control select-picker" name="branch" id="attendance-branch" data-size="8">
+                            <option value="all">@lang('app.all')</option>
+                            @foreach ($attendanceBranches as $b)
+                                <option value="{{ $b->id }}">{{ $b->branch_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            @endif
         @endif
 
         {{-- Department, Designation, then Employee --}}
@@ -185,8 +199,8 @@
 
     <script>
 
-        $('#user_id, #department, #designation, #month, #year, #period').on('change', function () {
-            if ($('#user_id').val() != "all") {
+        $('#user_id, #department, #designation, #attendance-branch, #month, #year, #period').on('change', function () {
+            if ($('#user_id').val() != "all" || ($('#attendance-branch').val() || 'all') != 'all') {
                 $('#reset-filters').removeClass('d-none');
                 showTable();
             } else if ($('#department').val() != "all") {
@@ -243,6 +257,7 @@
                     month: month,
                     department: department,
                     designation: designation,
+                    branch: $('#attendance-branch').val() || 'all',
                     userId: userId,
                     period: $('#period').val(),
                     page: attendancePage

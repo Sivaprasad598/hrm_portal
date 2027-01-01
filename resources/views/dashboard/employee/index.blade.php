@@ -165,6 +165,11 @@
                     $defaultShift = \App\Models\EmployeeShift::find($defaultShiftID);
                     $currentDayOfWeek = $currentDateTime->format('N');
                     $isDefaultShiftAssignedToday = $defaultShift ? in_array($currentDayOfWeek, json_decode($defaultShift->office_open_days, true)) : false;
+                    // branch-wise week offs (Settings > Branch Attendance): the same working-day rule as payroll
+                    if (class_exists(\App\Services\Attendance\BranchCalendar::class) && \App\Services\Attendance\BranchCalendar::ready()) {
+                        $todayKey = $currentDateTime->format('Y-m-d');
+                        $isDefaultShiftAssignedToday = \App\Services\Attendance\ShiftResolver::worksOn(\App\Services\Attendance\ShiftResolver::shared(company()->id)->shiftOn($current_user_id, $todayKey), $todayKey);
+                    }
 
                     if($leaveApplied != null && ($leaveApplied->duration === 'single' || $leaveApplied->duration === 'multiple') && $currentDateTime->between($start_time, $end_time)){
                         $msg = __('messages.leaveApplied');

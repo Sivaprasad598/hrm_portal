@@ -402,6 +402,9 @@ class LeaveDataTable extends BaseDataTable
             });
         }
 
+        // an HR person limited to some branches sees only those (Settings > Branch Attendance > HR branch access)
+        \App\Services\Attendance\BranchScope::limit($leavesList, 'leaves.user_id');
+
         return $leavesList;
     }
 

@@ -124,6 +124,7 @@ class ProfileController extends MobileController
             'division' => $parent ? $parent->team_name : $team?->team_name,
             'sub_division' => $parent ? $team?->team_name : null,
             'reporting_manager' => $manager ? ['id' => $manager->id, 'name' => $manager->name] : null,
+            'branch' => $this->branch($user->id, $today),
             'employment_type' => $detail?->employment_type,
             'date_of_joining' => $date($detail?->joining_date),
             'probation_end_date' => $date($detail?->probation_end_date),
@@ -147,6 +148,28 @@ class ProfileController extends MobileController
             'modules' => $this->modules(),
             'access' => $this->access(),
         ], $message);
+    }
+
+    /** The person's branch today and its week offs (Settings > Branch Attendance), or null. */
+    private function branch(int $userId, string $today): ?array
+    {
+        if (!\App\Services\Attendance\BranchCalendar::ready()) {
+            return null;
+        }
+
+        $branchId = \App\Services\Attendance\BranchCalendar::branchOn($userId, $today);
+
+        if (!$branchId) {
+            return null;
+        }
+
+        $rule = \App\Services\Attendance\BranchCalendar::weekRuleOn($userId, $today);
+
+        return [
+            'id' => $branchId,
+            'name' => DB::table('branches')->where('id', $branchId)->value('branch_name'),
+            'week_offs' => $rule ? \App\Services\Attendance\BranchCalendar::describe($rule) : null,   // null = as the shift
+        ];
     }
 
     /**

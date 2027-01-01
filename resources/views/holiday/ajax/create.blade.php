@@ -40,6 +40,10 @@
                         or pick some to limit it to those people.</p>
                 </div>
                 <div class="col-lg-5">
+                    {{-- branch-wise holidays (app-modules/BranchAttendance) --}}
+                    @includeIf('branchattendance::holiday-branches', ['holiday' => null])
+                </div>
+                <div class="col-lg-5">
                     <x-forms.label class="my-3" fieldId="employee_department"
                     :fieldLabel="__('app.department')" >
                 </x-forms.label>

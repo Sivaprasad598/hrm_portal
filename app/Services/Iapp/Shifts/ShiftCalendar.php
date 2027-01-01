@@ -2,6 +2,7 @@
 
 namespace App\Services\Iapp\Shifts;
 
+use App\Services\Attendance\BranchCalendar;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -102,7 +103,8 @@ class ShiftCalendar
         $holidays = DB::table('holidays')
             ->when($this->companyId, fn ($q) => $q->where('company_id', $this->companyId))
             ->whereBetween('date', [$from, $to])
-            ->get(['date', 'occassion', 'department_id_json', 'designation_id_json', 'employment_type_json']);
+            ->get(array_merge(['date', 'occassion', 'department_id_json', 'designation_id_json', 'employment_type_json'],
+                \App\Services\Attendance\BranchCalendar::holidaysHaveBranches() ? ['branch_id_json'] : []));
 
         foreach ($holidays as $holiday) {
             $this->holidays[substr((string) $holiday->date, 0, 10)][] = $holiday;
@@ -127,7 +129,8 @@ class ShiftCalendar
         $schedules = DB::table('employee_shift_schedules')
             ->whereIn('user_id', $userIds)
             ->whereBetween('date', [$from, $to])
-            ->get(['user_id', 'date', 'employee_shift_id', 'shift_start_time', 'shift_end_time']);
+            ->get(array_merge(['user_id', 'date', 'employee_shift_id', 'shift_start_time', 'shift_end_time'],
+                \Illuminate\Support\Facades\Schema::hasColumn('employee_shift_schedules', 'assignment_id') ? ['assignment_id'] : []));
 
         foreach ($schedules as $row) {
             $this->schedules[$row->user_id][substr((string) $row->date, 0, 10)] = $row;
@@ -170,7 +173,9 @@ class ShiftCalendar
             $shift = $this->shifts->get($schedule->employee_shift_id);
             $source = self::SOURCE_SCHEDULE;
         } else {
-            $shift = $this->defaultShift;
+            // the branch's default shift (Settings > Branch Attendance), else the company's
+            $branchShift = $userId ? BranchCalendar::defaultShiftId($userId, $date) : null;
+            $shift = $branchShift && $this->shifts->has($branchShift) ? $this->shifts->get($branchShift) : $this->defaultShift;
             $source = $userId ? self::SOURCE_DEFAULT : self::SOURCE_ASSUMED;
         }
 
@@ -194,10 +199,21 @@ class ShiftCalendar
 
         // Same rule as LeaveHelper::resolveWorkingDay, including treating an
         // empty open-days list as non-working.
-        $openDays = array_map('intval', json_decode((string) $shift->office_open_days, true) ?: []);
+        // The branch's week offs decide, except on a hand-made roster day or a shift that keeps its own
+        // days (same rule as ShiftResolver).
+        $handMade = $schedule && property_exists($schedule, 'assignment_id') && $schedule->assignment_id === null;
+        $rule = $userId && !$handMade && !BranchCalendar::keepsOwnWeek($shift) ? BranchCalendar::weekRuleOn($userId, $date) : null;
 
-        if ($openDays === [] || !in_array((int) Carbon::parse($date)->format('N'), $openDays, true)) {
-            return ['working' => false, 'reason' => self::REASON_WEEK_OFF] + $result;
+        if ($rule !== null) {
+            if (BranchCalendar::isOff($rule, $date)) {
+                return ['working' => false, 'reason' => self::REASON_WEEK_OFF] + $result;
+            }
+        } else {
+            $openDays = array_map('intval', json_decode((string) $shift->office_open_days, true) ?: []);
+
+            if ($openDays === [] || !in_array((int) Carbon::parse($date)->format('N'), $openDays, true)) {
+                return ['working' => false, 'reason' => self::REASON_WEEK_OFF] + $result;
+            }
         }
 
         foreach ($this->holidays[$date] ?? [] as $holiday) {
@@ -261,7 +277,9 @@ class ShiftCalendar
             // Employment type is a fixed set of strings rather than ids, so
             // there is no company-wide list to compare an unknown against;
             // an unlinked code is allowed through on this axis alone.
-            && $this->scopeAllows($holiday->employment_type_json ?? null, $userId, $this->employmentTypes, null);
+            && $this->scopeAllows($holiday->employment_type_json ?? null, $userId, $this->employmentTypes, null)
+            // a holiday for some branches only (Holidays > Branches)
+            && (!$userId || BranchCalendar::holidayCovers($holiday->branch_id_json ?? null, $userId, substr((string) $holiday->date, 0, 10)));
     }
 
     /**
