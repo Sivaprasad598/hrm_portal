@@ -103,9 +103,11 @@
     <div class="content-wrapper" data-swap-links>
 
         {{-- every upload, kept: who saved which sheet and what it wrote --}}
+        @if ($seesHistory ?? false)
         <div class="d-flex justify-content-end mb-3">
             <a href="{{ route('attendance-import.uploads') }}" class="btn btn-secondary rounded f-14"><i class="fa fa-history mr-1"></i>{{ __('Upload history') }}</a>
         </div>
+        @endif
 
         {{-- the period, and where it stands --}}
         <div class="card bg-white border-0 b-shadow-4 mb-3">
@@ -568,7 +570,7 @@
         @endif
 
         {{-- who uploaded what --}}
-        @if ($history->isNotEmpty())
+        @if (($seesHistory ?? false) && $history->isNotEmpty())
             <div class="card bg-white border-0 b-shadow-4">
                 <div class="card-header bg-white border-bottom p-3 d-flex align-items-center">
                     <h6 class="mb-0 f-14 mr-auto">{{ __('Recent uploads') }}</h6>

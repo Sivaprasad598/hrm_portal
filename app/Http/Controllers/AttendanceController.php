@@ -274,7 +274,10 @@ class AttendanceController extends AccountBaseController
         $this->leaves = DB::table('leaves as l')->leftJoin('leave_types as t', 't.id', '=', 'l.leave_type_id')
             ->where('l.user_id', $userId)->whereDate('l.leave_date', $day->toDateString())
             ->get(['l.duration', 'l.half_day_type', 'l.status', 'l.paid', 'l.reason', 't.type_name']);
-        $this->holiday = Holiday::whereDate('date', $day->toDateString())->value('occassion');
+        // only a holiday for this person (division, designation, employment type, branch)
+        $this->holiday = $this->employee->employeeDetail
+            ? Holiday::whereDate('date', $day->toDateString())->applicableTo($this->employee->employeeDetail)->value('occassion')
+            : Holiday::whereDate('date', $day->toDateString())->value('occassion');
         $this->canEditAttendance = user()->permission('add_attendance') === 'all' && $day->lte(now());
 
         return view('attendances.ajax.cycle_day', $this->data);

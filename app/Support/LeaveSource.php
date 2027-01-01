@@ -28,8 +28,8 @@ class LeaveSource
             $label .= '<div class="f-11 text-success">' . e(__('Covered by OT (:v1 h)', ['v1' => \App\Services\Payroll\OtBank::fmt($hours)])) . '</div>';
         }
 
-        // the upload opens for those who may use Attendance Import
-        if (array_intersect(['admin', 'manager_admin', 'hr', 'cfo'], user_roles())) {
+        // the upload opens for those who may see the upload log (Super Admin and Admin, 2027-01-02)
+        if (\App\Http\Controllers\AttendanceImportController::seesHistory()) {
             return '<a href="' . e(route('attendance-import.show', $importId)) . '" class="openRightModal text-darkest-grey" title="' . e($file) . '">' . $label . '</a>'
                 . ($file !== '' ? '<div class="f-11 text-lightest text-truncate" style="max-width: 170px">' . e($file) . '</div>' : '');
         }

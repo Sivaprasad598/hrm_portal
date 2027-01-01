@@ -58,7 +58,8 @@ class AttendanceImportController extends AccountBaseController
             array_column($this->preview['leaves'] ?? [], 'user_id'), array_column($this->preview['withdraw'] ?? [], 'user_id'),
             array_column(array_values($this->preview['settle']['days'] ?? []), 'user_id')), $cycle)->count() : 0;
         $this->otherPreview = $preview && !$this->preview ? $preview : null;
-        $this->history = $import->history();
+        $this->seesHistory = self::seesHistory();
+        $this->history = $this->seesHistory ? $import->history() : collect();
         $this->shift = $this->generalShift($import);
         $this->leaveCodes = array_map(fn ($t) => $t->type_name, app(AttendanceRegisterImport::class)->leaveTypes());   // Arowana format: CL, SL, ...
 
@@ -242,6 +243,7 @@ class AttendanceImportController extends AccountBaseController
      */
     public function show(int $id, AttendanceImport $import)
     {
+        abort_403(!self::seesHistory());
         $upload = $import->upload($id);
         abort_if(!$upload, 404);
 
@@ -253,6 +255,15 @@ class AttendanceImportController extends AccountBaseController
         }
 
         return view('attendance-import.upload-page', $this->data);
+    }
+
+    /**
+     * The upload log (Upload history, Recent uploads, an old upload, its sheet): Super Admin and Admin only
+     * (2027-01-02). HR, CFO ... still upload; an upload saved is the final attendance and is logged for them to see.
+     */
+    public static function seesHistory(): bool
+    {
+        return (bool) array_intersect(['admin', 'manager_admin'], user_roles());
     }
 
     /** Forget an uploaded sheet without writing any of it. */

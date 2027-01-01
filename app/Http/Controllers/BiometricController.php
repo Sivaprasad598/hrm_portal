@@ -430,14 +430,24 @@ class BiometricController extends AccountBaseController
         $started = !$shift || empty($shift->office_start_time)
             || now($tz)->gte(Carbon::parse($today->toDateString() . ' ' . $shift->office_start_time, $tz));
 
-        $holiday = \App\Models\Holiday::whereDate('date', $today->toDateString())->value('occassion');
+        // A holiday for some branches only is named with them, and does not hide "not in yet" for the rest
+        $holiday = null;
+        $forEveryone = false;
+
+        foreach (\App\Models\Holiday::whereDate('date', $today->toDateString())->get() as $h) {
+            $branches = json_decode((string) ($h->branch_id_json ?? ''), true);
+            $limited = $branches || json_decode((string) ($h->department_id_json ?? ''), true) || json_decode((string) ($h->designation_id_json ?? ''), true);
+            $forEveryone = $forEveryone || !$limited;
+            $names = $branches ? DB::table('branches')->whereIn('id', $branches)->orderBy('branch_name')->pluck('branch_name')->implode(', ') : '';
+            $holiday = ($holiday ? $holiday . '; ' : '') . $h->occassion . ($names !== '' ? ' (' . $names . ')' : '');
+        }
 
         return [
             'date' => $today, 'active' => $active->count(), 'present' => $present, 'late' => $late, 'on_leave' => $onLeave,
             'not_in' => max(0, $active->count() - $present - $onLeave),
             'holiday' => $holiday, 'week_off' => !$workingDay,
             // "Not in yet" is a concern only on a working day once the shift has begun.
-            'not_in_alert' => $workingDay && !$holiday && $started,
+            'not_in_alert' => $workingDay && !$forEveryone && $started,
         ];
     }
 

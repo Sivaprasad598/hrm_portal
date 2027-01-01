@@ -14,6 +14,7 @@ class AttendanceUploadHistoryController extends AttendanceImportController
 {
     public function list(Request $request)
     {
+        abort_403(!self::seesHistory());   // the upload log: Super Admin and Admin only (2027-01-02)
         $this->pageTitle = 'Attendance Upload History';
         $companyId = company()->id;
 
@@ -46,6 +47,7 @@ class AttendanceUploadHistoryController extends AttendanceImportController
      */
     public function uploadedSheet(int $id, \App\Services\Attendance\AttendanceImport $import)
     {
+        abort_403(!self::seesHistory());
         $row = DB::table('attendance_imports')->where('id', $id)->first();
         abort_if(!$row, 404);
         $stored = \App\Services\Imports\UploadedSheets::path($row->stored_file ?? null);

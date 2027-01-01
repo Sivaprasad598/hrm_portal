@@ -54,15 +54,17 @@ class DailyAttendanceReview
             // Attendance-exempt (management paid in full) have no attendance to review.
             ->when(\App\Support\SchemaCache::hasColumn('employee_details', 'attendance_exempt'),
                 fn ($q) => $q->where(fn ($w) => $w->whereNull('ed.attendance_exempt')->orWhere('ed.attendance_exempt', 0)))
-            ->get(['u.id', 'u.company_id']);
+            ->get(['u.id', 'u.company_id', 'ed.department_id', 'ed.designation_id', 'ed.employment_type']);
 
         $mapped = DB::table('iapp_employees')->where('map_status', 'mapped')->whereNotNull('user_id')
             ->pluck('emp_code', 'user_id');
-        $holiday = DB::table('holidays')->whereDate('date', $key)->exists();
+        $holidays = $this->holidaysOn($key);
 
         $summary = ['exceptions' => 0];
 
         foreach ($employees as $employee) {
+            // a holiday only for the people it is for (division, designation, employment type, branch)
+            $holiday = $this->isHolidayFor($holidays, $employee, (int) $employee->id, $key);
             $row = $this->judge((int) $employee->id, $day, $counter, $mapped[$employee->id] ?? null, $holiday, $deviceComplete, $dataThrough);
             $row['company_id'] = $employee->company_id;
 
@@ -102,8 +104,9 @@ class DailyAttendanceReview
 
         $run = DB::table('attendance_daily_runs')->where('date', $key)->first(['device_complete']);
         $empCode = DB::table('iapp_employees')->where('user_id', $userId)->where('map_status', 'mapped')->value('emp_code');
+        $person = DB::table('employee_details')->where('user_id', $userId)->first(['department_id', 'designation_id', 'employment_type']);
         $row = $this->judge($userId, Carbon::parse($key, $this->tz), new AttendanceDays($this->tz), $empCode,
-            DB::table('holidays')->whereDate('date', $key)->exists(), (bool) ($run->device_complete ?? true));
+            $this->isHolidayFor($this->holidaysOn($key), $person, $userId, $key), (bool) ($run->device_complete ?? true));
 
         if ($existing->resolved_at && ($existing->status !== $row['status'] || $existing->flags != $row['flags'])) {
             $row['resolved_at'] = null;
@@ -280,6 +283,39 @@ class DailyAttendanceReview
             'punches' => $device ? (int) $device->raw_punch_count : $rows->count(),
             'credit' => $credit,
         ];
+    }
+
+    /** The holidays on a date, with who they are for. */
+    protected function holidaysOn(string $key): \Illuminate\Support\Collection
+    {
+        return DB::table('holidays')->whereDate('date', $key)->get();
+    }
+
+    /**
+     * Whether one of the date's holidays is for this person - the same limits as Holiday::applicableTo (empty =
+     * everyone; a person without that detail is not left out), the branch by where they were on the day.
+     */
+    protected function isHolidayFor(\Illuminate\Support\Collection $holidays, ?object $person, int $userId, string $key): bool
+    {
+        foreach ($holidays as $h) {
+            $fits = true;
+
+            foreach (['department_id_json' => 'department_id', 'designation_id_json' => 'designation_id', 'employment_type_json' => 'employment_type'] as $column => $field) {
+                $list = json_decode((string) ($h->{$column} ?? ''), true);
+                $value = $person->{$field} ?? null;
+
+                if (is_array($list) && $list !== [] && $value !== null && $value !== '' && !in_array((string) $value, array_map('strval', $list), true)) {
+                    $fits = false;
+                    break;
+                }
+            }
+
+            if ($fits && (!property_exists($h, 'branch_id_json') || BranchCalendar::holidayCovers($h->branch_id_json, $userId, $key))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** The roster, the employee's own shift, or the company default (ShiftResolver). */

@@ -71,4 +71,4 @@ development_resourses/*
 /config/database.php
 /*.sql
 # Only the latest server upload package is kept in git (everything else in development_resourses stays ignored)
-!development_resourses/arowanaone-upload-2027-01-01-v16.zip
+!development_resourses/arowanaone-upload-2027-01-02-v17.zip
