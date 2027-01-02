@@ -23,9 +23,14 @@ API for the employee mobile app. An employee signs in with their e-mail and pass
 - managers, division heads and HR: see their team, who is in today and each member's attendance; see their team's leave, attendance corrections and shift requests and approve or reject them, with one inbox of everything waiting;
 - resign, change or withdraw the resignation while HR has not decided, and message HR about it;
 - HR: see the permission requests and the resignations, and approve or reject them;
-- sales people: their day, leads and tender Go/No-Go decisions (while Sales is not marked Coming soon).
+- sales people: their day, leads and tender Go/No-Go decisions (while Sales is not marked Coming soon);
+- see their tasks, log hours, units and steps on them, and (with the permission) change a task's status (section 24);
+- send expense claims with the bill, follow them, and change or withdraw them while pending (section 25);
+- see the assets they held before and returned (section 27);
+- managers: approve or reject their team's expense claims (section 26);
+- HR: see the probation period requests, approve or reject them, and message the employee (section 28).
 
-Every call works on **the signed-in employee only**. There is no way to read or change another employee's data, except what a manager or HR looks after: My Team (section 16), team leave (section 15), the approvals inbox (section 13), shift requests (section 9, Approvals), permission requests (section 11) and, for HR, resignations (section 22).
+Every call works on **the signed-in employee only**. There is no way to read or change another employee's data, except what a manager or HR looks after: My Team (section 16), team leave (section 15), the approvals inbox (section 13), shift requests (section 9, Approvals), permission requests (section 11), team expense claims (section 26) and, for HR, resignations (section 22) and probation requests (section 28).
 
 Files in this folder:
 
@@ -33,7 +38,43 @@ Files in this folder:
 |---|---|
 | `README.md` | This document |
 | `HRM-Mobile-API.postman_collection.json` | Postman collection: every endpoint, ready to run. Login saves the token for the other calls. |
-| `HRM-Mobile-API.postman_environment.json` | Postman environment: `base_url`, `email`, `password`, plus `new_password` and `reset_code` for the password calls. `token`, `leave_type_id`, `leave_id`, `payslip_id`, `asset_id`, `shift_id`, `shift_request_id`, `approval_id`, `permission_id`, `permission_approval_id`, `notification_id`, `correction_id`, `team_leave_id`, `member_id`, `team_correction_id`, `device_id`, `interview_id`, `resignation_id`, `hr_resignation_id` and `notice_period_id` are filled in by the requests; set `lead_id` and `tender_id` by hand for the Sales calls. |
+| `HRM-Mobile-API.postman_environment.json` | Postman environment: `base_url`, `email`, `password`, plus `new_password` and `reset_code` for the password calls. `token`, `leave_type_id`, `leave_id`, `payslip_id`, `asset_id`, `shift_id`, `shift_request_id`, `approval_id`, `permission_id`, `permission_approval_id`, `notification_id`, `correction_id`, `team_leave_id`, `member_id`, `team_correction_id`, `device_id`, `interview_id`, `resignation_id`, `hr_resignation_id`, `notice_period_id`, `task_id`, `category_id`, `claim_id`, `team_claim_id` and `probation_request_id` are filled in by the requests; set `lead_id` and `tender_id` by hand for the Sales calls. |
+
+### APIs by who uses them (Postman folders)
+
+The Postman collection is grouped the same way: **A** sign in and my account, **B** employee (my own records), **C** My Team (managers, HR), **D** HR only. Each module is one subfolder. The URLs are the same as in the sections below.
+
+| Group | Postman folder | Endpoints | Section |
+|---|---|---|---|
+| A. Sign in and my account | A1. Sign in (auth) | `/auth/*` | 2 |
+| | A2. My profile | `/me` | 3 |
+| | A3. My devices | `/devices` | 20 |
+| B. Employee: my own | B1. Home screen and notifications | `/dashboard`, `/notifications`, `/celebrations` | 12, 10, 18 |
+| | B2. Attendance | `/attendance/*`, `/overtime` | 6, 17 |
+| | B3. Attendance corrections | `/attendance/corrections` | 14 |
+| | B4. Shifts | `/shifts`, `/shifts/month`, `/shifts/requests` | 9 |
+| | B5. Leaves | `/leaves` | 8 |
+| | B6. Permissions (short time off) | `/permissions` | 11 |
+| | B7. Calendar | `/calendar` | 7 |
+| | B8. Payslips and Form 16 | `/payslips`, `/form-16` | 5, 19 |
+| | B9. Assets | `/assets`, `/assets/returned` | 4, 27 |
+| | B10. My tasks (My Work) | `/tasks` | 24 |
+| | B11. My expense claims | `/claims` | 25 |
+| | B12. My interviews | `/interviews` | 21 |
+| | B13. Resignation | `/resignation` | 22 |
+| | B14. Sales in the field (CRM) | `/crm/my-day`, `/crm/options`, `/crm/leads`, `/crm/tenders` | 23 |
+| C. My Team (managers, HR) | C1. Approvals inbox | `/approvals` | 13 |
+| | C2. Team members and attendance | `/team/members`, `/team/attendance/today` | 16 |
+| | C3. Team leave | `/team/leaves` | 15 |
+| | C4. Team attendance corrections | `/team/attendance-corrections` | 16 |
+| | C5. Team shift requests | `/shifts/approvals` | 9 (Approvals) |
+| | C6. Team expense claims | `/team/claims` | 26 |
+| | C7. Tender Go/No-Go (CRM approvers) | `/crm/tenders/approvals`, `/crm/tenders/{id}/decide` | 23 |
+| D. HR only | D1. Permission approvals | `/permissions/approvals` | 11 |
+| | D2. Resignations | `/hr/resignations` | 22 |
+| | D3. Probation requests | `/hr/probation-requests` | 28 |
+
+A person who is not a manager or HR gets **403** from the group C and D calls. A manager sees only the people who report to them; HR and admin see everyone.
 
 ---
 
@@ -1946,7 +1987,176 @@ For sales people with lead access (Settings → Access). While Sales is marked *
 
 ---
 
-## 24. Quick reference
+## 24. My tasks (My Work)
+
+The website's *My Work* and *Tasks* for the signed-in person: the tasks they are on (epics left out), one task, one progress update and a status change. A task opens only for the people on it, or a manager of its project; anything else answers `404`.
+
+### GET `/tasks`: my tasks
+`status`: `open` (default), `completed`, `all`; `project_id`; `search` (title or task code); 50 a page.
+Each task has `group`, as on My Work: `blocked` (held up: an open roadblock or On Hold), `late`, `today`, `week`, `later`, `none` (no due date) or `completed`.
+
+```json
+{
+  "success": true, "message": "OK",
+  "data": {
+    "status": "open",
+    "summary": { "open": 1, "late": 0, "held_up": 0, "hours_today": 0, "hours_this_week": 0 },
+    "projects": [],
+    "tasks": [
+      {
+        "id": 22, "code": "PRJ-12", "heading": "Column schedule - Block A", "project": null,
+        "status": { "slug": "to_do", "name": "To Do", "color": "#f5c308" }, "step": null, "priority": "high",
+        "due_date": "2027-01-04", "completed_on": null, "group": "week", "group_label": "This week",
+        "planned_units": null, "done_units": null, "unit": null,
+        "hours_logged": 0, "my_hours": 0, "held_up": false, "sent_back": null
+      }
+    ],
+    "pagination": { "page": 1, "per_page": 50, "total": 1, "last_page": 1 }
+  }
+}
+```
+
+### GET `/tasks/{id}`: one task
+The list fields plus `description` (plain text), `start_date`, `estimate_minutes`, `assignees`, `stages` (the steps of the project, for `stage_id`), `statuses` (for the status change), `roadblocks` (open ones: need, from, needed_by, urgency), `history` (the last 15 progress entries: at, by, from_step, to_step, units_before, units_after, sent_back, note), `my_hours_today`, `can_change_status`.
+
+### POST `/tasks/{id}/progress`: log progress
+The website's My Work form in one call: `date` (`YYYY-MM-DD`, default today, up to 7 days back, not in the future), `hours` (0–16) and `minutes` (0–59) become a timesheet entry (not more than 16 hours on a day; the reporting manager is told when timesheets need approval), `memo`, `done_units`, `stage_id`, `reason` (needed when the step goes back). At least one of hours, units or step. Answers the task as in GET `/tasks/{id}`, with a message such as `2 h 30 min logged.`; `422` with the reason otherwise.
+
+### POST `/tasks/{id}/status`: change the status
+`status`: a `slug` from the task's `statuses` (`to_do`, `doing`, `completed` …). The same permission as the website's Tasks (*change status*); most employees cannot (`403`) and log progress instead. `On Hold` needs a roadblock raised on the website (`422`). The same status again answers `409`.
+
+---
+
+## 25. My expense claims
+
+The website's *My Expense Claims*: money the employee spent for work, to be paid back. A claim waits for the reporting manager (`pending`), is `approved` or `rejected`, and Finance then marks it reimbursed on the website (outside payroll). The checks are the website's own: amount with GST, the date not in the future, a category, a valid GSTIN when given, and a **bill for claims above ₹500**.
+
+### GET `/claims/options`
+`categories` (for `category_id`), `projects` (for `project_id`), `bill` (`required_above` 500, `file_types`, `max_mb` 10) and `approver` (the reporting manager's name).
+
+### GET `/claims`: my claims
+`status`: `all` (default), `pending`, `approved`, `rejected`; 25 a page.
+
+```json
+{
+  "success": true, "message": "OK",
+  "data": {
+    "status": "all",
+    "totals": { "waiting_approval": 1100, "to_receive": 0, "received_this_year": 0 },
+    "counts": { "pending": 2, "approved": 0, "rejected": 0 },
+    "claims": [
+      {
+        "id": 12, "item_name": "Cab to site", "date": "2026-12-31", "amount": 800, "gst_amount": 38.1,
+        "category": { "id": 6, "name": "Travel" }, "project": null,
+        "status": "pending", "status_label": "Waiting approval", "reimbursed": false, "has_bill": true,
+        "submitted_at": "2027-01-02T08:49:00+05:30"
+      }
+    ],
+    "pagination": { "page": 1, "per_page": 25, "total": 2, "last_page": 1 }
+  }
+}
+```
+`status_label`: `Waiting approval`, `To reimburse` (approved, not yet paid back), `Reimbursed` or `Rejected`.
+
+### POST `/claims` (multipart/form-data): new claim
+`item_name`, `purchase_date` (`YYYY-MM-DD`), `price` (with GST), `category_id`; optional `gst_amount`, `purchase_from`, `vendor_gstin`, `bill_no`, `project_id`, `description`, `bill` (file). `201` with the claim as in GET `/claims/{id}`; `422` with the reason (e.g. *Attach the bill (claims above ₹500 need one).*).
+
+### GET `/claims/{id}`: one claim
+The list fields plus `taxable`, `purchase_from`, `vendor_gstin`, `bill_no`, `description`, `bill_name`, `bill_url`, `approver`, `decided_by`, `decided_at`, `decision_note`, `reimbursed_on`, `reimbursed_by` (mode), `reimbursement_ref`, `can_edit`, `can_withdraw`.
+
+### POST `/claims/{id}` (multipart/form-data): change a claim
+Only while `pending` (`409` after): send all the fields again. A new `bill` replaces the old one; leave it out to keep it.
+
+### DELETE `/claims/{id}`: withdraw
+Only while `pending` (`409` after). The claim and its bill are deleted.
+
+### GET `/claims/{id}/bill/download`
+The bill file.
+
+---
+
+## 26. Team expense claims (managers)
+
+The claims of the people who report to me, to approve or reject, as on the website. People who may approve any claim on the website (Admin, CFO, CEO …) see everyone's (`scope`: `everyone`). Nobody decides their own claim. `403` when nobody reports to me.
+
+### GET `/team/claims`
+`status`: `pending` (default), `approved`, `rejected`, `all`; `search` (name or item); 25 a page. `counts` per status and `pending_amount`. Each claim has `employee` (id, name, employee_id, designation) and the claim fields of GET `/claims`.
+
+### GET `/team/claims/{id}`
+One claim with its detail (as GET `/claims/{id}`), `bill_url` and `can_decide`.
+
+### GET `/team/claims/{id}/bill/download`
+The bill file.
+
+### POST `/team/claims/{id}/approve`
+`note` optional. Answers the claim (`status` `approved`, `decided_by`); `409` when already decided.
+
+### POST `/team/claims/{id}/reject`
+`reason` required (`422` without).
+
+---
+
+## 27. Returned assets
+
+### GET `/assets/returned`
+The assets the employee held before and has returned, latest first. `GET /assets` still lists only what they hold now; one asset opens with `GET /assets/{id}`.
+
+```json
+{
+  "success": true, "message": "OK",
+  "data": [
+    {
+      "id": 5, "name": "HP Monitor 24", "asset_code": "AST-0009", "type": "Monitor", "brand": "HP", "model": "P24",
+      "serial_number": "CN12345", "image_url": null, "assigned_on": "2026-06-01", "returned_on": "2026-11-30",
+      "condition_at_issue": "good", "condition_at_return": "damaged", "return_notes": "Stand broken", "recovery_amount": 1500
+    }
+  ]
+}
+```
+
+---
+
+## 28. Probation requests (HR)
+
+The website's *Probation Period Requests*: people whose probation has ended. Only for people who may decide on the website (`edit_employees` = all; others get `403`). Approve, reject and message run the website's own steps, so records, history and notices are the same.
+
+### GET `/hr/probation-requests`
+`status`: `pending` (default), `approved`, `rejected`, `all`; `search` (name or employee ID); 20 a page. `counts` per status and `probation_months` (from *Probation Period Settings*).
+
+```json
+{
+  "success": true, "message": "OK",
+  "data": {
+    "status": "pending", "probation_months": 1,
+    "counts": { "pending": 3, "approved": 25, "rejected": 1 },
+    "requests": [
+      {
+        "id": 4609,
+        "employee": { "id": 4627, "name": "Test Employee", "employee_id": "TEST001", "designation": "Sr Eng Modeler", "division": "TEKLA", "photo_url": "https://your-hrm-domain/img/gravatar.png" },
+        "joining_date": "2026-07-01", "completion_date": "2026-08-01", "status": "pending", "employment_status": "probation",
+        "remarks": null, "reviewed_by": null, "reviewed_at": null
+      }
+    ],
+    "pagination": { "page": 1, "per_page": 20, "total": 3, "last_page": 1 }
+  }
+}
+```
+
+### GET `/hr/probation-requests/{id}`
+One request plus `email`, `messages` (from, sender_type, message, at) and `can_decide`.
+
+### POST `/hr/probation-requests/{id}/approve`
+`remark` optional. The employee is **confirmed** and told. `409` when already decided.
+
+### POST `/hr/probation-requests/{id}/reject`
+`remark` required. As on the website, the employee is **off-boarded and their login turned off**.
+
+### POST `/hr/probation-requests/{id}/message`
+`message` required: goes to the employee's notifications and e-mail. Any time, also after the decision.
+
+---
+
+## 29. Quick reference
 
 | Method | Path | Body |
 |---|---|---|
@@ -2051,10 +2261,33 @@ For sales people with lead access (Settings → Access). While Sales is marked *
 | GET | `/crm/tenders` | sales |
 | GET | `/crm/tenders/approvals` | sales |
 | POST | `/crm/tenders/{id}/decide` | decision (approve / reject), comment |
+| GET | `/assets/returned` | |
+| GET | `/tasks?status=&project_id=&search=&page=` | |
+| GET | `/tasks/{id}` | |
+| POST | `/tasks/{id}/progress` | date?, hours?, minutes?, memo?, done_units?, stage_id?, reason? |
+| POST | `/tasks/{id}/status` | status |
+| GET | `/claims?status=&page=` | |
+| GET | `/claims/options` | |
+| POST | `/claims` | multipart: item_name, purchase_date, price, category_id, gst_amount?, purchase_from?, vendor_gstin?, bill_no?, project_id?, description?, bill? |
+| GET | `/claims/{id}` | |
+| POST | `/claims/{id}` | same as a new claim (while pending) |
+| DELETE | `/claims/{id}` | (while pending) |
+| GET | `/claims/{id}/bill/download` | → file |
+| GET | `/team/claims?status=&search=&page=` | managers |
+| GET | `/team/claims/{id}` | managers |
+| GET | `/team/claims/{id}/bill/download` | → file |
+| POST | `/team/claims/{id}/approve` | note? |
+| POST | `/team/claims/{id}/reject` | reason |
+| GET | `/hr/probation-requests?status=&search=&page=` | HR |
+| GET | `/hr/probation-requests/{id}` | HR |
+| POST | `/hr/probation-requests/{id}/approve` | remark? |
+| POST | `/hr/probation-requests/{id}/reject` | remark |
+| POST | `/hr/probation-requests/{id}/message` | message |
 
 ---
 
-## 25. Notes for the server team
+## 30. Notes for the server team
+- **Phase 4 (2027-01-02):** tasks, expense claims, team claim approvals, returned assets and probation requests need **no migration and no new setting**; they read the tables the website already uses. Claim bills are kept privately under `storage/app/finance/expenses/{id}/`, as on the website.
 - **Forgot-password codes** are kept in the application cache (`CACHE_DRIVER`, `file` by default) for 15 minutes. The code e-mail goes out through the same mail settings as every other HRM e-mail.
 - **Database:** the API needs one new migration, `2026_10_27_100001_attendance_break_logs`. It runs with the other migrations. Shifts need `2026_12_31_100009_shift_tracking_and_requests`, permissions `2026_12_31_100016_time_permissions`.
 - **Mobile app additions (2026-12-31):** one new migration, `2026_12_31_100026_mobile_device_tokens` (push tokens; it runs with the others), and one new config file, `config/mobile.php` (login length; upload it with the code). Push sending (Firebase) is not built yet; only rows whose `personal_access_token_id` still exists in `personal_access_tokens` belong to a signed-in phone.

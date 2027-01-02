@@ -113,6 +113,30 @@ Route::prefix('mobile/v1')->middleware('mobile.api')->namespace('App\Http\Contro
         Route::post('hr/resignations/{id}/approve', 'ResignationReviewController@approve')->whereNumber('id');
         Route::post('hr/resignations/{id}/reject', 'ResignationReviewController@reject')->whereNumber('id');
         Route::post('hr/resignations/{id}/reply', 'ResignationReviewController@reply')->whereNumber('id');
+
+        // Phase 4 (2027-01-02): my tasks, my expense claims + team claim approvals, returned assets, HR probation requests
+        Route::get('tasks', 'MyTaskController@index');
+        Route::get('tasks/{id}', 'MyTaskController@show')->whereNumber('id');
+        Route::post('tasks/{id}/progress', 'MyTaskController@progress')->whereNumber('id');
+        Route::post('tasks/{id}/status', 'MyTaskController@status')->whereNumber('id');
+        Route::get('claims', 'ExpenseClaimController@index');
+        Route::get('claims/options', 'ExpenseClaimController@options');
+        Route::post('claims', 'ExpenseClaimController@store');
+        Route::get('claims/{id}', 'ExpenseClaimController@show')->whereNumber('id');
+        Route::post('claims/{id}', 'ExpenseClaimController@update')->whereNumber('id');   // POST: it can carry a bill
+        Route::delete('claims/{id}', 'ExpenseClaimController@destroy')->whereNumber('id');
+        Route::get('claims/{id}/bill/download', 'ExpenseClaimController@bill')->whereNumber('id');
+        Route::get('team/claims', 'TeamClaimController@index');
+        Route::get('team/claims/{id}', 'TeamClaimController@show')->whereNumber('id');
+        Route::get('team/claims/{id}/bill/download', 'TeamClaimController@bill')->whereNumber('id');
+        Route::post('team/claims/{id}/approve', 'TeamClaimController@approve')->whereNumber('id');
+        Route::post('team/claims/{id}/reject', 'TeamClaimController@reject')->whereNumber('id');
+        Route::get('assets/returned', 'AssetHistoryController@returned');
+        Route::get('hr/probation-requests', 'ProbationReviewController@index');
+        Route::get('hr/probation-requests/{id}', 'ProbationReviewController@show')->whereNumber('id');
+        Route::post('hr/probation-requests/{id}/approve', 'ProbationReviewController@approve')->whereNumber('id');
+        Route::post('hr/probation-requests/{id}/reject', 'ProbationReviewController@reject')->whereNumber('id');
+        Route::post('hr/probation-requests/{id}/message', 'ProbationReviewController@message')->whereNumber('id');
     });
 });
 

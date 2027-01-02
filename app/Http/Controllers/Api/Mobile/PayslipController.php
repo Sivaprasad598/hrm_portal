@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PayslipController extends MobileController
 {
-    const COLUMNS = ['p.id', 'p.payslip_number', 'p.period', 'p.period_start', 'p.period_end',
+    const COLUMNS = ['p.id', 'p.user_id', 'p.payslip_number', 'p.period', 'p.period_start', 'p.period_end',
         'p.gross', 'p.basic', 'p.hra', 'p.ca', 'p.lta', 'p.cea', 'p.others', 'p.pf', 'p.esi', 'p.pt', 'p.tds',
         'p.employer_pf', 'p.employer_esi', 'p.net_salary', 'p.attendance_net', 'p.leave_encashment',
         'p.encashed_days', 'p.working_days', 'p.days_present', 'p.lop_days', 'p.per_day',
